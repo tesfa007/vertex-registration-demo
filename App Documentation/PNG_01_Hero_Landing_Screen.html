@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hero Landing Screen</title>
+<style>
+
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: #E8EEEC; color: #0C2826; }
+  h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+  .badge  { display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:9999px;font-size:11px;font-weight:700; }
+  .badge-green { background:rgba(0,200,100,.14);color:#007D3E;border:0.5px solid rgba(0,200,100,.3); }
+  .badge-teal  { background:rgba(21,79,75,.10);color:#154F4B;border:0.5px solid rgba(21,79,75,.25); }
+  .badge-mint  { background:rgba(83,254,122,.18);color:#0A2624;border:0.5px solid rgba(83,254,122,.4); }
+  .card { background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 24px rgba(10,38,36,.08);margin-bottom:16px; }
+  .pill-btn { display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:9999px;font-weight:700;font-size:13px;cursor:pointer;border:none; }
+  .pill-btn-primary { background:linear-gradient(135deg,#1C645F,#154F4B);color:#fff;box-shadow:0 4px 14px rgba(21,79,75,.3); }
+  .pill-btn-white  { background:#fff;color:#154F4B;box-shadow:0 6px 18px rgba(0,0,0,.18); }
+  .step-num { width:28px;height:28px;border-radius:50%;background:#154F4B;color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .flow-arrow { font-size:22px;color:#154F4B;text-align:center;padding:4px 0; }
+
+body { width:1200px; padding:0; margin:0; }
+</style>
+</head>
+<body>
+
+<style>
+  body { background:#E8EEEC;padding:40px;width:1200px; }
+  .title-bar { display:flex;align-items:center;gap:14px;margin-bottom:28px; }
+  .title-badge { background:linear-gradient(135deg,#154F4B,#0A2624);color:#fff;padding:6px 16px;border-radius:9999px;font-size:12px;font-weight:800;letter-spacing:.04em; }
+  .main-title  { font-family:'Space Grotesk';font-size:28px;font-weight:800;color:#0A2624; }
+  .grid { display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:start; }
+  .phone-frame { width:280px;min-height:520px;background:#071E1D;border:8px solid #16181B;border-radius:40px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);position:relative; }
+  .phone-status { display:flex;justify-content:space-between;align-items:center;padding:10px 18px 4px;color:rgba(255,255,255,.8);font-size:10px;font-weight:700; }
+  .phone-island { width:72px;height:16px;background:#000;border-radius:9999px;margin:0 auto 10px; }
+  .hero-bg { background:linear-gradient(180deg,#071E1D,#0A2624,#0C3433);padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px; }
+  .coin-preview { width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#154F4B,#0A2624);border:2px solid rgba(83,254,122,.5);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(83,254,122,.3); }
+  .hero-t { font-family:'Space Grotesk';font-size:26px;font-weight:800;color:#fff; }
+  .hero-s { font-size:11px;color:rgba(255,255,255,.8); }
+  .chip-row { display:flex;gap:7px; }
+  .chip-g { flex:1;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:9px 4px;text-align:center; }
+  .chip-g .ic { font-size:16px; }
+  .chip-g .lb { font-size:9px;font-weight:700;color:#fff;margin-top:3px; }
+  .btn-p { width:100%;padding:12px;background:linear-gradient(135deg,#1C645F,#154F4B);color:#fff;border-radius:9999px;font-size:12px;font-weight:800;border:0.5px solid rgba(255,255,255,.3);text-align:center; }
+  .btn-s { width:100%;padding:11px;background:#fff;color:#154F4B;border-radius:9999px;font-size:12px;font-weight:700;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.2); }
+  .annotation-list { display:flex;flex-direction:column;gap:14px; }
+  .ann-item { display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(10,38,36,.06);border:0.5px solid rgba(21,79,75,.1); }
+  .ann-letter { width:32px;height:32px;border-radius:50%;background:#154F4B;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .ann-title { font-weight:800;font-size:13px;color:#0A2624;margin-bottom:3px; }
+  .ann-desc  { font-size:11.5px;color:#52716E;line-height:1.5; }
+</style>
+<div class="title-bar">
+  <span class="title-badge">SCREEN 01</span>
+  <div>
+    <div class="main-title">Hero Landing Screen</div>
+    <div style="font-size:13px;color:#52716E;">Cinematic brand intro · 3D animated coin · dual-action CTA</div>
+  </div>
+</div>
+<div class="grid">
+  <div>
+    <div class="phone-frame">
+      <div class="phone-status">
+        <span>16:39</span>
+        <div style="width:60px;height:14px;background:#000;border-radius:9999px;margin:0 auto;position:absolute;left:50%;transform:translateX(-50%);top:14px;"></div>
+        <span>📶 🔋</span>
+      </div>
+      <div class="hero-bg">
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:9999px;padding:5px 14px;font-size:9px;font-weight:700;color:rgba(255,255,255,.9);letter-spacing:.05em;">
+          <span style="color:#53FE7A">●</span> VERTEX SACCO
+        </div>
+        <div class="coin-preview">
+          <svg width="44" height="44" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="#154F4B" stroke="#53FE7A" stroke-width="4"/>
+            <text x="50" y="62" text-anchor="middle" fill="#53FE7A" font-size="34" font-weight="bold" font-family="sans-serif">V</text>
+          </svg>
+        </div>
+        <div class="hero-t">VERTEX</div>
+        <div class="hero-s">ቨርቴክስ ሳኮ · Smart Cooperative</div>
+        <div class="chip-row">
+          <div class="chip-g"><div class="ic">🏦</div><div class="lb">Savings<br>8.5%</div></div>
+          <div class="chip-g"><div class="ic">⚡</div><div class="lb">Credit<br>3x</div></div>
+          <div class="chip-g"><div class="ic">🏆</div><div class="lb">Dividend<br>12%</div></div>
+        </div>
+        <div class="btn-p">Start Joining Vertex SACCO →</div>
+        <div class="btn-s">Member Sign In</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:12px;font-size:11px;color:#52716E;font-weight:600;">390×780px · iPhone 16 Pro Style</div>
+  </div>
+  <div class="annotation-list">
+    <div class="ann-item">
+      <div class="ann-letter">A</div>
+      <div>
+        <div class="ann-title">Desktop Top Bar (hidden on mobile &lt;440px)</div>
+        <div class="ann-desc">Shows "Vertex SACCO Live" badge with green pulse dot on the left. Right side shows "Staff Registration Desk →" link navigating to the member-staff registration portal (member-registration.html).</div>
+      </div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-letter">B</div>
+      <div>
+        <div class="ann-title">iPhone 16 Pro Device Mockup Frame</div>
+        <div class="ann-desc">Black matte bezel (10px border), 48px border-radius, Dynamic Island notch (100×24px pill), real-time status bar with live clock (updates every 10s via setInterval), WiFi, cellular, and battery icons.</div>
+      </div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-letter">C</div>
+      <div>
+        <div class="ann-title">3D Spinning Vertex Coin (Interactive)</div>
+        <div class="ann-desc">CSS 3D preserve-3d coin with front face (Vertex V logo), back face, 5 edge slices, emerald rim bevel, and ambient glow. Auto-spins on coinRealisticSpin @keyframe (8s loop). Click/tap calls flipCoin() — 720° flip over 900ms.</div>
+      </div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-letter">D</div>
+      <div>
+        <div class="ann-title">Feature Trio Glassmorphism Chips</div>
+        <div class="ann-desc">3-column grid with frosted-glass cards (backdrop-filter: blur(18px)). Each chip shows emoji icon + 2-line label (feature + rate). Hover: translateY(−2px) lift + slight opacity increase.</div>
+      </div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-letter">E</div>
+      <div>
+        <div class="ann-title">Primary CTA: "Start Joining Vertex SACCO →"</div>
+        <div class="ann-desc">54px height deep-teal liquid-glass pill. Calls openStepSheet('stepChannel') to begin the 7-step registration flow. Arrow icon in SVG animates right 3px on hover.</div>
+      </div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-letter">F</div>
+      <div>
+        <div class="ann-title">Secondary CTA: "Member Sign In"</div>
+        <div class="ann-desc">Pure white pill with teal text and deep shadow. Calls openMemberLoginSheet(). If localStorage has isRegistered=true, initLifecycle() auto-opens this login bypass at page load — skipping the hero entirely.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

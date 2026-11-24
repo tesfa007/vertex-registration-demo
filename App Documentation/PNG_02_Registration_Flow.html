@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Registration Flow</title>
+<style>
+
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: #E8EEEC; color: #0C2826; }
+  h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+  .badge  { display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:9999px;font-size:11px;font-weight:700; }
+  .badge-green { background:rgba(0,200,100,.14);color:#007D3E;border:0.5px solid rgba(0,200,100,.3); }
+  .badge-teal  { background:rgba(21,79,75,.10);color:#154F4B;border:0.5px solid rgba(21,79,75,.25); }
+  .badge-mint  { background:rgba(83,254,122,.18);color:#0A2624;border:0.5px solid rgba(83,254,122,.4); }
+  .card { background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 24px rgba(10,38,36,.08);margin-bottom:16px; }
+  .pill-btn { display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:9999px;font-weight:700;font-size:13px;cursor:pointer;border:none; }
+  .pill-btn-primary { background:linear-gradient(135deg,#1C645F,#154F4B);color:#fff;box-shadow:0 4px 14px rgba(21,79,75,.3); }
+  .pill-btn-white  { background:#fff;color:#154F4B;box-shadow:0 6px 18px rgba(0,0,0,.18); }
+  .step-num { width:28px;height:28px;border-radius:50%;background:#154F4B;color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .flow-arrow { font-size:22px;color:#154F4B;text-align:center;padding:4px 0; }
+
+body { width:1200px; padding:0; margin:0; }
+</style>
+</head>
+<body>
+
+<style>
+  body { background:#E8EEEC;padding:40px;width:1200px; }
+  .title-bar { display:flex;align-items:center;gap:14px;margin-bottom:28px; }
+  .title-badge { background:linear-gradient(135deg,#154F4B,#0A2624);color:#fff;padding:6px 16px;border-radius:9999px;font-size:12px;font-weight:800;letter-spacing:.04em; }
+  .main-title  { font-family:'Space Grotesk';font-size:28px;font-weight:800;color:#0A2624; }
+  .steps-flow  { display:flex;gap:0;align-items:stretch;margin-bottom:28px; }
+  .step-box { flex:1;background:#fff;border-radius:0;padding:18px 14px;text-align:center;position:relative;border:0.5px solid rgba(21,79,75,.12);box-shadow:0 2px 8px rgba(10,38,36,.04); }
+  .step-box:first-child { border-radius:16px 0 0 16px; }
+  .step-box:last-child  { border-radius:0 16px 16px 0; }
+  .step-box-num { width:30px;height:30px;border-radius:50%;background:#154F4B;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px; }
+  .step-box-title { font-weight:800;font-size:12px;color:#0A2624; }
+  .step-box-sub   { font-size:10px;color:#52716E;margin-top:3px; }
+  .step-arrow { width:16px;background:rgba(21,79,75,.08);display:flex;align-items:center;justify-content:center;font-size:14px;color:#154F4B;flex-shrink:0; }
+  .details-grid { display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px; }
+  .detail-card { background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(10,38,36,.06);border:0.5px solid rgba(21,79,75,.1); }
+  .dc-header { display:flex;align-items:center;gap:10px;margin-bottom:12px; }
+  .dc-num { width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#154F4B,#0A2624);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .dc-title { font-weight:800;font-size:13px;color:#154F4B; }
+  .field-row { display:flex;flex-direction:column;gap:7px;margin-bottom:8px; }
+  .field-item { background:#F4F6F5;border-radius:10px;padding:9px 12px;font-size:11px; }
+  .field-label { color:#52716E;font-size:10px;margin-bottom:2px; }
+  .field-value { font-weight:700;color:#0A2624; }
+  .tag { display:inline-block;padding:2px 8px;border-radius:9999px;font-size:10px;font-weight:700; }
+  .tag-g { background:rgba(0,200,100,.12);color:#007D3E;border:0.5px solid rgba(0,200,100,.25); }
+  .tag-t { background:rgba(21,79,75,.08);color:#154F4B;border:0.5px solid rgba(21,79,75,.2); }
+  .otp-row { display:flex;gap:5px;justify-content:center;margin:10px 0; }
+  .otp-cell { width:34px;height:40px;background:#fff;border:1.5px solid rgba(21,79,75,.18);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#154F4B;font-family:'Space Grotesk'; }
+  .otp-cell.active { border-color:#0D2E2B;box-shadow:0 0 0 3px rgba(21,79,75,.16); }
+</style>
+
+<div class="title-bar">
+  <span class="title-badge">PROCESS 02</span>
+  <div>
+    <div class="main-title">Registration Flow — All 7 Steps</div>
+    <div style="font-size:13px;color:#52716E;">Complete member onboarding from channel selection to CBS passbook issuance</div>
+  </div>
+</div>
+
+<!-- FLOW BAR -->
+<div style="display:flex;align-items:center;margin-bottom:24px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(10,38,36,.08);border:0.5px solid rgba(21,79,75,.1);">
+  <div class="step-box"><div class="step-box-num">1</div><div class="step-box-title">Channel</div><div class="step-box-sub">Fayda / Phone</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step-box"><div class="step-box-num">2</div><div class="step-box-title">Verify</div><div class="step-box-sub">OTP / NID</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step-box"><div class="step-box-num">3</div><div class="step-box-title">Password</div><div class="step-box-sub">Set &amp; Confirm</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step-box"><div class="step-box-num">4</div><div class="step-box-title">Personal</div><div class="step-box-sub">Name / DOB</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step-box"><div class="step-box-num">5</div><div class="step-box-title">Address</div><div class="step-box-sub">City + Nominee</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step-box"><div class="step-box-num">6</div><div class="step-box-title">Shares</div><div class="step-box-sub">Capital + Savings</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step-box" style="border-radius:0 16px 16px 0;background:rgba(0,200,100,.06);"><div class="step-box-num" style="background:#007D3E;">7</div><div class="step-box-title">Authorize</div><div class="step-box-sub">Sign → Passbook</div></div>
+</div>
+
+<!-- DETAIL CARDS (steps 1-3) -->
+<div class="details-grid" style="margin-bottom:16px;">
+  <div class="detail-card">
+    <div class="dc-header"><div class="dc-num">1</div><div class="dc-title">Channel Selection</div></div>
+    <div style="font-size:11px;color:#52716E;margin-bottom:10px;">Two identity verification options presented as tappable selection cards.</div>
+    <div class="field-row">
+      <div class="field-item" style="border:1.5px solid #0D2E2B;background:rgba(0,200,100,.06);">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#0A2624,#0D2E2B);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🪪</div>
+          <div>
+            <div style="font-weight:800;font-size:12px;color:#0A2624;">Fayda National ID</div>
+            <div style="font-size:10px;color:#52716E;">Auto-fills name, gender, DOB</div>
+          </div>
+        </div>
+      </div>
+      <div class="field-item">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:38px;height:38px;border-radius:10px;background:rgba(21,79,75,.08);color:#154F4B;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">📱</div>
+          <div>
+            <div style="font-weight:800;font-size:12px;color:#0A2624;">Phone Number OTP</div>
+            <div style="font-size:10px;color:#52716E;">Manual name entry in Step 4</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:10px;color:#52716E;"><b>Function:</b> selectChannel(type)</div>
+  </div>
+
+  <div class="detail-card">
+    <div class="dc-header"><div class="dc-num">2</div><div class="dc-title">OTP Verification</div></div>
+    <div style="font-size:11px;color:#52716E;margin-bottom:10px;">6-cell OTP input. Auto-advances on digit. Backspace returns. Paste distributes digits.</div>
+    <div class="otp-row">
+      <div class="otp-cell">•</div>
+      <div class="otp-cell">•</div>
+      <div class="otp-cell active">_</div>
+      <div class="otp-cell"></div>
+      <div class="otp-cell"></div>
+      <div class="otp-cell"></div>
+    </div>
+    <div style="font-size:10px;color:#52716E;text-align:center;margin-bottom:10px;">44×52px cells · 14px border-radius · teal focus ring</div>
+    <div class="field-item"><div class="field-label">Fayda path → verifyFaydaOtp()</div><div class="field-value">Auto-fills: Name, Gender, DOB</div></div>
+    <div class="field-item" style="margin-top:7px;"><div class="field-label">Phone path → verifyPhoneOtp()</div><div class="field-value">Saves phone, manual name in Step 4</div></div>
+  </div>
+
+  <div class="detail-card">
+    <div class="dc-header"><div class="dc-num">3</div><div class="dc-title">Password Creation</div></div>
+    <div style="font-size:11px;color:#52716E;margin-bottom:10px;">Member sets account password. Min 6 characters. Confirm must match.</div>
+    <div class="field-row">
+      <div class="field-item">
+        <div class="field-label">New Password (min 6 chars)</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:#0A2624;font-weight:700;">••••••••</span>
+          <span style="font-size:10px;color:#52716E;">👁</span>
+        </div>
+      </div>
+      <div class="field-item">
+        <div class="field-label">Confirm Password (must match)</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:#0A2624;font-weight:700;">••••••••</span>
+          <span style="font-size:10px;color:#52716E;">👁</span>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:10px;color:#52716E;"><b>Function:</b> savePasswordStep() → stores password in appState.member · opens stepPersonal</div>
+  </div>
+</div>
+
+<!-- DETAIL CARDS (steps 4-7) -->
+<div class="details-grid">
+  <div class="detail-card">
+    <div class="dc-header"><div class="dc-num">4</div><div class="dc-title">Personal Information</div></div>
+    <div class="field-row">
+      <div class="field-item">
+        <div class="field-label">Full Name (Fayda: locked read-only ✓)</div>
+        <div class="field-value" style="color:#154F4B;">Selam Tesfaye Kebede</div>
+      </div>
+      <div class="field-item">
+        <div class="field-label">Gender (select dropdown)</div>
+        <div class="field-value">Female</div>
+      </div>
+      <div class="field-item">
+        <div class="field-label">Date of Birth (date picker)</div>
+        <div class="field-value">1994-03-15</div>
+      </div>
+      <div class="field-item">
+        <div class="field-label">Occupation (always manual)</div>
+        <div class="field-value">Teacher</div>
+      </div>
+    </div>
+    <div style="font-size:10px;color:#52716E;"><b>Function:</b> savePersonalStep() → opens stepAddress</div>
+  </div>
+
+  <div class="detail-card">
+    <div class="dc-header"><div class="dc-num">5</div><div class="dc-title">Address &amp; Nominee</div></div>
+    <div class="field-row">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+        <div style="background:#154F4B;color:#fff;border-radius:8px;padding:6px;text-align:center;font-size:10px;font-weight:700;">Addis Ababa ✓</div>
+        <div style="background:#F4F6F5;border-radius:8px;padding:6px;text-align:center;font-size:10px;font-weight:700;color:#0A2624;">Dire Dawa</div>
+        <div style="background:#F4F6F5;border-radius:8px;padding:6px;text-align:center;font-size:10px;font-weight:700;color:#0A2624;">Bahir Dar</div>
+        <div style="background:#F4F6F5;border-radius:8px;padding:6px;text-align:center;font-size:10px;font-weight:700;color:#0A2624;">Hawassa</div>
+        <div style="background:#F4F6F5;border-radius:8px;padding:6px;text-align:center;font-size:10px;font-weight:700;color:#0A2624;">Mekelle</div>
+        <div style="background:#F4F6F5;border-radius:8px;padding:6px;text-align:center;font-size:10px;font-weight:700;color:#0A2624;">Adama</div>
+      </div>
+      <div class="field-item"><div class="field-label">Sub-city / Woreda (required)</div><div class="field-value">Bole</div></div>
+      <div class="field-item"><div class="field-label">Nominee Name (required)</div><div class="field-value">Dawit Tesfaye</div></div>
+      <div class="field-item"><div class="field-label">Relationship · Phone</div><div class="field-value">Spouse · 0911 XXX XXX</div></div>
+    </div>
+    <div style="font-size:10px;color:#52716E;"><b>Function:</b> saveAddressStep() → calcCBS() → opens stepShares</div>
+  </div>
+
+  <div class="detail-card">
+    <div class="dc-header"><div class="dc-num">6–7</div><div class="dc-title">Shares, Savings &amp; Final Auth</div></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid rgba(21,79,75,.14);border-radius:12px;padding:9px 12px;margin-bottom:8px;">
+      <div style="width:30px;height:30px;border-radius:50%;background:rgba(21,79,75,.08);display:flex;align-items:center;justify-content:center;font-weight:800;color:#154F4B;">−</div>
+      <div style="text-align:center;">
+        <div style="font-family:'Space Grotesk';font-size:20px;font-weight:800;color:#154F4B;">1</div>
+        <div style="font-size:9px;color:#52716E;">shares × ETB 1,000</div>
+      </div>
+      <div style="width:30px;height:30px;border-radius:50%;background:rgba(21,79,75,.08);display:flex;align-items:center;justify-content:center;font-weight:800;color:#154F4B;">+</div>
+    </div>
+    <div style="background:#F4F6F5;border-radius:12px;padding:10px;margin-bottom:8px;">
+      <div style="font-size:10px;font-weight:700;color:#154F4B;margin-bottom:6px;">CBS Cost Breakdown (live)</div>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:4px;"><span style="color:#52716E;">Share Capital:</span><b>ETB 1,000</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:4px;"><span style="color:#52716E;">Admission Fee:</span><b>ETB 200</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:8px;"><span style="color:#52716E;">Initial Savings:</span><b>ETB 1,000</b></div>
+      <div style="display:flex;justify-content:space-between;border-top:1px dashed rgba(21,79,75,.2);padding-top:8px;">
+        <span style="font-weight:800;font-size:11px;color:#154F4B;">TOTAL:</span>
+        <span style="font-family:'Space Grotesk';font-size:16px;font-weight:900;color:#154F4B;">ETB 2,200</span>
+      </div>
+    </div>
+    <div style="background:rgba(0,200,100,.06);border:1px solid rgba(0,200,100,.2);border-radius:10px;padding:9px;font-size:10.5px;">
+      <b>Step 7 — submitFinalRegistration():</b> Generates VTX-M-2026-XXXX · Sets isRegistered=true · Saves to localStorage · Creates 3 initial transactions · Opens Digital Passbook
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

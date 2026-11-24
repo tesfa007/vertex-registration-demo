@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Service Modals Overview</title>
+<style>
+
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: #E8EEEC; color: #0C2826; }
+  h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+  .badge  { display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:9999px;font-size:11px;font-weight:700; }
+  .badge-green { background:rgba(0,200,100,.14);color:#007D3E;border:0.5px solid rgba(0,200,100,.3); }
+  .badge-teal  { background:rgba(21,79,75,.10);color:#154F4B;border:0.5px solid rgba(21,79,75,.25); }
+  .badge-mint  { background:rgba(83,254,122,.18);color:#0A2624;border:0.5px solid rgba(83,254,122,.4); }
+  .card { background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 24px rgba(10,38,36,.08);margin-bottom:16px; }
+  .pill-btn { display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:9999px;font-weight:700;font-size:13px;cursor:pointer;border:none; }
+  .pill-btn-primary { background:linear-gradient(135deg,#1C645F,#154F4B);color:#fff;box-shadow:0 4px 14px rgba(21,79,75,.3); }
+  .pill-btn-white  { background:#fff;color:#154F4B;box-shadow:0 6px 18px rgba(0,0,0,.18); }
+  .step-num { width:28px;height:28px;border-radius:50%;background:#154F4B;color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .flow-arrow { font-size:22px;color:#154F4B;text-align:center;padding:4px 0; }
+
+body { width:1200px; padding:0; margin:0; }
+</style>
+</head>
+<body>
+
+<style>
+  body { background:#E8EEEC;padding:40px;width:1200px; }
+  .title-bar { display:flex;align-items:center;gap:14px;margin-bottom:28px; }
+  .title-badge { background:linear-gradient(135deg,#154F4B,#0A2624);color:#fff;padding:6px 16px;border-radius:9999px;font-size:12px;font-weight:800;letter-spacing:.04em; }
+  .main-title  { font-family:'Space Grotesk';font-size:28px;font-weight:800;color:#0A2624; }
+  .modal-grid  { display:grid;grid-template-columns:repeat(3,1fr);gap:16px; }
+  .modal-card  { background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(10,38,36,.06);border:0.5px solid rgba(21,79,75,.1); }
+  .mc-header   { display:flex;align-items:center;gap:10px;margin-bottom:10px; }
+  .mc-icon     { width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#154F4B,#0A2624);color:#53FE7A;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0; }
+  .mc-num      { font-size:10px;font-weight:800;color:#52716E;text-transform:uppercase;letter-spacing:.04em; }
+  .mc-title    { font-weight:800;font-size:13px;color:#0A2624; }
+  .mc-desc     { font-size:11px;color:#52716E;line-height:1.6; }
+  .mc-trigger  { margin-top:8px;font-size:10px;color:#154F4B;font-weight:700;background:rgba(21,79,75,.06);padding:4px 10px;border-radius:9999px;display:inline-block; }
+  .mc-badge    { margin-top:6px;font-size:10px;font-weight:700;color:#007D3E;background:rgba(0,200,100,.1);padding:2px 8px;border-radius:9999px;display:inline-block; }
+</style>
+
+<div class="title-bar">
+  <span class="title-badge">MODALS 09</span>
+  <div>
+    <div class="main-title">All 12 Service Modals &amp; Bottom-Sheet Drawers</div>
+    <div style="font-size:13px;color:#52716E;">Each modal is a bottom-sheet drawer with handle, title bar, content, and action button</div>
+  </div>
+</div>
+
+<div class="modal-grid">
+
+  <div class="modal-card">
+    <div class="mc-header">
+      <div class="mc-icon">＋</div>
+      <div>
+        <div class="mc-num">Modal 1</div>
+        <div class="mc-title">Deposit</div>
+      </div>
+    </div>
+    <div class="mc-desc">Select target account (Savings / Shares). Enter amount. Choose payment method (Telebirr, CBE Birr, M-PESA, Amole, Bank Transfer). Premium dark-teal payment card shows rate badge. Confirm triggers Transaction Receipt modal.</div>
+    <div class="mc-trigger">openDepositModal(target)</div>
+    <div class="mc-badge">0% processing fee</div>
+  </div>
+
+  <div class="modal-card">
+    <div class="mc-header">
+      <div class="mc-icon">⚡</div>
+      <div>
+        <div class="mc-num">Modal 2</div>
+        <div class="mc-title">Instant Credit Calculator</div>
+      </div>
+    </div>
+    <div class="mc-desc">Pre-approved 3x borrowing limit display. Amount input or slider up to limit. Live calculation: monthly installment, interest total, repayment period selector. Apply button processes instantly. Rate: 9.5% p.a. fixed.</div>
+    <div class="mc-trigger">openLoanModal()</div>
+    <div class="mc-badge">30-second approval</div>
+  </div>
+
+  <div class="modal-card">
+    <div class="mc-header">
+      <div class="mc-icon">💳</div>
+      <div>
+        <div class="mc-num">Modal 3</div>
+        <div class="mc-title">Loan Product Catalog</div>
+      </div>
+    </div>
+    <div class="mc-desc">Full list of 8 cooperative loan types: Emergency Rapid (9.5%, 3mo), Personal Dev (10.5%, 6-24mo), Education (9.0%, 3-12mo, zero fee), Housing Improvement, Business Growth, Agriculture, Vehicle, Wedding. Tap any to open loan calculator.</div>
+    <div class="mc-trigger">openLoanCatalogModal()</div>
+    <div class="mc-badge">8 loan types available</div>
+  </div>
+
+  <div class="modal-card">
+    <div class="mc-header">
+      <div class="mc-icon">🎁</div>
+      <div>
+        <div class="mc-num">Modal 4</div>
+        <div class="mc-title">Win &amp; Earn / Affiliate Rewards</div>
+      </div>
+    </div>
+    <div class="mc-desc">Shows personal promo code (VTX-WIN8841) with copy + share buttons. Redeem field for friend's coupon. Referral feed showing friends who joined + rewards earned. Hero card: total earnings (ETB), referral count, conversion rate.</div>
+    <div class="mc-trigger">openWinAndEarnModal()</div>
+    <div class="mc-badge">ETB 100 reg + ETB 500 funding</div>
+  </div>
+
+  <div class="modal-card">
+    <div class="mc-header">
+      <div class="mc-icon">📊</div>
+      <div>
+        <div class="mc-num">Modal 5</div>
+        <div class="mc-title">Share Dividend Calculator</div>
+      </div>
+    </div>
+    <div class="mc-desc">Shows SACCO Board–declared 12.0% annual dividend for 2026. Displays owned shares and estimated yearly payout (ETB 120/share). "Buy More Shares → Increase Dividend" action links to Share Deposit modal.</div>
+    <div class="mc-trigger">openDividendModal()</div>
+    <div class="mc-badge">12.0% p.a. annual yield</div>
+  </div>
+
+  <div class="modal-card">
+    <div class="mc-header">
+      <div class="mc-icon">🏦</div>
+      <div>
+        <div class="mc-num">Modal 6</div>
+        <div class="mc-title">Savings Account Plans</div>
+      </div>
+    </div>
+    <div class="mc-desc">Three savings plan cards: (1) Member Regular Savings 8.5% — compulsory monthly pledge with guaranteed yield; (2) Kids Future Savings 9.5% — for children education fund; (3) Voluntary Flexible 7.5% — instant withdrawable, no commitment.</div>
+    <div class="mc-trigger">openSavingsAccountsModal()</div>
+    <div class="mc-badge">3 savings plan options</div>
+  </div>
+
+  <div class="modal-card">
+    <div class="mc-header">
+      <div class="mc-icon">📒</div>
+      <div>
+        <div class="mc-num">Modal 7</div>
+        <div class="mc-title">Digital E-Passbook</div>
+      </div>
+    </div>
+    <div class="mc-desc">Official CBS passbook view. Shows member identity, member number, branch assignment (Bole Main Desk #04), all account types with balances, complete transaction history with IDs, timestamps, payment channels, and reference codes.</div>
+    <div class="mc-trigger">openPassbookModal()</div>
+    <div class="mc-badge">Full CBS transaction history</div>
+  </div>
+
+  <div class="modal-card">
+    <div class="mc-header">
+      <div class="mc-icon">🤝</div>
+      <div>
+        <div class="mc-num">Modal 8</div>
+        <div class="mc-title">Peer Guarantor Invite</div>
+      </div>
+    </div>
+    <div class="mc-desc">Required for some loan applications. Shows guarantor card with invite code. "Invite / Request Peer Guarantor" button copies code to clipboard and shows toast confirmation. Used for loans requiring a co-signatory per SACCO bylaws.</div>
+    <div class="mc-trigger">openGuarantorModal()</div>
+    <div class="mc-badge">Peer-to-peer loan guarantee</div>
+  </div>
+
+  <div class="modal-card">
+    <div class="mc-header">
+      <div class="mc-icon">🏢</div>
+      <div>
+        <div class="mc-num">Modal 9</div>
+        <div class="mc-title">Branch Liaison Desk</div>
+      </div>
+    </div>
+    <div class="mc-desc">Assigned branch contact info: Bole Main Branch · Desk #04. Officer: Marta Haile (Senior MRO). Phone: +251 11 662 9000 / 8820 Toll-Free. Hours: Mon–Sat 8:00 AM – 5:30 PM EAT. "Call Branch Officer" action button for immediate connection.</div>
+    <div class="mc-trigger">openDeskModal()</div>
+    <div class="mc-badge">In-person &amp; phone support</div>
+  </div>
+
+  <div class="modal-card">
+    <div class="mc-header">
+      <div class="mc-icon">🧾</div>
+      <div>
+        <div class="mc-num">Modal 10</div>
+        <div class="mc-title">Transaction Receipt</div>
+      </div>
+    </div>
+    <div class="mc-desc">Auto-opens after any deposit or payment. Shows: amount with + indicator, title, Transaction ID (TXN-XXXX), payment channel (Telebirr SuperApp), reference code (TB-XXXXXXXX), timestamp, and core banking ledger account. Download/Share action.</div>
+    <div class="mc-trigger">openTxReceipt(txObj)</div>
+    <div class="mc-badge">Auto-triggered post-payment</div>
+  </div>
+
+  <div class="modal-card">
+    <div class="mc-header">
+      <div class="mc-icon">🔔</div>
+      <div>
+        <div class="mc-num">Modal 11</div>
+        <div class="mc-title">Notifications &amp; Announcements</div>
+      </div>
+    </div>
+    <div class="mc-desc">Notification center drawer with 3 cards: (1) 12% Dividend Declared — links to Dividend modal; (2) 3x Credit Pre-Approved — links to Loan modal; (3) Welcome to SACCO — links to Passbook. Tapping card opens detail popout with full body, metadata, and action CTA.</div>
+    <div class="mc-trigger">openNotifDrawer()</div>
+    <div class="mc-badge">3 actionable notification types</div>
+  </div>
+
+  <div class="modal-card" style="border-color:rgba(83,254,122,.3);background:linear-gradient(135deg,rgba(236,251,245,.6),#fff);">
+    <div class="mc-header">
+      <div class="mc-icon" style="background:linear-gradient(135deg,#0A2624,#154F4B);color:#53FE7A;">🤖</div>
+      <div>
+        <div class="mc-num">Modal 12</div>
+        <div class="mc-title">Vertex Intelligence AI Chat</div>
+      </div>
+    </div>
+    <div class="mc-desc">AI assistant with animated bot character (blinking eyes 3.8s, floating 3.2s, antenna jewel glow). Quick-prompt chips (Loan Limit, Savings 8.5%, Win ETB 500, Dividends 12%). Chat thread. 450ms typing indicator. 6-topic keyword response engine with action buttons.</div>
+    <div class="mc-trigger">openAiAssistantModal() — FAB button</div>
+    <div class="mc-badge" style="background:rgba(83,254,122,.15);color:#0A2624;border:0.5px solid rgba(83,254,122,.4);">Smart keyword-matched responses</div>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Assistant Feature</title>
+<style>
+
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: #E8EEEC; color: #0C2826; }
+  h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+  .badge  { display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:9999px;font-size:11px;font-weight:700; }
+  .badge-green { background:rgba(0,200,100,.14);color:#007D3E;border:0.5px solid rgba(0,200,100,.3); }
+  .badge-teal  { background:rgba(21,79,75,.10);color:#154F4B;border:0.5px solid rgba(21,79,75,.25); }
+  .badge-mint  { background:rgba(83,254,122,.18);color:#0A2624;border:0.5px solid rgba(83,254,122,.4); }
+  .card { background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 24px rgba(10,38,36,.08);margin-bottom:16px; }
+  .pill-btn { display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:9999px;font-weight:700;font-size:13px;cursor:pointer;border:none; }
+  .pill-btn-primary { background:linear-gradient(135deg,#1C645F,#154F4B);color:#fff;box-shadow:0 4px 14px rgba(21,79,75,.3); }
+  .pill-btn-white  { background:#fff;color:#154F4B;box-shadow:0 6px 18px rgba(0,0,0,.18); }
+  .step-num { width:28px;height:28px;border-radius:50%;background:#154F4B;color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .flow-arrow { font-size:22px;color:#154F4B;text-align:center;padding:4px 0; }
+
+body { width:1200px; padding:0; margin:0; }
+</style>
+</head>
+<body>
+
+<style>
+  body { background:#E8EEEC;padding:40px;width:1200px; }
+  .title-bar { display:flex;align-items:center;gap:14px;margin-bottom:28px; }
+  .title-badge { background:linear-gradient(135deg,#154F4B,#0A2624);color:#fff;padding:6px 16px;border-radius:9999px;font-size:12px;font-weight:800;letter-spacing:.04em; }
+  .main-title  { font-family:'Space Grotesk';font-size:28px;font-weight:800;color:#0A2624; }
+  .grid-2 { display:grid;grid-template-columns:1fr 1fr;gap:20px; }
+  .card { background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(10,38,36,.06);border:0.5px solid rgba(21,79,75,.1); }
+  .ai-card-dark { background:linear-gradient(135deg,rgba(236,251,245,.85),#fff);border-color:rgba(83,254,122,.4); }
+  .ai-bot-preview { width:60px;height:60px;position:relative;margin:0 auto 8px; }
+  .msg-bubble-bot { background:rgba(246,250,248,.96);border:0.5px solid rgba(21,79,75,.12);border-radius:18px;border-bottom-left-radius:4px;padding:11px 14px;font-size:12px;line-height:1.5;max-width:85%;margin-bottom:8px; }
+  .msg-bubble-user { background:linear-gradient(135deg,#154F4B,#072320);color:#fff;border-radius:18px;border-bottom-right-radius:4px;padding:11px 14px;font-size:12px;line-height:1.5;max-width:85%;margin-left:auto;margin-bottom:8px; }
+  .chip-pill { display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid rgba(21,79,75,.13);border-radius:9999px;padding:6px 12px;font-size:11px;font-weight:700;color:#072320;margin:3px; }
+  .chip-icon { width:18px;height:18px;border-radius:50%;background:rgba(83,254,122,.18);display:inline-flex;align-items:center;justify-content:center;color:#00C864;font-size:9px; }
+</style>
+
+<div class="title-bar">
+  <span class="title-badge">FEATURE 10</span>
+  <div>
+    <div class="main-title">Vertex Intelligence — AI Chat Assistant</div>
+    <div style="font-size:13px;color:#52716E;">Apple Siri Pro aesthetic · Animated bot character · Smart keyword responses · 6 response categories</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card ai-card-dark">
+    <div style="font-weight:800;font-size:14px;color:#0A2624;margin-bottom:14px;">🤖 AI Bot Character &amp; Animations</div>
+    <div style="display:flex;gap:16px;align-items:flex-start;">
+      <div style="text-align:center;flex-shrink:0;">
+        <div style="width:80px;height:80px;background:linear-gradient(135deg,#E8F9F3,#fff);border:1px solid rgba(83,254,122,.4);border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;box-shadow:0 0 16px rgba(83,254,122,.12);">
+          <svg width="58" height="58" viewBox="0 0 100 100">
+            <line x1="50" y1="18" x2="50" y2="8" stroke="#53FE7A" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="50" cy="7" r="4.5" fill="#53FE7A"/>
+            <rect x="18" y="18" width="64" height="56" rx="22" fill="#E8F9F3" stroke="#53FE7A" stroke-width="2.2"/>
+            <rect x="26" y="28" width="48" height="34" rx="14" fill="#072320"/>
+            <ellipse cx="39" cy="42" rx="4.5" ry="6" fill="#53FE7A"/>
+            <ellipse cx="61" cy="42" rx="4.5" ry="6" fill="#53FE7A"/>
+            <circle cx="41" cy="40.5" r="1.5" fill="#fff"/>
+            <circle cx="63" cy="40.5" r="1.5" fill="#fff"/>
+            <path d="M43 51 Q50 56 57 51" fill="none" stroke="#53FE7A" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="12" y="38" width="6" height="14" rx="3" fill="#154F4B" stroke="#53FE7A" stroke-width="1.5"/>
+            <rect x="82" y="38" width="6" height="14" rx="3" fill="#154F4B" stroke="#53FE7A" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div style="font-size:9px;font-weight:700;color:#52716E;text-align:center;">Hi Selam ✦</div>
+        <div style="font-size:8px;color:#4D6B67;text-align:center;">Smart Financial Concierge</div>
+      </div>
+      <div style="flex:1;">
+        <table style="width:100%;font-size:11px;border-collapse:collapse;">
+          <tr><th style="text-align:left;padding:5px 8px;background:rgba(21,79,75,.06);font-size:10px;font-weight:800;color:#154F4B;text-transform:uppercase;">Element</th><th style="text-align:left;padding:5px 8px;background:rgba(21,79,75,.06);font-size:10px;font-weight:800;color:#154F4B;text-transform:uppercase;">Animation</th></tr>
+          <tr><td style="padding:6px 8px;border-bottom:0.5px solid rgba(21,79,75,.06);font-weight:700;">Bot floating</td><td style="padding:6px 8px;border-bottom:0.5px solid rgba(21,79,75,.06);color:#52716E;">botFloat 3.2s up-down ease-in-out</td></tr>
+          <tr><td style="padding:6px 8px;border-bottom:0.5px solid rgba(21,79,75,.06);font-weight:700;">Eye blink</td><td style="padding:6px 8px;border-bottom:0.5px solid rgba(21,79,75,.06);color:#52716E;">botEyeBlink 3.8s — scaleY(0.1) at 96%</td></tr>
+          <tr><td style="padding:6px 8px;border-bottom:0.5px solid rgba(21,79,75,.06);font-weight:700;">Antenna jewel</td><td style="padding:6px 8px;border-bottom:0.5px solid rgba(21,79,75,.06);color:#52716E;">jewelGlow 2.4s mint drop-shadow pulse</td></tr>
+          <tr><td style="padding:6px 8px;border-bottom:0.5px solid rgba(21,79,75,.06);font-weight:700;">Aura ring</td><td style="padding:6px 8px;border-bottom:0.5px solid rgba(21,79,75,.06);color:#52716E;">botAuraPulse 3s scale 0.9→1.15</td></tr>
+          <tr><td style="padding:6px 8px;font-weight:700;">Sparkle ✦</td><td style="padding:6px 8px;color:#52716E;">aiSparkleSpin 4s rotate 180° at 50%</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:800;font-size:14px;color:#0A2624;margin-bottom:12px;">💬 Chat Thread — Message Styles</div>
+    <div class="msg-bubble-bot">
+      You have <strong>ETB 1,000.00</strong> active savings.
+      <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(83,254,122,.15);border:0.5px solid rgba(83,254,122,.35);color:#072320;padding:3px 8px;border-radius:9999px;font-size:10.5px;font-weight:700;margin-top:5px;">⚡ Pre-Approved: <strong>ETB 3,000.00</strong></div>
+      <div style="font-size:9px;color:#7A918E;margin-top:4px;">Just now · Bot</div>
+    </div>
+    <div class="msg-bubble-user">
+      Check my loan limit
+      <div style="font-size:9px;color:rgba(255,255,255,.65);margin-top:4px;text-align:right;">Just now</div>
+    </div>
+    <div class="msg-bubble-bot">
+      Based on your savings of <b>ETB 1,000</b>, your <b>3X credit limit is ETB 3,000</b> at <b>9.5% p.a.</b> fixed!
+      <div style="margin-top:8px;background:linear-gradient(135deg,#154F4B,#0A2624);color:#fff;border-radius:9999px;padding:6px 12px;font-size:11px;font-weight:700;display:inline-block;">Explore 8 Loan Types →</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;padding:10px 14px;background:rgba(246,250,248,.96);border:0.5px solid rgba(21,79,75,.12);border-radius:18px;border-bottom-left-radius:4px;width:fit-content;">
+      <div style="width:5px;height:5px;border-radius:50%;background:#00C864;animation:bounce .6s infinite;"></div>
+      <div style="width:5px;height:5px;border-radius:50%;background:#00C864;animation:bounce .6s .2s infinite;"></div>
+      <div style="width:5px;height:5px;border-radius:50%;background:#00C864;animation:bounce .6s .4s infinite;"></div>
+      <span style="font-size:10px;color:#52716E;margin-left:4px;">Typing...</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:800;font-size:14px;color:#0A2624;margin-bottom:12px;">⚡ Quick Prompt Chips (Scrollable)</div>
+    <div style="margin-bottom:12px;">
+      <div class="chip-pill"><span class="chip-icon">⚡</span>Loan Limit</div>
+      <div class="chip-pill"><span class="chip-icon">📈</span>Savings 8.5%</div>
+      <div class="chip-pill"><span class="chip-icon">🎁</span>Win ETB 500</div>
+      <div class="chip-pill"><span class="chip-icon">💎</span>Dividends 12%</div>
+    </div>
+    <div style="font-size:11.5px;color:#52716E;line-height:1.6;">Each chip calls <code style="background:#EBF4F2;padding:1px 5px;border-radius:4px;">sendAiQuickPrompt(text)</code> which fills the input field and immediately triggers <code style="background:#EBF4F2;padding:1px 5px;border-radius:4px;">submitAiChat()</code>. The chat shows a 450ms typing bubble before the bot response appears.</div>
+
+    <div style="margin-top:14px;">
+      <div style="font-weight:800;font-size:13px;color:#0A2624;margin-bottom:8px;">Frosted Glass Command Input Bar</div>
+      <div style="display:flex;align-items:center;gap:10px;background:#F4F6F5;border:1px solid rgba(21,79,75,.12);border-radius:9999px;padding:5px 6px 5px 14px;box-shadow:inset 0 1px 1px rgba(255,255,255,.8);">
+        <span style="color:#00C864;font-size:14px;">✦</span>
+        <span style="flex:1;font-size:12px;color:#7A918E;">Ask Vertex AI anything...</span>
+        <div style="width:33px;height:33px;border-radius:50%;background:#0D2E2B;color:#53FE7A;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;">→</div>
+      </div>
+      <div style="font-size:10px;color:#52716E;margin-top:5px;">Focus state: white bg, emerald border, 3px mint glow ring, lifts 1px</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:800;font-size:14px;color:#0A2624;margin-bottom:12px;">🧠 Smart Response Engine — 6 Categories</div>
+    <table style="width:100%;font-size:11px;border-collapse:collapse;">
+      <tr style="background:rgba(21,79,75,.06);">
+        <th style="text-align:left;padding:7px 10px;font-size:10px;font-weight:800;color:#154F4B;text-transform:uppercase;border-bottom:1px solid rgba(21,79,75,.12);">Keywords</th>
+        <th style="text-align:left;padding:7px 10px;font-size:10px;font-weight:800;color:#154F4B;text-transform:uppercase;border-bottom:1px solid rgba(21,79,75,.12);">Response + Action</th>
+      </tr>
+      <tr><td style="padding:7px 10px;border-bottom:0.5px solid rgba(21,79,75,.06);font-weight:700;color:#0A2624;">loan / credit / borrow</td><td style="padding:7px 10px;border-bottom:0.5px solid rgba(21,79,75,.06);color:#52716E;">ETB 3,000 pre-approved at 9.5% · → Explore 8 Loan Types</td></tr>
+      <tr><td style="padding:7px 10px;border-bottom:0.5px solid rgba(21,79,75,.06);font-weight:700;color:#0A2624;">saving / yield / interest</td><td style="padding:7px 10px;border-bottom:0.5px solid rgba(21,79,75,.06);color:#52716E;">8.5% / Kids 9.5% / Flexible 7.5% · → View Savings Plans</td></tr>
+      <tr><td style="padding:7px 10px;border-bottom:0.5px solid rgba(21,79,75,.06);font-weight:700;color:#0A2624;">dividend / share</td><td style="padding:7px 10px;border-bottom:0.5px solid rgba(21,79,75,.06);color:#52716E;">12% annual, ETB 120/share/year · → Manage Shares &amp; Yield</td></tr>
+      <tr><td style="padding:7px 10px;border-bottom:0.5px solid rgba(21,79,75,.06);font-weight:700;color:#0A2624;">win / earn / bonus / affiliate</td><td style="padding:7px 10px;border-bottom:0.5px solid rgba(21,79,75,.06);color:#52716E;">Code VTX-WIN8841 · ETB 100 reg + ETB 500 funding · → Win &amp; Earn Hub</td></tr>
+      <tr><td style="padding:7px 10px;border-bottom:0.5px solid rgba(21,79,75,.06);font-weight:700;color:#0A2624;">rank / level / prestige / diamond</td><td style="padding:7px 10px;border-bottom:0.5px solid rgba(21,79,75,.06);color:#52716E;">Level 4 Emerald · 2850/3500 XP · 650 XP to Diamond · → View Ranking</td></tr>
+      <tr><td style="padding:7px 10px;font-weight:700;color:#0A2624;">(default — any other)</td><td style="padding:7px 10px;color:#52716E;">Overview of all 6 facilities: Deposit, Credit, Loans, Win &amp; Earn, Dividends, Savings</td></tr>
+    </table>
+    <div style="margin-top:12px;background:#EBF4F2;border-radius:12px;padding:10px;font-size:11px;">
+      <b>Floating AI Button:</b> Fixed position bottom-right of dashboard. Teal gradient pill with ✦ sparkle icon and "Ask AI" text. Auto-hides when any modal is open via <code>.ai-modal-hidden</code> CSS class applied by <code>openAiAssistantModal()</code>.
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

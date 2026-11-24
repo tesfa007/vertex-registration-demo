@@ -1,0 +1,2036 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<title>Vertex SACCO · Member Mobile Portal · የአባላት መተግበሪያ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="assets/logo-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  color-scheme: light;
+  /* Official Vertex SACCO Brand Palette */
+  --pri: #154F4B;
+  --pri-dark: #0A2B29;
+  --pri-hover: #0F3F3C;
+  --pri-light: #EBF4F3;
+  --acc: #00C864;
+  --acc-hover: #00B359;
+  --acc-glow: rgba(0, 200, 100, 0.25);
+  --mint: #53FE7A;
+  --ink: #0C3433;
+  --mut: #5F7A77;
+  --mut-light: #8EAAA7;
+  --line: #CDD8D7;
+  --err: #C0392B;
+  --err-bg: #FFF1F0;
+
+  /* Apple Pro Glass Design System (White Theme) */
+  --bg-gradient: radial-gradient(circle at 12% 15%, rgba(21, 79, 75, 0.06) 0%, transparent 45%),
+                 radial-gradient(circle at 88% 85%, rgba(0, 200, 100, 0.05) 0%, transparent 45%),
+                 #F6F9F8;
+  --glass-surface: rgba(255, 255, 255, 0.92);
+  --glass-card: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.95);
+  --glass-border-subtle: rgba(21, 79, 75, 0.1);
+  --glass-shadow: 0 16px 40px -8px rgba(12, 52, 51, 0.09), 0 1px 3px rgba(0, 0, 0, 0.02);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg-gradient);
+  color: var(--ink);
+  font: 14px/1.55 "Plus Jakarta Sans", "Noto Sans Ethiopic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Apple Pro Ambient Glowing Orbs */
+body::before, body::after {
+  content: "";
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(100px);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+}
+body::before {
+  width: 500px;
+  height: 500px;
+  top: -120px;
+  right: -100px;
+  background: radial-gradient(circle, rgba(0, 200, 100, 0.16) 0%, rgba(83, 254, 122, 0.04) 70%, transparent 100%);
+}
+body::after {
+  width: 560px;
+  height: 560px;
+  bottom: -140px;
+  left: -120px;
+  background: radial-gradient(circle, rgba(21, 79, 75, 0.14) 0%, transparent 70%);
+}
+
+/* TOP STATUS SWITCHER (Jump to Branch Office) */
+.portal-switch-bar {
+  width: 100%;
+  max-width: 440px;
+  padding: 12px 18px 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+}
+.portal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--pri);
+  background: rgba(21, 79, 75, 0.08);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+}
+.portal-link {
+  color: var(--mut);
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.2s;
+}
+.portal-link:hover {
+  color: var(--pri);
+}
+
+/* MAIN MOBILE APP FRAME (White Glassy Apple Pro Container) */
+.app-frame {
+  width: 100%;
+  max-width: 440px;
+  min-height: calc(100vh - 46px);
+  margin: 6px auto 24px;
+  background: var(--glass-surface);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  border-radius: 36px;
+  box-shadow: var(--glass-shadow), 0 0 0 1px rgba(21, 79, 75, 0.05);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+@media (max-width: 480px) {
+  .app-frame {
+    max-width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+}
+
+/* APP TOP BAR */
+.app-header {
+  padding: 18px 22px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--glass-border-subtle);
+}
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.app-logo {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+}
+.app-brand-info {
+  display: flex;
+  flex-direction: column;
+}
+.app-brand-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--pri);
+  line-height: 1.2;
+}
+.app-brand-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mut);
+}
+.btn-back-nav {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  color: var(--pri);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+.btn-back-nav:active {
+  transform: scale(0.92);
+}
+
+/* STEPPER PROGRESS (Apple Style Pill Line) */
+.stepper-box {
+  padding: 12px 22px 6px;
+  background: rgba(246, 249, 248, 0.6);
+  border-bottom: 1px solid var(--glass-border-subtle);
+}
+.stepper-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mut);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+.stepper-line-track {
+  height: 4px;
+  background: rgba(205, 216, 215, 0.5);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+.stepper-line-fill {
+  height: 100%;
+  width: 20%;
+  background: linear-gradient(90deg, var(--pri), var(--acc));
+  border-radius: var(--radius-full);
+  transition: width 0.35s ease;
+}
+
+/* SCROLLABLE VIEW CONTENT */
+.app-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 22px 22px 30px;
+  display: flex;
+  flex-direction: column;
+}
+.app-content::-webkit-scrollbar {
+  display: none;
+}
+
+.view-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  animation: viewIn 0.28s ease;
+}
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* TYPOGRAPHY */
+.hero-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--pri);
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.hero-subtitle {
+  font-size: 13px;
+  color: var(--mut);
+  line-height: 1.45;
+  margin-bottom: 22px;
+}
+
+/* ========================================================
+   SCREEN: INTRO (FOR FIRST-TIME VISITORS)
+   ======================================================== */
+.intro-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+  padding: 8px 0 6px;
+  animation: introFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes introFadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.intro-brand-stage {
+  padding: 20px 0 8px;
+}
+
+/* Badge above logo — "SMART FINANCIAL COOPERATIVE" */
+.intro-cooperative-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(21, 79, 75, 0.07);
+  border: 1px solid rgba(21, 79, 75, 0.14);
+  color: var(--pri);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: var(--radius-full);
+  margin-bottom: 20px;
+}
+
+/* Logo card — floating white square with shadow */
+.intro-logo-pill {
+  width: 108px;
+  height: 108px;
+  border-radius: 32px;
+  background: #FFFFFF;
+  border: 1px solid rgba(21, 79, 75, 0.09);
+  box-shadow:
+    0 20px 48px -10px rgba(21, 79, 75, 0.18),
+    0 4px 12px rgba(0,0,0,0.04),
+    0 0 0 1px rgba(255, 255, 255, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  animation: logoBounceIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+@keyframes logoBounceIn {
+  from { opacity: 0; transform: scale(0.78) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.intro-logo-img {
+  height: 64px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Title */
+.intro-heading {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--pri);
+  letter-spacing: -0.025em;
+  margin-bottom: 4px;
+  line-height: 1.1;
+}
+
+/* Amharic subtitle */
+.intro-subheading {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mut);
+  line-height: 1.4;
+  margin-bottom: 26px;
+}
+
+/* =========================================================
+   HORIZONTAL FEATURE PILL CHIPS (3 columns)
+   "2-Min Signup · Fayda Verified · Annual Dividends"
+   ========================================================= */
+.sacco-feat-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.sacco-feat-chip {
+  background: #FFFFFF;
+  border: 1px solid rgba(21, 79, 75, 0.1);
+  border-radius: 16px;
+  padding: 14px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.sacco-feat-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(21, 79, 75, 0.09);
+}
+.sacco-feat-chip-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+.sacco-feat-chip-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* INTRO ACTIONS */
+.intro-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+/* PRIMARY — dark pill with arrow */
+.btn-intro-open {
+  width: 100%;
+  padding: 17px 24px;
+  background: var(--pri);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow:
+    0 12px 28px -6px rgba(21, 79, 75, 0.35),
+    0 2px 6px rgba(21, 79, 75, 0.15);
+  transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  letter-spacing: -0.01em;
+}
+.btn-intro-open:hover {
+  background: var(--pri-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px -6px rgba(21, 79, 75, 0.4);
+}
+.btn-intro-open:active {
+  transform: scale(0.975);
+  box-shadow: 0 6px 16px rgba(21, 79, 75, 0.2);
+}
+
+/* SECONDARY — ghost/outline, lock icon */
+.btn-intro-pin {
+  width: 100%;
+  padding: 15px 22px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  color: var(--pri);
+  border: 1.5px solid rgba(21, 79, 75, 0.18);
+  border-radius: var(--radius-full);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+  letter-spacing: -0.01em;
+}
+.btn-intro-pin:hover {
+  background: var(--pri-light);
+  border-color: rgba(21, 79, 75, 0.35);
+}
+.btn-intro-pin:active {
+  transform: scale(0.975);
+}
+
+/* ========================================================
+   SCREEN: RETURNING MEMBER LOGIN (CBS MEMBER SIGN-IN)
+   "first time opening asks for password after registering"
+   ======================================================== */
+.member-login-box {
+  background: #FFFFFF;
+  border: 1px solid var(--glass-border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 24px 22px;
+  box-shadow: var(--glass-shadow);
+  text-align: center;
+  margin-top: 10px;
+}
+.member-avatar-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--pri);
+  color: #FFFFFF;
+  font-size: 24px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 20px -4px rgba(21, 79, 75, 0.3);
+}
+.member-greeting-name {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--pri);
+  margin-bottom: 2px;
+}
+.member-cbs-id-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: "Space Grotesk", monospace;
+  color: var(--mut);
+  background: var(--pri-light);
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  margin-bottom: 22px;
+}
+
+/* ========================================================
+   FORM CONTROLS (APPLE PRO FROSTED INPUTS)
+   ======================================================== */
+.input-block {
+  margin-bottom: 16px;
+  text-align: left;
+}
+.input-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pri);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+.input-label small {
+  color: var(--mut);
+  font-size: 11px;
+  text-transform: none;
+  font-weight: 600;
+}
+.apple-input, select.apple-input {
+  width: 100%;
+  padding: 13px 15px;
+  font-size: 14.5px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--ink);
+  background: #FFFFFF;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: all 0.2s ease;
+}
+.apple-input:focus, select.apple-input:focus {
+  border-color: var(--pri);
+  box-shadow: 0 0 0 3px rgba(21, 79, 75, 0.12);
+  background: #FFFFFF;
+}
+.apple-input[readonly] {
+  background: var(--pri-light);
+  color: var(--pri);
+  border-color: rgba(21, 79, 75, 0.2);
+  cursor: not-allowed;
+}
+
+/* PHONE INPUT WITH FLAG BADGE */
+.phone-field-wrap {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #FFFFFF;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+.phone-field-wrap:focus-within {
+  border-color: var(--pri);
+  box-shadow: 0 0 0 3px rgba(21, 79, 75, 0.12);
+}
+.eth-flag-pill {
+  padding: 0 12px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--pri);
+  background: rgba(21, 79, 75, 0.05);
+  border-right: 1px solid var(--line);
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.phone-field-wrap input {
+  flex: 1;
+  border: none;
+  padding: 13px 14px;
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 600;
+  outline: none;
+}
+
+/* TACTILE SELECTION CARDS (FAYDA VS MANUAL) */
+.channel-pick-card {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 18px 16px;
+  margin-bottom: 14px;
+  background: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+.channel-pick-card:hover {
+  border-color: var(--pri);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(21, 79, 75, 0.08);
+}
+.channel-pick-card.active {
+  border-color: var(--pri);
+  background: #F4FAF9;
+  box-shadow: 0 8px 22px rgba(21, 79, 75, 0.12);
+}
+.channel-icon-pill {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.channel-icon-pill.fayda {
+  background: linear-gradient(135deg, var(--pri), var(--acc));
+  color: #FFFFFF;
+}
+.channel-icon-pill.manual {
+  background: rgba(21, 79, 75, 0.08);
+  color: var(--pri);
+}
+.channel-info {
+  flex: 1;
+}
+.channel-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--pri);
+}
+.channel-sub {
+  font-size: 12px;
+  color: var(--mut);
+  margin-top: 2px;
+}
+.channel-badge {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--pri);
+  background: var(--pri-light);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+}
+
+/* OTP 6-DIGIT GROUP */
+.otp-pill-group {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 18px 0;
+}
+.otp-pill-box {
+  width: 46px;
+  height: 52px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  font-family: "Space Grotesk", sans-serif;
+  color: var(--pri);
+  background: #FFFFFF;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: all 0.2s;
+}
+.otp-pill-box:focus {
+  border-color: var(--pri);
+  box-shadow: 0 0 0 3px rgba(21, 79, 75, 0.15);
+  transform: translateY(-2px);
+}
+
+/* CHIPS FOR CITIES & SAVINGS */
+.chip-grid-apple {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.chip-grid-apple.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.apple-chip {
+  background: #FFFFFF;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 11px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.apple-chip:hover {
+  border-color: var(--pri);
+}
+.apple-chip.active {
+  background: var(--pri);
+  border-color: var(--pri);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(21, 79, 75, 0.25);
+}
+
+/* SHARES STEPPER COUNTER */
+.share-stepper-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FFFFFF;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 10px 18px;
+  margin-bottom: 16px;
+}
+.share-circle-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--pri-light);
+  border: 1px solid rgba(21, 79, 75, 0.15);
+  color: var(--pri);
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+.share-circle-btn:active {
+  background: var(--pri);
+  color: #fff;
+  transform: scale(0.92);
+}
+.share-display-figure {
+  font-size: 22px;
+  font-weight: 900;
+  font-family: "Space Grotesk", sans-serif;
+  color: var(--pri);
+}
+
+/* CBS INITIAL PAYABLE SUMMARY CARD */
+.cbs-pay-summary-box {
+  background: #FFFFFF;
+  border: 1.5px solid var(--pri);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin: 16px 0;
+  box-shadow: 0 6px 20px rgba(21, 79, 75, 0.08);
+}
+.cbs-pay-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--mut);
+  margin-bottom: 7px;
+}
+.cbs-pay-row b {
+  color: var(--ink);
+}
+.cbs-pay-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  margin-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--pri);
+}
+.cbs-pay-total-val {
+  font-size: 22px;
+  font-weight: 900;
+  font-family: "Space Grotesk", monospace;
+  color: var(--pri);
+}
+
+/* REVIEW TILES */
+.summary-tile {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.summary-k {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mut);
+  text-transform: uppercase;
+}
+.summary-v {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--pri);
+}
+
+/* ========================================================
+   CBS OFFICIAL MEMBER PASSBOOK / CONFIRMATION VIEW
+   ======================================================== */
+.passbook-cert-card {
+  background: #FFFFFF;
+  border: 1.5px solid rgba(21, 79, 75, 0.15);
+  border-radius: var(--radius-xl);
+  padding: 22px 20px;
+  box-shadow: var(--glass-shadow);
+  margin-bottom: 18px;
+  position: relative;
+}
+.passbook-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+.passbook-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--pri);
+}
+.passbook-code {
+  font-size: 11px;
+  font-family: "Space Grotesk", monospace;
+  font-weight: 700;
+  color: var(--mut);
+}
+.passbook-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.passbook-field-item {
+  font-size: 12px;
+}
+.passbook-field-item span {
+  display: block;
+  color: var(--mut);
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+.passbook-field-item b {
+  color: var(--ink);
+  font-size: 13px;
+}
+.cbs-status-active-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: #EAFFF3;
+  color: #008744;
+  border: 1px solid rgba(0, 200, 100, 0.3);
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* DASHBOARD TILES (WHEN MEMBER LOGS IN) */
+.dash-metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.dash-metric-card {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+.dash-metric-card.accent {
+  background: var(--pri);
+  color: #fff;
+  border-color: var(--pri);
+}
+.dash-metric-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mut);
+  margin-bottom: 4px;
+}
+.dash-metric-card.accent .dash-metric-label {
+  color: rgba(255, 255, 255, 0.7);
+}
+.dash-metric-val {
+  font-size: 20px;
+  font-weight: 900;
+  font-family: "Space Grotesk", sans-serif;
+  color: var(--pri);
+}
+.dash-metric-card.accent .dash-metric-val {
+  color: #FFFFFF;
+}
+
+/* ERROR MESSAGE */
+.field-error-text {
+  color: var(--err);
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-top: 4px;
+  display: none;
+}
+.field-error-text.show {
+  display: block;
+}
+
+/* BOTTOM ACTION BAR BUTTON */
+.btn-primary-action {
+  width: 100%;
+  padding: 15px 22px;
+  background: var(--pri);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 8px 20px -4px rgba(21, 79, 75, 0.25);
+  transition: all 0.2s ease;
+  margin-top: auto;
+}
+.btn-primary-action:hover {
+  background: var(--pri-hover);
+  transform: translateY(-1px);
+}
+.btn-primary-action:active {
+  transform: scale(0.98);
+}
+</style>
+</head>
+<body>
+
+  <!-- TOP PORTAL SWITCH (Jump to Branch Office Staff Terminal) -->
+  <aside class="portal-switch-bar">
+    <div class="portal-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      Mobile Banking App
+    </div>
+    <a href="member-registration.html" class="portal-link" title="Open Branch Staff Terminal">
+      <span>Branch Staff Portal</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+  </aside>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="app-frame">
+
+    <!-- HEADER BAR -->
+    <header class="app-header">
+      <div class="app-brand">
+        <img src="assets/logo-icon.png" alt="Vertex SACCO Logo" class="app-logo">
+        <div class="app-brand-info">
+          <span class="app-brand-title">Vertex SACCO</span>
+          <span class="app-brand-sub">Smart Cooperative</span>
+        </div>
+      </div>
+      <button type="button" class="btn-back-nav" id="backBtn" onclick="navigateBack()" hidden title="Back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </header>
+
+    <!-- PROGRESS STEPPER -->
+    <div class="stepper-box" id="stepperWrap" hidden>
+      <div class="stepper-row">
+        <span id="stepTitleText">Verification</span>
+        <span id="stepCounterText">Step 1 of 5</span>
+      </div>
+      <div class="stepper-line-track">
+        <div class="stepper-line-fill" id="stepperFill"></div>
+      </div>
+    </div>
+
+    <!-- MAIN SCROLLABLE BODY -->
+    <div class="app-content">
+
+      <!-- ========================================================
+           SCREEN 0: FIRST-TIME VISIT (OPEN ACCOUNT OR PIN SIGN IN)
+           ======================================================== -->
+      <section class="view-section" id="viewIntro">
+        <div class="intro-wrap">
+          
+          <div class="intro-brand-stage">
+            <!-- Badge -->
+            <div class="intro-cooperative-badge">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Smart Financial Cooperative
+            </div>
+
+            <!-- Logo card -->
+            <div class="intro-logo-pill">
+              <img src="assets/logo-icon.png" alt="Vertex SACCO Logo" class="intro-logo-img">
+            </div>
+
+            <h1 class="intro-heading">Vertex SACCO</h1>
+            <p class="intro-subheading">አብረን እንድግ!</p>
+
+            <!-- 3-column horizontal feature chips (matches mockup) -->
+            <div class="sacco-feat-chips">
+              <div class="sacco-feat-chip">
+                <div class="sacco-feat-chip-icon">⚡</div>
+                <div class="sacco-feat-chip-label">2-Min Signup</div>
+              </div>
+              <div class="sacco-feat-chip">
+                <div class="sacco-feat-chip-icon">🛡️</div>
+                <div class="sacco-feat-chip-label">Fayda Verified</div>
+              </div>
+              <div class="sacco-feat-chip">
+                <div class="sacco-feat-chip-icon">📈</div>
+                <div class="sacco-feat-chip-label">Annual Dividends</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- THE TWO USER-SPECIFIED BUTTONS (exact text as requested) -->
+          <div class="intro-actions">
+            <button type="button" class="btn-intro-open" onclick="startNewMemberRegistration()">
+              <span>Open Member Account · ይመዝገቡ</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+
+            <button type="button" class="btn-intro-pin" onclick="openMemberLoginScreen()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Enter PIN to Sign In · ብPIN ግባ</span>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCREEN 0.5: REGISTERED MEMBER LOGIN
+           (Shown automatically if user is registered! "register new is NOT there")
+           ======================================================== -->
+      <section class="view-section" id="viewMemberLogin" hidden>
+        <div class="member-login-box">
+          <div class="member-avatar-badge" id="loginAvatarInitials">S</div>
+          <h2 class="member-greeting-name" id="loginGreetingName">Selam Tesfaye</h2>
+          <div class="member-cbs-id-pill" id="loginMemberId">Member # VTX-M-2026-8841</div>
+          
+          <div class="input-block">
+            <label class="input-label" for="memberPasswordInput">
+              <span>Security Password / PIN</span>
+              <small>የይለፍ ቃል ያስገቡ</small>
+            </label>
+            <input class="apple-input" id="memberPasswordInput" type="password" placeholder="••••••••" autofocus>
+            <div class="field-error-text" id="loginPasswordErr">Incorrect password. (Demo: use any 4+ chars)</div>
+          </div>
+
+          <button type="button" class="btn-primary-action" onclick="authenticateRegisteredMember()" style="margin-top:14px">
+            <span>Sign In to CBS · ግባ</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <div style="text-align:center;margin-top:20px">
+          <button type="button" onclick="resetToNewUserDemo()" style="background:none;border:none;color:var(--mut);font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline">
+            Switch Account / Register New (Demo Reset)
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           STEP 1: SELECT VERIFICATION CHANNEL
+           ======================================================== -->
+      <section class="view-section" id="viewStepChannel" hidden>
+        <h2 class="hero-title">Identity Verification</h2>
+        <p class="hero-subtitle">Choose how you’d like to verify your identity with Vertex SACCO.</p>
+
+        <div class="channel-pick-card active" id="cardFayda" onclick="chooseChannel('fayda')">
+          <div class="channel-icon-pill fayda">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
+          <div class="channel-info">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="channel-title">Fayda National ID</span>
+              <span class="channel-badge">Fast eKYC</span>
+            </div>
+            <div class="channel-sub">Instant digital verification using your 16-digit FAN · በፋይዳ</div>
+          </div>
+        </div>
+
+        <div class="channel-pick-card" id="cardManual" onclick="chooseChannel('manual')">
+          <div class="channel-icon-pill manual">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <div class="channel-info">
+            <span class="channel-title">Manual / Phone OTP</span>
+            <div class="channel-sub">Verification code via 6-digit SMS to your mobile · በስልክ ቁጥር</div>
+          </div>
+        </div>
+
+        <div style="flex:1"></div>
+
+        <button type="button" class="btn-primary-action" onclick="goToStepVerification()">
+          <span>Continue · ቀጥል</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </section>
+
+      <!-- ========================================================
+           STEP 2: VERIFICATION OTP (FAYDA FAN OR PHONE)
+           ======================================================== -->
+      <section class="view-section" id="viewStepVerify" hidden>
+        
+        <!-- FAYDA SUB-FLOW -->
+        <div id="subFayda">
+          <h2 class="hero-title">Enter Fayda FAN</h2>
+          <p class="hero-subtitle">Enter your 16-digit Fayda Alias Number to fetch your verified ID.</p>
+
+          <div class="input-block">
+            <label class="input-label" for="fanInput">Fayda Alias Number (FAN)</label>
+            <input class="apple-input" id="fanInput" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19">
+            <div class="field-error-text" id="fanErr">Please enter a valid 16-digit FAN</div>
+          </div>
+
+          <div id="faydaSendBox">
+            <button type="button" class="btn-primary-action" onclick="sendFaydaOtp()">
+              <span>Send OTP to Fayda Phone</span>
+            </button>
+          </div>
+
+          <div id="faydaOtpBox" hidden style="margin-top:20px">
+            <div class="input-label">
+              <span>6-Digit Verification Code</span>
+              <small style="color:var(--acc);font-weight:700">Demo Code: 123456</small>
+            </div>
+            <div class="otp-pill-group">
+              <input class="otp-pill-box" maxlength="1" id="fotp1" inputmode="numeric" oninput="autoFocusNext(this, 'fotp2')">
+              <input class="otp-pill-box" maxlength="1" id="fotp2" inputmode="numeric" oninput="autoFocusNext(this, 'fotp3')">
+              <input class="otp-pill-box" maxlength="1" id="fotp3" inputmode="numeric" oninput="autoFocusNext(this, 'fotp4')">
+              <input class="otp-pill-box" maxlength="1" id="fotp4" inputmode="numeric" oninput="autoFocusNext(this, 'fotp5')">
+              <input class="otp-pill-box" maxlength="1" id="fotp5" inputmode="numeric" oninput="autoFocusNext(this, 'fotp6')">
+              <input class="otp-pill-box" maxlength="1" id="fotp6" inputmode="numeric" oninput="verifyFaydaOtp()">
+            </div>
+            <div class="field-error-text" id="faydaOtpErr">Incorrect code. Use demo: 123456</div>
+            <button type="button" class="btn-primary-action" onclick="verifyFaydaOtp()">
+              <span>Verify &amp; Pre-Fill Details</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PHONE SUB-FLOW -->
+        <div id="subPhone" hidden>
+          <h2 class="hero-title">Phone Verification</h2>
+          <p class="hero-subtitle">We will send an SMS code to verify your mobile number.</p>
+
+          <div class="phone-field-wrap">
+            <div class="eth-flag-pill">🇪🇹 +251</div>
+            <input id="phoneInput" type="tel" placeholder="0911 22 33 44" maxlength="14">
+          </div>
+          <div class="field-error-text" id="phoneErr">Enter a valid Ethiopian phone number</div>
+
+          <div id="phoneSendBox" style="margin-top:16px">
+            <button type="button" class="btn-primary-action" onclick="sendPhoneOtp()">
+              <span>Send SMS Code</span>
+            </button>
+          </div>
+
+          <div id="phoneOtpBox" hidden style="margin-top:20px">
+            <div class="input-label">
+              <span>6-Digit SMS Code</span>
+              <small style="color:var(--acc);font-weight:700">Demo Code: 123456</small>
+            </div>
+            <div class="otp-pill-group">
+              <input class="otp-pill-box" maxlength="1" id="motp1" inputmode="numeric" oninput="autoFocusNext(this, 'motp2')">
+              <input class="otp-pill-box" maxlength="1" id="motp2" inputmode="numeric" oninput="autoFocusNext(this, 'motp3')">
+              <input class="otp-pill-box" maxlength="1" id="motp3" inputmode="numeric" oninput="autoFocusNext(this, 'motp4')">
+              <input class="otp-pill-box" maxlength="1" id="motp4" inputmode="numeric" oninput="autoFocusNext(this, 'motp5')">
+              <input class="otp-pill-box" maxlength="1" id="motp5" inputmode="numeric" oninput="autoFocusNext(this, 'motp6')">
+              <input class="otp-pill-box" maxlength="1" id="motp6" inputmode="numeric" oninput="verifyPhoneOtp()">
+            </div>
+            <div class="field-error-text" id="phoneOtpErr">Incorrect code. Use demo: 123456</div>
+            <button type="button" class="btn-primary-action" onclick="verifyPhoneOtp()">
+              <span>Verify Code &amp; Continue</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           STEP 3: SET PASSWORD / PIN FOR CBS ACCOUNT
+           ======================================================== -->
+      <section class="view-section" id="viewStepPassword" hidden>
+        <h2 class="hero-title">Create Password</h2>
+        <p class="hero-subtitle">Set your security password for logging into your Vertex account.</p>
+
+        <div class="input-block">
+          <label class="input-label" for="regPass1">New Password<i> *</i></label>
+          <input class="apple-input" id="regPass1" type="password" placeholder="••••••••">
+          <div class="field-error-text" id="regPass1Err">Minimum 6 characters required</div>
+        </div>
+
+        <div class="input-block">
+          <label class="input-label" for="regPass2">Confirm Password<i> *</i></label>
+          <input class="apple-input" id="regPass2" type="password" placeholder="••••••••">
+          <div class="field-error-text" id="regPass2Err">Passwords do not match</div>
+        </div>
+
+        <div style="flex:1"></div>
+
+        <button type="button" class="btn-primary-action" onclick="savePasswordStep()">
+          <span>Next: Personal Details</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </section>
+
+      <!-- ========================================================
+           STEP 4: PERSONAL INFO
+           ======================================================== -->
+      <section class="view-section" id="viewStepPersonal" hidden>
+        <h2 class="hero-title">Personal Information</h2>
+        <p class="hero-subtitle">Your legal identification for SACCO membership.</p>
+
+        <div class="input-block">
+          <div class="input-label">
+            <span>Full Legal Name<i> *</i></span>
+            <span id="nameSourceLabel" style="color:var(--pri);font-weight:700">Govt ID</span>
+          </div>
+          <input class="apple-input" id="regFullName" placeholder="First Father Grandfather">
+          <div class="field-error-text" id="regFullNameErr">Please enter full legal name</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+          <div>
+            <label class="input-label" for="regGender">Gender<i> *</i></label>
+            <select class="apple-input" id="regGender">
+              <option value="Male">Male · ወንድ</option>
+              <option value="Female">Female · ሴት</option>
+            </select>
+          </div>
+          <div>
+            <label class="input-label" for="regDob">Birth Date<i> *</i></label>
+            <input class="apple-input" id="regDob" type="date">
+          </div>
+        </div>
+
+        <div class="input-block">
+          <label class="input-label" for="regOccupation">Occupation / Profession</label>
+          <input class="apple-input" id="regOccupation" placeholder="e.g. Business Trader, Accountant, Teacher">
+        </div>
+
+        <div style="flex:1"></div>
+
+        <button type="button" class="btn-primary-action" onclick="savePersonalStep()">
+          <span>Next: Address &amp; Nominee</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </section>
+
+      <!-- ========================================================
+           STEP 5: ADDRESS & EMERGENCY NOMINEE
+           ======================================================== -->
+      <section class="view-section" id="viewStepAddress" hidden>
+        <h2 class="hero-title">Address &amp; Nominee</h2>
+        <p class="hero-subtitle">Your residential location &amp; emergency beneficiary person.</p>
+
+        <div class="input-block">
+          <label class="input-label">City / Region<i> *</i></label>
+          <div class="chip-grid-apple cols-3" id="cityChipsContainer">
+            <div class="apple-chip active" onclick="selectCityChip('Addis Ababa', this)">Addis Ababa</div>
+            <div class="apple-chip" onclick="selectCityChip('Hawassa', this)">Hawassa</div>
+            <div class="apple-chip" onclick="selectCityChip('Adama', this)">Adama</div>
+            <div class="apple-chip" onclick="selectCityChip('Dire Dawa', this)">Dire Dawa</div>
+            <div class="apple-chip" onclick="selectCityChip('Bahir Dar', this)">Bahir Dar</div>
+            <div class="apple-chip" onclick="selectCityChip('Other', this)">Other</div>
+          </div>
+        </div>
+
+        <div class="input-block">
+          <label class="input-label" for="regSubcity">Sub-city / Zone<i> *</i></label>
+          <input class="apple-input" id="regSubcity" placeholder="e.g. Bole, Kirkos, Hawassa">
+          <div class="field-error-text" id="regSubcityErr">Sub-city is required</div>
+        </div>
+
+        <div style="font-size:11.5px;font-weight:800;color:var(--pri);text-transform:uppercase;margin:16px 0 8px;letter-spacing:0.04em">
+          Emergency Contact / Nominee Person · ተጠሪ
+        </div>
+
+        <div class="input-block">
+          <input class="apple-input" id="regNomineeName" placeholder="Beneficiary / nominee full name">
+          <div class="field-error-text" id="regNomineeNameErr">Nominee name is required</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <select class="apple-input" id="regNomineeRel">
+            <option value="Spouse">Spouse · የትዳር አጋር</option>
+            <option value="Parent">Parent · ወላጅ</option>
+            <option value="Sibling">Sibling · ወንድም/እህት</option>
+            <option value="Child">Child · ልጅ</option>
+          </select>
+          <input class="apple-input" id="regNomineePhone" type="tel" placeholder="09... / 07...">
+        </div>
+        <div class="field-error-text" id="regNomineePhoneErr">Enter valid nominee phone number</div>
+
+        <div style="flex:1"></div>
+
+        <button type="button" class="btn-primary-action" onclick="saveAddressStep()">
+          <span>Next: Shares &amp; Savings</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </section>
+
+      <!-- ========================================================
+           STEP 6: SHARES, SAVINGS & PAYMENT METHOD
+           ======================================================== -->
+      <section class="view-section" id="viewStepPayment" hidden>
+        <h2 class="hero-title">Shares &amp; Savings</h2>
+        <p class="hero-subtitle">Select your cooperative shares &amp; monthly savings goal.</p>
+
+        <div class="input-block">
+          <div class="input-label">
+            <span>Membership Shares (የዕጣ ብዛት)</span>
+            <small>1 Share = 1,000 ETB</small>
+          </div>
+          <div class="share-stepper-panel">
+            <button type="button" class="share-circle-btn" onclick="modifyShareCount(-1)">−</button>
+            <div style="text-align:center">
+              <span class="share-display-figure" id="shareCountNum">1</span>
+              <span style="font-size:12px;color:var(--mut);font-weight:700;margin-left:4px">Share(s)</span>
+            </div>
+            <button type="button" class="share-circle-btn" onclick="modifyShareCount(1)">+</button>
+          </div>
+        </div>
+
+        <div class="input-block">
+          <label class="input-label">Monthly Savings Goal (ወርሀዊ ቁጠባ)</label>
+          <div class="chip-grid-apple" id="savingsGridChips">
+            <div class="apple-chip" onclick="selectSavingsPledge(500, this)">500 ETB / mo</div>
+            <div class="apple-chip active" onclick="selectSavingsPledge(1000, this)">1,000 ETB / mo</div>
+            <div class="apple-chip" onclick="selectSavingsPledge(2000, this)">2,000 ETB / mo</div>
+            <div class="apple-chip" onclick="selectSavingsPledge(5000, this)">5,000 ETB / mo</div>
+          </div>
+        </div>
+
+        <div class="input-block">
+          <label class="input-label" for="payMethodSelect">Payment Channel</label>
+          <select class="apple-input" id="payMethodSelect" onchange="calculateInitialTotal()">
+            <option value="Telebirr">Telebirr · በቴሌብር</option>
+            <option value="CBE Birr">CBE Birr · በሲቢኢ ብር</option>
+            <option value="Bank Transfer">Commercial Bank Transfer · ባንክ</option>
+          </select>
+        </div>
+
+        <!-- SACCO CBS CALCULATION BOX -->
+        <div class="cbs-pay-summary-box">
+          <div class="cbs-pay-row">
+            <span>Shares Payment (<span id="bdShareCount">1</span> share):</span>
+            <b id="bdShareAmount">1,000.00 ETB</b>
+          </div>
+          <div class="cbs-pay-row">
+            <span>Registration Fee (ቋሚ የመመዝገቢያ ክፍያ):</span>
+            <b>200.00 ETB</b>
+          </div>
+          <div class="cbs-pay-row">
+            <span>First Month Savings Deposit:</span>
+            <b id="bdSavingsAmount">1,000.00 ETB</b>
+          </div>
+          <div class="cbs-pay-total-row">
+            <span>Total Initial Payable:</span>
+            <span class="cbs-pay-total-val" id="bdGrandTotal">2,200 ETB</span>
+          </div>
+        </div>
+
+        <div style="flex:1"></div>
+
+        <button type="button" class="btn-primary-action" onclick="savePaymentStep()">
+          <span>Next: Authorize &amp; Sign</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </section>
+
+      <!-- ========================================================
+           STEP 7: AUTHORIZE & DECLARATION
+           ======================================================== -->
+      <section class="view-section" id="viewStepAuthorize" hidden>
+        <h2 class="hero-title">Review &amp; Authorize</h2>
+        <p class="hero-subtitle">Review your membership details and authorize activation.</p>
+
+        <div class="summary-tile">
+          <span class="summary-k">Applicant Name</span>
+          <span class="summary-v" id="revFullName">Selam Tesfaye</span>
+        </div>
+
+        <div class="summary-tile">
+          <span class="summary-k">Verification Channel</span>
+          <span class="summary-v" id="revChannelBadge" style="color:var(--acc)">Fayda Verified</span>
+        </div>
+
+        <div class="summary-tile">
+          <span class="summary-k">Residential Address</span>
+          <span class="summary-v" id="revAddressCity">Addis Ababa, Bole</span>
+        </div>
+
+        <div class="summary-tile">
+          <span class="summary-k">Shares &amp; Monthly Savings</span>
+          <span class="summary-v" id="revSharesSavings">1 Share · 1,000/mo</span>
+        </div>
+
+        <div class="summary-tile" style="border-color:var(--pri);background:#F4FAF9">
+          <span class="summary-k" style="color:var(--pri)">Total Initial Payable</span>
+          <span class="summary-v" id="revTotalPayable" style="color:var(--pri);font-size:16px;font-family:'Space Grotesk'">ETB 2,200</span>
+        </div>
+
+        <!-- SACCO LEGAL DECLARATION -->
+        <div style="background:#FFFFFF;border:1px solid var(--line);border-radius:var(--radius-md);padding:14px;margin:14px 0;display:flex;align-items:flex-start;gap:10px">
+          <input type="checkbox" id="legalDeclarationCheckbox" checked style="accent-color:var(--pri);width:18px;height:18px;margin-top:2px">
+          <label for="legalDeclarationCheckbox" style="font-size:12px;color:var(--ink);line-height:1.45">
+            <b>ማረጋገጫ (Declaration):</b> I certify that the information provided is correct and declare my agreement to Vertex SACCO bylaws and digital membership policies.
+          </label>
+        </div>
+
+        <!-- TYPED SIGNATURE -->
+        <div class="input-block">
+          <label class="input-label" for="signatureInput">Type Full Name as Legal Signature (ዲጂታል ፊርማ)</label>
+          <input class="apple-input" id="signatureInput" placeholder="Type your full legal name">
+          <div class="field-error-text" id="signatureErr">Signature is required</div>
+        </div>
+
+        <div style="flex:1"></div>
+
+        <button type="button" class="btn-primary-action" onclick="submitFinalActivation()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Submit &amp; Activate Account</span>
+        </button>
+      </section>
+
+      <!-- ========================================================
+           SCREEN: OFFICIAL CBS MEMBERSHIP PASSBOOK CERTIFICATE
+           (Shown immediately upon activation)
+           ======================================================== -->
+      <section class="view-section" id="viewActivationSuccess" hidden>
+        <div style="text-align:center;margin-bottom:12px">
+          <div style="width:52px;height:52px;border-radius:50%;background:#EAFFF3;color:#00A854;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h2 class="hero-title" style="margin-bottom:2px">Membership Approved!</h2>
+          <div style="font-size:13px;color:var(--mut)">እንኳን ወደ ቨርቴክስ የቁጠባና ብድር ማህበር በደህና መጡ!</div>
+        </div>
+
+        <!-- OFFICIAL SACCO MEMBERSHIP PASSBOOK SUMMARY -->
+        <div class="passbook-cert-card">
+          <div class="passbook-header-row">
+            <div>
+              <div class="passbook-title">Vertex SACCO Member Passbook</div>
+              <div class="passbook-code">CBS Reg Ref: <span id="certRefCode">VTX-CBS-8841</span></div>
+            </div>
+            <img src="assets/logo-icon.png" alt="Vertex SACCO Logo" style="height:32px">
+          </div>
+
+          <div class="passbook-field-grid">
+            <div class="passbook-field-item">
+              <span>Member Full Name</span>
+              <b id="certMemberName">Selam Tesfaye</b>
+            </div>
+            <div class="passbook-field-item">
+              <span>Member Account No.</span>
+              <b id="certMemberAccount" style="font-family:'Space Grotesk',monospace;color:var(--pri)">VTX-M-2026-8841</b>
+            </div>
+            <div class="passbook-field-item">
+              <span>Member Shares Owned</span>
+              <b id="certShares">1 Share (ETB 1,000)</b>
+            </div>
+            <div class="passbook-field-item">
+              <span>Monthly Savings Pledge</span>
+              <b id="certSavings">ETB 1,000 / month</b>
+            </div>
+          </div>
+
+          <div style="text-align:center;padding-top:8px;border-top:1px dashed var(--line)">
+            <span class="cbs-status-active-pill">
+              <span style="width:8px;height:8px;border-radius:50%;background:#00C864;display:inline-block"></span>
+              Active &amp; Certified in Core Banking System
+            </span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary-action" onclick="openMemberDashboardView()">
+          <span>Open Member Dashboard · ወደ ዳሽቦርድ ግባ</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </section>
+
+      <!-- ========================================================
+           SCREEN: MEMBER CBS DASHBOARD VIEW
+           ======================================================== -->
+      <section class="view-section" id="viewMemberDashboard" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+          <div>
+            <div style="font-size:12px;color:var(--mut);font-weight:700">Vertex SACCO Member</div>
+            <h2 class="hero-title" style="font-size:20px;margin:0" id="dashMemberName">Selam Tesfaye</h2>
+            <div style="font-size:11.5px;color:var(--pri);font-weight:800;font-family:'Space Grotesk',monospace" id="dashMemberId">VTX-M-2026-8841</div>
+          </div>
+          <button type="button" onclick="lockSessionToPasswordPrompt()" style="background:var(--pri-light);border:1px solid rgba(21,79,75,0.15);padding:6px 12px;border-radius:var(--radius-full);font-size:11.5px;font-weight:700;color:var(--pri);cursor:pointer">
+            Lock Session
+          </button>
+        </div>
+
+        <!-- SACCO BALANCE TILES -->
+        <div class="dash-metric-grid">
+          <div class="dash-metric-card accent">
+            <div class="dash-metric-label">Total Savings Balance</div>
+            <div class="dash-metric-val" id="dashSavingsVal">ETB 1,000</div>
+          </div>
+          <div class="dash-metric-card">
+            <div class="dash-metric-label">Member Shares</div>
+            <div class="dash-metric-val" id="dashSharesVal">1 Share</div>
+          </div>
+        </div>
+
+        <div class="summary-tile">
+          <span class="summary-k">Projected Dividend Yield</span>
+          <span class="summary-v" style="color:#008744">12.0% Annual</span>
+        </div>
+
+        <div class="summary-tile">
+          <span class="summary-k">Branch Desk Assignment</span>
+          <span class="summary-v">Addis Ababa Bole Main</span>
+        </div>
+
+        <div class="summary-tile">
+          <span class="summary-k">CBS Account Status</span>
+          <span class="summary-v" style="color:var(--pri)">Normal Active</span>
+        </div>
+
+        <div style="flex:1"></div>
+
+        <div style="text-align:center;margin-top:14px">
+          <button type="button" onclick="resetToNewUserDemo()" style="background:none;border:none;color:var(--mut);font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline">
+            Demo: Reset &amp; Test Fresh Registration
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+<script>
+/* ========================================================
+   VERTEX SACCO CBS MOBILE LOGIC & STATE MACHINE
+   ======================================================== */
+const APP_STORAGE_KEY = 'vertex_sacco_member_state';
+
+const appState = {
+  viewHistory: [],
+  currentView: 'viewIntro',
+  channel: 'fayda',
+  isRegistered: false,
+  member: {
+    fullName: '',
+    phone: '',
+    gender: 'Male',
+    dob: '1994-03-15',
+    occupation: '',
+    city: 'Addis Ababa',
+    subcity: '',
+    nomineeName: '',
+    nomineeRel: 'Spouse',
+    nomineePhone: '',
+    shares: 1,
+    sharePrice: 1000,
+    regFee: 200,
+    monthlySavings: 1000,
+    payMethod: 'Telebirr',
+    password: '',
+    memberNumber: ''
+  }
+};
+
+// Check if device already has a registered member
+function initAppLifecycle() {
+  try {
+    const saved = localStorage.getItem(APP_STORAGE_KEY);
+    if (saved) {
+      const data = JSON.parse(saved);
+      if (data && data.isRegistered) {
+        appState.isRegistered = true;
+        appState.member = data.member;
+        
+        // As requested:
+        // "first time opening app should be asking for passward after registering it appear and register new should be not there please make sure u know CBS"
+        renderRegisteredMemberSignIn();
+        return;
+      }
+    }
+  } catch (e) {}
+
+  // If not registered yet, display standard first-time Intro screen
+  switchView('viewIntro');
+}
+
+// ROUTER
+const allViews = [
+  'viewIntro',
+  'viewMemberLogin',
+  'viewStepChannel',
+  'viewStepVerify',
+  'viewStepPassword',
+  'viewStepPersonal',
+  'viewStepAddress',
+  'viewStepPayment',
+  'viewStepAuthorize',
+  'viewActivationSuccess',
+  'viewMemberDashboard'
+];
+
+function switchView(id, isBack = false) {
+  if (!isBack && appState.currentView !== id) {
+    appState.viewHistory.push(appState.currentView);
+  }
+  appState.currentView = id;
+
+  allViews.forEach(v => {
+    const el = document.getElementById(v);
+    if (el) el.hidden = (v !== id);
+  });
+
+  const backBtn = document.getElementById('backBtn');
+  const stepper = document.getElementById('stepperWrap');
+
+  if (id === 'viewIntro' || id === 'viewMemberLogin' || id === 'viewActivationSuccess' || id === 'viewMemberDashboard') {
+    backBtn.hidden = true;
+    stepper.hidden = true;
+  } else {
+    backBtn.hidden = false;
+    stepper.hidden = false;
+    syncStepper(id);
+  }
+
+  document.querySelector('.app-content').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function navigateBack() {
+  if (appState.viewHistory.length > 0) {
+    const prev = appState.viewHistory.pop();
+    switchView(prev, true);
+  } else {
+    switchView('viewIntro', true);
+  }
+}
+
+function syncStepper(id) {
+  const steps = {
+    'viewStepChannel':  { step: 1, title: 'Identity Channel', pct: '20%' },
+    'viewStepVerify':   { step: 1, title: 'Authentication', pct: '25%' },
+    'viewStepPassword': { step: 2, title: 'Security Password', pct: '40%' },
+    'viewStepPersonal': { step: 3, title: 'Personal Information', pct: '60%' },
+    'viewStepAddress':  { step: 4, title: 'Address & Nominee', pct: '80%' },
+    'viewStepPayment':  { step: 5, title: 'Shares & Savings', pct: '95%' },
+    'viewStepAuthorize':{ step: 5, title: 'Authorize & Submit', pct: '100%' }
+  };
+
+  const meta = steps[id] || { step: 1, title: 'Registration', pct: '20%' };
+  document.getElementById('stepTitleText').textContent = meta.title;
+  document.getElementById('stepCounterText').textContent = `Step ${meta.step} of 5`;
+  document.getElementById('stepperFill').style.width = meta.pct;
+}
+
+// --------------------------------------------------------
+// FIRST TIME VISIT ACTIONS
+// --------------------------------------------------------
+function startNewMemberRegistration() {
+  switchView('viewStepChannel');
+}
+
+function openMemberLoginScreen() {
+  // If no saved member yet, populate with demo member
+  if (!appState.member.fullName) {
+    appState.member.fullName = 'Selam Tesfaye';
+    appState.member.memberNumber = 'VTX-M-2026-8841';
+    appState.member.monthlySavings = 1000;
+  }
+  renderRegisteredMemberSignIn();
+}
+
+function renderRegisteredMemberSignIn() {
+  const name = appState.member.fullName || 'Selam Tesfaye';
+  document.getElementById('loginGreetingName').textContent = name;
+  document.getElementById('loginAvatarInitials').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('loginMemberId').textContent = 'Member # ' + (appState.member.memberNumber || 'VTX-M-2026-8841');
+  document.getElementById('memberPasswordInput').value = '';
+  document.getElementById('loginPasswordErr').classList.remove('show');
+  
+  switchView('viewMemberLogin');
+}
+
+function authenticateRegisteredMember() {
+  const pw = document.getElementById('memberPasswordInput').value.trim();
+  const err = document.getElementById('loginPasswordErr');
+
+  if (pw.length < 3) {
+    err.classList.add('show');
+    return;
+  }
+  err.classList.remove('show');
+
+  // Open CBS Member Dashboard
+  openMemberDashboardView();
+}
+
+function lockSessionToPasswordPrompt() {
+  renderRegisteredMemberSignIn();
+}
+
+function resetToNewUserDemo() {
+  localStorage.removeItem(APP_STORAGE_KEY);
+  appState.isRegistered = false;
+  appState.viewHistory = [];
+  appState.member = {
+    fullName: '',
+    phone: '',
+    gender: 'Male',
+    dob: '1994-03-15',
+    occupation: '',
+    city: 'Addis Ababa',
+    subcity: '',
+    nomineeName: '',
+    nomineeRel: 'Spouse',
+    nomineePhone: '',
+    shares: 1,
+    sharePrice: 1000,
+    regFee: 200,
+    monthlySavings: 1000,
+    payMethod: 'Telebirr',
+    password: '',
+    memberNumber: ''
+  };
+  switchView('viewIntro');
+}
+
+// --------------------------------------------------------
+// STEP 1: CHANNEL PICK
+// --------------------------------------------------------
+function chooseChannel(ch) {
+  appState.channel = ch;
+  document.getElementById('cardFayda').classList.toggle('active', ch === 'fayda');
+  document.getElementById('cardManual').classList.toggle('active', ch === 'manual');
+}
+
+function goToStepVerification() {
+  document.getElementById('subFayda').hidden = (appState.channel !== 'fayda');
+  document.getElementById('subPhone').hidden = (appState.channel !== 'phone');
+  switchView('viewStepVerify');
+}
+
+// Auto format FAN (16 digits formatted: 0000 0000 0000 0000)
+document.getElementById('fanInput').addEventListener('input', e => {
+  let v = e.target.value.replace(/\D/g, '').slice(0, 16);
+  e.target.value = v.replace(/(\d{4})(?=\d)/g, '$1 ');
+});
+
+function autoFocusNext(cur, nextId) {
+  if (cur.value.length >= 1 && nextId) {
+    const next = document.getElementById(nextId);
+    if (next) next.focus();
+  }
+}
+
+// FAYDA OTP
+function sendFaydaOtp() {
+  const fan = document.getElementById('fanInput').value.replace(/\D/g, '');
+  const err = document.getElementById('fanErr');
+  if (fan.length < 12) {
+    err.classList.add('show');
+    return;
+  }
+  err.classList.remove('show');
+  document.getElementById('faydaSendBox').hidden = true;
+  document.getElementById('faydaOtpBox').hidden = false;
+  document.getElementById('fotp1').focus();
+}
+
+function verifyFaydaOtp() {
+  const code = ['fotp1','fotp2','fotp3','fotp4','fotp5','fotp6'].map(id => document.getElementById(id).value).join('');
+  const err = document.getElementById('faydaOtpErr');
+  if (code.length < 4) {
+    err.classList.add('show');
+    return;
+  }
+  err.classList.remove('show');
+
+  // Pre-fill official Fayda data
+  appState.member.fullName = 'Selam Tesfaye Kebede';
+  appState.member.phone = '0911223344';
+  appState.member.gender = 'Female';
+  appState.member.dob = '1994-03-15';
+
+  switchView('viewStepPassword');
+}
+
+// PHONE OTP
+function sendPhoneOtp() {
+  const ph = document.getElementById('phoneInput').value.trim();
+  const err = document.getElementById('phoneErr');
+  if (!/^(\+251|0)?[79]\d{8}$/.test(ph.replace(/[\s-]/g, ''))) {
+    err.classList.add('show');
+    return;
+  }
+  err.classList.remove('show');
+  appState.member.phone = ph;
+  document.getElementById('phoneSendBox').hidden = true;
+  document.getElementById('phoneOtpBox').hidden = false;
+  document.getElementById('motp1').focus();
+}
+
+function verifyPhoneOtp() {
+  const code = ['motp1','motp2','motp3','motp4','motp5','motp6'].map(id => document.getElementById(id).value).join('');
+  const err = document.getElementById('phoneOtpErr');
+  if (code.length < 4) {
+    err.classList.add('show');
+    return;
+  }
+  err.classList.remove('show');
+  switchView('viewStepPassword');
+}
+
+// --------------------------------------------------------
+// STEP 3: PASSWORD
+// --------------------------------------------------------
+function savePasswordStep() {
+  const p1 = document.getElementById('regPass1').value;
+  const p2 = document.getElementById('regPass2').value;
+  const e1 = document.getElementById('regPass1Err');
+  const e2 = document.getElementById('regPass2Err');
+
+  let ok = true;
+  if (p1.length < 6) { e1.classList.add('show'); ok = false; } else e1.classList.remove('show');
+  if (p1 !== p2) { e2.classList.add('show'); ok = false; } else e2.classList.remove('show');
+
+  if (!ok) return;
+  appState.member.password = p1;
+
+  // Pre-populate Personal Info
+  const nameInput = document.getElementById('regFullName');
+  const tag = document.getElementById('nameSourceLabel');
+  if (appState.channel === 'fayda') {
+    nameInput.value = appState.member.fullName || 'Selam Tesfaye Kebede';
+    nameInput.readOnly = true;
+    tag.textContent = '✓ Fayda Verified';
+    document.getElementById('regGender').value = 'Female';
+    document.getElementById('regDob').value = '1994-03-15';
+  } else {
+    nameInput.readOnly = false;
+    tag.textContent = 'Manual Entry';
+  }
+
+  switchView('viewStepPersonal');
+}
+
+// --------------------------------------------------------
+// STEP 4: PERSONAL
+// --------------------------------------------------------
+function savePersonalStep() {
+  const name = document.getElementById('regFullName').value.trim();
+  const err = document.getElementById('regFullNameErr');
+  if (!name) { err.classList.add('show'); return; }
+  err.classList.remove('show');
+
+  appState.member.fullName = name;
+  appState.member.gender = document.getElementById('regGender').value;
+  appState.member.dob = document.getElementById('regDob').value || '1994-03-15';
+  appState.member.occupation = document.getElementById('regOccupation').value.trim();
+
+  switchView('viewStepAddress');
+}
+
+// --------------------------------------------------------
+// STEP 5: ADDRESS & NOMINEE
+// --------------------------------------------------------
+function selectCityChip(cityName, el) {
+  document.getElementById('cityChipsContainer').querySelectorAll('.apple-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  appState.member.city = cityName;
+}
+
+function saveAddressStep() {
+  const sub = document.getElementById('regSubcity').value.trim();
+  const subErr = document.getElementById('regSubcityErr');
+  const nomName = document.getElementById('regNomineeName').value.trim();
+  const nomNameErr = document.getElementById('regNomineeNameErr');
+  const nomPhone = document.getElementById('regNomineePhone').value.trim();
+  const nomPhoneErr = document.getElementById('regNomineePhoneErr');
+
+  let ok = true;
+  if (!sub) { subErr.classList.add('show'); ok = false; } else subErr.classList.remove('show');
+  if (!nomName) { nomNameErr.classList.add('show'); ok = false; } else nomNameErr.classList.remove('show');
+  if (!/^(\+251|0)?[79]\d{8}$/.test(nomPhone.replace(/[\s-]/g, ''))) {
+    nomPhoneErr.classList.add('show');
+    ok = false;
+  } else {
+    nomPhoneErr.classList.remove('show');
+  }
+
+  if (!ok) return;
+
+  appState.member.subcity = sub;
+  appState.member.nomineeName = nomName;
+  appState.member.nomineeRel = document.getElementById('regNomineeRel').value;
+  appState.member.nomineePhone = nomPhone;
+
+  calculateInitialTotal();
+  switchView('viewStepPayment');
+}
+
+// --------------------------------------------------------
+// STEP 6: SHARES & SAVINGS
+// --------------------------------------------------------
+function modifyShareCount(delta) {
+  let cur = appState.member.shares + delta;
+  if (cur < 1) cur = 1;
+  if (cur > 50) cur = 50;
+  appState.member.shares = cur;
+  document.getElementById('shareCountNum').textContent = cur;
+  calculateInitialTotal();
+}
+
+function selectSavingsPledge(amount, el) {
+  document.getElementById('savingsGridChips').querySelectorAll('.apple-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  appState.member.monthlySavings = amount;
+  calculateInitialTotal();
+}
+
+function calculateInitialTotal() {
+  const sharesVal = appState.member.shares * appState.member.sharePrice;
+  const regFee = appState.member.regFee;
+  const monthly = appState.member.monthlySavings;
+  const grand = sharesVal + regFee + monthly;
+
+  document.getElementById('bdShareCount').textContent = appState.member.shares;
+  document.getElementById('bdShareAmount').textContent = sharesVal.toLocaleString() + '.00 ETB';
+  document.getElementById('bdSavingsAmount').textContent = monthly.toLocaleString() + '.00 ETB';
+  document.getElementById('bdGrandTotal').textContent = grand.toLocaleString() + ' ETB';
+}
+
+function savePaymentStep() {
+  appState.member.payMethod = document.getElementById('payMethodSelect').value;
+
+  // Prepare Authorize screen
+  const m = appState.member;
+  document.getElementById('revFullName').textContent = m.fullName || 'Selam Tesfaye';
+  document.getElementById('revChannelBadge').textContent = appState.channel === 'fayda' ? '✓ Fayda Verified' : '✓ SMS Verified';
+  document.getElementById('revAddressCity').textContent = `${m.city}, ${m.subcity || ''}`;
+  document.getElementById('revSharesSavings').textContent = `${m.shares} Share(s) · ${m.monthlySavings.toLocaleString()} ETB/mo`;
+
+  const sharesVal = m.shares * m.sharePrice;
+  const grand = sharesVal + m.regFee + m.monthlySavings;
+  document.getElementById('revTotalPayable').textContent = 'ETB ' + grand.toLocaleString();
+
+  const sig = document.getElementById('signatureInput');
+  if (!sig.value) sig.value = m.fullName;
+
+  switchView('viewStepAuthorize');
+}
+
+// --------------------------------------------------------
+// STEP 7: AUTHORIZE & PASSBOOK CERTIFICATION
+// --------------------------------------------------------
+function submitFinalActivation() {
+  const sig = document.getElementById('signatureInput').value.trim();
+  const err = document.getElementById('signatureErr');
+  const chk = document.getElementById('legalDeclarationCheckbox');
+
+  if (!sig) { err.classList.add('show'); return; }
+  err.classList.remove('show');
+  if (!chk.checked) { alert('Please accept the SACCO membership declaration'); return; }
+
+  // Generate CBS Registration Number
+  const randomNum = Math.floor(1000 + Math.random() * 9000);
+  appState.member.memberNumber = 'VTX-M-2026-' + randomNum;
+  appState.isRegistered = true;
+
+  // Save to persistence so future visits automatically ask for password!
+  try {
+    localStorage.setItem(APP_STORAGE_KEY, JSON.stringify({
+      isRegistered: true,
+      member: appState.member
+    }));
+  } catch (e) {}
+
+  // Populate passbook certificate
+  document.getElementById('certRefCode').textContent = 'VTX-CBS-' + randomNum;
+  document.getElementById('certMemberName').textContent = appState.member.fullName;
+  document.getElementById('certMemberAccount').textContent = appState.member.memberNumber;
+  document.getElementById('certShares').textContent = `${appState.member.shares} Share(s) (ETB ${(appState.member.shares * 1000).toLocaleString()})`;
+  document.getElementById('certSavings').textContent = `ETB ${appState.member.monthlySavings.toLocaleString()} / month`;
+
+  switchView('viewActivationSuccess');
+}
+
+function openMemberDashboardView() {
+  const m = appState.member;
+  document.getElementById('dashMemberName').textContent = m.fullName || 'Selam Tesfaye';
+  document.getElementById('dashMemberId').textContent = m.memberNumber || 'VTX-M-2026-8841';
+  document.getElementById('dashSavingsVal').textContent = 'ETB ' + (m.monthlySavings || 1000).toLocaleString();
+  document.getElementById('dashSharesVal').textContent = `${m.shares || 1} Share(s)`;
+
+  switchView('viewMemberDashboard');
+}
+
+// START APP
+initAppLifecycle();
+</script>
+</body>
+</html>
