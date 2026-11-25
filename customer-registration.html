@@ -1227,6 +1227,81 @@ body::before {
   box-shadow: 0 2px 6px rgba(83, 254, 122, 0.06);
 }
 
+/* PAYMENT GATEWAY SELECTOR GRID */
+.gw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.gw-grid.compact {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.gw-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(21, 79, 75, 0.12);
+  border-radius: 13px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+}
+.gw-card:hover {
+  border-color: rgba(21, 79, 75, 0.35);
+  background: #F9FCFB;
+}
+.gw-card.active {
+  border-color: #00C864;
+  background: rgba(0, 200, 100, 0.06);
+  box-shadow: 0 3px 10px rgba(0, 200, 100, 0.14);
+}
+.gw-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 900;
+  color: #FFFFFF;
+  flex-shrink: 0;
+  letter-spacing: -0.02em;
+}
+.gw-badge.tb { background: linear-gradient(135deg, #00A8E8, #0077B6); }
+.gw-badge.cbe { background: linear-gradient(135deg, #6B1D7F, #4A0E5C); }
+.gw-badge.aw { background: linear-gradient(135deg, #0B4EA2, #07336E); }
+.gw-badge.am { background: linear-gradient(135deg, #1B365D, #0F2038); }
+.gw-badge.ch { background: linear-gradient(135deg, #00C864, #154F4B); }
+.gw-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--pri);
+  line-height: 1.15;
+}
+.gw-sub {
+  font-size: 9px;
+  color: var(--ink-sub);
+  line-height: 1.15;
+}
+.gw-verified-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(0, 200, 100, 0.1);
+  border: 1px solid rgba(0, 200, 100, 0.3);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  color: #007D3E;
+  font-weight: 700;
+}
+
 /* ========================================================
    VERTEX SACCO · ULTRA-MINIMAL APPLE iOS FINANCIAL UI
    Apple Wallet & Apple Card Masterclass Design:
@@ -6831,12 +6906,62 @@ input:checked + .apple-toggle-slider:before {
               </div>
             </div>
 
-            <button type="button" class="btn-sheet-submit" onclick="saveSharesStep()">Next: Authorize</button>
+            <button type="button" class="btn-sheet-submit" onclick="saveSharesStep()">Next: Payment Gateway</button>
+          </div>
+
+          <!-- STEP 6B: PAYMENT GATEWAY (REQUIRED BEFORE ACCOUNT ACTIVATION) -->
+          <div class="sheet-body-pane" id="paneStepPayment" hidden>
+            <p class="sheet-guide-text">Complete your initial cooperative payment via an Ethiopian payment gateway before activating your account.</p>
+
+            <div class="video-cbs-box" style="margin-bottom:10px;padding:10px 12px">
+              <div class="cbs-row">
+                <span>Shares (<span id="payRegShares">1</span>) + Reg Fee + Savings</span>
+                <b id="payRegTotal" style="color:#0D2E2B;font-family:'Space Grotesk'">ETB 2,200</b>
+              </div>
+            </div>
+
+            <div style="font-size:11px;font-weight:800;color:var(--pri);margin-bottom:6px">SELECT PAYMENT GATEWAY</div>
+            <div class="gw-grid" id="regGwGrid">
+              <button type="button" class="gw-card active" onclick="selectRegGateway('Telebirr SuperApp', 'TB', this)">
+                <div class="gw-badge tb">tb</div>
+                <div><div class="gw-name">Telebirr</div><div class="gw-sub">Instant · 0% Fee</div></div>
+              </button>
+              <button type="button" class="gw-card" onclick="selectRegGateway('CBE Birr', 'CBE', this)">
+                <div class="gw-badge cbe">CBE</div>
+                <div><div class="gw-name">CBE Birr</div><div class="gw-sub">Commercial Bank</div></div>
+              </button>
+              <button type="button" class="gw-card" onclick="selectRegGateway('AwashBirr', 'AW', this)">
+                <div class="gw-badge aw">AW</div>
+                <div><div class="gw-name">AwashBirr</div><div class="gw-sub">Awash Bank</div></div>
+              </button>
+              <button type="button" class="gw-card" onclick="selectRegGateway('Dashen Amole', 'AM', this)">
+                <div class="gw-badge am">AM</div>
+                <div><div class="gw-name">Amole</div><div class="gw-sub">Dashen Bank</div></div>
+              </button>
+              <button type="button" class="gw-card" onclick="selectRegGateway('Chapa Checkout', 'CH', this)" style="grid-column:span 2">
+                <div class="gw-badge ch">CH</div>
+                <div><div class="gw-name">Chapa Gateway</div><div class="gw-sub">Visa, MasterCard &amp; All Ethiopian Banks</div></div>
+              </button>
+            </div>
+
+            <div class="video-input-box">
+              <input class="video-input-field" id="regPayAccount" type="tel" placeholder="Wallet Phone / Bank Account (e.g. 0911...)">
+              <div class="sheet-err-msg" id="regPayErr">Enter a valid wallet phone or account number</div>
+            </div>
+
+            <button type="button" class="btn-sheet-submit" id="btnPayAndProceed" onclick="processRegistrationPayment()">
+              <span id="btnPayProceedText">Pay ETB 2,200 &amp; Proceed</span>
+            </button>
           </div>
 
           <!-- STEP 7: AUTHORIZE & DIGITAL SIGNATURE -->
           <div class="sheet-body-pane" id="paneStepAuthorize" hidden>
             <p class="sheet-guide-text">Review and sign with your legal signature to activate account.</p>
+
+            <div class="gw-verified-pill" id="revPayBadge">
+              <span>✓ Paid via Telebirr SuperApp</span>
+              <span id="revPayRef" style="font-family:'Space Grotesk'">Ref #TB-884120</span>
+            </div>
 
             <div style="background:#FFFFFF;border:1px solid rgba(21,79,75,0.1);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:12px">
               <div style="display:flex;justify-content:space-between;margin-bottom:4px">
@@ -6844,7 +6969,7 @@ input:checked + .apple-toggle-slider:before {
                 <b id="revName" style="color:var(--pri)">Selam Tesfaye</b>
               </div>
               <div style="display:flex;justify-content:space-between;margin-bottom:4px">
-                <span style="color:var(--ink-sub)">Total Payable:</span>
+                <span style="color:var(--ink-sub)">Total Paid:</span>
                 <b id="revPayable" style="color:#0D2E2B;font-family:'Space Grotesk'">ETB 2,200</b>
               </div>
             </div>
@@ -8216,14 +8341,28 @@ input:checked + .apple-toggle-slider:before {
                     <input class="video-input-field" type="number" id="customDepositAmt" value="1000" style="padding:12px 14px;font-size:15px;font-weight:800;font-family:'Space Grotesk'">
                   </div>
 
-                  <div style="font-size:11px;font-weight:700;color:var(--pri);margin-bottom:6px">Payment Channel:</div>
-                  <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#F4F8F7;border-radius:12px;margin-bottom:14px;border:1px solid rgba(21,79,75,0.1)">
-                    <div style="width:32px;height:32px;border-radius:8px;background:#0D2E2B;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px">tb</div>
-                    <div style="flex:1">
-                      <div style="font-size:11px;font-weight:800;color:var(--pri)">Telebirr SuperApp</div>
-                      <div style="font-size:9px;color:var(--ink-sub)">Instant zero-fee cooperative clearing</div>
-                    </div>
-                    <span style="font-size:10px;font-weight:800;color:#0D2E2B">Selected</span>
+                  <div style="font-size:11px;font-weight:700;color:var(--pri);margin-bottom:6px">Payment Gateway:</div>
+                  <div class="gw-grid compact" id="depositGwGrid">
+                    <button type="button" class="gw-card active" onclick="selectModalGateway('deposit', 'Telebirr SuperApp', 'TB', this)" style="padding:7px">
+                      <div class="gw-badge tb" style="width:24px;height:24px;font-size:9px">tb</div>
+                      <div class="gw-name" style="font-size:10px">Telebirr</div>
+                    </button>
+                    <button type="button" class="gw-card" onclick="selectModalGateway('deposit', 'CBE Birr', 'CBE', this)" style="padding:7px">
+                      <div class="gw-badge cbe" style="width:24px;height:24px;font-size:8.5px">CBE</div>
+                      <div class="gw-name" style="font-size:10px">CBE Birr</div>
+                    </button>
+                    <button type="button" class="gw-card" onclick="selectModalGateway('deposit', 'AwashBirr', 'AW', this)" style="padding:7px">
+                      <div class="gw-badge aw" style="width:24px;height:24px;font-size:9px">AW</div>
+                      <div class="gw-name" style="font-size:10px">Awash</div>
+                    </button>
+                    <button type="button" class="gw-card" onclick="selectModalGateway('deposit', 'Dashen Amole', 'AM', this)" style="padding:7px">
+                      <div class="gw-badge am" style="width:24px;height:24px;font-size:9px">AM</div>
+                      <div class="gw-name" style="font-size:10px">Amole</div>
+                    </button>
+                    <button type="button" class="gw-card" onclick="selectModalGateway('deposit', 'Chapa Gateway', 'CH', this)" style="padding:7px;grid-column:span 2">
+                      <div class="gw-badge ch" style="width:24px;height:24px;font-size:9px">CH</div>
+                      <div class="gw-name" style="font-size:10px">Chapa (Cards / All Banks)</div>
+                    </button>
                   </div>
 
                   <button type="button" class="btn-sheet-submit" id="btnDoDeposit" onclick="executeDeposit()">
@@ -8298,9 +8437,26 @@ input:checked + .apple-toggle-slider:before {
                     </div>
                   </div>
 
+                  <!-- DISBURSEMENT GATEWAY SELECTOR -->
+                  <div style="font-size:11px;font-weight:700;color:var(--pri);margin:10px 0 6px">Disbursement Gateway:</div>
+                  <div class="gw-grid compact" id="loanGwGrid" style="margin-bottom:10px">
+                    <button type="button" class="gw-card active" onclick="selectModalGateway('loan', 'Telebirr SuperApp', 'TB', this)" style="padding:7px">
+                      <div class="gw-badge tb" style="width:22px;height:22px;font-size:8.5px">tb</div>
+                      <div class="gw-name" style="font-size:10px">Telebirr</div>
+                    </button>
+                    <button type="button" class="gw-card" onclick="selectModalGateway('loan', 'CBE Birr', 'CBE', this)" style="padding:7px">
+                      <div class="gw-badge cbe" style="width:22px;height:22px;font-size:8px">CBE</div>
+                      <div class="gw-name" style="font-size:10px">CBE Birr</div>
+                    </button>
+                    <button type="button" class="gw-card" onclick="selectModalGateway('loan', 'AwashBirr', 'AW', this)" style="padding:7px">
+                      <div class="gw-badge aw" style="width:22px;height:22px;font-size:8.5px">AW</div>
+                      <div class="gw-name" style="font-size:10px">Awash</div>
+                    </button>
+                  </div>
+
                   <!-- SHIMMERING EXECUTIVE CTA BUTTON -->
                   <button type="button" class="btn-apple-disburse" id="btnDisburseLoan" onclick="executeLoanDisbursement()">
-                    <span>Disburse to Telebirr</span>
+                    <span>Disburse to Telebirr SuperApp</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                   </button>
                 </div>
@@ -8636,6 +8792,25 @@ input:checked + .apple-toggle-slider:before {
                               <span class="amt" id="proj5Yr">ETB 1,503</span>
                               <span class="earn" id="projEarn5Yr">+ETB 503 earn</span>
                             </div>
+                          </div>
+                        </div>
+
+                        <!-- PAYMENT GATEWAY FOR INITIAL DEPOSIT -->
+                        <div class="savings-field-group">
+                          <label class="savings-field-label">Initial Deposit Payment Gateway</label>
+                          <div class="gw-grid compact" id="savingsGwGrid" style="margin-bottom:4px">
+                            <button type="button" class="gw-card active" onclick="selectModalGateway('savings', 'Telebirr SuperApp', 'TB', this)" style="padding:7px">
+                              <div class="gw-badge tb" style="width:22px;height:22px;font-size:8.5px">tb</div>
+                              <div class="gw-name" style="font-size:10px">Telebirr</div>
+                            </button>
+                            <button type="button" class="gw-card" onclick="selectModalGateway('savings', 'CBE Birr', 'CBE', this)" style="padding:7px">
+                              <div class="gw-badge cbe" style="width:22px;height:22px;font-size:8px">CBE</div>
+                              <div class="gw-name" style="font-size:10px">CBE Birr</div>
+                            </button>
+                            <button type="button" class="gw-card" onclick="selectModalGateway('savings', 'AwashBirr', 'AW', this)" style="padding:7px">
+                              <div class="gw-badge aw" style="width:22px;height:22px;font-size:8.5px">AW</div>
+                              <div class="gw-name" style="font-size:10px">Awash</div>
+                            </button>
                           </div>
                         </div>
 
@@ -9529,6 +9704,7 @@ function openStepSheet(paneId, isBack = false) {
     'paneStepPersonal',
     'paneStepAddress',
     'paneStepShares',
+    'paneStepPayment',
     'paneStepAuthorize',
     'paneStepPassbook',
     'paneStepLogin',
@@ -9548,6 +9724,7 @@ function openStepSheet(paneId, isBack = false) {
     'stepPersonal': 'Personal Info',
     'stepAddress': 'Address & Nominee',
     'stepShares': 'Shares & Savings',
+    'stepPayment': 'Payment Gateway',
     'stepAuthorize': 'Authorize & Sign',
     'stepPassbook': 'Passbook Issued',
     'stepLogin': 'Member Sign In',
@@ -9606,6 +9783,7 @@ function syncStorySegments(paneId) {
     'stepPersonal': 3,
     'stepAddress': 4,
     'stepShares': 5,
+    'stepPayment': 5,
     'stepAuthorize': 5
   };
   const currentStep = map[paneId] || 0;
@@ -9993,9 +10171,10 @@ function submitSavingsApplication() {
   if (sApy) sApy.textContent = `${plan.apy.toFixed(2)}% Compound p.a.`;
   if (sBal) sBal.textContent = `ETB ${initialAmt.toLocaleString()}.00`;
 
+  const gw = selectedGateways.savings;
   showSavingsView('success');
   if (typeof showToast === 'function') {
-    showToast(`${plan.name} activated: ${accNum}`);
+    showToast(`${plan.name} activated via ${gw.name}: ${accNum}`);
   }
 }
 
@@ -10790,15 +10969,34 @@ if (customAmtInput) {
   customAmtInput.addEventListener('input', updateDepositButtonText);
 }
 
+const selectedGateways = {
+  reg: { name: 'Telebirr SuperApp', prefix: 'TB' },
+  deposit: { name: 'Telebirr SuperApp', prefix: 'TB' },
+  loan: { name: 'Telebirr SuperApp', prefix: 'TB' },
+  savings: { name: 'Telebirr SuperApp', prefix: 'TB' }
+};
+
+function selectModalGateway(scope, name, prefix, el) {
+  selectedGateways[scope] = { name, prefix };
+  const gridId = scope === 'deposit' ? 'depositGwGrid' : (scope === 'loan' ? 'loanGwGrid' : 'savingsGwGrid');
+  const grid = document.getElementById(gridId);
+  if (grid) {
+    grid.querySelectorAll('.gw-card').forEach(c => c.classList.remove('active'));
+  }
+  if (el) el.classList.add('active');
+  if (scope === 'loan') updateLoanCalc();
+}
+
 function executeDeposit() {
   const input = document.getElementById('customDepositAmt');
   const amt = Math.max(100, parseInt(input.value) || 1000);
   const isSavings = (appState.dashboard.depositTarget === 'savings');
+  const gw = selectedGateways.deposit;
 
   const btn = document.getElementById('btnDoDeposit');
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = `<span>Connecting to Telebirr...</span>`;
+    btn.innerHTML = `<span>Connecting to ${gw.name}...</span>`;
   }
 
   setTimeout(() => {
@@ -10809,7 +11007,7 @@ function executeDeposit() {
       appState.dashboard.sharesCount += addedShares;
     }
 
-    const randomRef = 'TB-' + Math.floor(10000000 + Math.random() * 90000000);
+    const randomRef = gw.prefix + '-' + Math.floor(10000000 + Math.random() * 90000000);
     const newTx = {
       id: 'TXN-' + Math.floor(1000 + Math.random() * 9000),
       title: isSavings ? `Deposit to Compulsory Savings` : `Share Capital Top-Up (${Math.floor(amt / 1000) || 1} Shares)`,
@@ -10817,7 +11015,7 @@ function executeDeposit() {
       account: isSavings ? 'Compulsory Savings' : 'Share Capital',
       amount: amt,
       time: 'Just now',
-      method: 'Telebirr SuperApp',
+      method: gw.name,
       ref: randomRef,
       status: 'Completed',
       positive: true
@@ -10831,7 +11029,7 @@ function executeDeposit() {
 
     closeDepositModal();
     refreshDashboardBalances();
-    showToast(`Deposit of ETB ${amt.toLocaleString()} confirmed via Telebirr!`);
+    showToast(`Deposit of ETB ${amt.toLocaleString()} confirmed via ${gw.name}!`);
   }, 600);
 }
 
@@ -10934,22 +11132,24 @@ function updateLoanCalc() {
   }
 
   // 6. Update CTA button text
+  const gw = selectedGateways.loan;
   const btn = document.getElementById('btnDisburseLoan');
   if (btn && !btn.disabled) {
-    btn.innerHTML = `<span>Disburse ETB ${amt.toLocaleString()} to Telebirr</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>`;
+    btn.innerHTML = `<span>Disburse ETB ${amt.toLocaleString()} to ${gw.name}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>`;
   }
 }
 
 function executeLoanDisbursement() {
   const rangeAmt = document.getElementById('loanRangeAmt');
   const amt = parseInt(rangeAmt.value) || 1000;
+  const gw = selectedGateways.loan;
 
   const btn = document.getElementById('btnDisburseLoan');
   if (btn) {
     btn.disabled = true;
     btn.innerHTML = `
       <svg class="spin-loader" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 0.8s linear infinite"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>
-      <span>Disbursing ETB ${amt.toLocaleString()} to Telebirr...</span>
+      <span>Disbursing ETB ${amt.toLocaleString()} to ${gw.name}...</span>
     `;
   }
 
@@ -10957,7 +11157,7 @@ function executeLoanDisbursement() {
     appState.dashboard.activeLoan += amt;
     appState.dashboard.savingsBalance += amt;
 
-    const randomRef = 'LOAN-' + Math.floor(10000000 + Math.random() * 90000000);
+    const randomRef = gw.prefix + '-' + Math.floor(10000000 + Math.random() * 90000000);
     const newTx = {
       id: 'TXN-' + Math.floor(1000 + Math.random() * 9000),
       title: `Rapid Emergency SACCO Loan Disbursed`,
@@ -10965,7 +11165,7 @@ function executeLoanDisbursement() {
       account: 'Compulsory Savings',
       amount: amt,
       time: 'Just now',
-      method: 'Telebirr SuperApp',
+      method: gw.name,
       ref: randomRef,
       status: 'Completed',
       positive: true
@@ -10980,12 +11180,12 @@ function executeLoanDisbursement() {
 
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = `<span>Disburse to Telebirr</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>`;
+      btn.innerHTML = `<span>Disburse to ${gw.name}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>`;
     }
 
     closeLoanModal();
     refreshDashboardBalances();
-    showToast(`Instant Loan of ETB ${amt.toLocaleString()} disbursed to Telebirr!`);
+    showToast(`Instant Loan of ETB ${amt.toLocaleString()} disbursed to ${gw.name}!`);
   }, 700);
 }
 
@@ -11170,20 +11370,80 @@ function calcCBS() {
 
 function saveSharesStep() {
   const m = appState.member;
-  document.getElementById('revName').textContent = m.fullName || 'Selam Tesfaye';
   const total = (m.shares * 1000) + 200 + m.monthlySavings;
-  document.getElementById('revPayable').textContent = 'ETB ' + total.toLocaleString();
+  const paySharesEl = document.getElementById('payRegShares');
+  const payTotalEl = document.getElementById('payRegTotal');
+  const payBtnTxt = document.getElementById('btnPayProceedText');
+  const payAcctEl = document.getElementById('regPayAccount');
 
-  const sig = document.getElementById('sigInput');
-  if (!sig.value) sig.value = m.fullName;
+  if (paySharesEl) paySharesEl.textContent = m.shares;
+  if (payTotalEl) payTotalEl.textContent = 'ETB ' + total.toLocaleString();
+  if (payBtnTxt) payBtnTxt.textContent = `Pay ETB ${total.toLocaleString()} & Proceed`;
+  if (payAcctEl && !payAcctEl.value) payAcctEl.value = m.phone || '0911223344';
 
-  openStepSheet('stepAuthorize');
+  openStepSheet('stepPayment');
+}
+
+function selectRegGateway(name, prefix, el) {
+  selectedGateways.reg = { name, prefix };
+  appState.member.payMethod = name;
+  const grid = document.getElementById('regGwGrid');
+  if (grid) grid.querySelectorAll('.gw-card').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function processRegistrationPayment() {
+  const acctEl = document.getElementById('regPayAccount');
+  const errEl = document.getElementById('regPayErr');
+  const acct = (acctEl ? acctEl.value : '').trim();
+  if (acct.length < 6) {
+    if (errEl) errEl.classList.add('show');
+    return;
+  }
+  if (errEl) errEl.classList.remove('show');
+
+  const m = appState.member;
+  const total = (m.shares * 1000) + 200 + m.monthlySavings;
+  const gw = selectedGateways.reg;
+  const btn = document.getElementById('btnPayAndProceed');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span>Authorizing ${gw.name}...</span>`;
+  }
+
+  setTimeout(() => {
+    const ref = gw.prefix + '-' + Math.floor(10000000 + Math.random() * 90000000);
+    m.paymentPaid = true;
+    m.payMethod = gw.name;
+    m.paymentRef = ref;
+
+    document.getElementById('revName').textContent = m.fullName || 'Selam Tesfaye';
+    document.getElementById('revPayable').textContent = 'ETB ' + total.toLocaleString();
+    const badge = document.getElementById('revPayBadge');
+    if (badge) {
+      badge.innerHTML = `<span>✓ Paid via ${gw.name}</span><span id="revPayRef" style="font-family:'Space Grotesk'">Ref #${ref}</span>`;
+    }
+
+    const sig = document.getElementById('sigInput');
+    if (sig && !sig.value) sig.value = m.fullName;
+
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = `<span id="btnPayProceedText">Pay ETB ${total.toLocaleString()} &amp; Proceed</span>`;
+    }
+
+    openStepSheet('stepAuthorize');
+  }, 600);
 }
 
 // --------------------------------------------------------
 // STEP 7: AUTHORIZE & PASSBOOK
 // --------------------------------------------------------
 function submitFinalRegistration() {
+  if (!appState.member.paymentPaid) {
+    openStepSheet('stepPayment');
+    return;
+  }
   const sig = document.getElementById('sigInput').value.trim();
   const err = document.getElementById('sigErr');
   if (!sig) { err.classList.add('show'); return; }
@@ -11199,6 +11459,9 @@ function submitFinalRegistration() {
   appState.dashboard.loanLimit = appState.dashboard.savingsBalance * 3;
   appState.dashboard.initialized = true;
 
+  const gwName = appState.member.payMethod || 'Telebirr SuperApp';
+  const gwRef = appState.member.paymentRef || ('TB-' + Math.floor(10000000 + Math.random() * 90000000));
+
   // Add initial registered transactions matching member choices
   appState.dashboard.transactions = [
     {
@@ -11208,8 +11471,8 @@ function submitFinalRegistration() {
       account: 'Compulsory Savings',
       amount: appState.member.monthlySavings || 1000,
       time: 'Just now',
-      method: appState.member.payMethod || 'Telebirr SuperApp',
-      ref: 'TB-' + Math.floor(10000000 + Math.random() * 90000000),
+      method: gwName,
+      ref: gwRef,
       status: 'Completed',
       positive: true
     },
@@ -11220,8 +11483,8 @@ function submitFinalRegistration() {
       account: 'Share Capital',
       amount: (appState.member.shares || 1) * 1000,
       time: 'Just now',
-      method: appState.member.payMethod || 'Telebirr SuperApp',
-      ref: 'TB-' + Math.floor(10000000 + Math.random() * 90000000),
+      method: gwName,
+      ref: gwRef,
       status: 'Completed',
       positive: false
     },
@@ -11232,8 +11495,8 @@ function submitFinalRegistration() {
       account: 'Registration Fee',
       amount: 200,
       time: 'Just now',
-      method: appState.member.payMethod || 'Telebirr SuperApp',
-      ref: 'TB-' + Math.floor(10000000 + Math.random() * 90000000),
+      method: gwName,
+      ref: gwRef,
       status: 'Completed',
       positive: false
     }
