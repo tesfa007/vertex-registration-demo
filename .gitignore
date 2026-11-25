@@ -1,9 +1,3 @@
 node_modules/
 scratch/
 .gemini/
-*.backup.html
-*.payment-backup.html
-*.old.png
-node_modules/
-.env
-.DS_Store
