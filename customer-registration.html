@@ -6498,6 +6498,56 @@ input:checked + .apple-toggle-slider:before {
   color: #FFFFFF;
 }
 
+/* PAYMENT GATEWAY SELECTOR CARDS */
+.gateway-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.gateway-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(21, 79, 75, 0.14);
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+}
+.gateway-opt:hover {
+  border-color: rgba(21, 79, 75, 0.4);
+  background: #F4F9F8;
+}
+.gateway-opt.active {
+  border-color: #00A854;
+  background: #EAFFF3;
+  box-shadow: 0 4px 12px rgba(0, 200, 100, 0.14);
+}
+.gateway-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 10px;
+  color: #fff;
+  flex-shrink: 0;
+}
+.gateway-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--pri);
+  line-height: 1.2;
+}
+.gateway-sub {
+  font-size: 9px;
+  color: var(--ink-sub);
+}
 </style>
 </head>
 <body>
@@ -6854,9 +6904,59 @@ input:checked + .apple-toggle-slider:before {
               <div class="sheet-err-msg" id="sigErr">Signature required</div>
             </div>
 
-            <button type="button" class="btn-sheet-submit" onclick="submitFinalRegistration()">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Submit &amp; Activate Account</span>
+            <button type="button" class="btn-sheet-submit" onclick="goToRegistrationPayment()">
+              <span>Next: Payment Gateway</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+
+          <!-- STEP 8: PAYMENT GATEWAY BEFORE ACTIVATION -->
+          <div class="sheet-body-pane" id="paneStepPayment" hidden>
+            <p class="sheet-guide-text">Complete your initial cooperative payment via a verified gateway to activate your account.</p>
+
+            <div style="background:#FFFFFF;border:1px solid rgba(21,79,75,0.12);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:12px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                <span style="color:var(--ink-sub)">Applicant:</span>
+                <b id="payRevName" style="color:var(--pri)">Selam Tesfaye</b>
+              </div>
+              <div style="display:flex;justify-content:space-between">
+                <span style="color:var(--ink-sub)">Total Payable Now:</span>
+                <b id="payRevTotal" style="color:#008744;font-family:'Space Grotesk';font-size:14px">ETB 2,200</b>
+              </div>
+            </div>
+
+            <div style="font-size:11px;font-weight:800;color:var(--pri);margin-bottom:6px">SELECT PAYMENT GATEWAY</div>
+            <div class="gateway-grid" id="regGatewayGrid">
+              <button type="button" class="gateway-opt active" onclick="selectPaymentGateway('reg', 'Telebirr SuperApp', 'TB', this)">
+                <div class="gateway-badge" style="background:#00A854">tb</div>
+                <div><div class="gateway-name">Telebirr</div><div class="gateway-sub">Instant Mobile</div></div>
+              </button>
+              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'CBE Birr', 'CBE', this)">
+                <div class="gateway-badge" style="background:#5B21B6">CBE</div>
+                <div><div class="gateway-name">CBE Birr</div><div class="gateway-sub">Wallet / USSD</div></div>
+              </button>
+              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'CBE Bank Transfer', 'CB', this)">
+                <div class="gateway-badge" style="background:#4C1D95">BK</div>
+                <div><div class="gateway-name">CBE Bank</div><div class="gateway-sub">Account Transfer</div></div>
+              </button>
+              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Awash Birr', 'AW', this)">
+                <div class="gateway-badge" style="background:#1D4ED8">AW</div>
+                <div><div class="gateway-name">Awash Birr</div><div class="gateway-sub">Instant Pay</div></div>
+              </button>
+              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Dashen Amole', 'AM', this)" style="grid-column:span 2">
+                <div class="gateway-badge" style="background:#0F172A">AM</div>
+                <div><div class="gateway-name">Dashen / Amole</div><div class="gateway-sub">Digital Wallet &amp; Bank</div></div>
+              </button>
+            </div>
+
+            <div class="video-input-box">
+              <input class="video-input-field" id="regPayAccount" type="tel" placeholder="Wallet Phone or Account Number (e.g. 0911...)">
+              <div class="sheet-err-msg" id="regPayErr">Enter valid wallet phone or account number</div>
+            </div>
+
+            <button type="button" class="btn-sheet-submit" id="btnPayAndActivate" onclick="processRegistrationPayment()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span id="btnPayAndActivateText">Pay &amp; Activate Account</span>
             </button>
           </div>
 
@@ -8216,14 +8316,24 @@ input:checked + .apple-toggle-slider:before {
                     <input class="video-input-field" type="number" id="customDepositAmt" value="1000" style="padding:12px 14px;font-size:15px;font-weight:800;font-family:'Space Grotesk'">
                   </div>
 
-                  <div style="font-size:11px;font-weight:700;color:var(--pri);margin-bottom:6px">Payment Channel:</div>
-                  <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#F4F8F7;border-radius:12px;margin-bottom:14px;border:1px solid rgba(21,79,75,0.1)">
-                    <div style="width:32px;height:32px;border-radius:8px;background:#0D2E2B;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px">tb</div>
-                    <div style="flex:1">
-                      <div style="font-size:11px;font-weight:800;color:var(--pri)">Telebirr SuperApp</div>
-                      <div style="font-size:9px;color:var(--ink-sub)">Instant zero-fee cooperative clearing</div>
-                    </div>
-                    <span style="font-size:10px;font-weight:800;color:#0D2E2B">Selected</span>
+                  <div style="font-size:11px;font-weight:700;color:var(--pri);margin-bottom:6px">Select Payment Gateway:</div>
+                  <div class="gateway-grid" id="depositGatewayGrid">
+                    <button type="button" class="gateway-opt active" onclick="selectPaymentGateway('deposit', 'Telebirr SuperApp', 'TB', this)">
+                      <div class="gateway-badge" style="background:#00A854">tb</div>
+                      <div><div class="gateway-name">Telebirr</div><div class="gateway-sub">Instant</div></div>
+                    </button>
+                    <button type="button" class="gateway-opt" onclick="selectPaymentGateway('deposit', 'CBE Birr', 'CBE', this)">
+                      <div class="gateway-badge" style="background:#5B21B6">CBE</div>
+                      <div><div class="gateway-name">CBE Birr</div><div class="gateway-sub">Mobile Wallet</div></div>
+                    </button>
+                    <button type="button" class="gateway-opt" onclick="selectPaymentGateway('deposit', 'CBE Bank Transfer', 'CB', this)">
+                      <div class="gateway-badge" style="background:#4C1D95">BK</div>
+                      <div><div class="gateway-name">CBE Bank</div><div class="gateway-sub">Direct Transfer</div></div>
+                    </button>
+                    <button type="button" class="gateway-opt" onclick="selectPaymentGateway('deposit', 'Awash Birr', 'AW', this)">
+                      <div class="gateway-badge" style="background:#1D4ED8">AW</div>
+                      <div><div class="gateway-name">Awash Birr</div><div class="gateway-sub">Instant</div></div>
+                    </button>
                   </div>
 
                   <button type="button" class="btn-sheet-submit" id="btnDoDeposit" onclick="executeDeposit()">
@@ -8298,9 +8408,25 @@ input:checked + .apple-toggle-slider:before {
                     </div>
                   </div>
 
+                  <div style="font-size:10.5px;font-weight:700;color:var(--pri);margin:10px 0 6px">Disbursement Gateway:</div>
+                  <div class="gateway-grid" id="loanGatewayGrid" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
+                    <button type="button" class="gateway-opt active" onclick="selectPaymentGateway('loan', 'Telebirr SuperApp', 'TB', this)" style="padding:7px 8px">
+                      <div class="gateway-badge" style="background:#00A854;width:22px;height:22px;font-size:9px">tb</div>
+                      <div class="gateway-name" style="font-size:10.5px">Telebirr</div>
+                    </button>
+                    <button type="button" class="gateway-opt" onclick="selectPaymentGateway('loan', 'CBE Birr', 'CBE', this)" style="padding:7px 8px">
+                      <div class="gateway-badge" style="background:#5B21B6;width:22px;height:22px;font-size:8.5px">CBE</div>
+                      <div class="gateway-name" style="font-size:10.5px">CBE Birr</div>
+                    </button>
+                    <button type="button" class="gateway-opt" onclick="selectPaymentGateway('loan', 'CBE Bank', 'CB', this)" style="padding:7px 8px">
+                      <div class="gateway-badge" style="background:#4C1D95;width:22px;height:22px;font-size:8.5px">BK</div>
+                      <div class="gateway-name" style="font-size:10.5px">CBE Bank</div>
+                    </button>
+                  </div>
+
                   <!-- SHIMMERING EXECUTIVE CTA BUTTON -->
                   <button type="button" class="btn-apple-disburse" id="btnDisburseLoan" onclick="executeLoanDisbursement()">
-                    <span>Disburse to Telebirr</span>
+                    <span id="btnDisburseLoanText">Disburse to Telebirr SuperApp</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                   </button>
                 </div>
@@ -9530,6 +9656,7 @@ function openStepSheet(paneId, isBack = false) {
     'paneStepAddress',
     'paneStepShares',
     'paneStepAuthorize',
+    'paneStepPayment',
     'paneStepPassbook',
     'paneStepLogin',
     'paneStepDashboard'
@@ -9549,6 +9676,7 @@ function openStepSheet(paneId, isBack = false) {
     'stepAddress': 'Address & Nominee',
     'stepShares': 'Shares & Savings',
     'stepAuthorize': 'Authorize & Sign',
+    'stepPayment': 'Payment Gateway',
     'stepPassbook': 'Passbook Issued',
     'stepLogin': 'Member Sign In',
     'stepDashboard': 'Member Dashboard'
@@ -9606,7 +9734,8 @@ function syncStorySegments(paneId) {
     'stepPersonal': 3,
     'stepAddress': 4,
     'stepShares': 5,
-    'stepAuthorize': 5
+    'stepAuthorize': 5,
+    'stepPayment': 5
   };
   const currentStep = map[paneId] || 0;
   for (let i = 1; i <= 5; i++) {
@@ -10790,15 +10919,36 @@ if (customAmtInput) {
   customAmtInput.addEventListener('input', updateDepositButtonText);
 }
 
+const selectedGateways = {
+  reg: { name: 'Telebirr SuperApp', prefix: 'TB' },
+  deposit: { name: 'Telebirr SuperApp', prefix: 'TB' },
+  loan: { name: 'Telebirr SuperApp', prefix: 'TB' }
+};
+
+function selectPaymentGateway(context, name, prefix, btnEl) {
+  selectedGateways[context] = { name, prefix };
+  const gridId = context === 'reg' ? 'regGatewayGrid' : (context === 'deposit' ? 'depositGatewayGrid' : 'loanGatewayGrid');
+  const grid = document.getElementById(gridId);
+  if (grid) {
+    grid.querySelectorAll('.gateway-opt').forEach(b => b.classList.remove('active'));
+  }
+  if (btnEl) btnEl.classList.add('active');
+  if (context === 'loan') {
+    const lbl = document.getElementById('btnDisburseLoanText');
+    if (lbl) lbl.textContent = `Disburse to ${name}`;
+  }
+}
+
 function executeDeposit() {
   const input = document.getElementById('customDepositAmt');
   const amt = Math.max(100, parseInt(input.value) || 1000);
   const isSavings = (appState.dashboard.depositTarget === 'savings');
+  const gw = selectedGateways.deposit || { name: 'Telebirr SuperApp', prefix: 'TB' };
 
   const btn = document.getElementById('btnDoDeposit');
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = `<span>Connecting to Telebirr...</span>`;
+    btn.innerHTML = `<span>Connecting to ${gw.name}...</span>`;
   }
 
   setTimeout(() => {
@@ -10809,7 +10959,7 @@ function executeDeposit() {
       appState.dashboard.sharesCount += addedShares;
     }
 
-    const randomRef = 'TB-' + Math.floor(10000000 + Math.random() * 90000000);
+    const randomRef = gw.prefix + '-' + Math.floor(10000000 + Math.random() * 90000000);
     const newTx = {
       id: 'TXN-' + Math.floor(1000 + Math.random() * 9000),
       title: isSavings ? `Deposit to Compulsory Savings` : `Share Capital Top-Up (${Math.floor(amt / 1000) || 1} Shares)`,
@@ -10817,7 +10967,7 @@ function executeDeposit() {
       account: isSavings ? 'Compulsory Savings' : 'Share Capital',
       amount: amt,
       time: 'Just now',
-      method: 'Telebirr SuperApp',
+      method: gw.name,
       ref: randomRef,
       status: 'Completed',
       positive: true
@@ -10831,7 +10981,7 @@ function executeDeposit() {
 
     closeDepositModal();
     refreshDashboardBalances();
-    showToast(`Deposit of ETB ${amt.toLocaleString()} confirmed via Telebirr!`);
+    showToast(`Deposit of ETB ${amt.toLocaleString()} confirmed via ${gw.name}!`);
   }, 600);
 }
 
@@ -10943,13 +11093,14 @@ function updateLoanCalc() {
 function executeLoanDisbursement() {
   const rangeAmt = document.getElementById('loanRangeAmt');
   const amt = parseInt(rangeAmt.value) || 1000;
+  const gw = selectedGateways.loan || { name: 'Telebirr SuperApp', prefix: 'TB' };
 
   const btn = document.getElementById('btnDisburseLoan');
   if (btn) {
     btn.disabled = true;
     btn.innerHTML = `
       <svg class="spin-loader" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 0.8s linear infinite"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>
-      <span>Disbursing ETB ${amt.toLocaleString()} to Telebirr...</span>
+      <span>Disbursing ETB ${amt.toLocaleString()} to ${gw.name}...</span>
     `;
   }
 
@@ -10965,7 +11116,7 @@ function executeLoanDisbursement() {
       account: 'Compulsory Savings',
       amount: amt,
       time: 'Just now',
-      method: 'Telebirr SuperApp',
+      method: gw.name,
       ref: randomRef,
       status: 'Completed',
       positive: true
@@ -10980,12 +11131,12 @@ function executeLoanDisbursement() {
 
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = `<span>Disburse to Telebirr</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>`;
+      btn.innerHTML = `<span id="btnDisburseLoanText">Disburse to ${gw.name}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>`;
     }
 
     closeLoanModal();
     refreshDashboardBalances();
-    showToast(`Instant Loan of ETB ${amt.toLocaleString()} disbursed to Telebirr!`);
+    showToast(`Instant Loan of ETB ${amt.toLocaleString()} disbursed to ${gw.name}!`);
   }, 700);
 }
 
@@ -11181,13 +11332,60 @@ function saveSharesStep() {
 }
 
 // --------------------------------------------------------
-// STEP 7: AUTHORIZE & PASSBOOK
+// STEP 7 & 8: AUTHORIZE → PAYMENT GATEWAY → PASSBOOK
 // --------------------------------------------------------
+function goToRegistrationPayment() {
+  const sig = document.getElementById('sigInput').value.trim();
+  const err = document.getElementById('sigErr');
+  if (!sig) { err.classList.add('show'); return; }
+  err.classList.remove('show');
+
+  const m = appState.member;
+  const total = ((m.shares || 1) * 1000) + 200 + (m.monthlySavings || 1000);
+  const payName = document.getElementById('payRevName');
+  const payTotal = document.getElementById('payRevTotal');
+  const payAcc = document.getElementById('regPayAccount');
+  if (payName) payName.textContent = m.fullName || 'Selam Tesfaye';
+  if (payTotal) payTotal.textContent = 'ETB ' + total.toLocaleString();
+  if (payAcc && !payAcc.value) payAcc.value = m.phone || '0911223344';
+
+  openStepSheet('stepPayment');
+}
+
+function processRegistrationPayment() {
+  const accEl = document.getElementById('regPayAccount');
+  const errEl = document.getElementById('regPayErr');
+  const accVal = (accEl?.value || '').trim();
+  if (accVal.length < 6) {
+    if (errEl) errEl.classList.add('show');
+    return;
+  }
+  if (errEl) errEl.classList.remove('show');
+
+  const gw = selectedGateways.reg || { name: 'Telebirr SuperApp', prefix: 'TB' };
+  appState.member.payMethod = gw.name;
+  appState.member.payRefPrefix = gw.prefix;
+
+  const btn = document.getElementById('btnPayAndActivate');
+  const btnTxt = document.getElementById('btnPayAndActivateText');
+  if (btn) btn.disabled = true;
+  if (btnTxt) btnTxt.textContent = `Authorizing via ${gw.name}...`;
+
+  setTimeout(() => {
+    if (btn) btn.disabled = false;
+    if (btnTxt) btnTxt.textContent = 'Pay & Activate Account';
+    submitFinalRegistration();
+  }, 700);
+}
+
 function submitFinalRegistration() {
   const sig = document.getElementById('sigInput').value.trim();
   const err = document.getElementById('sigErr');
   if (!sig) { err.classList.add('show'); return; }
   err.classList.remove('show');
+
+  const gwPrefix = appState.member.payRefPrefix || 'TB';
+  const gwName = appState.member.payMethod || 'Telebirr SuperApp';
 
   const randomNum = Math.floor(1000 + Math.random() * 9000);
   appState.member.memberNumber = 'VTX-M-2026-' + randomNum;
@@ -11208,8 +11406,8 @@ function submitFinalRegistration() {
       account: 'Compulsory Savings',
       amount: appState.member.monthlySavings || 1000,
       time: 'Just now',
-      method: appState.member.payMethod || 'Telebirr SuperApp',
-      ref: 'TB-' + Math.floor(10000000 + Math.random() * 90000000),
+      method: gwName,
+      ref: gwPrefix + '-' + Math.floor(10000000 + Math.random() * 90000000),
       status: 'Completed',
       positive: true
     },
@@ -11220,8 +11418,8 @@ function submitFinalRegistration() {
       account: 'Share Capital',
       amount: (appState.member.shares || 1) * 1000,
       time: 'Just now',
-      method: appState.member.payMethod || 'Telebirr SuperApp',
-      ref: 'TB-' + Math.floor(10000000 + Math.random() * 90000000),
+      method: gwName,
+      ref: gwPrefix + '-' + Math.floor(10000000 + Math.random() * 90000000),
       status: 'Completed',
       positive: false
     },
@@ -11232,8 +11430,8 @@ function submitFinalRegistration() {
       account: 'Registration Fee',
       amount: 200,
       time: 'Just now',
-      method: appState.member.payMethod || 'Telebirr SuperApp',
-      ref: 'TB-' + Math.floor(10000000 + Math.random() * 90000000),
+      method: gwName,
+      ref: gwPrefix + '-' + Math.floor(10000000 + Math.random() * 90000000),
       status: 'Completed',
       positive: false
     }
