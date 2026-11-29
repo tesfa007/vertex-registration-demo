@@ -164,7 +164,7 @@
 
     body.auth-mode .main-canvas {
       width: 100% !important;
-      max-width: 500px !important;
+      max-width: 1040px !important;
       height: auto !important;
       min-height: 0 !important;
       margin: auto !important;
@@ -190,7 +190,7 @@
     body.auth-mode .auth {
       margin: 0 auto;
       width: 100%;
-      max-width: 380px;
+      max-width: 960px;
     }
 
     body.auth-mode .pick-card {
@@ -2192,41 +2192,93 @@
       width: 100%;
     }
 
+    .cbs-global-nav {
+      background: linear-gradient(180deg, #030F0F 0%, #0C3433 36%, #154F4B 84%, #00C864 96%, #53FE7A 100%) !important;
+    }
+    .cbs-nav-right {
+      border-top: none !important;
+      padding-top: 8px !important;
+    }
+    .cbs-nav-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(5, 20, 19, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .cbs-nav-dock-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .cbs-nav-dock-logout {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+    .cbs-nav-dock-logout:hover {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #FCA5A5;
+      transform: translateY(-1px);
+    }
+
     .cbs-nav-item {
       background: transparent;
-      border: none;
+      border: 1px solid transparent;
       color: rgba(255, 255, 255, 0.84);
       font-family: inherit;
       font-size: 13.5px;
       font-weight: 600;
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: 14px;
       width: 100%;
       display: flex;
       align-items: center;
       gap: 10px;
       cursor: pointer;
       position: relative;
-      transition: all 0.18s ease;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
       white-space: nowrap;
       text-align: left;
     }
 
     .cbs-nav-item svg {
       flex-shrink: 0;
-      opacity: 0.8;
+      opacity: 0.85;
     }
 
     .cbs-nav-item:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 14px rgba(0, 0, 0, 0.18);
+      transform: translateY(-1px);
       color: #FFFFFF;
     }
 
     .cbs-nav-item.active {
-      background: linear-gradient(135deg, rgba(83, 254, 122, 0.18), rgba(0, 200, 100, 0.12));
+      background: linear-gradient(135deg, rgba(83, 254, 122, 0.24), rgba(0, 200, 100, 0.14));
+      border-color: rgba(83, 254, 122, 0.45);
       color: #53FE7A !important;
       font-weight: 700;
-      box-shadow: inset 0 0 0 1px rgba(83, 254, 122, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px rgba(0, 200, 100, 0.22);
     }
 
     .cbs-nav-item.active svg {
@@ -2236,12 +2288,13 @@
 
     .cbs-nav-badge {
       margin-left: auto;
-      font-size: 9.5px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 2px 6px;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #B5D2CF;
+      background: #DC2626;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
     }
 
     .cbs-nav-item.active .cbs-nav-badge {
@@ -2830,8 +2883,10 @@
     }
 
     .reg-tile-count.warn {
-      background: #FEF3C7;
-      color: #B45309;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
     }
 
     .reg-tile-title {
@@ -2919,12 +2974,13 @@
     }
 
     .pay-sub-badge {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 1px 6px;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: #FEF3C7;
-      color: #B45309;
+      background: #DC2626;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
     }
 
     .pay-sub-btn.active .pay-sub-badge {
@@ -3373,7 +3429,15 @@
       letter-spacing: -0.02em;
     }
 
-    .dash-subtitle {
+    .dash-subtitle,
+    .dash-branch-badge {
+      display: none !important;
+    }
+    .dash-hero-card {
+      padding: 18px 24px !important;
+      border-radius: 16px !important;
+      background: linear-gradient(90deg, rgba(10, 43, 41, 0.88) 0%, rgba(10, 43, 41, 0.55) 50%, rgba(10, 43, 41, 0.78) 100%), url('assets/hero-bg.jpg') center/cover no-repeat !important;
+    }
       font-size: 13.5px;
       color: #BBDCD8;
       margin: 0;
@@ -3873,12 +3937,7 @@
     <div class="cbs-nav-inner">
       <div class="cbs-nav-left">
         <div class="cbs-nav-brand">
-          <img src="assets/logo-icon.png" alt="Vertex SACCO Logo">
-          <div>
-            <div>VERTEX CBS</div>
-            <div style="font-size:9.5px;font-weight:600;color:rgba(181,210,207,0.75);letter-spacing:0.02em">Staff Core
-              Terminal</div>
-          </div>
+          <img src="assets/logo-dark-transparent.png" alt="Vertex SACCO" style="height:36px;width:auto;object-fit:contain">
         </div>
 
         <div class="cbs-nav-group-label">Core Banking</div>
@@ -3927,11 +3986,12 @@
             <span>Payment</span>
             <span class="cbs-nav-badge">11</span>
           </button>
-          <button type="button" class="cbs-nav-item disabled" onclick="showModuleNotice('Loan')">
+          <button type="button" class="cbs-nav-item" id="cbsNavLoan" onclick="navTo('loanView')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
               <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
             </svg>
             <span>Loan</span>
+            <span class="cbs-nav-badge" id="cbsLoanBadge">13</span>
           </button>
         </div>
 
@@ -3971,21 +4031,25 @@
       </div>
 
       <div class="cbs-nav-right">
-        <div class="cbs-officer-pill">
-          <span class="dot-live"></span>
-          <div>
-            <span class="officer-name" id="cbsNavOfficerName">Selam Tesfaye</span>
-            <span class="desk-name">Bole Main · #02</span>
+        <div class="cbs-nav-dock">
+          <div class="cbs-nav-dock-user">
+            <div style="position:relative;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#154F4B,#00C864);border:1.5px solid rgba(83,254,122,0.7);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.3)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span style="position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;background:#53FE7A;border:2px solid #051413"></span>
+            </div>
+            <div style="min-width:0">
+              <div id="cbsNavOfficerName" style="font-size:13px;font-weight:700;color:#fff;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Selam Tesfaye</div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.6);line-height:1.25">Bole Main &middot; #02</div>
+            </div>
           </div>
+          <button type="button" class="cbs-nav-dock-logout" onclick="signOut()" title="Sign Out">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
         </div>
-        <button type="button" class="cbs-nav-logout" onclick="signOut()" title="Sign out of CBS">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
-          </svg>
-          <span>Sign Out</span>
-        </button>
       </div>
     </div>
   </nav>
@@ -4074,38 +4138,52 @@
       <div class="canvas-content">
 
         <!-- AUTH / STAFF SIGN IN SECTION -->
+        <style>
+          body.auth-mode #login.auth { max-width: 960px !important; width: 100% !important; padding: 0 !important; overflow: hidden; border-radius: 24px; border: 1px solid rgba(21,79,75,0.1); background: #fff; box-shadow: 0 24px 60px -14px rgba(10,43,41,0.18); }
+          .login-split { display: grid; grid-template-columns: 1fr 1fr; min-height: 560px; }
+          .login-form-pane { padding: 56px 52px; display: flex; flex-direction: column; justify-content: center; }
+          .login-art-pane { position: relative; background: #0A2B29; overflow: hidden; min-height: 400px; }
+          .login-art-pane img { width: 100%; height: 100%; object-fit: cover; display: block; }
+          @media (max-width: 780px) { .login-split { grid-template-columns: 1fr; } .login-art-pane { min-height: 220px; order: -1; } .login-form-pane { padding: 36px 28px; } }
+        </style>
         <section id="login" class="auth">
-          <div class="auth-brand">
-            <img src="assets/logo-transparent.png" alt="Vertex SACCO" class="auth-logo-img">
-            <h2 class="auth-title">Staff Login</h2>
-          </div>
+          <div class="login-split">
+            <div class="login-form-pane">
+              <img src="assets/logo-transparent.png" alt="Vertex SACCO" style="display:block;margin:0 0 28px;height:40px;width:auto;object-fit:contain;object-position:left">
+              <h2 style="margin:0 0 28px;font-size:26px;font-weight:700;color:var(--ink);letter-spacing:-0.5px">Sign In</h2>
 
-          <div class="f" style="margin-bottom:14px">
-            <label for="lstaff">Staff ID or Phone</label>
-            <input id="lstaff" autocomplete="username" placeholder="VTX-104 or phone" value="VTX-104">
-            <div class="err"></div>
-          </div>
-          <div class="f" style="margin-bottom:16px">
-            <label for="lpw">Password</label>
-            <input id="lpw" type="password" autocomplete="current-password" placeholder="Password" value="staff123">
-            <div class="err"></div>
-          </div>
-          <button type="button" class="btn p" id="lgo" style="width:100%">
-            <span>Sign In</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-              stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </button>
+              <div class="f" style="margin-bottom:18px">
+                <label for="lstaff">Staff ID or Phone</label>
+                <input id="lstaff" autocomplete="username" placeholder="VTX-104 or phone" value="VTX-104">
+                <div class="err"></div>
+              </div>
+              <div class="f" style="margin-bottom:24px">
+                <label for="lpw">Password</label>
+                <input id="lpw" type="password" autocomplete="current-password" placeholder="Password" value="staff123">
+                <div class="err"></div>
+              </div>
+              <button type="button" class="btn p" id="lgo" style="width:100%;padding:14px 18px;font-size:14.5px;border-radius:12px">
+                <span>Sign In</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
 
-          <div class="auth-footer">
-            <a href="customer-registration.html" class="auth-link">
-              <span>Customer Mobile Registration</span>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </a>
+              <div class="auth-footer" style="margin-top:26px;padding-top:18px;border-top:1px solid rgba(21,79,75,0.08)">
+                <a href="customer-registration.html" class="auth-link">
+                  <span>Customer Registration</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="login-art-pane">
+              <img src="assets/login-hero.jpg" alt="Vertex SACCO">
+            </div>
           </div>
         </section>
 
@@ -4608,99 +4686,118 @@
               Products</button>
           </div>
 
-          <div id="settingsTabCoa" class="dash-card">
-            <div class="dash-card-header">
-              <div>
-                <h3 class="dash-card-title">Chart of Accounts · የሂሳብ መደቦች</h3>
-                <p class="dash-card-sub">Active GL accounts linked to member registration, shares, savings, and fees</p>
-              </div>
+          <div id="settingsTabCoa">
+            <div class="pay-sub-bar" id="coaSubBar" style="margin-bottom:14px">
+              <button type="button" class="pay-sub-btn active" data-coa-tab="classes" onclick="openCoaTab('classes', this)">Classes</button>
+              <button type="button" class="pay-sub-btn" data-coa-tab="leaves" onclick="openCoaTab('leaves', this)">Leaves</button>
+              <button type="button" class="pay-sub-btn" data-coa-tab="hierarchical" onclick="openCoaTab('hierarchical', this)">Hierarchical</button>
+              <button type="button" class="pay-sub-btn" data-coa-tab="import" onclick="openCoaTab('import', this)">Import GL Balance</button>
             </div>
-            <div class="dash-table-responsive">
-              <table class="dash-table">
-                <thead>
-                  <tr>
-                    <th>GL Code</th>
-                    <th>Account Name</th>
-                    <th>Category</th>
-                    <th>Normal Balance</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><span class="cbs-code-chip">1010-01</span></td>
-                    <td><b>Cash on Hand &amp; Vault</b></td>
-                    <td>Asset</td>
-                    <td>Debit</td>
-                    <td><span class="dash-status-pill ok">Active</span></td>
-                  </tr>
-                  <tr>
-                    <td><span class="cbs-code-chip">1020-04</span></td>
-                    <td><b>Telebirr &amp; CBE Birr Clearing</b></td>
-                    <td>Asset</td>
-                    <td>Debit</td>
-                    <td><span class="dash-status-pill ok">Active</span></td>
-                  </tr>
-                  <tr>
-                    <td><span class="cbs-code-chip">2010-01</span></td>
-                    <td><b>Member Compulsory Savings</b></td>
-                    <td>Liability</td>
-                    <td>Credit</td>
-                    <td><span class="dash-status-pill ok">Active</span></td>
-                  </tr>
-                  <tr>
-                    <td><span class="cbs-code-chip">3010-01</span></td>
-                    <td><b>Paid-Up Share Capital</b></td>
-                    <td>Equity</td>
-                    <td>Credit</td>
-                    <td><span class="dash-status-pill ok">Active</span></td>
-                  </tr>
-                  <tr>
-                    <td><span class="cbs-code-chip">4010-02</span></td>
-                    <td><b>Member Admission &amp; Passbook Fee</b></td>
-                    <td>Income</td>
-                    <td>Credit</td>
-                    <td><span class="dash-status-pill ok">Active</span></td>
-                  </tr>
-                </tbody>
-              </table>
+            <div id="coaPaneClasses" class="dash-card">
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">GL Classes</h3><p class="dash-card-sub">Top-level Chart of Accounts classes and normal balance sides</p></div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input class="pay-input" id="coaClassSearch" placeholder="Search class or code..." style="width:210px;padding:7px 12px;font-size:12.5px" oninput="renderCoaTables()">
+                  <button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px" onclick="showModuleNotice('New GL Class modal ready')">+ New</button>
+                </div>
+              </div>
+              <div class="dash-table-responsive"><table class="dash-table"><thead><tr><th>Category</th><th>Account No.</th><th>Currency</th><th>Side</th><th>Status</th></tr></thead><tbody id="coaClassesTbody"></tbody></table></div>
+            </div>
+            <div id="coaPaneLeaves" class="dash-card" hidden>
+              <div class="pay-inner-tabs" style="margin-bottom:12px">
+                <button type="button" class="pay-inner-tab active" onclick="switchInnerTab(this)">Leaves</button>
+                <button type="button" class="pay-inner-tab" onclick="switchInnerTab(this)">Dinar GL Links</button>
+                <button type="button" class="pay-inner-tab" onclick="switchInnerTab(this)">Branch GLs</button>
+                <button type="button" class="pay-inner-tab" onclick="switchInnerTab(this)">Import GL Leaves</button>
+              </div>
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">GL Leaf Accounts</h3><p class="dash-card-sub">Posting-level general ledger accounts across branches</p></div>
+                <input class="pay-input" id="coaLeafSearch" placeholder="Search leaf account..." style="width:210px;padding:7px 12px;font-size:12.5px" oninput="renderCoaTables()">
+              </div>
+              <div class="dash-table-responsive"><table class="dash-table"><thead><tr><th>Name</th><th>Acc No.</th><th>Currency</th><th>Side</th><th>CF Activity Type</th><th>Office</th><th>Status</th></tr></thead><tbody id="coaLeavesTbody"></tbody></table></div>
+            </div>
+            <div id="coaPaneHierarchical" class="dash-card" hidden>
+              <div class="dash-card-header" style="flex-wrap:wrap;gap:10px">
+                <div><h3 class="dash-card-title">Chart of Accounts · Hierarchy</h3><p class="dash-card-sub">Interactive SACCO general ledger tree with live balances</p></div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                  <input class="pay-input" id="coaTreeSearch" placeholder="Search GL code or name..." style="width:200px;padding:7px 12px;font-size:12.5px" oninput="renderCoaTables()">
+                  <button type="button" class="btn s" style="padding:7px 12px;font-size:12px" onclick="toggleAllCoaTree(true)">Expand All</button>
+                  <button type="button" class="btn s" style="padding:7px 12px;font-size:12px" onclick="toggleAllCoaTree(false)">Collapse All</button>
+                  <button type="button" class="btn p" style="padding:7px 14px;font-size:12px" onclick="window.print()">Print</button>
+                </div>
+              </div>
+              <div id="coaTreeHost" style="display:flex;flex-direction:column;gap:10px"></div>
+            </div>
+            <div id="coaPaneImport" class="dash-card" hidden>
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">Import GL Balance</h3><p class="dash-card-sub">Stage opening general ledger balances or import via CSV</p></div>
+                <div style="display:flex;gap:8px">
+                  <button type="button" class="btn s" style="padding:7px 12px;font-size:12px" onclick="showModuleNotice('CSV template downloaded')">Download Template</button>
+                  <button type="button" class="btn p" style="padding:7px 14px;font-size:12px" onclick="postCoaBalances()">Post Balances</button>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1.2fr 1.4fr 0.8fr 1fr auto;gap:10px;align-items:end;margin-bottom:14px">
+                <div class="pay-field"><label>Account No. *</label><select class="pay-input" id="coaImpAcc"><option value="1010-01">1010-01 · Cash on Hand</option><option value="1010-02">1010-02 · Vault Cash</option><option value="2010-01">2010-01 · Compulsory Savings</option><option value="3010-01">3010-01 · Share Capital</option></select></div>
+                <div class="pay-field"><label>Account Name *</label><input class="pay-input" id="coaImpName" value="Cash on Hand"></div>
+                <div class="pay-field"><label>Side *</label><select class="pay-input" id="coaImpSide"><option>Debit</option><option>Credit</option></select></div>
+                <div class="pay-field"><label>Balance (ETB) *</label><input class="pay-input" id="coaImpBal" type="number" value="250000"></div>
+                <button type="button" class="btn p" style="padding:10px 16px" onclick="addCoaImportRow()">+ Add Row</button>
+              </div>
+              <div class="dash-table-responsive"><table class="dash-table"><thead><tr><th>Account No.</th><th>Account Name</th><th>Side</th><th>Balance (ETB)</th><th style="text-align:right">Action</th></tr></thead><tbody id="coaImportTbody"></tbody></table></div>
             </div>
           </div>
 
-          <div id="settingsTabProducts" class="dash-card" hidden>
-            <div class="dash-card-header">
-              <div>
-                <h3 class="dash-card-title">Configured SACCO Products</h3>
-                <p class="dash-card-sub">Share capital, savings plans, and loan products active on branch &amp; mobile
-                  channels</p>
-              </div>
+          <div id="settingsTabProducts" hidden>
+            <div class="pay-sub-bar" id="prodSubBar" style="margin-bottom:14px">
+              <button type="button" class="pay-sub-btn active" data-prod-tab="saving" onclick="openProdTab('saving', this)">Saving Categories</button>
+              <button type="button" class="pay-sub-btn" data-prod-tab="share" onclick="openProdTab('share', this)">Share Categories</button>
+              <button type="button" class="pay-sub-btn" data-prod-tab="types" onclick="openProdTab('types', this)">Product Types</button>
+              <button type="button" class="pay-sub-btn" data-prod-tab="charges" onclick="openProdTab('charges', this)">Charges</button>
             </div>
-            <div class="product-config-grid">
-              <div class="product-config-card">
-                <h4>Ordinary Share Capital</h4>
-                <div style="font-size:12.5px;color:var(--mut)">Par value ETB 1,000 per share · Min 1 share on
-                  registration</div>
-                <div class="product-config-meta"><span>GL: 3010-01</span><span class="dash-status-pill ok">Active</span>
+
+            <!-- 1. SAVING CATEGORIES -->
+            <div id="prodPaneSaving" class="dash-card">
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">Saving Categories</h3><p class="dash-card-sub">Member savings products, transferability, and withdrawal rules</p></div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input class="pay-input" id="prodSavSearch" placeholder="Search saving category..." style="width:210px;padding:7px 12px;font-size:12.5px" oninput="renderProdTables()">
+                  <button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px" onclick="showModuleNotice('New Saving Category modal ready')">+ New</button>
                 </div>
               </div>
-              <div class="product-config-card">
-                <h4>Compulsory Regular Savings</h4>
-                <div style="font-size:12.5px;color:var(--mut)">8.5% APY · Monthly pledge from ETB 500</div>
-                <div class="product-config-meta"><span>GL: 2010-01</span><span class="dash-status-pill ok">Active</span>
+              <div class="dash-table-responsive"><table class="dash-table"><thead><tr><th>Product Name</th><th>Code</th><th>Short Name</th><th>Type</th><th>Currency</th><th>Transfer</th><th>Withdraw</th><th>Status</th></tr></thead><tbody id="prodSavTbody"></tbody></table></div>
+            </div>
+
+            <!-- 2. SHARE CATEGORIES -->
+            <div id="prodPaneShare" class="dash-card" hidden>
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">Share Categories</h3><p class="dash-card-sub">SACCO share capital tiers, par value, and min/max limits</p></div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input class="pay-input" id="prodShareSearch" placeholder="Search share category..." style="width:210px;padding:7px 12px;font-size:12.5px" oninput="renderProdTables()">
+                  <button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px" onclick="showModuleNotice('New Share Category modal ready')">+ New</button>
                 </div>
               </div>
-              <div class="product-config-card">
-                <h4>Kids Future Savings</h4>
-                <div style="font-size:12.5px;color:var(--mut)">10.0% APY · Minor custody linked to guardian</div>
-                <div class="product-config-meta"><span>GL: 2010-03</span><span class="dash-status-pill ok">Active</span>
+              <div class="dash-table-responsive"><table class="dash-table"><thead><tr><th>Share Name</th><th>Currency</th><th>Total Shares</th><th>Price (ETB)</th><th>Min Share</th><th>Max Share</th><th>Status</th></tr></thead><tbody id="prodShareTbody"></tbody></table></div>
+            </div>
+
+            <!-- 3. PRODUCT TYPES -->
+            <div id="prodPaneTypes" class="dash-card" hidden>
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">Product Types</h3><p class="dash-card-sub">Core product classifications across savings, loans, and shares</p></div>
+                <input class="pay-input" id="prodTypeSearch" placeholder="Search product type..." style="width:210px;padding:7px 12px;font-size:12.5px" oninput="renderProdTables()">
+              </div>
+              <div class="dash-table-responsive"><table class="dash-table"><thead><tr><th>Name</th><th>Code</th><th>Description</th><th>Status</th></tr></thead><tbody id="prodTypeTbody"></tbody></table></div>
+            </div>
+
+            <!-- 4. CHARGES -->
+            <div id="prodPaneCharges" class="dash-card" hidden>
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">Charges &amp; Fees</h3><p class="dash-card-sub">Registration, loan service, withdrawal, and penalty fee schedules</p></div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input class="pay-input" id="prodChargeSearch" placeholder="Search charge..." style="width:210px;padding:7px 12px;font-size:12.5px" oninput="renderProdTables()">
+                  <button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px" onclick="showModuleNotice('New Charge modal ready')">+ New</button>
                 </div>
               </div>
-              <div class="product-config-card">
-                <h4>Rapid Emergency Loan</h4>
-                <div style="font-size:12.5px;color:var(--mut)">9.5% Fixed · Up to 3x compulsory savings balance</div>
-                <div class="product-config-meta"><span>GL: 1210-01</span><span class="dash-status-pill ok">Active</span>
-                </div>
-              </div>
+              <div class="dash-table-responsive"><table class="dash-table"><thead><tr><th>Name</th><th>Applies On</th><th>Type</th><th>Amount</th><th>For Penalty</th><th>Status</th></tr></thead><tbody id="prodChargeTbody"></tbody></table></div>
             </div>
           </div>
         </section>
@@ -5814,6 +5911,408 @@
           </div>
         </section>
 
+        <!-- LOAN MANAGEMENT VIEW (13 MODULES) -->
+        <section id="loanView" class="cbs-dashboard-view" hidden>
+          <div style="background:linear-gradient(90deg,rgba(10,43,41,0.88) 0%,rgba(10,43,41,0.55) 50%,rgba(10,43,41,0.78) 100%),url('assets/hero-bg.jpg') center/cover no-repeat;color:#fff;border-radius:16px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:16px;box-shadow:0 12px 30px -8px rgba(10,43,41,0.28)">
+            <div>
+              <h1 style="margin:0;font-size:21px;font-weight:800;color:#fff;letter-spacing:-0.3px">Loan Management</h1>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+              <button type="button" class="btn s" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25);padding:10px 16px" onclick="openLoanTab('create')">+ New Application</button>
+              <button type="button" class="btn p" style="padding:10px 18px" onclick="openLoanTab('committee')">Credit Committee</button>
+            </div>
+          </div>
+
+          <style>
+            .pay-sub-bar { display: flex; flex-wrap: wrap !important; gap: 6px; padding: 8px; background: rgba(255,255,255,0.92); border: 1px solid rgba(21,79,75,0.1); border-radius: 14px; margin-bottom: 16px; box-shadow: 0 4px 16px -4px rgba(12,52,51,0.06); }
+            .pay-sub-bar .pay-sub-btn { white-space: nowrap; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 9px; color: var(--mut); transition: all .15s ease; }
+            .pay-sub-bar .pay-sub-btn:hover { background: #EBF4F3; color: var(--pri); }
+            .pay-sub-bar .pay-sub-btn.active { background: var(--pri); color: #fff; box-shadow: 0 4px 10px -2px rgba(21,79,75,0.28); }
+          </style>
+          <div class="pay-sub-bar" id="loanSubBar">
+            <button type="button" class="pay-sub-btn active" data-loan-tab="overview" onclick="openLoanTab('overview', this)">Overview</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="create" onclick="openLoanTab('create', this)">Create Application</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="files" onclick="openLoanTab('files', this)">Loan Files</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="collateral" onclick="openLoanTab('collateral', this)">Collateral</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="colCat" onclick="openLoanTab('colCat', this)">Collateral Categories</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="loanCat" onclick="openLoanTab('loanCat', this)">Loan Categories</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="groups" onclick="openLoanTab('groups', this)">Loan Groups</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="products" onclick="openLoanTab('products', this)">Products</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="config" onclick="openLoanTab('config', this)">Loan Config</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="committee" onclick="openLoanTab('committee', this)">Credit Committee <span class="pay-sub-badge" id="loanCommCount">2</span></button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="batch" onclick="openLoanTab('batch', this)">Batch Jobs</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="requests" onclick="openLoanTab('requests', this)">Customer Loan Requests <span class="pay-sub-badge" id="loanReqCount">2</span></button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="performance" onclick="openLoanTab('performance', this)">Loan Performance</button>
+          </div>
+
+          <!-- 1. OVERVIEW -->
+          <div id="loanPaneOverview" class="loan-pane">
+            <div class="dash-card" style="margin-bottom:14px">
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">Customer Aging Buckets</h3></div>
+                <select class="pay-input" style="width:auto;padding:7px 12px;font-size:12.5px"><option>All Branches</option><option>Bole Main</option><option>Kirkos Branch</option><option>Piassa Branch</option></select>
+              </div>
+              <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:center">
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <div style="display:grid;grid-template-columns:130px 1fr 90px;align-items:center;gap:10px;font-size:12px"><span style="font-weight:600;color:var(--ink)">C1 &middot; Current</span><div style="height:8px;background:#EBF4F3;border-radius:99px;overflow:hidden"><div style="width:26%;height:100%;background:#154F4B;border-radius:99px"></div></div><span style="text-align:right;font-family:'Space Grotesk';font-weight:700;color:var(--pri)">0.00 ETB</span></div>
+                  <div style="display:grid;grid-template-columns:130px 1fr 90px;align-items:center;gap:10px;font-size:12px"><span style="font-weight:600;color:var(--ink)">C2 &middot; Pass</span><div style="height:8px;background:#EBF4F3;border-radius:99px;overflow:hidden"><div style="width:4%;height:100%;background:#00C864;border-radius:99px"></div></div><span style="text-align:right;font-family:'Space Grotesk';font-weight:700;color:#008744">13.14 ETB</span></div>
+                  <div style="display:grid;grid-template-columns:130px 1fr 90px;align-items:center;gap:10px;font-size:12px"><span style="font-weight:600;color:var(--ink)">C3 &middot; Bad Stand</span><div style="height:8px;background:#EBF4F3;border-radius:99px;overflow:hidden"><div style="width:8%;height:100%;background:#F59E0B;border-radius:99px"></div></div><span style="text-align:right;font-family:'Space Grotesk';font-weight:700;color:#B45309">3.47K ETB</span></div>
+                  <div style="display:grid;grid-template-columns:130px 1fr 90px;align-items:center;gap:10px;font-size:12px"><span style="font-weight:600;color:var(--ink)">C4 &middot; Special</span><div style="height:8px;background:#EBF4F3;border-radius:99px;overflow:hidden"><div style="width:12%;height:100%;background:#EA580C;border-radius:99px"></div></div><span style="text-align:right;font-family:'Space Grotesk';font-weight:700;color:#C2410C">72.8K ETB</span></div>
+                  <div style="display:grid;grid-template-columns:130px 1fr 90px;align-items:center;gap:10px;font-size:12px"><span style="font-weight:600;color:var(--ink)">C5 &middot; Substandard</span><div style="height:8px;background:#EBF4F3;border-radius:99px;overflow:hidden"><div style="width:24%;height:100%;background:#DC2626;border-radius:99px"></div></div><span style="text-align:right;font-family:'Space Grotesk';font-weight:700;color:#DC2626">483.3K ETB</span></div>
+                  <div style="display:grid;grid-template-columns:130px 1fr 90px;align-items:center;gap:10px;font-size:12px"><span style="font-weight:600;color:var(--ink)">C6 &middot; Doubtful</span><div style="height:8px;background:#EBF4F3;border-radius:99px;overflow:hidden"><div style="width:62%;height:100%;background:#991B1B;border-radius:99px"></div></div><span style="text-align:right;font-family:'Space Grotesk';font-weight:700;color:#991B1B">3.40M ETB</span></div>
+                  <div style="display:grid;grid-template-columns:130px 1fr 90px;align-items:center;gap:10px;font-size:12px"><span style="font-weight:600;color:var(--ink)">C7 &middot; Loss</span><div style="height:8px;background:#EBF4F3;border-radius:99px;overflow:hidden"><div style="width:92%;height:100%;background:#450A0A;border-radius:99px"></div></div><span style="text-align:right;font-family:'Space Grotesk';font-weight:700;color:#450A0A">5.24M ETB</span></div>
+                </div>
+                <div style="padding:16px;border-radius:14px;background:#F6F9F8;border:1px solid rgba(21,79,75,0.08)">
+                  <div style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;margin-bottom:8px">Past-Due Trend (6M)</div>
+                  <svg viewBox="0 0 240 90" width="100%" style="display:block">
+                    <defs><linearGradient id="agGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#DC2626" stop-opacity="0.2"/><stop offset="100%" stop-color="#DC2626" stop-opacity="0"/></linearGradient></defs>
+                    <polygon points="10,65 55,58 100,62 145,48 190,42 230,30 230,85 10,85" fill="url(#agGrad)"/>
+                    <polyline fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="10,65 55,58 100,62 145,48 190,42 230,30"/>
+                    <circle cx="230" cy="30" r="4" fill="#DC2626"/>
+                  </svg>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:8px;border-top:1px solid rgba(21,79,75,0.08)">
+                    <span style="font-size:11.5px;color:var(--mut)">Total Past Due</span>
+                    <b style="font-size:15px;color:#DC2626;font-family:'Space Grotesk'">9.20M ETB</b>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-card">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Portfolio Summary</h3><p class="dash-card-sub">Live active loan accounts, disbursements, and outstanding balances</p></div></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px">
+                <div style="padding:14px;border-radius:12px;background:#F6F9F8;border:1px solid rgba(21,79,75,0.1)"><div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase">Active Loan Files</div><div style="font-size:20px;font-weight:800;color:var(--ink);font-family:'Space Grotesk';margin:4px 0" id="loanOvActive">109</div><div style="font-size:11px;color:var(--mut)">Loan accounts</div></div>
+                <div style="padding:14px;border-radius:12px;background:#F6F9F8;border:1px solid rgba(21,79,75,0.1)"><div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase">Disbursement Amount</div><div style="font-size:20px;font-weight:800;color:var(--pri);font-family:'Space Grotesk';margin:4px 0">45,172,765.65</div><div style="font-size:11px;color:var(--mut)">Total principal (ETB)</div></div>
+                <div style="padding:14px;border-radius:12px;background:#F6F9F8;border:1px solid rgba(21,79,75,0.1)"><div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase">Outstanding Principal</div><div style="font-size:20px;font-weight:800;color:var(--ink);font-family:'Space Grotesk';margin:4px 0">20,426,886.28</div><div style="font-size:11px;color:var(--mut)">All installments</div></div>
+                <div style="padding:14px;border-radius:12px;background:#F6F9F8;border:1px solid rgba(21,79,75,0.1)"><div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase">Pending Applications</div><div style="font-size:20px;font-weight:800;color:#B45309;font-family:'Space Grotesk';margin:4px 0" id="loanOvPending">2</div><div style="font-size:11px;color:var(--mut)">Awaiting committee</div></div>
+                <div style="padding:14px;border-radius:12px;background:linear-gradient(135deg,#0A2B29,#154F4B);color:#fff"><div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.7);text-transform:uppercase">Total Outstanding</div><div style="font-size:20px;font-weight:800;color:#53FE7A;font-family:'Space Grotesk';margin:4px 0">22,303,194.95</div><div style="font-size:11px;color:rgba(255,255,255,0.7)">Principal + Interest (ETB)</div></div>
+              </div>
+            </div>
+
+            <!-- Applications & Loan Statuses -->
+            <div class="dash-card" style="margin-top:14px">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Applications &amp; Loan Statuses</h3><p class="dash-card-sub">Pipeline breakdown across origination and servicing</p></div></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+                <div style="padding:12px;border-radius:10px;background:#F8FAFA;border:1px solid rgba(21,79,75,0.08)"><div style="font-size:10.5px;color:var(--mut);font-weight:600">Pending</div><div style="font-size:18px;font-weight:800;color:var(--ink);font-family:'Space Grotesk';margin:2px 0">175 <span style="font-size:11px;font-weight:500;color:var(--mut)">Files</span></div><div style="font-size:11px;color:var(--pri);font-weight:600">ETB 114.0M</div></div>
+                <div style="padding:12px;border-radius:10px;background:#F8FAFA;border:1px solid rgba(21,79,75,0.08)"><div style="font-size:10.5px;color:var(--mut);font-weight:600">Committee Approved</div><div style="font-size:18px;font-weight:800;color:#008744;font-family:'Space Grotesk';margin:2px 0">22 <span style="font-size:11px;font-weight:500;color:var(--mut)">Files</span></div><div style="font-size:11px;color:#008744;font-weight:600">ETB 10.2M</div></div>
+                <div style="padding:12px;border-radius:10px;background:#F8FAFA;border:1px solid rgba(21,79,75,0.08)"><div style="font-size:10.5px;color:var(--mut);font-weight:600">Disbursement Waiting</div><div style="font-size:18px;font-weight:800;color:#B45309;font-family:'Space Grotesk';margin:2px 0">9 <span style="font-size:11px;font-weight:500;color:var(--mut)">Files</span></div><div style="font-size:11px;color:#B45309;font-weight:600">ETB 17.4M</div></div>
+                <div style="padding:12px;border-radius:10px;background:#F8FAFA;border:1px solid rgba(21,79,75,0.08)"><div style="font-size:10.5px;color:var(--mut);font-weight:600">Closed Obligation Met</div><div style="font-size:18px;font-weight:800;color:var(--ink);font-family:'Space Grotesk';margin:2px 0">66 <span style="font-size:11px;font-weight:500;color:var(--mut)">Files</span></div><div style="font-size:11px;color:var(--mut);font-weight:600">ETB 48.5M</div></div>
+                <div style="padding:12px;border-radius:10px;background:#F8FAFA;border:1px solid rgba(21,79,75,0.08)"><div style="font-size:10.5px;color:var(--mut);font-weight:600">Closed Rescheduled</div><div style="font-size:18px;font-weight:800;color:var(--ink);font-family:'Space Grotesk';margin:2px 0">11 <span style="font-size:11px;font-weight:500;color:var(--mut)">Files</span></div><div style="font-size:11px;color:var(--mut);font-weight:600">ETB 4.2M</div></div>
+                <div style="padding:12px;border-radius:10px;background:#FFF5F5;border:1px solid rgba(220,38,38,0.12)"><div style="font-size:10.5px;color:#DC2626;font-weight:600">Customer Rejected</div><div style="font-size:18px;font-weight:800;color:#DC2626;font-family:'Space Grotesk';margin:2px 0">2 <span style="font-size:11px;font-weight:500;color:var(--mut)">Files</span></div><div style="font-size:11px;color:#DC2626;font-weight:600">ETB 20,000</div></div>
+              </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:14px;margin-top:14px">
+              <!-- Bar Chart: Portfolio by Product -->
+              <div class="dash-card">
+                <div class="dash-card-header">
+                  <div><h3 class="dash-card-title">Portfolio by Product</h3><p class="dash-card-sub">Principal &amp; outstanding distribution across active loan products (ETB Millions)</p></div>
+                  <span class="cbs-code-chip">FY 2026</span>
+                </div>
+                <svg viewBox="0 0 520 215" width="100%" style="display:block;overflow:visible">
+                  <defs>
+                    <linearGradient id="loanBarGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#00C864"/>
+                      <stop offset="100%" stop-color="#154F4B"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Grid lines -->
+                  <line x1="42" y1="25" x2="505" y2="25" stroke="#E5EDED" stroke-dasharray="3 3"/>
+                  <line x1="42" y1="70" x2="505" y2="70" stroke="#E5EDED" stroke-dasharray="3 3"/>
+                  <line x1="42" y1="115" x2="505" y2="115" stroke="#E5EDED" stroke-dasharray="3 3"/>
+                  <line x1="42" y1="160" x2="505" y2="160" stroke="#CDD8D7" stroke-width="1.2"/>
+                  <!-- Y labels -->
+                  <text x="34" y="29" text-anchor="end" font-size="10" fill="#5F7A77">15M</text>
+                  <text x="34" y="74" text-anchor="end" font-size="10" fill="#5F7A77">10M</text>
+                  <text x="34" y="119" text-anchor="end" font-size="10" fill="#5F7A77">5M</text>
+                  <text x="34" y="164" text-anchor="end" font-size="10" fill="#5F7A77">0</text>
+                  <!-- Bars -->
+                  <g>
+                    <rect x="65" y="45" width="48" height="115" rx="7" fill="url(#loanBarGrad)"/>
+                    <text x="89" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#154F4B">12.8M</text>
+                    <text x="89" y="179" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0C3433">Salary</text>
+                  </g>
+                  <g>
+                    <rect x="155" y="57" width="48" height="103" rx="7" fill="url(#loanBarGrad)"/>
+                    <text x="179" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#154F4B">11.4M</text>
+                    <text x="179" y="179" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0C3433">SME Growth</text>
+                  </g>
+                  <g>
+                    <rect x="245" y="77" width="48" height="83" rx="7" fill="url(#loanBarGrad)"/>
+                    <text x="269" y="70" text-anchor="middle" font-size="10.5" font-weight="700" fill="#154F4B">9.2M</text>
+                    <text x="269" y="179" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0C3433">Housing</text>
+                  </g>
+                  <g>
+                    <rect x="335" y="99" width="48" height="61" rx="7" fill="url(#loanBarGrad)"/>
+                    <text x="359" y="92" text-anchor="middle" font-size="10.5" font-weight="700" fill="#154F4B">6.8M</text>
+                    <text x="359" y="179" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0C3433">Vehicle</text>
+                  </g>
+                  <g>
+                    <rect x="425" y="116" width="48" height="44" rx="7" fill="url(#loanBarGrad)"/>
+                    <text x="449" y="109" text-anchor="middle" font-size="10.5" font-weight="700" fill="#154F4B">4.9M</text>
+                    <text x="449" y="179" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0C3433">Emergency</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Donut Chart: Portfolio Health & Risk -->
+              <div class="dash-card">
+                <div class="dash-card-header">
+                  <div><h3 class="dash-card-title">Portfolio Health</h3><p class="dash-card-sub">NBE aging risk distribution</p></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:18px;padding-top:6px">
+                  <svg viewBox="0 0 140 140" width="136" height="136" style="flex-shrink:0">
+                    <circle cx="70" cy="70" r="52" fill="none" stroke="#EBF4F3" stroke-width="18"/>
+                    <!-- 64% Current/Pass (209 of 327) -->
+                    <circle cx="70" cy="70" r="52" fill="none" stroke="#00C864" stroke-width="18" stroke-dasharray="209 327" stroke-dashoffset="0" transform="rotate(-90 70 70)"/>
+                    <!-- 14% Bad Stand/Special (46 of 327) -->
+                    <circle cx="70" cy="70" r="52" fill="none" stroke="#F59E0B" stroke-width="18" stroke-dasharray="46 327" stroke-dashoffset="-209" transform="rotate(-90 70 70)"/>
+                    <!-- 22% Substandard/Doubtful/Loss (72 of 327) -->
+                    <circle cx="70" cy="70" r="52" fill="none" stroke="#DC2626" stroke-width="18" stroke-dasharray="72 327" stroke-dashoffset="-255" transform="rotate(-90 70 70)"/>
+                    <text x="70" y="66" text-anchor="middle" font-size="18" font-weight="800" fill="#0C3433" font-family="'Space Grotesk'">64%</text>
+                    <text x="70" y="82" text-anchor="middle" font-size="9.5" font-weight="600" fill="#5F7A77">Performing</text>
+                  </svg>
+                  <div style="flex:1;display:flex;flex-direction:column;gap:10px;font-size:12px">
+                    <div style="display:flex;align-items:center;justify-content:space-between"><span style="display:flex;align-items:center;gap:7px"><span style="width:10px;height:10px;border-radius:3px;background:#00C864"></span>Current &amp; Pass</span><b>64%</b></div>
+                    <div style="display:flex;align-items:center;justify-content:space-between"><span style="display:flex;align-items:center;gap:7px"><span style="width:10px;height:10px;border-radius:3px;background:#F59E0B"></span>Watch / Special</span><b>14%</b></div>
+                    <div style="display:flex;align-items:center;justify-content:space-between"><span style="display:flex;align-items:center;gap:7px"><span style="width:10px;height:10px;border-radius:3px;background:#DC2626"></span>NPL (Sub–Loss)</span><b>22%</b></div>
+                    <div style="margin-top:4px;padding-top:8px;border-top:1px solid rgba(21,79,75,0.08);font-size:11px;color:var(--mut)">Total Active: <b style="color:var(--ink)">109 Files</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. CREATE APPLICATION -->
+          <div id="loanPaneCreate" class="loan-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Create Loan Application</h3><p class="dash-card-sub">Individual or Group loan origination routed to Credit Committee</p></div></div>
+              <div class="pay-inner-tabs" style="margin-bottom:14px">
+                <button type="button" class="pay-inner-tab active" onclick="switchInnerTab(this)">Individual Application</button>
+                <button type="button" class="pay-inner-tab" onclick="switchInnerTab(this)">Group Application</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div class="pay-field"><label>Member / Account Number *</label><input class="pay-input" id="loanAppMem" placeholder="e.g. VTX-MEM-8020 or VTX-MEM-8021" value="VTX-MEM-8020"></div>
+                <div class="pay-field"><label>Referral Officer *</label><select class="pay-input" id="loanAppOfficer"><option>Selam Tesfaye (Bole Main)</option><option>Dawit Bekele (Kirkos)</option><option>Tigist Alemu (Piassa)</option></select></div>
+                <div class="pay-field"><label>Loan Product *</label><select class="pay-input" id="loanAppProd"><option>Salary Loan (12% p.a.)</option><option>SME Growth Loan (14% p.a.)</option><option>Housing Micro-Loan (11% p.a.)</option><option>Emergency Loan (10% p.a.)</option></select></div>
+                <div class="pay-field"><label>Requested Amount (ETB) *</label><input class="pay-input" id="loanAppAmt" type="number" value="50000"></div>
+                <div class="pay-field"><label>Term (Months) *</label><input class="pay-input" id="loanAppTerm" type="number" value="12"></div>
+                <div class="pay-field"><label>Linked Collateral</label><select class="pay-input" id="loanAppCol"><option>Compulsory Savings Lien (COL-1001)</option><option>Salary Guarantee (COL-1002)</option><option>Vehicle Libre (COL-1003)</option><option>Title Deed / House (COL-1004)</option></select></div>
+                <div class="pay-field" style="grid-column:1/-1"><label>Loan Purpose</label><input class="pay-input" id="loanAppPurpose" placeholder="e.g. Working capital expansion / Personal"></div>
+              </div>
+              <div style="margin-top:14px;display:flex;justify-content:flex-end">
+                <button type="button" class="btn p" onclick="submitLoanApp()">Submit Loan Application</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. LOAN FILES -->
+          <div id="loanPaneFiles" class="loan-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">Loan Files</h3><p class="dash-card-sub">All active, pending, and disbursed loan accounts</p></div>
+                <input class="pay-input" id="loanFileSearch" placeholder="Search file no. or customer..." style="width:240px;padding:7px 12px;font-size:12.5px" oninput="renderLoanTables()">
+              </div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead><tr><th>File ID</th><th>Customer</th><th>Product</th><th>Req. Amount</th><th>Disbursed</th><th>Stage</th><th>Status</th></tr></thead>
+                  <tbody id="loanFilesTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. COLLATERAL -->
+          <div id="loanPaneCollateral" class="loan-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Registered Collaterals</h3><p class="dash-card-sub">Pledged assets, valuations, and insurance status</p></div></div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead><tr><th>Ref No.</th><th>Collateral Name</th><th>Category</th><th>Estimated (ETB)</th><th>Used (ETB)</th><th>Insurance</th><th>Status</th></tr></thead>
+                  <tbody id="loanColTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. COLLATERAL CATEGORIES -->
+          <div id="loanPaneColCat" class="loan-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Collateral Categories</h3><p class="dash-card-sub">Accepted collateral types and verification status</p></div></div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead><tr><th>Code</th><th>Category Name</th><th>Max LTV</th><th>Status</th></tr></thead>
+                  <tbody id="loanColCatTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. LOAN CATEGORIES -->
+          <div id="loanPaneLoanCat" class="loan-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Loan Categories</h3><p class="dash-card-sub">SACCO lending categories and availability</p></div></div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead><tr><th>Code</th><th>Category Name</th><th>Availability</th><th>Status</th></tr></thead>
+                  <tbody id="loanCatTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. LOAN GROUPS -->
+          <div id="loanPaneGroups" class="loan-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Loan Groups</h3><p class="dash-card-sub">Solidarity &amp; group lending circles</p></div></div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead><tr><th>Code</th><th>Group Name</th><th>Max Members</th><th>Ref Number</th><th>Uncollateralized</th><th>Status</th></tr></thead>
+                  <tbody id="loanGroupsTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. PRODUCTS -->
+          <div id="loanPaneProducts" class="loan-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Loan Products</h3><p class="dash-card-sub">Active credit products, interest rates, and currency</p></div></div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead><tr><th>Code</th><th>Product Name</th><th>Category</th><th>Rate (p.a.)</th><th>Currency</th><th>Availability</th></tr></thead>
+                  <tbody id="loanProdTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 9. LOAN CONFIG -->
+          <div id="loanPaneConfig" class="loan-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">Loan Penalty &amp; Aging Configuration</h3><p class="dash-card-sub">Control past due interest, penalty bases, and aging-band calculations</p></div>
+                <button type="button" class="btn p" onclick="showModuleNotice('Loan Configuration Saved')">Save Config</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div class="pay-field"><label>Penalty on Defaulted Principal (D) %</label><input class="pay-input" type="number" value="6"></div>
+                <div class="pay-field"><label>Penalty on Defaulted Interest (E) %</label><input class="pay-input" type="number" value="5"></div>
+                <div class="pay-field"><label>Active Bad Stand (1-30 Days) Rule</label><input class="pay-input" value="outstanding_principal*0.02 + outstanding_interest*0.01*days_past_due"></div>
+                <div class="pay-field"><label>Substandard (31-60 Days) Penalty %</label><input class="pay-input" type="number" value="3"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10. CREDIT COMMITTEE -->
+          <div id="loanPaneCommittee" class="loan-pane" hidden>
+            <div class="dash-card" style="margin-bottom:14px">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Manage Credit Committees</h3><p class="dash-card-sub">Active approval tiers and committee members</p></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#F6F9F8;border-radius:12px;border:1px solid rgba(21,79,75,0.1)">
+                <div><b>CREDIT &middot; Level 1</b><div style="font-size:12px;color:var(--mut)">Approval Range: ETB 10,000 – ETB 10,000,000 &middot; Branch Specific: No</div></div>
+                <span class="dash-status-pill ok">Verified</span>
+              </div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Pending Committee Decisions</h3><p class="dash-card-sub">Review and approve or reject submitted loan applications</p></div></div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead><tr><th>File ID</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th><th style="text-align:right">Decision</th></tr></thead>
+                  <tbody id="loanCommTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 11. BATCH JOBS -->
+          <div id="loanPaneBatch" class="loan-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Loan Batch Jobs</h3><p class="dash-card-sub">Automated interest accrual, depreciation, and loan operations</p></div></div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead><tr><th>Code</th><th>Job Name</th><th>Interval</th><th>Last Run</th><th>Status</th><th style="text-align:right">Action</th></tr></thead>
+                  <tbody id="loanBatchTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 12. CUSTOMER LOAN REQUESTS -->
+          <div id="loanPaneRequests" class="loan-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Customer Loan Requests</h3><p class="dash-card-sub">Incoming member loan requests awaiting review</p></div></div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead><tr><th>Req ID</th><th>Customer</th><th>Purpose</th><th>Amount (ETB)</th><th>Status</th><th style="text-align:right">Action</th></tr></thead>
+                  <tbody id="loanReqTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 13. LOAN PERFORMANCE -->
+          <div id="loanPanePerformance" class="loan-pane" hidden>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px">
+              <div class="dash-card" style="padding:14px"><div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase">Collection Rate</div><div style="font-size:22px;font-weight:800;color:#008744;font-family:'Space Grotesk';margin:4px 0">94.8%</div><div style="font-size:11px;color:var(--mut)">+1.4% vs last month</div></div>
+              <div class="dash-card" style="padding:14px"><div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase">PAR &gt; 30 Days</div><div style="font-size:22px;font-weight:800;color:#B45309;font-family:'Space Grotesk';margin:4px 0">4.1%</div><div style="font-size:11px;color:var(--mut)">Within 5% SACCO target</div></div>
+              <div class="dash-card" style="padding:14px"><div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase">Avg. Loan Ticket</div><div style="font-size:22px;font-weight:800;color:var(--pri);font-family:'Space Grotesk';margin:4px 0">ETB 84,500</div><div style="font-size:11px;color:var(--mut)">Across 109 active files</div></div>
+              <div class="dash-card" style="padding:14px"><div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase">Portfolio Yield</div><div style="font-size:22px;font-weight:800;color:var(--ink);font-family:'Space Grotesk';margin:4px 0">12.6%</div><div style="font-size:11px;color:var(--mut)">Weighted annual rate</div></div>
+            </div>
+
+            <div class="dash-card" style="margin-bottom:14px">
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">6-Month Disbursement vs. Collection Trend</h3><p class="dash-card-sub">Monthly loan disbursements compared to principal + interest collections (ETB Millions)</p></div>
+                <div style="display:flex;gap:14px;font-size:11.5px;font-weight:600">
+                  <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:#154F4B"></span>Disbursed</span>
+                  <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:#00C864"></span>Collected</span>
+                </div>
+              </div>
+              <svg viewBox="0 0 680 180" width="100%" style="display:block">
+                <defs>
+                  <linearGradient id="colAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#00C864" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#00C864" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <line x1="40" y1="25" x2="660" y2="25" stroke="#E5EDED" stroke-dasharray="3 3"/>
+                <line x1="40" y1="75" x2="660" y2="75" stroke="#E5EDED" stroke-dasharray="3 3"/>
+                <line x1="40" y1="125" x2="660" y2="125" stroke="#CDD8D7"/>
+                <text x="32" y="29" text-anchor="end" font-size="10" fill="#5F7A77">10M</text>
+                <text x="32" y="79" text-anchor="end" font-size="10" fill="#5F7A77">5M</text>
+                <text x="32" y="129" text-anchor="end" font-size="10" fill="#5F7A77">0</text>
+                <!-- Collected Area & Line -->
+                <polygon points="75,100 190,88 305,74 420,66 535,52 640,42 640,125 75,125" fill="url(#colAreaGrad)"/>
+                <polyline fill="none" stroke="#00C864" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="75,100 190,88 305,74 420,66 535,52 640,42"/>
+                <!-- Disbursed Line -->
+                <polyline fill="none" stroke="#154F4B" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round" points="75,85 190,72 305,82 420,54 535,46 640,34"/>
+                <!-- Data points -->
+                <circle cx="75" cy="100" r="4" fill="#00C864"/><circle cx="190" cy="88" r="4" fill="#00C864"/><circle cx="305" cy="74" r="4" fill="#00C864"/><circle cx="420" cy="66" r="4" fill="#00C864"/><circle cx="535" cy="52" r="4" fill="#00C864"/><circle cx="640" cy="42" r="4" fill="#00C864"/>
+                <text x="75" y="148" text-anchor="middle" font-size="10.5" fill="#5F7A77">Jun</text>
+                <text x="190" y="148" text-anchor="middle" font-size="10.5" fill="#5F7A77">Jul</text>
+                <text x="305" y="148" text-anchor="middle" font-size="10.5" fill="#5F7A77">Aug</text>
+                <text x="420" y="148" text-anchor="middle" font-size="10.5" fill="#5F7A77">Sep</text>
+                <text x="535" y="148" text-anchor="middle" font-size="10.5" fill="#5F7A77">Oct</text>
+                <text x="640" y="148" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0C3433">Nov</text>
+              </svg>
+            </div>
+
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">Loan &amp; Share Accounts Performance</h3><p class="dash-card-sub">Periodic payment status and repayment schedule tracking</p></div>
+              </div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead><tr><th>Payment Period</th><th>Payment Date</th><th>Total Due</th><th>Remaining Saving</th><th>Remaining Share</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <tr><td>Period 1</td><td>2026-10-27</td><td><b>ETB 4,500</b></td><td>ETB 1,500</td><td>ETB 500</td><td><span class="dash-status-pill ok">Paid</span></td></tr>
+                    <tr><td>Period 2</td><td>2026-11-27</td><td><b>ETB 4,500</b></td><td>ETB 1,500</td><td>ETB 500</td><td><span class="dash-status-pill review">Due Today</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- CHANNEL PICK SCREEN (MINIMAL APPLE ONBOARDING) -->
         <section id="pick" class="pick-card" hidden>
           <div class="pick-header">
@@ -6764,7 +7263,7 @@
 
     /* ===== FLOW: LOGIN → CHANNEL → DETAILS → REVIEW ===== */
 
-    const views = ['login', 'dashboard', 'regHub', 'settingsConfig', 'financeView', 'paymentView', 'pick', 'main', 'rev'];
+    const views = ['login', 'dashboard', 'regHub', 'settingsConfig', 'financeView', 'paymentView', 'loanView', 'pick', 'main', 'rev'];
     let currentView = 'login';
     const viewHistory = [];
     function view(v, skipHist) {
@@ -6778,7 +7277,7 @@
       });
       const isAuth = (v === 'login');
       document.body.classList.toggle('auth-mode', isAuth);
-      document.body.classList.toggle('cbs-wide-mode', v === 'dashboard' || v === 'regHub' || v === 'settingsConfig' || v === 'financeView' || v === 'paymentView');
+      document.body.classList.toggle('cbs-wide-mode', v === 'dashboard' || v === 'regHub' || v === 'settingsConfig' || v === 'financeView' || v === 'paymentView' || v === 'loanView');
 
       const cbsNav = $('#cbsGlobalNav');
       if (cbsNav) {
@@ -6821,6 +7320,9 @@
       } else if (target === 'paymentView') {
         view('paymentView');
         renderPayTables();
+      } else if (target === 'loanView') {
+        view('loanView');
+        renderLoanTables();
       } else if (target === 'pick' || target === 'reg' || target === 'registration') {
         view('pick');
       }
@@ -8242,6 +8744,386 @@ pu                <span style="display:inline-flex;flex-shrink:0">${found.hasPho
     window.addEventListener('pageshow', e => {
       if (e.persisted) resetAllData();
     });
+    const LOAN_FILES = [
+      { id: 'LN-2026-101', customer: 'Selamawit Girma Kebede (VTX-MEM-8020)', product: 'Salary Loan', reqAmt: 50000, disbursed: 50000, stage: 'Active', status: 'Active' },
+      { id: 'LN-2026-102', customer: 'Abebe Bikila Desta (VTX-MEM-8021)', product: 'SME Growth Loan', reqAmt: 120000, disbursed: 0, stage: 'Committee Review', status: 'Pending' },
+      { id: 'LN-2026-103', customer: 'Tigist Alemu Tadesse (VTX-MEM-8022)', product: 'Housing Micro-Loan', reqAmt: 250000, disbursed: 0, stage: 'Committee Review', status: 'Pending' }
+    ];
+    const LOAN_COLLATERALS = [
+      { ref: 'COL-1001', name: 'Compulsory Savings Lien', cat: 'Cash / Savings', est: 60000, used: 50000, ins: 'N/A', status: 'Verified' },
+      { ref: 'COL-1002', name: 'Toyota Corolla Libre', cat: 'Vehicle / Libre', est: 850000, used: 120000, ins: 'Insured', status: 'Verified' },
+      { ref: 'COL-1003', name: 'Bole Title Deed #4455', cat: 'Real Estate', est: 2400000, used: 250000, ins: 'Insured', status: 'Verified' }
+    ];
+    const LOAN_COL_CATS = [
+      { code: '0011', name: 'HOUSE / Title Deed', ltv: '70%', status: 'Verified' },
+      { code: '01', name: 'LIBRE (Vehicle)', ltv: '60%', status: 'Verified' },
+      { code: '8900', name: 'Salary Guarantee', ltv: '100%', status: 'Verified' },
+      { code: '6224', name: 'Cheque / Savings Lien', ltv: '90%', status: 'Verified' }
+    ];
+    const LOAN_CATS = [
+      { code: '2425', name: 'HOUSE LOAN', avail: 'AVAILABLE', status: 'Verified' },
+      { code: '1213', name: 'CAR LOAN', avail: 'AVAILABLE', status: 'Verified' },
+      { code: '3621', name: 'SHORT TERM LOAN', avail: 'AVAILABLE', status: 'Verified' },
+      { code: '105', name: 'EMERGENCY 105 DAYS', avail: 'AVAILABLE', status: 'Verified' }
+    ];
+    const LOAN_GROUPS = [
+      { code: '00166', name: 'Addis Solidarity Group', max: 5, ref: '11221', uncol: 'Yes', status: 'Active' },
+      { code: '002', name: 'Bole Women SME', max: 8, ref: '100789', uncol: 'No', status: 'Active' },
+      { code: '004', name: 'Hawassa Traders', max: 4, ref: '321', uncol: 'Yes', status: 'Active' }
+    ];
+    const LOAN_PRODUCTS = [
+      { code: '01', name: 'Salary Loan', cat: 'Individual', rate: '12%', curr: 'ETB', avail: 'AVAILABLE' },
+      { code: '0021', name: '30 Days Emergency Loan', cat: 'Short Term', rate: '10%', curr: 'ETB', avail: 'AVAILABLE' },
+      { code: 'CL-005', name: 'Vehicle & Equipment Loan', cat: 'Vehicle Loan', rate: '14%', curr: 'ETB', avail: 'AVAILABLE' },
+      { code: '1324', name: 'Housing Micro-Loan', cat: 'House Loan', rate: '11%', curr: 'ETB', avail: 'AVAILABLE' }
+    ];
+    const LOAN_BATCHES = [
+      { code: 'SA00', name: 'Calculate Interest', interval: 'DAILY', lastRun: 'Nov 28, 2026', status: 'ACTIVE' },
+      { code: 'LC00', name: 'Loan Operation & Penalties', interval: 'DAILY', lastRun: 'Nov 28, 2026', status: 'ACTIVE' },
+      { code: 'TRC01', name: 'PAR Classification', interval: 'MONTHLY', lastRun: 'Nov 01, 2026', status: 'STANDBY' }
+    ];
+    const LOAN_REQUESTS = [
+      { id: 'REQ-401', customer: 'Ayalneh Addis (VTX-MEM-8025)', purpose: 'Working Capital', amt: 45000, status: 'Pending' },
+      { id: 'REQ-402', customer: 'Mekdes Tadesse (VTX-MEM-8026)', purpose: 'Emergency Medical', amt: 15000, status: 'Pending' }
+    ];
+
+    const LOAN_PANES = {
+      overview: 'loanPaneOverview', create: 'loanPaneCreate', files: 'loanPaneFiles',
+      collateral: 'loanPaneCollateral', colCat: 'loanPaneColCat', loanCat: 'loanPaneLoanCat',
+      groups: 'loanPaneGroups', products: 'loanPaneProducts', config: 'loanPaneConfig',
+      committee: 'loanPaneCommittee', batch: 'loanPaneBatch', requests: 'loanPaneRequests',
+      performance: 'loanPanePerformance'
+    };
+
+    function openLoanTab(tab, btn) {
+      Object.values(LOAN_PANES).forEach(id => { const el = $('#' + id); if (el) el.hidden = true; });
+      const target = $('#' + (LOAN_PANES[tab] || 'loanPaneOverview'));
+      if (target) target.hidden = false;
+      $$('#loanSubBar .pay-sub-btn').forEach(b => b.classList.toggle('active', b.dataset.loanTab === tab));
+      if (!btn) {
+        const b = $(`#loanSubBar .pay-sub-btn[data-loan-tab="${tab}"]`);
+        if (b) b.classList.add('active');
+      }
+      renderLoanTables();
+    }
+
+    function submitLoanApp() {
+      const mem = ($('#loanAppMem')?.value || '').trim() || 'VTX-MEM-8020';
+      const prod = ($('#loanAppProd')?.value || 'Salary Loan').split(' (')[0];
+      const amt = parseInt($('#loanAppAmt')?.value, 10) || 0;
+      if (amt <= 0) { showModuleNotice('Enter a valid loan amount'); return; }
+      const id = 'LN-2026-' + Math.floor(104 + Math.random() * 890);
+      LOAN_FILES.unshift({ id, customer: mem, product: prod, reqAmt: amt, disbursed: 0, stage: 'Committee Review', status: 'Pending' });
+      renderLoanTables();
+      showModuleNotice(`Application ${id} submitted to Credit Committee`);
+      openLoanTab('committee');
+    }
+
+    function decideLoanApp(id, approve) {
+      const f = LOAN_FILES.find(x => x.id === id);
+      if (!f) return;
+      f.status = approve ? 'Active' : 'Rejected';
+      f.stage = approve ? 'Disbursed' : 'Committee Rejected';
+      if (approve) f.disbursed = f.reqAmt;
+      renderLoanTables();
+      showModuleNotice(`${id} ${approve ? 'Approved & Disbursed' : 'Rejected'}`);
+    }
+
+    function runLoanBatch(code) {
+      const b = LOAN_BATCHES.find(x => x.code === code);
+      if (b) { b.lastRun = 'Just now'; b.status = 'ACTIVE'; }
+      renderLoanTables();
+      showModuleNotice(`Batch job ${code} executed successfully`);
+    }
+
+    function approveLoanReq(id, approve) {
+      const r = LOAN_REQUESTS.find(x => x.id === id);
+      if (!r) return;
+      r.status = approve ? 'Approved' : 'Rejected';
+      if (approve) {
+        LOAN_FILES.unshift({ id: 'LN-' + id, customer: r.customer, product: 'Standard Loan', reqAmt: r.amt, disbursed: 0, stage: 'Committee Review', status: 'Pending' });
+      }
+      renderLoanTables();
+      showModuleNotice(`Request ${id} ${approve ? 'forwarded to Credit Committee' : 'Rejected'}`);
+    }
+
+    function renderLoanTables() {
+      const pendingComm = LOAN_FILES.filter(x => x.status === 'Pending');
+      const pendingReq = LOAN_REQUESTS.filter(x => x.status === 'Pending');
+      if ($('#loanCommCount')) $('#loanCommCount').textContent = pendingComm.length;
+      if ($('#loanReqCount')) $('#loanReqCount').textContent = pendingReq.length;
+      if ($('#loanOvPending')) $('#loanOvPending').textContent = pendingComm.length;
+      if ($('#loanOvActive')) $('#loanOvActive').textContent = 108 + LOAN_FILES.filter(x => x.status === 'Active').length;
+
+      const q = ($('#loanFileSearch')?.value || '').trim().toLowerCase();
+      const files = q ? LOAN_FILES.filter(f => f.id.toLowerCase().includes(q) || f.customer.toLowerCase().includes(q)) : LOAN_FILES;
+      if ($('#loanFilesTbody')) {
+        $('#loanFilesTbody').innerHTML = files.map(f => `<tr>
+          <td><span class="cbs-code-chip">${esc(f.id)}</span></td><td><b>${esc(f.customer)}</b></td><td>${esc(f.product)}</td>
+          <td><b>ETB ${f.reqAmt.toLocaleString()}</b></td><td>ETB ${f.disbursed.toLocaleString()}</td><td>${esc(f.stage)}</td>
+          <td><span class="dash-status-pill ${f.status==='Active'?'ok':'review'}">${esc(f.status)}</span></td>
+        </tr>`).join('');
+      }
+      if ($('#loanColTbody')) {
+        $('#loanColTbody').innerHTML = LOAN_COLLATERALS.map(c => `<tr>
+          <td><span class="cbs-code-chip">${esc(c.ref)}</span></td><td><b>${esc(c.name)}</b></td><td>${esc(c.cat)}</td>
+          <td>ETB ${c.est.toLocaleString()}</td><td>ETB ${c.used.toLocaleString()}</td><td>${esc(c.ins)}</td>
+          <td><span class="dash-status-pill ok">${esc(c.status)}</span></td>
+        </tr>`).join('');
+      }
+      if ($('#loanColCatTbody')) {
+        $('#loanColCatTbody').innerHTML = LOAN_COL_CATS.map(c => `<tr><td><span class="cbs-code-chip">${esc(c.code)}</span></td><td><b>${esc(c.name)}</b></td><td>${esc(c.ltv)}</td><td><span class="dash-status-pill ok">${esc(c.status)}</span></td></tr>`).join('');
+      }
+      if ($('#loanCatTbody')) {
+        $('#loanCatTbody').innerHTML = LOAN_CATS.map(c => `<tr><td><span class="cbs-code-chip">${esc(c.code)}</span></td><td><b>${esc(c.name)}</b></td><td><span class="dash-status-pill ok">${esc(c.avail)}</span></td><td><span class="dash-status-pill ok">${esc(c.status)}</span></td></tr>`).join('');
+      }
+      if ($('#loanGroupsTbody')) {
+        $('#loanGroupsTbody').innerHTML = LOAN_GROUPS.map(g => `<tr><td><span class="cbs-code-chip">${esc(g.code)}</span></td><td><b>${esc(g.name)}</b></td><td>${g.max}</td><td>${esc(g.ref)}</td><td>${esc(g.uncol)}</td><td><span class="dash-status-pill ok">${esc(g.status)}</span></td></tr>`).join('');
+      }
+      if ($('#loanProdTbody')) {
+        $('#loanProdTbody').innerHTML = LOAN_PRODUCTS.map(p => `<tr><td><span class="cbs-code-chip">${esc(p.code)}</span></td><td><b>${esc(p.name)}</b></td><td>${esc(p.cat)}</td><td>${esc(p.rate)}</td><td>${esc(p.curr)}</td><td><span class="dash-status-pill ok">${esc(p.avail)}</span></td></tr>`).join('');
+      }
+      if ($('#loanCommTbody')) {
+        $('#loanCommTbody').innerHTML = pendingComm.length ? pendingComm.map(f => `<tr>
+          <td><span class="cbs-code-chip">${esc(f.id)}</span></td><td><b>${esc(f.customer)}</b></td><td>${esc(f.product)}</td><td><b>ETB ${f.reqAmt.toLocaleString()}</b></td>
+          <td><span class="dash-status-pill review">${esc(f.status)}</span></td>
+          <td style="text-align:right;display:flex;gap:6px;justify-content:flex-end">
+            <button type="button" class="btn-table-action" onclick="decideLoanApp('${esc(f.id)}', true)">Approve</button>
+            <button type="button" class="btn-table-action" style="color:#DC2626" onclick="decideLoanApp('${esc(f.id)}', false)">Reject</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--mut)">No pending committee applications.</td></tr>`;
+      }
+      if ($('#loanBatchTbody')) {
+        $('#loanBatchTbody').innerHTML = LOAN_BATCHES.map(b => `<tr>
+          <td><span class="cbs-code-chip">${esc(b.code)}</span></td><td><b>${esc(b.name)}</b></td><td>${esc(b.interval)}</td><td>${esc(b.lastRun)}</td>
+          <td><span class="dash-status-pill ${b.status==='ACTIVE'?'ok':'review'}">${esc(b.status)}</span></td>
+          <td style="text-align:right"><button type="button" class="btn-table-action" onclick="runLoanBatch('${esc(b.code)}')">Run Now</button></td>
+        </tr>`).join('');
+      }
+      if ($('#loanReqTbody')) {
+        $('#loanReqTbody').innerHTML = LOAN_REQUESTS.map(r => `<tr>
+          <td><span class="cbs-code-chip">${esc(r.id)}</span></td><td><b>${esc(r.customer)}</b></td><td>${esc(r.purpose)}</td><td><b>ETB ${r.amt.toLocaleString()}</b></td>
+          <td><span class="dash-status-pill ${r.status==='Approved'?'ok':'review'}">${esc(r.status)}</span></td>
+          <td style="text-align:right">${r.status==='Pending' ? `<button type="button" class="btn-table-action" onclick="approveLoanReq('${esc(r.id)}', true)">Approve</button> <button type="button" class="btn-table-action" style="color:#DC2626" onclick="approveLoanReq('${esc(r.id)}', false)">Reject</button>` : '—'}</td>
+        </tr>`).join('');
+      }
+    }
+    const COA_CLASSES = [
+      { cat: 'Asset', acc: '1000', curr: 'ETB - etb', side: 'D', status: 'VERIFIED' },
+      { cat: 'Liability', acc: '2000', curr: 'ETB - etb', side: 'C', status: 'VERIFIED' },
+      { cat: 'Capital', acc: '3000', curr: 'ETB - etb', side: 'C', status: 'VERIFIED' },
+      { cat: 'Revenue', acc: '4000', curr: 'ETB - etb', side: 'C', status: 'VERIFIED' },
+      { cat: 'Expense', acc: '5000', curr: 'ETB - etb', side: 'D', status: 'VERIFIED' },
+      { cat: 'Contra Asset', acc: '6000', curr: 'ETB - etb', side: 'C', status: 'VERIFIED' }
+    ];
+    const COA_LEAVES = [
+      { name: 'Cash on Hand', acc: '1010-01', curr: 'ETB', side: 'D', cf: 'Operating', office: 'Bole Main', status: 'VERIFIED' },
+      { name: 'Vault Cash', acc: '1010-02', curr: 'ETB', side: 'D', cf: 'Operating', office: 'Bole Main', status: 'VERIFIED' },
+      { name: 'Telebirr Settlement', acc: '1020-04', curr: 'ETB', side: 'D', cf: 'Operating', office: 'Head Office', status: 'VERIFIED' },
+      { name: 'Compulsory Savings', acc: '2010-01', curr: 'ETB', side: 'C', cf: 'Financing', office: 'All Branches', status: 'VERIFIED' },
+      { name: 'Share Capital', acc: '3010-01', curr: 'ETB', side: 'C', cf: 'Financing', office: 'All Branches', status: 'VERIFIED' },
+      { name: 'Registration Fee Income', acc: '4010-01', curr: 'ETB', side: 'C', cf: 'Operating', office: 'All Branches', status: 'VERIFIED' }
+    ];
+    const COA_TREE = [
+      { code: '1000', name: 'Assets', side: 'DR', color: '#154F4B', total: 'ETB 54,820,400', groups: [
+        { code: '1010', name: 'Cash & Bank', leaves: [
+          { code: '1010-01', name: 'Cash on Hand', bal: 'ETB 1,450,000' },
+          { code: '1010-02', name: 'Vault Cash', bal: 'ETB 4,200,000' },
+          { code: '1010-03', name: 'Teller Cash Account', bal: 'ETB 680,000' },
+          { code: '1010-04', name: 'Petty Cash Fund', bal: 'ETB 50,000' },
+          { code: '1010-05', name: 'CBE Settlement Account', bal: 'ETB 12,400,000' },
+          { code: '1010-06', name: 'Awash Bank Current', bal: 'ETB 6,850,000' },
+          { code: '1010-07', name: 'Telebirr Float Account', bal: 'ETB 3,920,000' }
+        ]},
+        { code: '1200', name: 'Member Loans', leaves: [
+          { code: '1200-01', name: 'Salary Loan', bal: 'ETB 12,800,000' },
+          { code: '1200-02', name: 'SME Growth Loan', bal: 'ETB 6,400,000' },
+          { code: '1200-03', name: 'Housing Micro-Loan', bal: 'ETB 3,200,000' },
+          { code: '1200-04', name: 'Vehicle Loan', bal: 'ETB 1,850,000' },
+          { code: '1200-05', name: 'Emergency 105-Day Loan', bal: 'ETB 620,400' }
+        ]},
+        { code: '1300', name: 'Receivables & Fixed Assets', leaves: [
+          { code: '1300-01', name: 'Accrued Interest Receivable', bal: 'ETB 240,000' },
+          { code: '1300-02', name: 'Office Equipment & IT', bal: 'ETB 160,000' }
+        ]}
+      ]},
+      { code: '2000', name: 'Liabilities', side: 'CR', color: '#008744', total: 'ETB 38,410,000', groups: [
+        { code: '2010', name: 'Member Deposits', leaves: [
+          { code: '2010-01', name: 'Compulsory Savings', bal: 'ETB 24,500,000' },
+          { code: '2010-02', name: 'Voluntary Savings', bal: 'ETB 8,900,000' },
+          { code: '2010-03', name: 'Kids / Youth Savings', bal: 'ETB 2,150,000' },
+          { code: '2010-04', name: 'Time Deposit (Fixed)', bal: 'ETB 1,800,000' }
+        ]},
+        { code: '2100', name: 'Payables & Provisions', leaves: [
+          { code: '2100-01', name: 'Interest Payable on Savings', bal: 'ETB 420,000' },
+          { code: '2100-02', name: 'Loan Loss Provision (PAR)', bal: 'ETB 640,000' }
+        ]}
+      ]},
+      { code: '3000', name: 'Capital & Reserves', side: 'CR', color: '#1D4ED8', total: 'ETB 11,250,000', groups: [
+        { code: '3010', name: 'Member Equity', leaves: [
+          { code: '3010-01', name: 'Paid-Up Share Capital', bal: 'ETB 8,400,000' },
+          { code: '3010-02', name: 'Statutory Reserve (25%)', bal: 'ETB 1,850,000' },
+          { code: '3010-03', name: 'Retained Earnings / Surplus', bal: 'ETB 1,000,000' }
+        ]}
+      ]},
+      { code: '4000', name: 'Revenue / Income', side: 'CR', color: '#0F766E', total: 'ETB 6,840,000', groups: [
+        { code: '4010', name: 'Operating Income', leaves: [
+          { code: '4010-01', name: 'Loan Interest Income', bal: 'ETB 5,420,000' },
+          { code: '4010-02', name: 'Registration & Passbook Fee', bal: 'ETB 680,000' },
+          { code: '4010-03', name: 'Loan Processing Fee', bal: 'ETB 510,000' },
+          { code: '4010-04', name: 'Late Payment Penalty Income', bal: 'ETB 230,000' }
+        ]}
+      ]},
+      { code: '5000', name: 'Expenses', side: 'DR', color: '#B45309', total: 'ETB 2,980,000', groups: [
+        { code: '5010', name: 'Operating Expenses', leaves: [
+          { code: '5010-01', name: 'Interest Expense on Savings', bal: 'ETB 1,120,000' },
+          { code: '5010-02', name: 'Staff Salaries & Benefits', bal: 'ETB 1,240,000' },
+          { code: '5010-03', name: 'Branch Office Rent', bal: 'ETB 480,000' },
+          { code: '5010-04', name: 'Utilities & Telecom', bal: 'ETB 140,000' }
+        ]}
+      ]}
+    ];
+
+    function toggleAllCoaTree(expand) {
+      $$('#coaTreeHost details').forEach(d => { d.open = expand; });
+    }
+    const COA_IMPORTS = [
+      { acc: '1010-01', name: 'Cash on Hand', side: 'Debit', bal: 450000 }
+    ];
+
+    function openCoaTab(tab, btn) {
+      const map = { classes: 'coaPaneClasses', leaves: 'coaPaneLeaves', hierarchical: 'coaPaneHierarchical', import: 'coaPaneImport' };
+      Object.values(map).forEach(id => { const el = $('#' + id); if (el) el.hidden = true; });
+      const target = $('#' + (map[tab] || 'coaPaneClasses'));
+      if (target) target.hidden = false;
+      $$('#coaSubBar .pay-sub-btn').forEach(b => b.classList.toggle('active', b.dataset.coaTab === tab));
+      renderCoaTables();
+    }
+
+    function addCoaImportRow() {
+      const acc = $('#coaImpAcc')?.value || '1010-01';
+      const name = ($('#coaImpName')?.value || '').trim() || 'GL Account';
+      const side = $('#coaImpSide')?.value || 'Debit';
+      const bal = parseFloat($('#coaImpBal')?.value) || 0;
+      COA_IMPORTS.push({ acc, name, side, bal });
+      renderCoaTables();
+      showModuleNotice(`Added ${acc} (${side})`);
+    }
+
+    function postCoaBalances() {
+      if (!COA_IMPORTS.length) { showModuleNotice('No rows to post'); return; }
+      showModuleNotice(`Posted ${COA_IMPORTS.length} GL opening balance(s)`);
+    }
+
+    function renderCoaTables() {
+      const cq = ($('#coaClassSearch')?.value || '').trim().toLowerCase();
+      const cls = cq ? COA_CLASSES.filter(c => c.cat.toLowerCase().includes(cq) || c.acc.includes(cq)) : COA_CLASSES;
+      if ($('#coaClassesTbody')) {
+        $('#coaClassesTbody').innerHTML = cls.map(c => `<tr><td><b>${esc(c.cat)}</b></td><td><span class="cbs-code-chip">${esc(c.acc)}</span></td><td>${esc(c.curr)}</td><td><b>${esc(c.side)}</b></td><td><span class="dash-status-pill ok">${esc(c.status)}</span></td></tr>`).join('');
+      }
+      const lq = ($('#coaLeafSearch')?.value || '').trim().toLowerCase();
+      const lvs = lq ? COA_LEAVES.filter(l => l.name.toLowerCase().includes(lq) || l.acc.includes(lq)) : COA_LEAVES;
+      if ($('#coaLeavesTbody')) {
+        $('#coaLeavesTbody').innerHTML = lvs.map(l => `<tr><td><b>${esc(l.name)}</b></td><td><span class="cbs-code-chip">${esc(l.acc)}</span></td><td>${esc(l.curr)}</td><td><b>${esc(l.side)}</b></td><td>${esc(l.cf)}</td><td>${esc(l.office)}</td><td><span class="dash-status-pill ok">${esc(l.status)}</span></td></tr>`).join('');
+      }
+      if ($('#coaTreeHost')) {
+        const tq = ($('#coaTreeSearch')?.value || '').trim().toLowerCase();
+        $('#coaTreeHost').innerHTML = COA_TREE.map(cls => {
+          const groupsHtml = cls.groups.map(g => {
+            const leaves = tq ? g.leaves.filter(l => l.name.toLowerCase().includes(tq) || l.code.toLowerCase().includes(tq)) : g.leaves;
+            if (tq && !leaves.length && !g.name.toLowerCase().includes(tq)) return '';
+            return `<div style="margin-top:8px;padding-left:14px;border-left:2px solid rgba(21,79,75,0.12)">
+              <div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12.5px;font-weight:700;color:var(--ink)">
+                <span class="cbs-code-chip" style="font-size:10.5px">${esc(g.code)}</span>
+                <span>${esc(g.name)}</span>
+                <span style="font-size:10.5px;font-weight:500;color:var(--mut)">(${leaves.length})</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:3px;margin-top:4px">
+                ${leaves.map(l => `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#F8FAFA;border-radius:8px;border:1px solid rgba(21,79,75,0.06);font-size:12.5px">
+                  <div style="display:flex;align-items:center;gap:10px"><span class="cbs-code-chip" style="font-size:10.5px;background:#fff">${esc(l.code)}</span><span style="font-weight:600;color:var(--ink)">${esc(l.name)}</span></div>
+                  <span style="font-family:'Space Grotesk';font-weight:700;color:var(--pri);font-size:12.5px">${esc(l.bal)}</span>
+                </div>`).join('')}
+              </div>
+            </div>`;
+          }).join('');
+          if (tq && !groupsHtml.trim()) return '';
+          return `<details open style="border:1px solid rgba(21,79,75,0.12);border-left:4px solid ${cls.color};border-radius:12px;padding:12px 16px;background:#fff">
+            <summary style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-size:14px;font-weight:800;color:var(--ink)">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="cbs-code-chip">${esc(cls.code)}</span>
+                <span>${esc(cls.name)}</span>
+                <span class="dash-status-pill ${cls.side==='DR'?'ok':'review'}" style="font-size:10px">${cls.side}</span>
+              </div>
+              <span style="font-family:'Space Grotesk';font-size:14px;font-weight:800;color:${cls.color}">${esc(cls.total)}</span>
+            </summary>
+            ${groupsHtml}
+          </details>`;
+        }).join('') || `<div style="text-align:center;padding:24px;color:var(--mut)">No matching GL accounts found.</div>`;
+      }
+      if ($('#coaImportTbody')) {
+        $('#coaImportTbody').innerHTML = COA_IMPORTS.map((r, i) => `<tr><td><span class="cbs-code-chip">${esc(r.acc)}</span></td><td><b>${esc(r.name)}</b></td><td>${esc(r.side)}</td><td><b>ETB ${r.bal.toLocaleString()}</b></td><td style="text-align:right"><button type="button" class="btn-table-action" style="color:#DC2626" onclick="COA_IMPORTS.splice(${i},1);renderCoaTables()">Remove</button></td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--mut)">No rows staged.</td></tr>`;
+      }
+    }
+    renderCoaTables();
+    const PROD_SAVING = [
+      { name: 'Mandatory Savings', code: '1024', short: 'MAN.SAV', type: 'SAVING', curr: 'ETB', tr: 'No', wd: 'No', status: 'VERIFIED' },
+      { name: 'Voluntary Savings', code: '3000', short: 'VOL.SAV', type: 'SAVING', curr: 'ETB', tr: 'Yes', wd: 'Yes', status: 'VERIFIED' },
+      { name: 'Kids / Youth Savings', code: '2152', short: 'KIDS', type: 'SAVING', curr: 'ETB', tr: 'No', wd: 'Yes', status: 'VERIFIED' },
+      { name: 'Time Deposit (Fixed)', code: '012', short: 'TDT', type: 'SAVING', curr: 'ETB', tr: 'No', wd: 'No', status: 'VERIFIED' },
+      { name: 'Special Housing Savings', code: '4000', short: 'HSAV', type: 'SAVING', curr: 'ETB', tr: 'Yes', wd: 'No', status: 'VERIFIED' }
+    ];
+    const PROD_SHARE = [
+      { name: 'Customer Share', curr: 'ETB', total: '103,000', price: '1,000', min: '10', max: '10,000', status: 'VERIFIED' },
+      { name: 'Founder Share', curr: 'ETB', total: '1,000,000', price: '100', min: '1', max: '100', status: 'VERIFIED' },
+      { name: 'Member Share', curr: 'ETB', total: '100,000', price: '1,000', min: '10', max: '1,000', status: 'VERIFIED' },
+      { name: 'Education Share', curr: 'ETB', total: '6,000', price: '100', min: '2', max: '100', status: 'VERIFIED' }
+    ];
+    const PROD_TYPES = [
+      { name: 'SAVING', code: '0606', desc: 'Compulsory & Voluntary Member Savings', status: 'VERIFIED' },
+      { name: 'LOAN', code: '0009', desc: 'Individual & Group Credit Products', status: 'VERIFIED' },
+      { name: 'SHARE', code: '0003', desc: 'Member Paid-Up Equity Shares', status: 'VERIFIED' },
+      { name: 'TIME DEPOSIT', code: 'FTS01', desc: 'Fixed-Term High-Yield Deposit', status: 'VERIFIED' }
+    ];
+    const PROD_CHARGES = [
+      { name: 'Registration Fee', applies: 'One-Time Fee', type: 'Flat', amt: 'ETB 500', pen: 'No', status: 'VERIFIED' },
+      { name: 'Loan Service Fee', applies: 'Loan Disbursement', type: 'Percentage', amt: '2%', pen: 'No', status: 'VERIFIED' },
+      { name: 'Loan Insurance Fee', applies: 'Loan Disbursement', type: 'Percentage', amt: '1.5%', pen: 'No', status: 'VERIFIED' },
+      { name: 'Withdrawal Fee', applies: 'Withdrawal Fee', type: 'Percentage', amt: '1%', pen: 'No', status: 'VERIFIED' },
+      { name: 'Late Payment Penalty', applies: 'Monthly Overdue', type: 'Percentage', amt: '5%', pen: 'Yes', status: 'VERIFIED' }
+    ];
+
+    function openProdTab(tab, btn) {
+      const map = { saving: 'prodPaneSaving', share: 'prodPaneShare', types: 'prodPaneTypes', charges: 'prodPaneCharges' };
+      Object.values(map).forEach(id => { const el = $('#' + id); if (el) el.hidden = true; });
+      const target = $('#' + (map[tab] || 'prodPaneSaving'));
+      if (target) target.hidden = false;
+      $$('#prodSubBar .pay-sub-btn').forEach(b => b.classList.toggle('active', b.dataset.prodTab === tab));
+      renderProdTables();
+    }
+
+    function renderProdTables() {
+      const sq = ($('#prodSavSearch')?.value || '').trim().toLowerCase();
+      const savs = sq ? PROD_SAVING.filter(x => x.name.toLowerCase().includes(sq) || x.code.includes(sq)) : PROD_SAVING;
+      if ($('#prodSavTbody')) {
+        $('#prodSavTbody').innerHTML = savs.map(x => `<tr><td><b>${esc(x.name)}</b></td><td><span class="cbs-code-chip">${esc(x.code)}</span></td><td>${esc(x.short)}</td><td>${esc(x.type)}</td><td>${esc(x.curr)}</td><td>${esc(x.tr)}</td><td>${esc(x.wd)}</td><td><span class="dash-status-pill ok">${esc(x.status)}</span></td></tr>`).join('');
+      }
+      const shq = ($('#prodShareSearch')?.value || '').trim().toLowerCase();
+      const shs = shq ? PROD_SHARE.filter(x => x.name.toLowerCase().includes(shq)) : PROD_SHARE;
+      if ($('#prodShareTbody')) {
+        $('#prodShareTbody').innerHTML = shs.map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.curr)}</td><td>${esc(x.total)}</td><td><b>${esc(x.price)}</b></td><td>${esc(x.min)}</td><td>${esc(x.max)}</td><td><span class="dash-status-pill ok">${esc(x.status)}</span></td></tr>`).join('');
+      }
+      const tq = ($('#prodTypeSearch')?.value || '').trim().toLowerCase();
+      const tps = tq ? PROD_TYPES.filter(x => x.name.toLowerCase().includes(tq) || x.desc.toLowerCase().includes(tq)) : PROD_TYPES;
+      if ($('#prodTypeTbody')) {
+        $('#prodTypeTbody').innerHTML = tps.map(x => `<tr><td><b>${esc(x.name)}</b></td><td><span class="cbs-code-chip">${esc(x.code)}</span></td><td>${esc(x.desc)}</td><td><span class="dash-status-pill ok">${esc(x.status)}</span></td></tr>`).join('');
+      }
+      const cq = ($('#prodChargeSearch')?.value || '').trim().toLowerCase();
+      const chs = cq ? PROD_CHARGES.filter(x => x.name.toLowerCase().includes(cq) || x.applies.toLowerCase().includes(cq)) : PROD_CHARGES;
+      if ($('#prodChargeTbody')) {
+        $('#prodChargeTbody').innerHTML = chs.map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.applies)}</td><td>${esc(x.type)}</td><td><b>${esc(x.amt)}</b></td><td><span class="dash-status-pill ${x.pen==='Yes'?'review':'ok'}">${esc(x.pen)}</span></td><td><span class="dash-status-pill ok">${esc(x.status)}</span></td></tr>`).join('');
+      }
+    }
+    renderProdTables();
   </script>
 </body>
 
