@@ -6982,7 +6982,7 @@ input:checked + .apple-toggle-slider:before {
                 </div>
                 <div>
                   <span style="display:block;font-size:10px;color:var(--ink-sub)">Account Number</span>
-                  <b id="passAccount" style="color:var(--pri);font-family:'Space Grotesk'">VTX-M-2026-8841</b>
+                  <b id="passAccount" style="color:var(--pri);font-family:'Space Grotesk'">VTX0018841</b>
                 </div>
               </div>
             </div>
@@ -6996,7 +6996,7 @@ input:checked + .apple-toggle-slider:before {
           <div class="sheet-body-pane" id="paneStepLogin" hidden>
             <div class="returning-login-box">
               <h2 style="font-size:24px;font-weight:800;color:var(--pri);letter-spacing:-0.02em" id="loginName">Selam Tesfaye</h2>
-              <div class="member-tag" id="loginTag">Member # VTX-M-2026-8841</div>
+              <div class="member-tag" id="loginTag">Member # VTX0018841</div>
 
               <div class="video-input-box" style="width:100%;max-width:320px;margin-bottom:18px">
                 <input class="video-input-field" id="loginPass" type="password" placeholder="Password" style="text-align:center;padding:16px 18px;font-size:16px" autofocus>
@@ -7489,7 +7489,7 @@ input:checked + .apple-toggle-slider:before {
                         <span id="profAvatarInitial">S</span>
                       </div>
                       <div style="font-size:16px;font-weight:800;color:#072320" id="profName" class="prof-meta-text">Selam Tesfaye Kebede</div>
-                      <div style="font-size:11px;color:#154F4B;font-family:ui-monospace,Menlo,monospace;font-weight:700;margin-top:2px" id="profMemberId">VTX-M-2026-8841</div>
+                      <div style="font-size:11px;color:#154F4B;font-family:ui-monospace,Menlo,monospace;font-weight:700;margin-top:2px" id="profMemberId">VTX0018841</div>
                       <div style="display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 10px;background:rgba(0,200,100,0.12);color:#007D3E;border:0.5px solid rgba(0,200,100,0.25);border-radius:9999px;font-size:9.5px;font-weight:700">
                         <span>✓ Fayda Verified Identity</span>
                       </div>
@@ -8967,7 +8967,7 @@ input:checked + .apple-toggle-slider:before {
                     <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:10px">
                       <div>
                         <div style="color:rgba(255,255,255,0.6);font-size:9px">MEMBER ID</div>
-                        <b style="font-family:'Space Grotesk'" id="pbNum">VTX-M-2026-8841</b>
+                        <b style="font-family:'Space Grotesk'" id="pbNum">VTX0018841</b>
                       </div>
                       <div style="text-align:right">
                         <div style="color:rgba(255,255,255,0.6);font-size:9px">BRANCH</div>
@@ -10430,12 +10430,12 @@ function submitOfficialLoanApp() {
 function openMemberLoginSheet() {
   if (!appState.member.fullName) {
     appState.member.fullName = 'Selam Tesfaye';
-    appState.member.memberNumber = 'VTX-M-2026-8841';
+    appState.member.memberNumber = 'VTX0018841';
   }
   const nameEl = document.getElementById('loginName');
   if (nameEl) nameEl.textContent = appState.member.fullName;
   const tagEl = document.getElementById('loginTag');
-  if (tagEl) tagEl.textContent = 'Member # ' + (appState.member.memberNumber || 'VTX-M-2026-8841');
+  if (tagEl) tagEl.textContent = 'Member # ' + (appState.member.memberNumber || 'VTX0018841');
   const passEl = document.getElementById('loginPass');
   if (passEl) passEl.value = '';
   const errEl = document.getElementById('loginErr');
@@ -10584,7 +10584,7 @@ function openDashboardSheet() {
   const m = appState.member;
   if (!m.fullName) {
     m.fullName = 'Selam Tesfaye Kebede';
-    m.memberNumber = 'VTX-M-2026-8841';
+    m.memberNumber = 'VTX0018841';
     m.phone = '+251 91 122 3344';
     m.nomineeName = 'Dawit Tesfaye';
     m.nomineeRel = 'Spouse';
@@ -10618,7 +10618,7 @@ function openDashboardSheet() {
   if (initEl) initEl.textContent = initial;
 
   const memNumEl = document.getElementById('dashMemberNumber');
-  if (memNumEl) memNumEl.textContent = m.memberNumber || 'VTX-M-2026-8841';
+  if (memNumEl) memNumEl.textContent = m.memberNumber || 'VTX0018841';
 
   // Profile Tab details
   const pName = document.getElementById('profName');
@@ -10626,7 +10626,7 @@ function openDashboardSheet() {
   const pInit = document.getElementById('profAvatarInitial');
   if (pInit) pInit.textContent = initial;
   const pNum = document.getElementById('profMemberId');
-  if (pNum) pNum.textContent = m.memberNumber || 'VTX-M-2026-8841';
+  if (pNum) pNum.textContent = m.memberNumber || 'VTX0018841';
   const pPhone = document.getElementById('profPhone');
   if (pPhone) pPhone.textContent = m.phone || '+251 91 122 3344';
   const pNom = document.getElementById('profNominee');
@@ -10721,7 +10721,7 @@ function refreshDashboardBalances() {
   const pbName = document.getElementById('pbName');
   if (pbName) pbName.textContent = m.fullName;
   const pbNum = document.getElementById('pbNum');
-  if (pbNum) pbNum.textContent = m.memberNumber || 'VTX-M-2026-8841';
+  if (pbNum) pbNum.textContent = m.memberNumber || 'VTX0018841';
 
   // Render Activity List
   renderDashboardTransactions();
@@ -11388,7 +11388,7 @@ function submitFinalRegistration() {
   const gwName = appState.member.payMethod || 'Telebirr SuperApp';
 
   const randomNum = Math.floor(1000 + Math.random() * 9000);
-  appState.member.memberNumber = 'VTX-M-2026-' + randomNum;
+  appState.member.memberNumber = 'VTX001' + randomNum;
   appState.isRegistered = true;
 
   // Sync chosen amounts to dashboard
