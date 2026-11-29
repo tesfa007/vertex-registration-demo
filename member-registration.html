@@ -8108,8 +8108,8 @@
         <div style="border-radius:16px;overflow:hidden;border:1px solid rgba(21,79,75,0.12);background:#fff;box-shadow:0 10px 30px -6px rgba(12,52,51,0.1)">
 
           <!-- Header -->
-          <div style="background:linear-gradient(90deg,rgba(10,43,41,0.88) 0%,rgba(10,43,41,0.55) 50%,rgba(10,43,41,0.78) 100%),url('assets/hero-bg.jpg') center/cover no-repeat;padding:20px 22px;position:relative;overflow:hidden">
-            <div style="display:flex;align-items:center;gap:18px;position:relative">
+          <div style="background:linear-gradient(90deg,rgba(10,43,41,0.88) 0%,rgba(10,43,41,0.55) 50%,rgba(10,43,41,0.78) 100%),url('assets/hero-bg.jpg') center/cover no-repeat;padding:26px 28px;position:relative;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:22px;position:relative">
               <div style="position:relative;flex-shrink:0">
                 <img src="${found.photo || ''}" alt="${esc(found.name)}"
                   style="width:88px;height:88px;border-radius:16px;object-fit:cover;border:2.5px solid rgba(255,255,255,0.35);box-shadow:0 8px 24px rgba(0,0,0,0.3)"
@@ -8133,24 +8133,24 @@
 
           <!-- KPI Strip -->
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;background:#F6F9F8;border-bottom:1px solid rgba(21,79,75,0.08)">
-            <div style="padding:12px 14px;border-right:1px solid rgba(21,79,75,0.08)">
-              <div style="font-size:9.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:3px">Total Balance</div>
-              <div style="font-size:14px;font-weight:700;color:var(--pri);font-family:'Space Grotesk'">ETB ${totalAcc.toLocaleString()}</div>
+            <div style="padding:16px 22px;border-right:1px solid rgba(21,79,75,0.08)">
+              <div style="font-size:10px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px">Total Balance</div>
+              <div style="font-size:15px;font-weight:700;color:var(--pri);font-family:'Space Grotesk'">ETB ${totalAcc.toLocaleString()}</div>
             </div>
-            <div style="padding:12px 14px;border-right:1px solid rgba(21,79,75,0.08)">
-              <div style="font-size:9.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:3px">Loan Limit</div>
-              <div style="font-size:14px;font-weight:700;color:var(--ink);font-family:'Space Grotesk'">ETB ${(found.loanLimit || 0).toLocaleString()}</div>
+            <div style="padding:16px 22px;border-right:1px solid rgba(21,79,75,0.08)">
+              <div style="font-size:10px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px">Loan Limit</div>
+              <div style="font-size:15px;font-weight:700;color:var(--ink);font-family:'Space Grotesk'">ETB ${(found.loanLimit || 0).toLocaleString()}</div>
             </div>
-            <div style="padding:12px 14px">
-              <div style="font-size:9.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:3px">Active Loan</div>
-              <div style="font-size:14px;font-weight:700;color:${found.activeLoan ? '#B45309' : 'var(--mut)'};font-family:'Space Grotesk'">${found.activeLoan ? 'ETB ' + (found.loanBalance || 0).toLocaleString() : 'None'}</div>
+            <div style="padding:16px 22px">
+              <div style="font-size:10px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px">Active Loan</div>
+              <div style="font-size:15px;font-weight:700;color:${found.activeLoan ? '#B45309' : 'var(--mut)'};font-family:'Space Grotesk'">${found.activeLoan ? 'ETB ' + (found.loanBalance || 0).toLocaleString() : 'None'}</div>
             </div>
           </div>
 
-          <div style="padding:16px 18px">
+          <div style="padding:24px 28px">
 
             <!-- Member Details -->
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid rgba(21,79,75,0.08)">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid rgba(21,79,75,0.08)">
               <div>
                 <div style="color:var(--mut);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px">Date of Birth</div>
                 <div style="font-size:12px;font-weight:600;color:var(--ink)">${esc(found.dob || 'N/A')}</div>
@@ -8180,13 +8180,13 @@
             </div>
 
             <!-- Account Portfolio -->
-            <div style="margin-bottom:14px">
-              <div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px">Account Portfolio</div>
+            <div style="margin-bottom:22px">
+              <div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">Account Portfolio</div>
               ${accRows}
             </div>
 
             <!-- Registration & Verification Footer -->
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;border-top:1px solid rgba(21,79,75,0.08)">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:18px;border-top:1px solid rgba(21,79,75,0.08)">
               <div style="padding:8px 10px;background:#F6F9F8;border-radius:8px">
                 <div style="color:var(--mut);font-size:10px;font-weight:600;margin-bottom:2px">Registration Method</div>
                 <div style="font-size:12px;font-weight:700;color:var(--ink)">${esc(found.payMethod || 'N/A')}</div>
