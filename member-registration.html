@@ -2193,11 +2193,12 @@
     }
 
     .cbs-global-nav {
-      background: linear-gradient(180deg, #030F0F 0%, #0C3433 36%, #154F4B 84%, #00C864 96%, #53FE7A 100%) !important;
+      background: url('assets/sidebar-bg.jpg') center bottom / cover no-repeat !important;
     }
     .cbs-nav-right {
       border-top: none !important;
       padding-top: 8px !important;
+      padding-bottom: 16px !important;
     }
     .cbs-nav-dock {
       display: flex;
@@ -2206,11 +2207,11 @@
       gap: 10px;
       padding: 10px 12px;
       border-radius: 16px;
-      background: rgba(5, 20, 19, 0.68);
+      background: rgba(5, 20, 19, 0.72);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(83, 254, 122, 0.3);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 18px rgba(83, 254, 122, 0.16), inset 0 1px 0 rgba(83, 254, 122, 0.25);
     }
     .cbs-nav-dock-user {
       display: flex;
@@ -4339,9 +4340,8 @@
             <!-- CHART 2: INTERACTIVE PORTFOLIO DONUT & GATEWAY BREAKDOWN -->
             <div class="dash-card">
               <div class="dash-card-header" style="margin-bottom:6px">
-                <div>
+                <div style="padding:14px 0 6px">
                   <h3 class="dash-card-title">Portfolio &amp; Payment Channels</h3>
-                  <p class="dash-card-sub">Hover segments to inspect capital &amp; gateway mix</p>
                 </div>
               </div>
               <div class="donut-layout">
@@ -4402,6 +4402,59 @@
                     <div class="ch-prog-fill" style="width:75%;background:#38BDF8"></div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EXTRA ANALYTICS ROW: CAPITAL VELOCITY + BRANCH PERFORMANCE -->
+          <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:18px">
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">Share Capital &amp; Deposit Velocity</h3><p class="dash-card-sub">6-month cumulative liquidity &amp; member equity growth (ETB Millions)</p></div>
+                <span class="dash-status-pill ok">+24.6% MoM</span>
+              </div>
+              <svg viewBox="0 0 540 175" width="100%" style="display:block">
+                <defs>
+                  <linearGradient id="dashCapArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#00C864" stop-opacity="0.26"/>
+                    <stop offset="100%" stop-color="#00C864" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="dashSavArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#154F4B" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#154F4B" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <line x1="40" y1="22" x2="520" y2="22" stroke="#E5EDED" stroke-dasharray="3 3"/>
+                <line x1="40" y1="65" x2="520" y2="65" stroke="#E5EDED" stroke-dasharray="3 3"/>
+                <line x1="40" y1="108" x2="520" y2="108" stroke="#E5EDED" stroke-dasharray="3 3"/>
+                <line x1="40" y1="145" x2="520" y2="145" stroke="#CDD8D7"/>
+                <text x="32" y="26" text-anchor="end" font-size="10" fill="#5F7A77">20M</text>
+                <text x="32" y="69" text-anchor="end" font-size="10" fill="#5F7A77">14M</text>
+                <text x="32" y="112" text-anchor="end" font-size="10" fill="#5F7A77">8M</text>
+                <path d="M55,126 C120,118 160,96 225,90 C290,84 335,62 405,46 C455,35 490,28 510,24 L510,145 L55,145 Z" fill="url(#dashCapArea)"/>
+                <path d="M55,126 C120,118 160,96 225,90 C290,84 335,62 405,46 C455,35 490,28 510,24" fill="none" stroke="#00C864" stroke-width="3" stroke-linecap="round"/>
+                <path d="M55,134 C120,128 165,118 225,112 C290,106 340,92 405,80 C455,70 490,64 510,58 L510,145 L55,145 Z" fill="url(#dashSavArea)"/>
+                <path d="M55,134 C120,128 165,118 225,112 C290,106 340,92 405,80 C455,70 490,64 510,58" fill="none" stroke="#154F4B" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"/>
+                <circle cx="510" cy="24" r="5" fill="#00C864" stroke="#fff" stroke-width="2"/>
+                <circle cx="510" cy="58" r="4.5" fill="#154F4B" stroke="#fff" stroke-width="2"/>
+                <text x="55" y="164" text-anchor="middle" font-size="10.5" fill="#5F7A77">Jun</text>
+                <text x="145" y="164" text-anchor="middle" font-size="10.5" fill="#5F7A77">Jul</text>
+                <text x="235" y="164" text-anchor="middle" font-size="10.5" fill="#5F7A77">Aug</text>
+                <text x="325" y="164" text-anchor="middle" font-size="10.5" fill="#5F7A77">Sep</text>
+                <text x="415" y="164" text-anchor="middle" font-size="10.5" fill="#5F7A77">Oct</text>
+                <text x="505" y="164" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0C3433">Nov</text>
+              </svg>
+            </div>
+
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">Branch KYC &amp; Onboarding</h3><p class="dash-card-sub">Monthly target completion by branch</p></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:14px;padding-top:4px">
+                <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><b style="color:var(--ink)">Bole Main (#02)</b><span style="font-family:'Space Grotesk';font-weight:700;color:#008744">94% &middot; 6,420</span></div><div class="ch-prog-track"><div class="ch-prog-fill" style="width:94%;background:linear-gradient(90deg,#154F4B,#00C864)"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><b style="color:var(--ink)">Kirkos Branch</b><span style="font-family:'Space Grotesk';font-weight:700;color:var(--pri)">87% &middot; 4,180</span></div><div class="ch-prog-track"><div class="ch-prog-fill" style="width:87%;background:#154F4B"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><b style="color:var(--ink)">Piassa Branch</b><span style="font-family:'Space Grotesk';font-weight:700;color:var(--pri)">81% &middot; 2,690</span></div><div class="ch-prog-track"><div class="ch-prog-fill" style="width:81%;background:#0EA5E9"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><b style="color:var(--ink)">CMC Express Desk</b><span style="font-family:'Space Grotesk';font-weight:700;color:#6366F1">76% &middot; 1,602</span></div><div class="ch-prog-track"><div class="ch-prog-fill" style="width:76%;background:#6366F1"></div></div></div>
               </div>
             </div>
           </div>
@@ -4997,72 +5050,87 @@
                   </div>
                 </div>
                 <svg viewBox="0 0 560 190" style="width:100%;height:auto;display:block;overflow:visible">
-                  <line x1="36" y1="22" x2="540" y2="22" stroke="#E6EFEE" stroke-dasharray="3 3" />
-                  <line x1="36" y1="62" x2="540" y2="62" stroke="#E6EFEE" stroke-dasharray="3 3" />
-                  <line x1="36" y1="102" x2="540" y2="102" stroke="#E6EFEE" stroke-dasharray="3 3" />
-                  <line x1="36" y1="145" x2="540" y2="145" stroke="#CDD8D7" />
-                  <text x="6" y="26" font-size="10" fill="#7A918E" font-weight="600">600K</text>
-                  <text x="6" y="66" font-size="10" fill="#7A918E" font-weight="600">400K</text>
-                  <text x="6" y="106" font-size="10" fill="#7A918E" font-weight="600">200K</text>
-                  <text x="20" y="149" font-size="10" fill="#7A918E" font-weight="600">0</text>
-                  <rect x="54" y="62" width="18" height="83" rx="4" fill="#00C864" class="chart-bar-anim" />
-                  <rect x="75" y="102" width="18" height="43" rx="4" fill="#154F4B" class="chart-bar-anim" />
-                  <text x="73" y="164" text-anchor="middle" font-size="11" fill="#5F7A77" font-weight="700">Mon</text>
-                  <rect x="124" y="50" width="18" height="95" rx="4" fill="#00C864" class="chart-bar-anim" />
-                  <rect x="145" y="92" width="18" height="53" rx="4" fill="#154F4B" class="chart-bar-anim" />
-                  <text x="143" y="164" text-anchor="middle" font-size="11" fill="#5F7A77" font-weight="700">Tue</text>
-                  <rect x="194" y="56" width="18" height="89" rx="4" fill="#00C864" class="chart-bar-anim" />
-                  <rect x="215" y="96" width="18" height="49" rx="4" fill="#154F4B" class="chart-bar-anim" />
-                  <text x="213" y="164" text-anchor="middle" font-size="11" fill="#5F7A77" font-weight="700">Wed</text>
-                  <rect x="264" y="38" width="18" height="107" rx="4" fill="#00C864" class="chart-bar-anim" />
-                  <rect x="285" y="88" width="18" height="57" rx="4" fill="#154F4B" class="chart-bar-anim" />
-                  <text x="283" y="164" text-anchor="middle" font-size="11" fill="#5F7A77" font-weight="700">Thu</text>
-                  <rect x="334" y="30" width="18" height="115" rx="4" fill="#00C864" class="chart-bar-anim" />
-                  <rect x="355" y="80" width="18" height="65" rx="4" fill="#154F4B" class="chart-bar-anim" />
-                  <text x="353" y="164" text-anchor="middle" font-size="11" fill="#5F7A77" font-weight="700">Fri</text>
-                  <rect x="404" y="42" width="18" height="103" rx="4" fill="#00C864" class="chart-bar-anim" />
-                  <rect x="425" y="94" width="18" height="51" rx="4" fill="#154F4B" class="chart-bar-anim" />
-                  <text x="423" y="164" text-anchor="middle" font-size="11" fill="#5F7A77" font-weight="700">Sat</text>
-                  <rect x="474" y="24" width="18" height="121" rx="4" fill="#00C864" class="chart-bar-anim" />
-                  <rect x="495" y="84" width="18" height="61" rx="4" fill="#154F4B" class="chart-bar-anim" />
-                  <text x="493" y="164" text-anchor="middle" font-size="11" fill="#154F4B"
-                    font-weight="800">Today</text>
-                  <polyline points="73,54 143,42 213,48 283,30 353,22 423,34 493,16" fill="none" stroke="#38BDF8"
-                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chart-line-anim" />
+                  <defs>
+                    <linearGradient id="cashDepGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#00C864"/>
+                      <stop offset="100%" stop-color="#00C864" stop-opacity="0.35"/>
+                    </linearGradient>
+                    <linearGradient id="cashWdGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#154F4B"/>
+                      <stop offset="100%" stop-color="#154F4B" stop-opacity="0.35"/>
+                    </linearGradient>
+                    <linearGradient id="cashNetArea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.18"/>
+                      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <line x1="40" y1="22" x2="540" y2="22" stroke="#EDF3F2" stroke-dasharray="3 4" />
+                  <line x1="40" y1="62" x2="540" y2="62" stroke="#EDF3F2" stroke-dasharray="3 4" />
+                  <line x1="40" y1="102" x2="540" y2="102" stroke="#EDF3F2" stroke-dasharray="3 4" />
+                  <line x1="40" y1="145" x2="540" y2="145" stroke="#DDE7E6" />
+                  <text x="6" y="26" font-size="10" fill="#8EAAA7" font-weight="600">600K</text>
+                  <text x="6" y="66" font-size="10" fill="#8EAAA7" font-weight="600">400K</text>
+                  <text x="6" y="106" font-size="10" fill="#8EAAA7" font-weight="600">200K</text>
+                  <text x="20" y="149" font-size="10" fill="#8EAAA7" font-weight="600">0</text>
+                  <!-- Net Flow Smooth Area & Spline -->
+                  <path d="M73,54 C108,42 108,42 143,42 C178,42 178,48 213,48 C248,48 248,30 283,30 C318,30 318,22 353,22 C388,22 388,34 423,34 C458,34 458,16 493,16 L493,145 L73,145 Z" fill="url(#cashNetArea)"/>
+                  <path d="M73,54 C108,42 108,42 143,42 C178,42 178,48 213,48 C248,48 248,30 283,30 C318,30 318,22 353,22 C388,22 388,34 423,34 C458,34 458,16 493,16" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/>
+                  <!-- Slender Gradient Pill Bars -->
+                  <rect x="58" y="62" width="13" height="83" rx="6.5" fill="url(#cashDepGrad)" class="chart-bar-anim" />
+                  <rect x="75" y="102" width="13" height="43" rx="6.5" fill="url(#cashWdGrad)" class="chart-bar-anim" />
+                  <text x="73" y="164" text-anchor="middle" font-size="11" fill="#5F7A77" font-weight="600">Mon</text>
+                  <rect x="128" y="50" width="13" height="95" rx="6.5" fill="url(#cashDepGrad)" class="chart-bar-anim" />
+                  <rect x="145" y="92" width="13" height="53" rx="6.5" fill="url(#cashWdGrad)" class="chart-bar-anim" />
+                  <text x="143" y="164" text-anchor="middle" font-size="11" fill="#5F7A77" font-weight="600">Tue</text>
+                  <rect x="198" y="56" width="13" height="89" rx="6.5" fill="url(#cashDepGrad)" class="chart-bar-anim" />
+                  <rect x="215" y="96" width="13" height="49" rx="6.5" fill="url(#cashWdGrad)" class="chart-bar-anim" />
+                  <text x="213" y="164" text-anchor="middle" font-size="11" fill="#5F7A77" font-weight="600">Wed</text>
+                  <rect x="268" y="38" width="13" height="107" rx="6.5" fill="url(#cashDepGrad)" class="chart-bar-anim" />
+                  <rect x="285" y="88" width="13" height="57" rx="6.5" fill="url(#cashWdGrad)" class="chart-bar-anim" />
+                  <text x="283" y="164" text-anchor="middle" font-size="11" fill="#5F7A77" font-weight="600">Thu</text>
+                  <rect x="338" y="30" width="13" height="115" rx="6.5" fill="url(#cashDepGrad)" class="chart-bar-anim" />
+                  <rect x="355" y="80" width="13" height="65" rx="6.5" fill="url(#cashWdGrad)" class="chart-bar-anim" />
+                  <text x="353" y="164" text-anchor="middle" font-size="11" fill="#5F7A77" font-weight="600">Fri</text>
+                  <rect x="408" y="42" width="13" height="103" rx="6.5" fill="url(#cashDepGrad)" class="chart-bar-anim" />
+                  <rect x="425" y="94" width="13" height="51" rx="6.5" fill="url(#cashWdGrad)" class="chart-bar-anim" />
+                  <text x="423" y="164" text-anchor="middle" font-size="11" fill="#5F7A77" font-weight="600">Sat</text>
+                  <rect x="478" y="24" width="13" height="121" rx="6.5" fill="url(#cashDepGrad)" class="chart-bar-anim" />
+                  <rect x="495" y="84" width="13" height="61" rx="6.5" fill="url(#cashWdGrad)" class="chart-bar-anim" />
+                  <text x="493" y="164" text-anchor="middle" font-size="11" fill="#154F4B" font-weight="800">Today</text>
                   <circle cx="493" cy="16" r="5" fill="#00C864" stroke="#fff" stroke-width="2" />
                 </svg>
               </div>
 
               <div class="dash-card">
                 <div class="dash-card-header" style="margin-bottom:10px">
-                  <div>
-                    <h3 class="dash-card-title">Gateway Settlement Channels</h3>
-                    <p class="dash-card-sub">Live clearing share across digital &amp; branch rails</p>
-                  </div>
+                  <div><h3 class="dash-card-title">Gateway Settlement Channels</h3></div>
                 </div>
-                <div class="channel-progress-list" style="border-top:none;margin-top:0;padding-top:0">
-                  <div class="ch-prog-item">
-                    <div class="ch-prog-head"><span>Telebirr SuperApp</span><span>54% · ETB 264,000</span></div>
-                    <div class="ch-prog-track">
-                      <div class="ch-prog-fill" style="width:54%;background:#00C864"></div>
+                <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
+                  <svg viewBox="0 0 110 110" width="96" height="96" style="flex-shrink:0">
+                    <circle cx="55" cy="55" r="42" fill="none" stroke="#EBF4F3" stroke-width="12"/>
+                    <circle cx="55" cy="55" r="42" fill="none" stroke="#00C864" stroke-width="12" stroke-dasharray="142.5 264" transform="rotate(-90 55 55)"/>
+                    <circle cx="55" cy="55" r="42" fill="none" stroke="#6366F1" stroke-width="12" stroke-dasharray="55.4 264" stroke-dashoffset="-142.5" transform="rotate(-90 55 55)"/>
+                    <circle cx="55" cy="55" r="42" fill="none" stroke="#38BDF8" stroke-width="12" stroke-dasharray="31.7 264" stroke-dashoffset="-197.9" transform="rotate(-90 55 55)"/>
+                    <circle cx="55" cy="55" r="42" fill="none" stroke="#154F4B" stroke-width="12" stroke-dasharray="34.3 264" stroke-dashoffset="-229.6" transform="rotate(-90 55 55)"/>
+                    <text x="55" y="53" text-anchor="middle" font-size="13" font-weight="800" fill="#0C3433" font-family="'Space Grotesk'">482.6K</text>
+                    <text x="55" y="66" text-anchor="middle" font-size="9" font-weight="600" fill="#5F7A77">ETB</text>
+                  </svg>
+                  <div class="channel-progress-list" style="border-top:none;margin-top:0;padding-top:0;flex:1">
+                    <div class="ch-prog-item">
+                      <div class="ch-prog-head"><span>Telebirr</span><span>54%</span></div>
+                      <div class="ch-prog-track"><div class="ch-prog-fill" style="width:54%;background:#00C864"></div></div>
                     </div>
-                  </div>
-                  <div class="ch-prog-item">
-                    <div class="ch-prog-head"><span>CBE Birr Wallet</span><span>21% · ETB 102,400</span></div>
-                    <div class="ch-prog-track">
-                      <div class="ch-prog-fill" style="width:21%;background:#6366F1"></div>
+                    <div class="ch-prog-item">
+                      <div class="ch-prog-head"><span>CBE Birr</span><span>21%</span></div>
+                      <div class="ch-prog-track"><div class="ch-prog-fill" style="width:21%;background:#6366F1"></div></div>
                     </div>
-                  </div>
-                  <div class="ch-prog-item">
-                    <div class="ch-prog-head"><span>CBE Bank Transfer</span><span>12% · ETB 56,200</span></div>
-                    <div class="ch-prog-track">
-                      <div class="ch-prog-fill" style="width:12%;background:#38BDF8"></div>
+                    <div class="ch-prog-item">
+                      <div class="ch-prog-head"><span>CBE Bank</span><span>12%</span></div>
+                      <div class="ch-prog-track"><div class="ch-prog-fill" style="width:12%;background:#38BDF8"></div></div>
                     </div>
-                  </div>
-                  <div class="ch-prog-item">
-                    <div class="ch-prog-head"><span>Branch Cash Vault #02</span><span>13% · ETB 60,000</span></div>
-                    <div class="ch-prog-track">
-                      <div class="ch-prog-fill" style="width:13%;background:#154F4B"></div>
+                    <div class="ch-prog-item">
+                      <div class="ch-prog-head"><span>Cash Vault</span><span>13%</span></div>
+                      <div class="ch-prog-track"><div class="ch-prog-fill" style="width:13%;background:#154F4B"></div></div>
                     </div>
                   </div>
                 </div>
@@ -5162,14 +5230,53 @@
               <div class="pay-mini-donut-card">
                 <b style="font-size:13px;color:var(--pri)">Transfer Transactions</b>
                 <svg width="108" height="108" viewBox="0 0 108 108">
-                  <circle cx="54" cy="54" r="38" fill="none" stroke="#EBF4F3" stroke-width="14" />
-                  <circle cx="54" cy="54" r="38" fill="none" stroke="#6366F1" stroke-width="14"
+                  <circle cx="54" cy="54" r="38" fill="none" stroke="#EBF4F3" stroke-width="11" />
+                  <circle cx="54" cy="54" r="38" fill="none" stroke="#6366F1" stroke-width="11" stroke-linecap="round"
                     stroke-dasharray="178.5 238.7" transform="rotate(-90 54 54)" />
-                  <circle cx="54" cy="54" r="38" fill="none" stroke="#F59E0B" stroke-width="14"
-                    stroke-dasharray="51.3 238.7" stroke-dashoffset="-178.5" transform="rotate(-90 54 54)" />
+                  <circle cx="54" cy="54" r="38" fill="none" stroke="#F59E0B" stroke-width="11" stroke-linecap="round"
+                    stroke-dasharray="46 238.7" stroke-dashoffset="-182" transform="rotate(-90 54 54)" />
                   <text x="54" y="58" text-anchor="middle" font-size="13" font-weight="800" fill="#0C3433">74.8%</text>
                 </svg>
-                <div style="font-size:11px;color:var(--mut)">74.8% Verified · 21.5% Pending</div>
+                <div style="font-size:11px;color:var(--mut);font-weight:600">Verified</div>
+              </div>
+            </div>
+            <!-- HOURLY CLEARING VELOCITY + CHANNEL SLA -->
+            <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-top:16px">
+              <div class="dash-card">
+                <div class="dash-card-header">
+                  <div><h3 class="dash-card-title">Hourly Clearing Velocity</h3><p class="dash-card-sub">Today's settlement volume by hour (Peak: 14:00 · ETB 142K)</p></div>
+                  <span class="cbs-code-chip">Live Feed</span>
+                </div>
+                <svg viewBox="0 0 520 150" width="100%" style="display:block">
+                  <defs>
+                    <linearGradient id="hrBarGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#00C864"/>
+                      <stop offset="100%" stop-color="#154F4B"/>
+                    </linearGradient>
+                  </defs>
+                  <line x1="20" y1="120" x2="500" y2="120" stroke="#CDD8D7"/>
+                  <rect x="30" y="82" width="28" height="38" rx="6" fill="#D5E5E3"/><text x="44" y="136" text-anchor="middle" font-size="9.5" fill="#5F7A77">08h</text>
+                  <rect x="76" y="66" width="28" height="54" rx="6" fill="#D5E5E3"/><text x="90" y="136" text-anchor="middle" font-size="9.5" fill="#5F7A77">09h</text>
+                  <rect x="122" y="52" width="28" height="68" rx="6" fill="#154F4B"/><text x="136" y="136" text-anchor="middle" font-size="9.5" fill="#5F7A77">10h</text>
+                  <rect x="168" y="42" width="28" height="78" rx="6" fill="#154F4B"/><text x="182" y="136" text-anchor="middle" font-size="9.5" fill="#5F7A77">11h</text>
+                  <rect x="214" y="68" width="28" height="52" rx="6" fill="#D5E5E3"/><text x="228" y="136" text-anchor="middle" font-size="9.5" fill="#5F7A77">12h</text>
+                  <rect x="260" y="48" width="28" height="72" rx="6" fill="#154F4B"/><text x="274" y="136" text-anchor="middle" font-size="9.5" fill="#5F7A77">13h</text>
+                  <rect x="306" y="18" width="28" height="102" rx="6" fill="url(#hrBarGrad)"/><text x="320" y="12" text-anchor="middle" font-size="9.5" font-weight="800" fill="#008744">142K</text><text x="320" y="136" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0C3433">14h</text>
+                  <rect x="352" y="34" width="28" height="86" rx="6" fill="#154F4B"/><text x="366" y="136" text-anchor="middle" font-size="9.5" fill="#5F7A77">15h</text>
+                  <rect x="398" y="56" width="28" height="64" rx="6" fill="#154F4B"/><text x="412" y="136" text-anchor="middle" font-size="9.5" fill="#5F7A77">16h</text>
+                  <rect x="444" y="76" width="28" height="44" rx="6" fill="#D5E5E3"/><text x="458" y="136" text-anchor="middle" font-size="9.5" fill="#5F7A77">17h</text>
+                </svg>
+              </div>
+              <div class="dash-card">
+                <div class="dash-card-header">
+                  <div><h3 class="dash-card-title">Channel Success &amp; SLA</h3><p class="dash-card-sub">Gateway uptime &amp; settlement completion</p></div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px;padding-top:4px">
+                  <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><b>Telebirr SuperApp</b><span style="color:#008744;font-weight:700">99.4%</span></div><div class="ch-prog-track"><div class="ch-prog-fill" style="width:99.4%;background:#00C864"></div></div></div>
+                  <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><b>CBE Birr Wallet</b><span style="color:#6366F1;font-weight:700">98.8%</span></div><div class="ch-prog-track"><div class="ch-prog-fill" style="width:98.8%;background:#6366F1"></div></div></div>
+                  <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><b>CBE Bank Transfer</b><span style="color:#0EA5E9;font-weight:700">99.1%</span></div><div class="ch-prog-track"><div class="ch-prog-fill" style="width:99.1%;background:#0EA5E9"></div></div></div>
+                  <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><b>Branch Cash Vault</b><span style="color:var(--pri);font-weight:700">100%</span></div><div class="ch-prog-track"><div class="ch-prog-fill" style="width:100%;background:#154F4B"></div></div></div>
+                </div>
               </div>
             </div>
           </div>
@@ -6622,6 +6729,20 @@
   </div>
 
   <!-- OFFICIAL TRANSACTION RECEIPT MODAL -->
+  <div class="cbs-modal-backdrop" id="cbsDetailModal" hidden onclick="if(event.target===this)this.hidden=true">
+    <div style="background:#fff;border-radius:20px;max-width:640px;width:94%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(10,43,41,0.32);border:1px solid rgba(21,79,75,0.12)">
+      <div style="background:linear-gradient(90deg,rgba(10,43,41,0.88) 0%,rgba(10,43,41,0.55) 50%,rgba(10,43,41,0.78) 100%),url('assets/hero-bg.jpg') center/cover no-repeat;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;color:#fff;flex-shrink:0">
+        <div>
+          <div id="detModalBadge" style="font-size:10px;font-weight:700;color:#53FE7A;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:2px"></div>
+          <h3 id="detModalTitle" style="margin:0;font-size:17px;font-weight:800"></h3>
+        </div>
+        <button type="button" onclick="$('#cbsDetailModal').hidden=true" style="background:rgba(255,255,255,0.14);border:none;color:#fff;width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:18px;line-height:1">&times;</button>
+      </div>
+      <div id="detModalBody" style="padding:18px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:14px"></div>
+      <div id="detModalActions" style="padding:14px 22px;background:#F6F9F8;border-top:1px solid rgba(21,79,75,0.08);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0"></div>
+    </div>
+  </div>
+
   <div class="cbs-modal-backdrop" id="cbsReceiptModal" hidden onclick="if(event.target===this)this.hidden=true">
     <div class="cbs-receipt-card" id="cbsReceiptPrintArea">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
@@ -8234,6 +8355,7 @@ pu                <span style="display:inline-flex;flex-shrink:0">${found.hasPho
             <td>${esc(t.member)}</td>
             <td><b>ETB ${t.amt.toLocaleString()}</b></td>
             <td style="text-align:right;display:flex;gap:6px;justify-content:flex-end">
+              <button type="button" class="btn-table-action" title="View Detail" onclick="viewPayDetail('${esc(t.ref)}', true)">${EYE_ICO}View</button>
               <button type="button" class="btn-table-action" onclick="authorizePayTrxn('${esc(t.ref)}', true)">Authorize</button>
               <button type="button" class="btn-table-action" style="color:#DC2626" onclick="authorizePayTrxn('${esc(t.ref)}', false)">Reject</button>
             </td>
@@ -8249,7 +8371,10 @@ pu                <span style="display:inline-flex;flex-shrink:0">${found.hasPho
             <td>${esc(t.member)}</td>
             <td>${esc(t.ch)}</td>
             <td><b>ETB ${t.amt.toLocaleString()}</b></td>
-            <td style="text-align:right"><button type="button" class="btn-table-action" onclick="completePendingTrxn('${esc(t.ref)}')">Complete</button></td>
+            <td style="text-align:right;display:flex;gap:6px;justify-content:flex-end">
+              <button type="button" class="btn-table-action" title="View Detail" onclick="viewPayDetail('${esc(t.ref)}', false)">${EYE_ICO}View</button>
+              <button type="button" class="btn-table-action" onclick="completePendingTrxn('${esc(t.ref)}')">Complete</button>
+            </td>
           </tr>`).join('') : `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--mut)">No pending transactions.</td></tr>`;
       }
 
@@ -8373,18 +8498,26 @@ pu                <span style="display:inline-flex;flex-shrink:0">${found.hasPho
       let html = `
         <defs>
           <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.24"/>
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
             <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.0"/>
           </linearGradient>
+          <linearGradient id="regBarGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#154F4B"/>
+            <stop offset="100%" stop-color="#154F4B" stop-opacity="0.38"/>
+          </linearGradient>
+          <linearGradient id="depBarGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#00C864"/>
+            <stop offset="100%" stop-color="#00C864" stop-opacity="0.38"/>
+          </linearGradient>
         </defs>
-        <line x1="42" y1="30" x2="575" y2="30" stroke="#E6EFEE" stroke-dasharray="3 3"/>
-        <line x1="42" y1="78" x2="575" y2="78" stroke="#E6EFEE" stroke-dasharray="3 3"/>
-        <line x1="42" y1="126" x2="575" y2="126" stroke="#E6EFEE" stroke-dasharray="3 3"/>
-        <line x1="42" y1="${baseLine}" x2="575" y2="${baseLine}" stroke="#CDD8D7"/>
-        <text x="6" y="34" font-size="10" fill="#7A918E" font-weight="600">${Math.round(maxVal)}</text>
-        <text x="6" y="82" font-size="10" fill="#7A918E" font-weight="600">${Math.round(maxVal * 0.66)}</text>
-        <text x="6" y="130" font-size="10" fill="#7A918E" font-weight="600">${Math.round(maxVal * 0.33)}</text>
-        <text x="24" y="179" font-size="10" fill="#7A918E" font-weight="600">0</text>
+        <line x1="42" y1="30" x2="575" y2="30" stroke="#EDF3F2" stroke-dasharray="3 4"/>
+        <line x1="42" y1="78" x2="575" y2="78" stroke="#EDF3F2" stroke-dasharray="3 4"/>
+        <line x1="42" y1="126" x2="575" y2="126" stroke="#EDF3F2" stroke-dasharray="3 4"/>
+        <line x1="42" y1="${baseLine}" x2="575" y2="${baseLine}" stroke="#DDE7E6"/>
+        <text x="6" y="34" font-size="10" fill="#8EAAA7" font-weight="600">${Math.round(maxVal)}</text>
+        <text x="6" y="82" font-size="10" fill="#8EAAA7" font-weight="600">${Math.round(maxVal * 0.66)}</text>
+        <text x="6" y="130" font-size="10" fill="#8EAAA7" font-weight="600">${Math.round(maxVal * 0.33)}</text>
+        <text x="24" y="179" font-size="10" fill="#8EAAA7" font-weight="600">0</text>
       `;
 
       const pts = [];
@@ -8395,23 +8528,28 @@ pu                <span style="display:inline-flex;flex-shrink:0">${found.hasPho
         const y1 = baseLine - h1;
         const y2 = baseLine - h2;
         const py = Math.min(y1, y2) - 10;
-        pts.push(`${cx},${py.toFixed(1)}`);
+        pts.push([cx, py]);
 
         html += `
-          <g onmouseenter="showChartTip(event, '${d.lbl}', ${d.reg}, '${d.share}')" onmouseleave="hideChartTip()">
-            <rect x="${cx - 24}" y="${y1}" width="22" height="${h1}" rx="6" fill="#154F4B" class="chart-bar-anim" style="animation-delay:${idx * 0.06}s"/>
-            <rect x="${cx + 2}" y="${y2}" width="22" height="${h2}" rx="6" fill="#00C864" class="chart-bar-anim" style="animation-delay:${idx * 0.06 + 0.04}s"/>
-            <text x="${cx}" y="198" text-anchor="middle" font-size="11.5" fill="${idx === data.length - 1 ? '#154F4B' : '#5F7A77'}" font-weight="${idx === data.length - 1 ? '800' : '700'}">${d.lbl}</text>
+          <g onmouseenter="showChartTip(event, '${d.lbl}', ${d.reg}, '${d.share}')" onmouseleave="hideChartTip()" style="cursor:pointer">
+            <rect x="${cx - 17}" y="${y1}" width="14" height="${h1}" rx="7" fill="url(#regBarGrad)" class="chart-bar-anim" style="animation-delay:${idx * 0.06}s"/>
+            <rect x="${cx + 3}" y="${y2}" width="14" height="${h2}" rx="7" fill="url(#depBarGrad)" class="chart-bar-anim" style="animation-delay:${idx * 0.06 + 0.04}s"/>
+            <text x="${cx}" y="198" text-anchor="middle" font-size="11.5" fill="${idx === data.length - 1 ? '#154F4B' : '#5F7A77'}" font-weight="${idx === data.length - 1 ? '800' : '600'}">${d.lbl}</text>
           </g>
         `;
       });
 
-      const areaPts = `${xs[0]},${baseLine} ` + pts.join(' ') + ` ${xs[xs.length - 1]},${baseLine}`;
-      html += `<polygon points="${areaPts}" fill="url(#areaGrad)"/>`;
-      html += `<polyline points="${pts.join(' ')}" fill="none" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="chart-line-anim"/>`;
-      pts.forEach((p, idx) => {
-        const [px, py] = p.split(',');
-        html += `<circle cx="${px}" cy="${py}" r="${idx === pts.length - 1 ? 5.5 : 4}" fill="${idx === pts.length - 1 ? '#00C864' : '#38BDF8'}" stroke="#fff" stroke-width="2"/>`;
+      let splineD = `M${pts[0][0]},${pts[0][1].toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+        const mx = ((x0 + x1) / 2).toFixed(1);
+        splineD += ` C${mx},${y0.toFixed(1)} ${mx},${y1.toFixed(1)} ${x1},${y1.toFixed(1)}`;
+      }
+      const areaD = `${splineD} L${pts[pts.length - 1][0]},${baseLine} L${pts[0][0]},${baseLine} Z`;
+      html += `<path d="${areaD}" fill="url(#areaGrad)"/>`;
+      html += `<path d="${splineD}" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" class="chart-line-anim"/>`;
+      pts.forEach(([px, py], idx) => {
+        html += `<circle cx="${px}" cy="${py.toFixed(1)}" r="${idx === pts.length - 1 ? 5.5 : 3.8}" fill="${idx === pts.length - 1 ? '#00C864' : '#38BDF8'}" stroke="#fff" stroke-width="2"/>`;
       });
       svg.innerHTML = html;
     }
@@ -8888,6 +9026,7 @@ pu                <span style="display:inline-flex;flex-shrink:0">${found.hasPho
           <td><span class="cbs-code-chip">${esc(f.id)}</span></td><td><b>${esc(f.customer)}</b></td><td>${esc(f.product)}</td><td><b>ETB ${f.reqAmt.toLocaleString()}</b></td>
           <td><span class="dash-status-pill review">${esc(f.status)}</span></td>
           <td style="text-align:right;display:flex;gap:6px;justify-content:flex-end">
+            <button type="button" class="btn-table-action" title="View Detail" onclick="viewLoanCommDetail('${esc(f.id)}')">${EYE_ICO}View</button>
             <button type="button" class="btn-table-action" onclick="decideLoanApp('${esc(f.id)}', true)">Approve</button>
             <button type="button" class="btn-table-action" style="color:#DC2626" onclick="decideLoanApp('${esc(f.id)}', false)">Reject</button>
           </td>
@@ -8897,14 +9036,17 @@ pu                <span style="display:inline-flex;flex-shrink:0">${found.hasPho
         $('#loanBatchTbody').innerHTML = LOAN_BATCHES.map(b => `<tr>
           <td><span class="cbs-code-chip">${esc(b.code)}</span></td><td><b>${esc(b.name)}</b></td><td>${esc(b.interval)}</td><td>${esc(b.lastRun)}</td>
           <td><span class="dash-status-pill ${b.status==='ACTIVE'?'ok':'review'}">${esc(b.status)}</span></td>
-          <td style="text-align:right"><button type="button" class="btn-table-action" onclick="runLoanBatch('${esc(b.code)}')">Run Now</button></td>
+          <td style="text-align:right;display:flex;gap:6px;justify-content:flex-end">
+            <button type="button" class="btn-table-action" title="View Detail" onclick="viewLoanBatchDetail('${esc(b.code)}')">${EYE_ICO}View</button>
+            <button type="button" class="btn-table-action" onclick="runLoanBatch('${esc(b.code)}')">Run Now</button>
+          </td>
         </tr>`).join('');
       }
       if ($('#loanReqTbody')) {
         $('#loanReqTbody').innerHTML = LOAN_REQUESTS.map(r => `<tr>
           <td><span class="cbs-code-chip">${esc(r.id)}</span></td><td><b>${esc(r.customer)}</b></td><td>${esc(r.purpose)}</td><td><b>ETB ${r.amt.toLocaleString()}</b></td>
           <td><span class="dash-status-pill ${r.status==='Approved'?'ok':'review'}">${esc(r.status)}</span></td>
-          <td style="text-align:right">${r.status==='Pending' ? `<button type="button" class="btn-table-action" onclick="approveLoanReq('${esc(r.id)}', true)">Approve</button> <button type="button" class="btn-table-action" style="color:#DC2626" onclick="approveLoanReq('${esc(r.id)}', false)">Reject</button>` : '—'}</td>
+          <td style="text-align:right;display:flex;gap:6px;justify-content:flex-end">${r.status==='Pending' ? `<button type="button" class="btn-table-action" title="View Detail" onclick="viewLoanReqDetail('${esc(r.id)}')">${EYE_ICO}View</button><button type="button" class="btn-table-action" onclick="approveLoanReq('${esc(r.id)}', true)">Approve</button><button type="button" class="btn-table-action" style="color:#DC2626" onclick="approveLoanReq('${esc(r.id)}', false)">Reject</button>` : `<button type="button" class="btn-table-action" title="View Detail" onclick="viewLoanReqDetail('${esc(r.id)}')">${EYE_ICO}View</button>`}</td>
         </tr>`).join('');
       }
     }
@@ -9124,6 +9266,109 @@ pu                <span style="display:inline-flex;flex-shrink:0">${found.hasPho
       }
     }
     renderProdTables();
+    const EYE_ICO = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+    function findMemberForDetail(str) {
+      const s = (str || '').toLowerCase();
+      const list = (typeof REG_CUSTOMERS !== 'undefined' ? REG_CUSTOMERS : []);
+      return list.find(m => (m.id && s.includes(m.id.toLowerCase())) || (m.memberNumber && s.includes(m.memberNumber.toLowerCase())) || (m.name && s.includes(m.name.toLowerCase()))) || list[0] || null;
+    }
+
+    function openDetailModal(badge, title, fields, actionsHtml, memberStr) {
+      const m = $('#cbsDetailModal');
+      if (!m) return;
+      $('#detModalBadge').textContent = badge || 'RECORD DETAIL';
+      $('#detModalTitle').textContent = title || 'Details';
+      const cust = memberStr ? findMemberForDetail(memberStr) : null;
+      let custHtml = '';
+      if (cust) {
+        const initials = esc(cust.name || 'M').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        const sigBlock = cust.hasSig ? (cust.signature
+          ? `<img src="${cust.signature}" alt="Signature" style="max-height:36px;object-fit:contain;mix-blend-mode:multiply">`
+          : `<svg width="140" height="32" viewBox="0 0 180 42" fill="none"><path d="M8 31C16 10 24 5 28 22C31 35 39 10 47 19C53 26 59 14 68 20C74 24 80 16 89 21C98 26 108 13 120 20C130 26 144 17 168 19" stroke="#0C3433" stroke-width="2.4" stroke-linecap="round"/><path d="M22 36C54 32 104 31 162 32" stroke="#154F4B" stroke-width="1.1" opacity="0.45"/></svg>`)
+          : `<span style="font-size:11px;color:#B45309;font-weight:700">Missing Signature</span>`;
+        const accList = (cust.accounts || []).map(a => `<span class="cbs-code-chip" style="font-size:10.5px">${esc(a.type)}: ETB ${a.balance.toLocaleString()}</span>`).join(' ');
+        custHtml = `
+          <div style="padding:14px;border-radius:14px;background:#F6F9F8;border:1px solid rgba(21,79,75,0.12)">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
+              <img src="${cust.photo || ''}" alt="${esc(cust.name)}" style="width:68px;height:68px;border-radius:14px;object-fit:cover;border:2.5px solid #00C864;flex-shrink:0" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div style="display:none;width:68px;height:68px;border-radius:14px;background:#154F4B;color:#fff;font-weight:800;font-size:22px;align-items:center;justify-content:center;flex-shrink:0">${initials}</div>
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <div style="font-size:15.5px;font-weight:800;color:var(--ink)">${esc(cust.name)}</div>
+                  <span class="dash-status-pill ok">${esc(cust.kyc || 'Verified')}</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--mut);margin-top:2px">${esc(cust.memberNumber || cust.id)} &bull; ${esc(cust.phone || '')} &bull; ${esc(cust.idType || 'Fayda NID')}</div>
+                <div style="font-size:11px;color:var(--mut);margin-top:2px">${esc(cust.occupation || '')} &bull; ${esc(cust.address || '')}</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+              <div style="padding:8px 10px;background:#fff;border-radius:9px;border:1px solid rgba(21,79,75,0.08)"><div style="font-size:9.5px;color:var(--mut);font-weight:700;text-transform:uppercase">Total Balance</div><div style="font-size:13px;font-weight:800;color:var(--pri);font-family:'Space Grotesk'">ETB ${(cust.totalBalance || cust.bal || 0).toLocaleString()}</div></div>
+              <div style="padding:8px 10px;background:#fff;border-radius:9px;border:1px solid rgba(21,79,75,0.08)"><div style="font-size:9.5px;color:var(--mut);font-weight:700;text-transform:uppercase">Loan Limit</div><div style="font-size:13px;font-weight:800;color:var(--ink);font-family:'Space Grotesk'">ETB ${(cust.loanLimit || 0).toLocaleString()}</div></div>
+              <div style="padding:8px 10px;background:#fff;border-radius:9px;border:1px solid rgba(21,79,75,0.08)"><div style="font-size:9.5px;color:var(--mut);font-weight:700;text-transform:uppercase">Active Loan</div><div style="font-size:13px;font-weight:800;color:${cust.activeLoan?'#B45309':'var(--mut)'};font-family:'Space Grotesk'">${cust.activeLoan ? 'ETB ' + (cust.loanBalance || 0).toLocaleString() : 'None'}</div></div>
+            </div>
+            ${accList ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${accList}</div>` : ''}
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#fff;border-radius:9px;border:1px solid rgba(21,79,75,0.1)">
+              <span style="font-size:10.5px;font-weight:700;color:var(--pri);text-transform:uppercase">Signature on File</span>
+              ${sigBlock}
+            </div>
+          </div>`;
+      }
+      const gridHtml = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${fields.map(([k, v]) => `
+        <div style="padding:9px 11px;background:#F8FAFA;border-radius:10px;border:1px solid rgba(21,79,75,0.08)">
+          <div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;margin-bottom:2px">${esc(k)}</div>
+          <div style="font-size:12.5px;font-weight:700;color:var(--ink)">${esc(String(v))}</div>
+        </div>`).join('')}</div>`;
+      $('#detModalBody').innerHTML = custHtml + gridHtml;
+      $('#detModalActions').innerHTML = (actionsHtml || '') + `<button type="button" class="btn s" style="padding:8px 14px;font-size:12.5px" onclick="$('#cbsDetailModal').hidden=true">Close</button>`;
+      m.hidden = false;
+    }
+
+    function viewPayDetail(ref, isAuth) {
+      const t = PAY_TRXNS.find(x => x.ref === ref);
+      if (!t) return;
+      const acts = isAuth
+        ? `<button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px" onclick="authorizePayTrxn('${esc(t.ref)}',true);$('#cbsDetailModal').hidden=true">Authorize</button><button type="button" class="btn s" style="color:#DC2626;padding:8px 14px;font-size:12.5px" onclick="authorizePayTrxn('${esc(t.ref)}',false);$('#cbsDetailModal').hidden=true">Reject</button>`
+        : `<button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px" onclick="completePendingTrxn('${esc(t.ref)}');$('#cbsDetailModal').hidden=true">Complete</button>`;
+      openDetailModal('PAYMENT TRANSACTION', t.ref, [
+        ['Transaction Type', t.type], ['Status', t.status],
+        ['Member / Account', t.member], ['Channel', t.ch || 'Internal CBS'],
+        ['Amount', 'ETB ' + (t.amt || 0).toLocaleString()], ['Branch Desk', 'Bole Main · Desk #02']
+      ], acts, t.member);
+    }
+
+    function viewLoanCommDetail(id) {
+      const f = LOAN_FILES.find(x => x.id === id);
+      if (!f) return;
+      const acts = `<button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px" onclick="decideLoanApp('${esc(f.id)}',true);$('#cbsDetailModal').hidden=true">Approve &amp; Disburse</button><button type="button" class="btn s" style="color:#DC2626;padding:8px 14px;font-size:12.5px" onclick="decideLoanApp('${esc(f.id)}',false);$('#cbsDetailModal').hidden=true">Reject</button>`;
+      openDetailModal('CREDIT COMMITTEE', f.id, [
+        ['Customer', f.customer], ['Product', f.product],
+        ['Requested Amount', 'ETB ' + f.reqAmt.toLocaleString()], ['Disbursed', 'ETB ' + f.disbursed.toLocaleString()],
+        ['Stage', f.stage], ['Status', f.status]
+      ], acts, f.customer);
+    }
+
+    function viewLoanReqDetail(id) {
+      const r = LOAN_REQUESTS.find(x => x.id === id);
+      if (!r) return;
+      const acts = r.status === 'Pending'
+        ? `<button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px" onclick="approveLoanReq('${esc(r.id)}',true);$('#cbsDetailModal').hidden=true">Approve</button><button type="button" class="btn s" style="color:#DC2626;padding:8px 14px;font-size:12.5px" onclick="approveLoanReq('${esc(r.id)}',false);$('#cbsDetailModal').hidden=true">Reject</button>`
+        : '';
+      openDetailModal('CUSTOMER LOAN REQUEST', r.id, [
+        ['Customer', r.customer], ['Purpose', r.purpose],
+        ['Requested Amount', 'ETB ' + r.amt.toLocaleString()], ['Status', r.status]
+      ], acts, r.customer);
+    }
+
+    function viewLoanBatchDetail(code) {
+      const b = LOAN_BATCHES.find(x => x.code === code);
+      if (!b) return;
+      const acts = `<button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px" onclick="runLoanBatch('${esc(b.code)}');$('#cbsDetailModal').hidden=true">Run Now</button>`;
+      openDetailModal('LOAN BATCH JOB', b.name, [
+        ['Job Code', b.code], ['Interval', b.interval],
+        ['Last Run', b.lastRun], ['Status', b.status]
+      ], acts);
+    }
   </script>
 </body>
 
