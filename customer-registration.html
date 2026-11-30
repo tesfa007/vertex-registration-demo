@@ -7213,13 +7213,13 @@ input:checked + .apple-toggle-slider:before {
                         <span class="sacco-service-badge">ETB 500+</span>
                       </div>
 
-                      <!-- 5. DIVIDENDS -->
-                      <div class="sacco-service-item" onclick="openDividendModal()">
+                      <!-- 5. MINI APPS -->
+                      <div class="sacco-service-item" onclick="openAppsModal()">
                         <div class="sacco-service-icon">
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>
                         </div>
-                        <span class="sacco-service-label">Dividends</span>
-                        <span class="sacco-service-badge">12% Yield</span>
+                        <span class="sacco-service-label">Apps</span>
+                        <span class="sacco-service-badge">6 Apps</span>
                       </div>
 
                       <!-- 6. SAVING ACCOUNTS -->
@@ -8356,6 +8356,60 @@ input:checked + .apple-toggle-slider:before {
                   <button type="button" class="btn-sheet-submit" id="btnDoDeposit" onclick="executeDeposit()">
                     <span id="btnDepositText">Confirm &amp; Deposit ETB 1,000</span>
                   </button>
+                </div>
+              </div>
+
+              <!-- MODAL: MINI APPS HUB -->
+              <div class="sacco-drawer-backdrop" id="modalApps" onclick="if(event.target===this)closeAppsModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <span class="sacco-drawer-title">Vertex Apps</span>
+                      <span class="loan-hero-meta">6 Mini Apps</span>
+                    </div>
+                    <button type="button" class="sheet-circle-btn" onclick="closeAppsModal()" title="Close">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px">
+                    <button type="button" onclick="closeAppsModal();openDividendModal()" style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:1px solid rgba(21,79,75,0.08);background:#fff;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(10,38,36,0.04)">
+                      <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#00C864,#059669);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                      </div>
+                      <div><div style="font-size:12px;font-weight:700;color:#072320">Dividends</div><div style="font-size:10px;color:#64748B">12% Annual Yield</div></div>
+                    </button>
+                    <button type="button" onclick="closeAppsModal();openDepositModal()" style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:1px solid rgba(21,79,75,0.08);background:#fff;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(10,38,36,0.04)">
+                      <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#0EA5E9,#0284C7);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                      </div>
+                      <div><div style="font-size:12px;font-weight:700;color:#072320">Airtime &amp; Data</div><div style="font-size:10px;color:#64748B">Ethio &amp; Safaricom</div></div>
+                    </button>
+                    <button type="button" onclick="closeAppsModal();openDepositModal()" style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:1px solid rgba(21,79,75,0.08);background:#fff;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(10,38,36,0.04)">
+                      <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                      </div>
+                      <div><div style="font-size:12px;font-weight:700;color:#072320">Utility Bills</div><div style="font-size:10px;color:#64748B">EEU Power &amp; Water</div></div>
+                    </button>
+                    <button type="button" onclick="closeAppsModal();openLoanCatalogModal()" style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:1px solid rgba(21,79,75,0.08);background:#fff;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(10,38,36,0.04)">
+                      <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#8B5CF6,#6D28D9);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                      </div>
+                      <div><div style="font-size:12px;font-weight:700;color:#072320">Micro-Insurance</div><div style="font-size:10px;color:#64748B">Health &amp; Credit</div></div>
+                    </button>
+                    <button type="button" onclick="closeAppsModal();openWinAndEarnModal()" style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:1px solid rgba(21,79,75,0.08);background:#fff;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(10,38,36,0.04)">
+                      <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#EC4899,#DB2777);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13"/><path d="M19 8a3 3 0 0 0-3-3c-3 0-4 3-4 3s-1-3-4-3a3 3 0 0 0-3 3"/></svg>
+                      </div>
+                      <div><div style="font-size:12px;font-weight:700;color:#072320">Rewards Hub</div><div style="font-size:10px;color:#64748B">Coupons &amp; Cashback</div></div>
+                    </button>
+                    <button type="button" onclick="closeAppsModal();openSavingsAccountsModal()" style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:1px solid rgba(21,79,75,0.08);background:#fff;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(10,38,36,0.04)">
+                      <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#154F4B,#0D9488);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      </div>
+                      <div><div style="font-size:12px;font-weight:700;color:#072320">Auto-Save</div><div style="font-size:10px;color:#64748B">Goal &amp; Kids Plans</div></div>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -11891,6 +11945,14 @@ function submitAiChat() {
   }, { passive: true });
   window.addEventListener('touchend', onEnd);
 })();
+function openAppsModal() {
+  const m = document.getElementById('modalApps');
+  if (m) m.classList.add('active');
+}
+function closeAppsModal() {
+  const m = document.getElementById('modalApps');
+  if (m) m.classList.remove('active');
+}
 </script>
 </body>
 </html>
