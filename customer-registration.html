@@ -7017,18 +7017,18 @@ input:checked + .apple-toggle-slider:before {
               </button>
 
               <!-- BIOMETRIC FINGERPRINT UNLOCK OPTION -->
-              <div class="biometric-login-section">
-                <div class="biometric-divider">
+              <div class="biometric-login-section" style="margin-top:18px">
+                <div class="biometric-divider" style="margin-bottom:18px">
                   <span class="biometric-divider-line"></span>
-                  <span class="biometric-divider-text">OR UNLOCK WITH</span>
+                  <span class="biometric-divider-text" style="font-size:10px;letter-spacing:0.12em;color:#94A3B8">OR</span>
                   <span class="biometric-divider-line"></span>
                 </div>
 
-                <button type="button" class="btn-fingerprint-sensor" id="btnFingerprintUnlock" onclick="triggerFingerprintAuth()" title="Touch ID / Fingerprint Unlock">
-                  <span class="bio-sensor-sonar-wave"></span>
-                  <span class="bio-sensor-sonar-wave-2"></span>
+                <button type="button" class="btn-fingerprint-sensor" id="btnFingerprintUnlock" onclick="triggerFingerprintAuth()" title="Touch ID" style="width:72px;height:72px;border-radius:24px;background:linear-gradient(145deg,#FFFFFF,#F0FDF7);border:1.5px solid rgba(0,200,100,0.32);box-shadow:0 10px 28px -6px rgba(0,200,100,0.22),inset 0 1px 1px #FFFFFF">
+                  <span class="bio-sensor-sonar-wave" style="border-radius:26px"></span>
+                  <span class="bio-sensor-sonar-wave-2" style="border-radius:26px"></span>
                   <span class="bio-sensor-laser-line"></span>
-                  <svg class="fingerprint-sensor-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#154F4B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <svg class="fingerprint-sensor-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
                     <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
                     <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
@@ -7040,15 +7040,14 @@ input:checked + .apple-toggle-slider:before {
                     <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
                   </svg>
                 </button>
-                <div class="biometric-sensor-label">
-                  <span>Touch ID / Fingerprint</span>
+                <div class="biometric-sensor-label" style="margin-top:12px;font-size:12.5px;font-weight:700;color:#072320;letter-spacing:-0.01em">
+                  <span>Touch ID</span>
                 </div>
-                <div class="biometric-sensor-sub">Tap sensor to authenticate</div>
               </div>
 
-              <div style="margin-top:22px">
-                <button type="button" onclick="demoResetFreshUser()" style="background:none;border:none;color:var(--ink-sub);font-size:11.5px;font-weight:600;text-decoration:underline;cursor:pointer">
-                  Demo: Reset &amp; Test Fresh Registration
+              <div style="margin-top:20px">
+                <button type="button" onclick="demoResetFreshUser()" style="background:#F1F5F9;border:1px solid rgba(15,23,42,0.06);color:#64748B;font-size:11px;font-weight:600;padding:6px 14px;border-radius:9999px;cursor:pointer;transition:all 0.2s">
+                  Reset Demo
                 </button>
               </div>
             </div>
