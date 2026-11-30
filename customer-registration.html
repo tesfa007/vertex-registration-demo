@@ -1756,10 +1756,10 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, #154F4B 0%, #092624 100%) !important;
-  border: 1px solid rgba(83, 254, 122, 0.28) !important;
-  color: #53FE7A !important;
-  box-shadow: 0 6px 14px -3px rgba(10, 43, 41, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.16);
+  background: linear-gradient(135deg, #00C864 0%, #059669 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 14px -3px rgba(0, 200, 100, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.3);
   transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.24s ease;
 }
 .sacco-service-item:hover .sacco-service-icon {
@@ -8172,7 +8172,7 @@ input:checked + .apple-toggle-slider:before {
               <!-- FIXED BOTTOM APP DOCK (Matching SACCO Core Services) -->
               
               <!-- FLOATING POPPING AI ASSISTANT PILL -->
-              <div class="sacco-floating-ai-btn" id="saccoFloatingAiBtn" onclick="openAiAssistantModal()" title="AI Assistant">
+              <div class="sacco-floating-ai-btn" id="saccoFloatingAiBtn" style="touch-action:none;cursor:grab" title="AI Assistant (Drag to move)">
                 <span class="ai-btn-pulse"></span>
                 <div class="ai-btn-avatar">
                   <!-- EXACT REFERENCE AI CHAT MASCOT (Clean Emerald/Teal Gradient + Two White Capsule Eyes) -->
@@ -11839,5 +11839,66 @@ function submitAiChat() {
     </div>
   </div>
 
+<script>
+(function initDraggableAiBtn() {
+  const btn = document.getElementById('saccoFloatingAiBtn');
+  if (!btn) return;
+  let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+  function onStart(cx, cy) {
+    const rect = btn.getBoundingClientRect();
+    const parentRect = (btn.offsetParent || document.body).getBoundingClientRect();
+    dragging = true;
+    moved = false;
+    startX = cx;
+    startY = cy;
+    origLeft = rect.left - parentRect.left;
+    origTop = rect.top - parentRect.top;
+    btn.style.right = 'auto';
+    btn.style.bottom = 'auto';
+    btn.style.left = origLeft + 'px';
+    btn.style.top = origTop + 'px';
+    btn.style.cursor = 'grabbing';
+    btn.style.transition = 'none';
+  }
+
+  function onMove(cx, cy) {
+    if (!dragging) return;
+    const dx = cx - startX;
+    const dy = cy - startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    if (!moved) return;
+    const parent = btn.offsetParent || document.body;
+    const maxX = Math.max(0, parent.clientWidth - btn.offsetWidth - 6);
+    const maxY = Math.max(0, parent.clientHeight - btn.offsetHeight - 6);
+    const nx = Math.min(Math.max(6, origLeft + dx), maxX);
+    const ny = Math.min(Math.max(6, origTop + dy), maxY);
+    btn.style.left = nx + 'px';
+    btn.style.top = ny + 'px';
+  }
+
+  function onEnd() {
+    if (!dragging) return;
+    dragging = false;
+    btn.style.cursor = 'grab';
+    btn.style.transition = '';
+    if (!moved && typeof openAiAssistantModal === 'function') {
+      openAiAssistantModal();
+    }
+  }
+
+  btn.addEventListener('mousedown', e => { e.preventDefault(); onStart(e.clientX, e.clientY); });
+  window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+  window.addEventListener('mouseup', onEnd);
+
+  btn.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('touchmove', e => {
+    if (dragging && e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('touchend', onEnd);
+})();
+</script>
 </body>
 </html>
