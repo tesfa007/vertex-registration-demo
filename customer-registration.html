@@ -6928,24 +6928,40 @@ input:checked + .apple-toggle-slider:before {
             <div style="font-size:11px;font-weight:800;color:var(--pri);margin-bottom:6px">SELECT PAYMENT GATEWAY</div>
             <div class="gateway-grid" id="regGatewayGrid">
               <button type="button" class="gateway-opt active" onclick="selectPaymentGateway('reg', 'Telebirr SuperApp', 'TB', this)">
-                <div class="gateway-badge" style="background:#00A854">tb</div>
+                <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/telebirr.png" alt="Telebirr" style="width:100%;height:100%;object-fit:contain"></div>
                 <div><div class="gateway-name">Telebirr</div><div class="gateway-sub">Instant Mobile</div></div>
               </button>
               <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'CBE Birr', 'CBE', this)">
-                <div class="gateway-badge" style="background:#5B21B6">CBE</div>
+                <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/cbe-birr.png" alt="CBE Birr" style="width:100%;height:100%;object-fit:contain"></div>
                 <div><div class="gateway-name">CBE Birr</div><div class="gateway-sub">Wallet / USSD</div></div>
               </button>
               <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'CBE Bank Transfer', 'CB', this)">
-                <div class="gateway-badge" style="background:#4C1D95">BK</div>
+                <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/cbe.png" alt="CBE Bank" style="width:100%;height:100%;object-fit:contain"></div>
                 <div><div class="gateway-name">CBE Bank</div><div class="gateway-sub">Account Transfer</div></div>
               </button>
               <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Awash Birr', 'AW', this)">
-                <div class="gateway-badge" style="background:#1D4ED8">AW</div>
+                <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/awash.png" alt="Awash Bank" style="width:100%;height:100%;object-fit:contain"></div>
                 <div><div class="gateway-name">Awash Birr</div><div class="gateway-sub">Instant Pay</div></div>
               </button>
-              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Dashen Amole', 'AM', this)" style="grid-column:span 2">
-                <div class="gateway-badge" style="background:#0F172A">AM</div>
+              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Dashen Amole', 'AM', this)">
+                <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/dashen.png" alt="Dashen Bank" style="width:100%;height:100%;object-fit:contain"></div>
                 <div><div class="gateway-name">Dashen / Amole</div><div class="gateway-sub">Digital Wallet &amp; Bank</div></div>
+              </button>
+              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Chapa', 'CH', this)">
+                <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/chapa.png" alt="Chapa" style="width:100%;height:100%;object-fit:contain"></div>
+                <div><div class="gateway-name">Chapa</div><div class="gateway-sub">All Cards &amp; Banks</div></div>
+              </button>
+              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Bank of Abyssinia', 'BOA', this)">
+                <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/abyssinia.png" alt="Bank of Abyssinia" style="width:100%;height:100%;object-fit:contain"></div>
+                <div><div class="gateway-name">Abyssinia</div><div class="gateway-sub">Apollo &amp; Bank</div></div>
+              </button>
+              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Hibret Bank', 'HB', this)">
+                <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/hibret.png" alt="Hibret Bank" style="width:100%;height:100%;object-fit:contain"></div>
+                <div><div class="gateway-name">Hibret Bank</div><div class="gateway-sub">Hibir Mobile</div></div>
+              </button>
+              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Zemen Bank', 'ZB', this)" style="grid-column:span 2">
+                <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/zemen.png" alt="Zemen Bank" style="width:100%;height:100%;object-fit:contain"></div>
+                <div><div class="gateway-name">Zemen Bank</div><div class="gateway-sub">Zemen Mobile &amp; Transfer</div></div>
               </button>
             </div>
 
@@ -8319,20 +8335,28 @@ input:checked + .apple-toggle-slider:before {
                   <div style="font-size:11px;font-weight:700;color:var(--pri);margin-bottom:6px">Select Payment Gateway:</div>
                   <div class="gateway-grid" id="depositGatewayGrid">
                     <button type="button" class="gateway-opt active" onclick="selectPaymentGateway('deposit', 'Telebirr SuperApp', 'TB', this)">
-                      <div class="gateway-badge" style="background:#00A854">tb</div>
+                      <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/telebirr.png" alt="Telebirr" style="width:100%;height:100%;object-fit:contain"></div>
                       <div><div class="gateway-name">Telebirr</div><div class="gateway-sub">Instant</div></div>
                     </button>
                     <button type="button" class="gateway-opt" onclick="selectPaymentGateway('deposit', 'CBE Birr', 'CBE', this)">
-                      <div class="gateway-badge" style="background:#5B21B6">CBE</div>
+                      <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/cbe-birr.png" alt="CBE Birr" style="width:100%;height:100%;object-fit:contain"></div>
                       <div><div class="gateway-name">CBE Birr</div><div class="gateway-sub">Mobile Wallet</div></div>
                     </button>
                     <button type="button" class="gateway-opt" onclick="selectPaymentGateway('deposit', 'CBE Bank Transfer', 'CB', this)">
-                      <div class="gateway-badge" style="background:#4C1D95">BK</div>
+                      <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/cbe.png" alt="CBE Bank" style="width:100%;height:100%;object-fit:contain"></div>
                       <div><div class="gateway-name">CBE Bank</div><div class="gateway-sub">Direct Transfer</div></div>
                     </button>
                     <button type="button" class="gateway-opt" onclick="selectPaymentGateway('deposit', 'Awash Birr', 'AW', this)">
-                      <div class="gateway-badge" style="background:#1D4ED8">AW</div>
+                      <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/awash.png" alt="Awash Bank" style="width:100%;height:100%;object-fit:contain"></div>
                       <div><div class="gateway-name">Awash Birr</div><div class="gateway-sub">Instant</div></div>
+                    </button>
+                    <button type="button" class="gateway-opt" onclick="selectPaymentGateway('deposit', 'Dashen Amole', 'AM', this)">
+                      <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/dashen.png" alt="Dashen Bank" style="width:100%;height:100%;object-fit:contain"></div>
+                      <div><div class="gateway-name">Dashen</div><div class="gateway-sub">Amole Pay</div></div>
+                    </button>
+                    <button type="button" class="gateway-opt" onclick="selectPaymentGateway('deposit', 'Chapa', 'CH', this)">
+                      <div class="gateway-badge" style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/chapa.png" alt="Chapa" style="width:100%;height:100%;object-fit:contain"></div>
+                      <div><div class="gateway-name">Chapa</div><div class="gateway-sub">All Banks</div></div>
                     </button>
                   </div>
 
@@ -8411,15 +8435,15 @@ input:checked + .apple-toggle-slider:before {
                   <div style="font-size:10.5px;font-weight:700;color:var(--pri);margin:10px 0 6px">Disbursement Gateway:</div>
                   <div class="gateway-grid" id="loanGatewayGrid" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
                     <button type="button" class="gateway-opt active" onclick="selectPaymentGateway('loan', 'Telebirr SuperApp', 'TB', this)" style="padding:7px 8px">
-                      <div class="gateway-badge" style="background:#00A854;width:22px;height:22px;font-size:9px">tb</div>
+                      <div class="gateway-badge" style="background:#fff;width:24px;height:24px;padding:3px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/telebirr.png" alt="Telebirr" style="width:100%;height:100%;object-fit:contain"></div>
                       <div class="gateway-name" style="font-size:10.5px">Telebirr</div>
                     </button>
                     <button type="button" class="gateway-opt" onclick="selectPaymentGateway('loan', 'CBE Birr', 'CBE', this)" style="padding:7px 8px">
-                      <div class="gateway-badge" style="background:#5B21B6;width:22px;height:22px;font-size:8.5px">CBE</div>
+                      <div class="gateway-badge" style="background:#fff;width:24px;height:24px;padding:3px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/cbe-birr.png" alt="CBE Birr" style="width:100%;height:100%;object-fit:contain"></div>
                       <div class="gateway-name" style="font-size:10.5px">CBE Birr</div>
                     </button>
                     <button type="button" class="gateway-opt" onclick="selectPaymentGateway('loan', 'CBE Bank', 'CB', this)" style="padding:7px 8px">
-                      <div class="gateway-badge" style="background:#4C1D95;width:22px;height:22px;font-size:8.5px">BK</div>
+                      <div class="gateway-badge" style="background:#fff;width:24px;height:24px;padding:3px;border:1px solid rgba(0,0,0,0.07)"><img src="assets/banks/cbe.png" alt="CBE Bank" style="width:100%;height:100%;object-fit:contain"></div>
                       <div class="gateway-name" style="font-size:10.5px">CBE Bank</div>
                     </button>
                   </div>
