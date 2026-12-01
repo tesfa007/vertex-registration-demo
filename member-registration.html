@@ -6036,48 +6036,26 @@
             .pay-sub-bar .pay-sub-btn:hover { background: #EBF4F3; color: var(--pri); }
             .pay-sub-bar .pay-sub-btn.active { background: var(--pri); color: #fff; box-shadow: 0 4px 10px -2px rgba(21,79,75,0.28); }
           </style>
-          <style>
-            .loan-dd-wrap { position: relative; display: inline-flex; }
-            .loan-dd-menu {
-              position: absolute; top: calc(100% + 6px); left: 0; min-width: 190px;
-              background: #fff; border-radius: 14px; padding: 6px;
-              border: 1px solid rgba(21,79,75,0.12);
-              box-shadow: 0 14px 32px -6px rgba(10,43,41,0.18);
-              z-index: 60; display: none; flex-direction: column; gap: 2px;
-            }
-            .loan-dd-wrap.open .loan-dd-menu { display: flex; }
-            .loan-dd-item {
-              text-align: left; background: transparent; border: none; border-radius: 10px;
-              padding: 8px 12px; font-size: 12.5px; font-weight: 600; color: #072320;
-              cursor: pointer; transition: background 0.15s;
-            }
-            .loan-dd-item:hover { background: #EFF7F5; color: #154F4B; }
-            .loan-dd-item.active { background: #154F4B; color: #fff; }
-          </style>
           <div class="pay-sub-bar" id="loanSubBar">
             <button type="button" class="pay-sub-btn active" data-loan-tab="overview" onclick="openLoanTab('overview', this)">Overview</button>
             <button type="button" class="pay-sub-btn" data-loan-tab="create" onclick="openLoanTab('create', this)">Create Application</button>
             <button type="button" class="pay-sub-btn" data-loan-tab="files" onclick="openLoanTab('files', this)">Loan Files</button>
-            <div class="loan-dd-wrap" id="loanDdCollateral">
-              <button type="button" class="pay-sub-btn" data-loan-group="collateral" onclick="toggleLoanDd('loanDdCollateral', event)">Collateral Management &#9662;</button>
-              <div class="loan-dd-menu">
-                <button type="button" class="loan-dd-item" data-loan-tab="collateral" onclick="openLoanTab('collateral', this);closeLoanDds()">Collateral</button>
-                <button type="button" class="loan-dd-item" data-loan-tab="colCat" onclick="openLoanTab('colCat', this);closeLoanDds()">Collateral Categories</button>
-              </div>
-            </div>
-            <div class="loan-dd-wrap" id="loanDdPortfolio">
-              <button type="button" class="pay-sub-btn" data-loan-group="portfolio" onclick="toggleLoanDd('loanDdPortfolio', event)">Loan Portfolio &#9662;</button>
-              <div class="loan-dd-menu">
-                <button type="button" class="loan-dd-item" data-loan-tab="loanCat" onclick="openLoanTab('loanCat', this);closeLoanDds()">Loan Categories</button>
-                <button type="button" class="loan-dd-item" data-loan-tab="groups" onclick="openLoanTab('groups', this);closeLoanDds()">Loan Groups</button>
-                <button type="button" class="loan-dd-item" data-loan-tab="products" onclick="openLoanTab('products', this);closeLoanDds()">Products</button>
-              </div>
-            </div>
+            <button type="button" class="pay-sub-btn" data-loan-group="collateral" onclick="openLoanGroup('collateral', this)">Collateral Management</button>
+            <button type="button" class="pay-sub-btn" data-loan-group="portfolio" onclick="openLoanGroup('portfolio', this)">Loan Portfolio</button>
             <button type="button" class="pay-sub-btn" data-loan-tab="config" onclick="openLoanTab('config', this)">Loan Config</button>
             <button type="button" class="pay-sub-btn" data-loan-tab="committee" onclick="openLoanTab('committee', this)">Credit Committee <span class="pay-sub-badge" id="loanCommCount">2</span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="batch" onclick="openLoanTab('batch', this)">Batch Jobs</button>
             <button type="button" class="pay-sub-btn" data-loan-tab="requests" onclick="openLoanTab('requests', this)">Customer Loan Requests <span class="pay-sub-badge" id="loanReqCount">2</span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="performance" onclick="openLoanTab('performance', this)">Loan Performance</button>
+          </div>
+          <div class="pay-sub-bar" id="loanSubGroupCollateral" hidden style="margin-top:-6px;margin-bottom:14px">
+            <button type="button" class="pay-sub-btn active" data-loan-tab="collateral" onclick="openLoanTab('collateral', this, 'collateral')">Collateral</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="colCat" onclick="openLoanTab('colCat', this, 'collateral')">Collateral Categories</button>
+          </div>
+          <div class="pay-sub-bar" id="loanSubGroupPortfolio" hidden style="margin-top:-6px;margin-bottom:14px">
+            <button type="button" class="pay-sub-btn active" data-loan-tab="loanCat" onclick="openLoanTab('loanCat', this, 'portfolio')">Loan Categories</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="groups" onclick="openLoanTab('groups', this, 'portfolio')">Loan Groups</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="products" onclick="openLoanTab('products', this, 'portfolio')">Products</button>
           </div>
 
           <!-- 1. OVERVIEW -->
@@ -9397,17 +9375,46 @@
     }
   </script>
 <script>
-function closeLoanDds() {
-  document.querySelectorAll('.loan-dd-wrap.open').forEach(el => el.classList.remove('open'));
+function openLoanGroup(group, btn) {
+  const colBar = document.getElementById('loanSubGroupCollateral');
+  const portBar = document.getElementById('loanSubGroupPortfolio');
+  if (colBar) colBar.hidden = group !== 'collateral';
+  if (portBar) portBar.hidden = group !== 'portfolio';
+  document.querySelectorAll('#loanSubBar .pay-sub-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (group === 'collateral') {
+    const first = colBar && colBar.querySelector('[data-loan-tab="collateral"]');
+    if (typeof openLoanTab === 'function') openLoanTab('collateral', first, 'collateral');
+  } else if (group === 'portfolio') {
+    const first = portBar && portBar.querySelector('[data-loan-tab="loanCat"]');
+    if (typeof openLoanTab === 'function') openLoanTab('loanCat', first, 'portfolio');
+  }
 }
-function toggleLoanDd(id, e) {
-  if (e) e.stopPropagation();
-  const el = document.getElementById(id);
-  const wasOpen = el && el.classList.contains('open');
-  closeLoanDds();
-  if (el && !wasOpen) el.classList.add('open');
-}
-document.addEventListener('click', closeLoanDds);
+(function wrapOpenLoanTab() {
+  const orig = window.openLoanTab;
+  if (typeof orig !== 'function') return;
+  window.openLoanTab = function(tab, btn, group) {
+    orig(tab, btn);
+    const colBar = document.getElementById('loanSubGroupCollateral');
+    const portBar = document.getElementById('loanSubGroupPortfolio');
+    if (!group) {
+      if (colBar) colBar.hidden = true;
+      if (portBar) portBar.hidden = true;
+    } else {
+      if (colBar) colBar.hidden = group !== 'collateral';
+      if (portBar) portBar.hidden = group !== 'portfolio';
+      const topBtn = document.querySelector(`#loanSubBar [data-loan-group="${group}"]`);
+      if (topBtn) {
+        document.querySelectorAll('#loanSubBar .pay-sub-btn').forEach(b => b.classList.remove('active'));
+        topBtn.classList.add('active');
+      }
+      const subBar = group === 'collateral' ? colBar : portBar;
+      if (subBar) {
+        subBar.querySelectorAll('.pay-sub-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-loan-tab') === tab));
+      }
+    }
+  };
+})();
 </script>
 </body>
 
