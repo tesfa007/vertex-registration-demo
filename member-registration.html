@@ -9156,6 +9156,7 @@
     ];
 
     function openCoaTab(tab, btn) {
+  if (typeof renderCoa === 'function') renderCoa();
       const map = { classes: 'coaPaneClasses', leaves: 'coaPaneLeaves', hierarchical: 'coaPaneHierarchical', import: 'coaPaneImport' };
       Object.values(map).forEach(id => { const el = $('#' + id); if (el) el.hidden = true; });
       const target = $('#' + (map[tab] || 'coaPaneClasses'));
@@ -9594,6 +9595,7 @@ function sendStaffAi() {
   window.addEventListener('touchmove', e => { if (dragging && e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
   window.addEventListener('touchend', end);
 })();
+if (typeof renderCoa === 'function') renderCoa();
 </script>
 </body>
 
