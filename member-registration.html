@@ -7009,13 +7009,14 @@
     }
     $('#photo').onchange = onPhoto;
 
-    const num = id => parseFloat($('#' + id).value) || 0, fmt = v => v ? v.toLocaleString('en-US') : '';
+    const num = id => parseFloat($('#' + id)?.value) || 0, fmt = v => v ? v.toLocaleString('en-US') : '';
     function calc() {
-      $('#fam_t').value = num('fam_m') + num('fam_f') || '';
-      const shPledgedVal = num('pledged') * num('price');
-      const shPurchasedVal = num('purchased') * num('price');
-      $('#amount').value = fmt(shPledgedVal);
-      $('#total').value = fmt(shPurchasedVal);
+      if ($('#fam_t')) $('#fam_t').value = num('fam_m') + num('fam_f') || '';
+      const sharePrice = num('price') || 1000;
+      const shPledgedVal = num('pledged') * sharePrice;
+      const shPurchasedVal = num('purchased') * sharePrice;
+      if ($('#amount')) $('#amount').value = fmt(shPledgedVal);
+      if ($('#total')) $('#total').value = fmt(shPurchasedVal);
 
       const regFeeVal = num('regfee');
       const monthlyVal = num('monthly');
