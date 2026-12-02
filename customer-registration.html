@@ -11441,7 +11441,11 @@ function alterShares(delta) {
 
 function pickSavings(val, el) {
   document.getElementById('savingsGrid').querySelectorAll('.video-chip').forEach(c => c.classList.remove('active'));
-  el.classList.add('active');
+  if (el) el.classList.add('active');
+  const inp = document.getElementById('customSavingsInput');
+  if (inp) inp.value = val;
+  const err = document.getElementById('customSavingsErr');
+  if (err) err.classList.remove('show');
   appState.member.monthlySavings = val;
   calcCBS();
 }
