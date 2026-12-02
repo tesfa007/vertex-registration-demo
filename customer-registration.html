@@ -11337,6 +11337,10 @@ function verifyPhoneOtp() {
   if (regName && appState.channel === 'fayda') {
     regName.value = appState.member.fullName || 'Selam Tesfaye Kebede';
     regName.readOnly = true;
+    document.getElementById('regGender').value = 'Female';
+    document.getElementById('regDob').value = '1994-03-15';
+  } else if (regName) {
+    regName.readOnly = false;
   }
   openStepSheet('stepPersonal');
 }
@@ -11357,14 +11361,6 @@ function savePasswordStep() {
 
   appState.member.password = p1;
   submitFinalRegistration();
-}
-    document.getElementById('regGender').value = 'Female';
-    document.getElementById('regDob').value = '1994-03-15';
-  } else {
-    regName.readOnly = false;
-  }
-
-  openStepSheet('stepPersonal');
 }
 
 // --------------------------------------------------------
