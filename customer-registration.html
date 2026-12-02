@@ -6847,14 +6847,15 @@ input:checked + .apple-toggle-slider:before {
               <button type="button" class="video-stepper-btn" onclick="alterShares(1)">+</button>
             </div>
 
-            <div class="video-chip-grid" style="grid-template-columns:repeat(2,1fr)" id="savingsGrid">
-              <div class="video-chip" onclick="pickSavings(500, this)">500 ETB / mo</div>
-              <div class="video-chip active" onclick="pickSavings(1000, this)">1,000 ETB / mo</div>
-              <div class="video-chip" onclick="pickSavings(2000, this)">2,000 ETB / mo</div>
-              <div class="video-chip" onclick="pickSavings(5000, this)">5,000 ETB / mo</div>
+            <div class="video-input-box" style="margin-top:8px;margin-bottom:8px">
+              <input class="video-input-field" id="customSavingsInput" type="number" min="500" step="50" value="1000" placeholder="Enter monthly savings (Min 500 ETB)" oninput="setCustomSavings(this.value)">
+              <div class="sheet-err-msg" id="customSavingsErr">Minimum monthly savings is 500 ETB</div>
             </div>
-            <div class="video-input-box" style="margin-top:8px;margin-bottom:10px">
-              <input class="video-input-field" id="customSavingsInput" type="number" min="100" step="50" placeholder="Or enter custom monthly savings (ETB)" oninput="setCustomSavings(this.value)">
+            <div class="video-chip-grid" style="grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px" id="savingsGrid">
+              <div class="video-chip" style="padding:7px 4px;font-size:11px" onclick="pickSavings(500, this)">500</div>
+              <div class="video-chip active" style="padding:7px 4px;font-size:11px" onclick="pickSavings(1000, this)">1,000</div>
+              <div class="video-chip" style="padding:7px 4px;font-size:11px" onclick="pickSavings(2000, this)">2,000</div>
+              <div class="video-chip" style="padding:7px 4px;font-size:11px" onclick="pickSavings(5000, this)">5,000</div>
             </div>
 
             <!-- CBS Summary -->
@@ -12059,10 +12060,12 @@ function closeAppsModal() {
 }
 </script>
 function setCustomSavings(val) {
-  const num = Math.max(0, parseInt(val, 10) || 0);
+  const num = parseInt(val, 10) || 0;
+  const err = document.getElementById('customSavingsErr');
+  if (err) err.classList.toggle('show', num > 0 && num < 500);
   document.querySelectorAll('#savingsGrid .video-chip').forEach(c => c.classList.remove('active'));
-  appState.member.monthlySavings = num;
-  if (typeof updateSharesUI === 'function') updateSharesUI();
+  appState.member.monthlySavings = num >= 500 ? num : 500;
+  if (typeof calcCBS === 'function') calcCBS();
 }
 </body>
 </html>
