@@ -11057,7 +11057,7 @@ function selectPaymentGateway(context, name, prefix, btnEl) {
       const info = VERTEX_BANK_ACCOUNTS[prefix] || { name, acc: '1000482910384' };
       const bName = document.getElementById('bankPayName');
       const bAcc = document.getElementById('bankPayAccNum');
-      const tot = document.getElementById('paySummaryTotal');
+      const tot = document.getElementById('payRevTotal');
       const badge = document.getElementById('bankPayAmountBadge');
       if (bName) bName.textContent = info.name;
       if (bAcc) bAcc.textContent = info.acc;
@@ -11490,7 +11490,9 @@ function goToRegistrationPayment() {
   const payAcc = document.getElementById('regPayAccount');
   if (payName) payName.textContent = m.fullName || 'Selam Tesfaye';
   if (payTotal) payTotal.textContent = 'ETB ' + total.toLocaleString();
-  if (payAcc && !payAcc.value) payAcc.value = m.phone || '0911223344';
+  const badge = document.getElementById('bankPayAmountBadge');
+  if (badge) badge.textContent = 'ETB ' + total.toLocaleString();
+  if (payAcc) payAcc.value = '';
 
   openStepSheet('stepPayment');
 }
