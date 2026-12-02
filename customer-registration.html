@@ -11410,7 +11410,7 @@ function saveAddressStep() {
   let ok = true;
   if (!sub) { document.getElementById('regSubcityErr').classList.add('show'); ok = false; } else document.getElementById('regSubcityErr').classList.remove('show');
   if (!nomName) { document.getElementById('nomNameErr').classList.add('show'); ok = false; } else document.getElementById('nomNameErr').classList.remove('show');
-  if (!/^(\+251|0)?[79]\d{8}$/.test(nomPhone.replace(/[\s-]/g, ''))) {
+  if (nomPhone.replace(/\D/g, '').length < 9) {
     document.getElementById('nomPhoneErr').classList.add('show'); ok = false;
   } else {
     document.getElementById('nomPhoneErr').classList.remove('show');
