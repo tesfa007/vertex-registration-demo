@@ -1,0 +1,7550 @@
+    /* ========================================================
+   VERTEX SACCO · ULTRA-REFINED MOBILE CINEMATIC UI
+   Inspired by the sleek, minimalist mobile app onboarding:
+   - Full-bleed immersive atmospheric hero canvas
+   - Floating glossy floating card / bottom sheet dialog
+   - Instagram-story style animated progress dash bars (segmented top bar)
+   - Dynamic fluid blur transition when opening step sheets
+   - Minimalist single-focus micro-cards with silky slide-up animations
+   ======================================================== */
+    :root {
+      color-scheme: light;
+      /* VERTEX OFFICIAL BRAND SYSTEM */
+      --pri: #154F4B;
+      /* Primary: Deep Teal (R=21 G=79 B=75) */
+      --pri-dark: #0A2624;
+      /* Deep Navy Foundation */
+      --pri-soft: rgba(21, 79, 75, 0.08);
+      --acc: #00C864;
+      /* Secondary: Emerald Pulse (R=0 G=200 B=100) */
+      --mint: #53FE7A;
+      /* Secondary: Electric Mint (R=83 G=254 B=122) */
+      --teal-soft: #EBF4F2;
+      /* Soft Tint */
+
+      --ink: #0C2826;
+      --ink-sub: #52716E;
+      --ink-muted: #8FA8A5;
+      --line-soft: rgba(21, 79, 75, 0.12);
+
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --card-border: rgba(255, 255, 255, 0.8);
+      --card-shadow: 0 20px 50px -10px rgba(10, 38, 36, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.6);
+
+      --radius-pill: 9999px;
+      --radius-card: 32px;
+      --radius-input: 18px;
+
+      --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1);
+      --ease-smooth: cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: #E8EEEC;
+      color: var(--ink);
+      font: 14.5px/1.5 "Plus Jakarta Sans", "Noto Sans Ethiopic", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 12px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Radial Glow on the outer desktop canvas */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(13, 46, 43, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(21, 79, 75, 0.22) 0%, transparent 55%),
+        #E8EEEC;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* TOP STATUS SWITCH BAR (External desktop link to staff desk) */
+    .desktop-top-bar {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 6px;
+    }
+
+    .desktop-top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pri);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .desktop-top-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--acc);
+      /* box-shadow: none; */
+    }
+
+    .desktop-branch-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-sub);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .desktop-branch-link:hover {
+      background: #FFFFFF;
+      color: var(--pri);
+      transform: translateY(-1px);
+    }
+
+    /* ========================================================
+   THE SMARTPHONE DEVICE CONTAINER
+   Modeled strictly after iPhone 16 Pro mockup in user video
+   ======================================================== */
+    .phone-device {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 390px;
+      height: 780px;
+      max-height: calc(100dvh - 54px);
+      border-radius: 48px;
+      background: #000000;
+      border: 10px solid #16181B;
+      /* Realistic metallic matte bezel */
+      box-shadow:
+        0 35px 80px -15px rgba(10, 35, 33, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.15),
+        inset 0 0 0 2px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    @media (max-width: 440px) {
+      body {
+        padding: 0;
+      }
+
+      .desktop-top-bar {
+        display: none;
+      }
+
+      .phone-device {
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
+    /* ========================================================
+   FULL-BLEED BRAND GRADIENT BACKGROUND
+   Matching Vertex SACCO Official Member Portal Palette:
+   Deep pine / teal-black root transitioning to rich emerald glow.
+   ======================================================== */
+    .phone-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #071E1D;
+    }
+
+    .stage-ambient-art {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      transition: filter 0.5s var(--ease-smooth), transform 0.6s var(--ease-smooth);
+    }
+
+    /* Blur and scale background when a card/sheet modal is active */
+    .phone-stage.sheet-active .stage-ambient-art {
+      filter: blur(28px) brightness(0.85) saturate(1.25);
+      transform: scale(1.06);
+    }
+
+    /* Vertex SACCO Brand Gradient Canvas (Exactly as member registration sidebar) */
+    .gradient-sky {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #071E1D 0%, #0A2624 35%, #0C3433 65%, #0E3C38 100%);
+    }
+
+    /* Atmospheric Glowing Emerald Aura (Matching Member Registration Sidebar ::after) */
+    .art-elements {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .art-elements::before {
+      content: "";
+      position: absolute;
+      top: -80px;
+      right: -60px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 200, 100, 0.22) 0%, rgba(21, 79, 75, 0.08) 60%, transparent 80%);
+      filter: blur(40px);
+    }
+
+    .art-elements::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 440px;
+      background: radial-gradient(ellipse 135% 95% at 50% 100%, rgba(0, 200, 100, 0.45) 0%, rgba(83, 254, 122, 0.22) 35%, rgba(21, 79, 75, 0.15) 65%, transparent 85%);
+      pointer-events: none;
+    }
+
+    .dune-wave-2 {
+      position: absolute;
+      bottom: 0;
+      left: -10%;
+      width: 120%;
+      height: 38%;
+      background: linear-gradient(180deg, rgba(21, 79, 75, 0.85) 0%, rgba(10, 38, 36, 0.98) 100%);
+      border-radius: 60% 40% 0 0 / 70% 50% 0 0;
+    }
+
+    /* ========================================================
+   PHONE STATUS BAR & DYNAMIC ISLAND
+   ======================================================== */
+    .status-bar-top {
+      position: relative;
+      z-index: 10;
+      padding: 12px 20px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .status-time {
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    .dynamic-island-notch {
+      width: 100px;
+      height: 24px;
+      background: #000000;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+
+    .island-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #192026;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+    }
+
+    /* ========================================================
+   SEGMENTED STORY-BAR PROGRESS (As seen in the reference video!)
+   ======================================================== */
+    .segmented-story-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      gap: 5px;
+      padding: 6px 20px 10px;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    .phone-stage.sheet-active .segmented-story-bar {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .story-segment {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .story-segment-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0%;
+      background: #FFFFFF;
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .story-segment.done .story-segment-fill {
+      width: 100%;
+    }
+
+    .story-segment.active .story-segment-fill {
+      width: 100%;
+    }
+
+    /* ========================================================
+   SCREEN 0: INTRO HERO SCREEN
+   Cinematic Brand Title, 3D Floating Typography, Minimal Action
+   ======================================================== */
+    .intro-view-hero {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px 28px;
+      text-align: center;
+      transition: opacity 0.35s var(--ease-smooth), transform 0.4s var(--ease-smooth);
+    }
+
+    .phone-stage.sheet-active .intro-view-hero {
+      opacity: 0;
+      transform: scale(0.94);
+      pointer-events: none;
+    }
+
+    /* Top Mini Brand Pill */
+    .hero-glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top: 1px solid rgba(255, 255, 255, 0.38);
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      color: rgba(255, 255, 255, 0.95);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .hero-glass-pill img {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+    }
+
+    /* Cinematic Main Logo / Heading */
+    .hero-cinematic-title-box {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ========================================================
+   HERO COIN CONTAINER (No duplicate glassy box, pure coin hero)
+   ======================================================== */
+    .hero-coin-container {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+
+    /* Ambient Emerald Backlight Breathing Behind Coin */
+    .coin-ambient-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(83, 254, 122, 0.4) 0%, rgba(13, 46, 43, 0.15) 45%, transparent 70%);
+      filter: blur(18px);
+      pointer-events: none;
+      animation: glowPulse 5s ease-in-out infinite;
+    }
+
+    @keyframes glowPulse {
+
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(0.95);
+        opacity: 0.7;
+      }
+
+      50% {
+        transform: translate(-50%, -50%) scale(1.15);
+        opacity: 1;
+      }
+    }
+
+    /* 3D Coin Stage & Perspective */
+    .vertex-coin-stage {
+      width: 110px;
+      height: 110px;
+      perspective: 900px;
+      perspective-origin: 50% 40%;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vertex-coin-disc {
+      width: 104px;
+      height: 104px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: coinRealisticSpin 8s cubic-bezier(0.42, 0.0, 0.25, 1) infinite;
+      transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .vertex-coin-disc.manual-flip {
+      animation: none !important;
+      transform: rotateY(720deg) rotateX(20deg) translateY(-14px) scale(1.1) !important;
+    }
+
+    /* Authentic Coin 3D Precession Spin:
+   The coin spins with natural isometric tilt (rotateX 14deg - 18deg),
+   showing off its physical cylindrical rim thickness continuously! */
+    @keyframes coinRealisticSpin {
+      0% {
+        transform: rotateY(0deg) rotateX(15deg) translateY(0);
+      }
+
+      20% {
+        transform: rotateY(70deg) rotateX(18deg) translateY(-5px);
+      }
+
+      45% {
+        transform: rotateY(180deg) rotateX(12deg) translateY(-8px);
+      }
+
+      65% {
+        transform: rotateY(250deg) rotateX(16deg) translateY(-4px);
+      }
+
+      85% {
+        transform: rotateY(330deg) rotateX(14deg) translateY(-1px);
+      }
+
+      100% {
+        transform: rotateY(360deg) rotateX(15deg) translateY(0);
+      }
+    }
+
+    /* Front and Back Coin Faces (+5px and -5px in 3D Space) */
+    .coin-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      box-shadow:
+        0 18px 42px -8px rgba(0, 0, 0, 0.75),
+        0 0 30px rgba(83, 254, 122, 0.35);
+    }
+
+    .coin-face-front {
+      transform: translateZ(5px);
+    }
+
+    .coin-face-back {
+      transform: rotateY(180deg) translateZ(5px);
+    }
+
+    .coin-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* Beveled metallic ring over face perimeter */
+    .coin-rim-bevel {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(140, 255, 180, 0.45);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5), inset 0 -2px 4px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    /* ========================================================
+   PHYSICAL 3D CYLINDRICAL COIN EDGE (The Reeded Rim Thickness!)
+   Multiple layered extrusion slices between -4px and +4px
+   ======================================================== */
+    .coin-edge-slice {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, #154F4B 60%, #10413E 75%, #0C3433 100%);
+      border: 3.5px solid #28B868;
+      box-shadow:
+        0 0 0 1px rgba(120, 255, 175, 0.6),
+        inset 0 0 0 1px rgba(10, 45, 40, 0.8);
+    }
+
+    .coin-edge-slice.s1 {
+      transform: translateZ(3px);
+      border-color: #38CF78;
+    }
+
+    .coin-edge-slice.s2 {
+      transform: translateZ(1px);
+      border-color: #26B265;
+    }
+
+    .coin-edge-slice.s3 {
+      transform: translateZ(-1px);
+      border-color: #1A9252;
+    }
+
+    .coin-edge-slice.s4 {
+      transform: translateZ(-3px);
+      border-color: #127541;
+    }
+
+    .coin-edge-slice.s5 {
+      transform: translateZ(-5px);
+      border-color: #0E5A32;
+    }
+
+    /* Levitating Soft Ambient Shadow on the Stage floor */
+    .coin-floor-shadow {
+      position: absolute;
+      bottom: -4px;
+      width: 80px;
+      height: 16px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.15) 55%, transparent 75%);
+      border-radius: 50%;
+      filter: blur(5px);
+      pointer-events: none;
+      z-index: 1;
+      animation: shadowFloat 8s cubic-bezier(0.42, 0.0, 0.25, 1) infinite;
+    }
+
+    @keyframes shadowFloat {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 0.65;
+      }
+
+      20% {
+        transform: scale(0.9);
+        opacity: 0.45;
+      }
+
+      45% {
+        transform: scale(0.82);
+        opacity: 0.35;
+      }
+
+      65% {
+        transform: scale(0.92);
+        opacity: 0.5;
+      }
+
+      85% {
+        transform: scale(0.96);
+        opacity: 0.55;
+      }
+    }
+
+    .hero-big-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 34px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-sub-amharic {
+      font-size: 15px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      margin-top: 6px;
+      font-family: "Noto Sans Ethiopic", sans-serif;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Floating SACCO Feature Trio (Glass Chips) */
+    .hero-trio-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin: 12px 0 20px;
+    }
+
+    .hero-trio-chip {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 18px;
+      padding: 12px 6px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      transition: transform 0.2s ease;
+    }
+
+    .hero-trio-chip:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .hero-chip-icon {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .hero-chip-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.25;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Minimal description line (matching video: "Discover unique styles...") */
+    .hero-minimal-lead {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.45;
+      max-width: 280px;
+      margin-bottom: 20px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* INTRO BUTTONS (Ultra-Minimalist, Distinct Hierarchy & Premium) */
+    .intro-buttons-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Primary Button: Standout Electric Mint / Emerald Pill with Dark Pine Typography (Maximum Contrast!) */
+    .btn-video-primary {
+      width: 100%;
+      height: 54px;
+      padding: 0 24px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 42%, rgba(0, 0, 0, 0.1) 100%),
+        linear-gradient(135deg, #1C645F 0%, #154F4B 52%, #0E3633 100%);
+      color: #FFFFFF;
+      border: 0.5px solid rgba(255, 255, 255, 0.32);
+      border-radius: var(--radius-pill);
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow:
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.25),
+        0 4px 16px 0 rgba(10, 38, 36, 0.14),
+        0 1px 3px 0 rgba(0, 0, 0, 0.04);
+      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-video-primary svg {
+      stroke: #FFFFFF;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-video-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+      box-shadow:
+        inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.25),
+        0 8px 22px 0 rgba(10, 38, 36, 0.18);
+    }
+
+    .btn-video-primary:hover svg {
+      transform: translateX(3px);
+    }
+
+    .btn-video-primary:active {
+      transform: scale(0.98);
+      filter: brightness(0.96);
+      box-shadow: inset 0 1.5px 3px 0 rgba(0, 0, 0, 0.32);
+    }
+
+    /* Secondary Button: Crisp Pure White Pill (Distinct from Primary!) */
+    .btn-video-ghost {
+      width: 100%;
+      height: 52px;
+      padding: 0 22px;
+      background: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: var(--radius-pill);
+      color: #154F4B;
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.15);
+      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .btn-video-ghost svg {
+      stroke: #154F4B;
+    }
+
+    .btn-video-ghost:hover {
+      background: #F2F8F7;
+      transform: translateY(-1px);
+      box-shadow: 0 14px 34px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn-video-ghost:active {
+      transform: scale(0.98);
+    }
+
+    /* ========================================================
+   THE FLOATING CARD / BOTTOM SHEET MODAL
+   Directly matching the video's sleek rounded modal card!
+   ======================================================== */
+    .step-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s var(--ease-smooth);
+    }
+
+    .phone-stage.sheet-active .step-sheet-backdrop {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    .step-sheet-card {
+      position: relative;
+      width: 100%;
+      background: var(--card-bg);
+      backdrop-filter: blur(36px);
+      -webkit-backdrop-filter: blur(36px);
+      border-top-left-radius: var(--radius-card);
+      border-top-right-radius: var(--radius-card);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      padding: 22px 24px 28px;
+      transform: translateY(105%);
+      transition: transform 0.45s var(--ease-spring), border-radius 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      max-height: 85%;
+      overflow-y: auto;
+    }
+
+    .step-sheet-card::-webkit-scrollbar {
+      display: none;
+    }
+
+    .phone-stage.sheet-active .step-sheet-card {
+      transform: translateY(0);
+    }
+
+    /* Full-screen card mode for clean login / dashboard per request */
+    .step-sheet-card.is-fullscreen {
+      height: 100%;
+      max-height: 100%;
+      border-radius: 0;
+      padding-top: 50px;
+      background: radial-gradient(circle at 50% 0%, #FFFFFF 52%, rgba(83, 254, 122, 0.05) 100%), #FFFFFF;
+    }
+
+    /* ========================================================
+   GLOBAL MOBILE HIDE SCROLLBARS (Clean Native iOS Touch Experience)
+   ======================================================== */
+    .phone-device,
+    .phone-device *,
+    .phone-stage,
+    .phone-stage *,
+    .sacco-dashboard-app,
+    .sacco-dashboard-app *,
+    .sacco-drawer-sheet,
+    .sacco-drawer-sheet *,
+    .step-sheet-card,
+    .step-sheet-card * {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+
+    .phone-device::-webkit-scrollbar,
+    .phone-device *::-webkit-scrollbar,
+    .phone-stage::-webkit-scrollbar,
+    .phone-stage *::-webkit-scrollbar,
+    .sacco-dashboard-app::-webkit-scrollbar,
+    .sacco-dashboard-app *::-webkit-scrollbar,
+    .sacco-drawer-sheet::-webkit-scrollbar,
+    .sacco-drawer-sheet *::-webkit-scrollbar,
+    .step-sheet-card::-webkit-scrollbar,
+    .step-sheet-card *::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: transparent !important;
+    }
+
+    /* Elegant slim custom scrollbar for desktop page outside phone */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(21, 79, 75, 0.2);
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(21, 79, 75, 0.4);
+    }
+
+    /* UNIVERSAL APPLE CIRCLE CLOSE BUTTON STYLING */
+    .sheet-circle-btn,
+    .sacco-drawer-close {
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      min-height: 30px;
+      border-radius: 50%;
+      background: rgba(21, 79, 75, 0.07);
+      border: 1px solid rgba(21, 79, 75, 0.12);
+      color: var(--pri);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+      padding: 0;
+      box-shadow: none;
+      flex-shrink: 0;
+    }
+
+    .sheet-circle-btn:hover,
+    .sacco-drawer-close:hover {
+      background: rgba(21, 79, 75, 0.14);
+      transform: scale(1.05);
+    }
+
+    .sheet-circle-btn:active,
+    .sacco-drawer-close:active {
+      transform: scale(0.92);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sheet-circle-btn,
+    .sacco-dashboard-app[data-theme="dark"] .sacco-drawer-close {
+      background: rgba(83, 254, 122, 0.12);
+      border-color: rgba(83, 254, 122, 0.2);
+      color: #53FE7A;
+    }
+
+    /* Sheet Top Navigation (Back, Title, Close X like in the video!) */
+    .sheet-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .sheet-circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(21, 79, 75, 0.06);
+      border: 1px solid rgba(21, 79, 75, 0.1);
+      color: var(--pri);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sheet-circle-btn:hover {
+      background: rgba(21, 79, 75, 0.12);
+    }
+
+    .sheet-circle-btn:active {
+      transform: scale(0.92);
+    }
+
+    .sheet-title-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--pri);
+      letter-spacing: -0.02em;
+    }
+
+    /* Sheet Subtitle / Guidance text */
+    .sheet-guide-text {
+      font-size: 12px;
+      color: var(--ink-sub);
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+
+    /* ========================================================
+   FROSTED INPUT CONTROLS & OTP IN THE SHEET
+   ======================================================== */
+    .video-input-box {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .video-input-field,
+    select.video-input-field {
+      width: 100%;
+      padding: 14px 16px;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(21, 79, 75, 0.16);
+      border-radius: var(--radius-input);
+      font-size: 14.5px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--ink);
+      outline: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+    }
+
+    .video-input-field:focus,
+    select.video-input-field:focus {
+      border-color: #0D2E2B;
+      box-shadow: 0 0 0 3px rgba(21, 79, 75, 0.16);
+    }
+
+    .video-input-field[readonly] {
+      background: rgba(21, 79, 75, 0.05);
+      color: var(--pri);
+      cursor: default;
+    }
+
+    /* Phone input with flag */
+    .video-phone-wrap {
+      display: flex;
+      align-items: center;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(21, 79, 75, 0.16);
+      border-radius: var(--radius-input);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .video-phone-wrap:focus-within {
+      border-color: #0D2E2B;
+      box-shadow: 0 0 0 3px rgba(21, 79, 75, 0.16);
+    }
+
+    .video-phone-flag {
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--pri);
+      background: rgba(21, 79, 75, 0.05);
+      border-right: 1px solid rgba(21, 79, 75, 0.1);
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .video-phone-wrap input {
+      flex: 1;
+      border: none;
+      padding: 13px 14px;
+      font-size: 14.5px;
+      font-family: inherit;
+      font-weight: 600;
+      outline: none;
+      background: transparent;
+    }
+
+    /* 6-Digit OTP Cells (Matching video's clean boxes) */
+    .video-otp-row {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      margin: 16px 0 12px;
+    }
+
+    .video-otp-digit {
+      width: 44px;
+      height: 52px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--pri);
+      background: #FFFFFF;
+      border: 1.5px solid rgba(21, 79, 75, 0.18);
+      border-radius: 14px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .video-otp-digit:focus {
+      border-color: #0D2E2B;
+      box-shadow: 0 0 0 3px rgba(21, 79, 75, 0.16);
+      transform: translateY(-2px);
+    }
+
+    /* Selection Cards (Fayda vs Phone) */
+    .video-select-card {
+      border: 1.5px solid rgba(21, 79, 75, 0.12);
+      border-radius: var(--radius-input);
+      background: #FFFFFF;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .video-select-card:hover {
+      border-color: #0D2E2B;
+      transform: translateY(-1px);
+    }
+
+    .video-select-card.active {
+      border-color: #0D2E2B;
+      background: rgba(0, 200, 100, 0.06);
+      box-shadow: 0 4px 14px rgba(21, 79, 75, 0.1);
+    }
+
+    .video-card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .video-card-icon.fayda {
+      background: linear-gradient(135deg, #0A2624, #0D2E2B);
+      color: #FFFFFF;
+    }
+
+    .video-card-icon.sms {
+      background: rgba(21, 79, 75, 0.08);
+      color: var(--pri);
+    }
+
+    /* Chips */
+    .video-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .video-chip {
+      background: #FFFFFF;
+      border: 1.5px solid rgba(21, 79, 75, 0.12);
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .video-chip.active {
+      background: var(--pri);
+      border-color: var(--pri);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(21, 79, 75, 0.22);
+    }
+
+    /* Shares Stepper */
+    .video-shares-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(21, 79, 75, 0.14);
+      border-radius: var(--radius-input);
+      padding: 8px 16px;
+      margin-bottom: 12px;
+    }
+
+    .video-stepper-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(21, 79, 75, 0.08);
+      border: none;
+      color: var(--pri);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-stepper-btn:active {
+      background: var(--pri);
+      color: #fff;
+    }
+
+    /* CBS Summary Box inside sheet */
+    .video-cbs-box {
+      background: rgba(21, 79, 75, 0.04);
+      border: 1.5px solid rgba(21, 79, 75, 0.12);
+      border-radius: var(--radius-input);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .cbs-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-sub);
+      margin-bottom: 5px;
+    }
+
+    .cbs-row b {
+      color: var(--ink);
+    }
+
+    .cbs-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(21, 79, 75, 0.16);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--pri);
+    }
+
+    .cbs-total-val {
+      font-size: 18px;
+      font-weight: 900;
+      font-family: "Space Grotesk", monospace;
+    }
+
+    /* Apple Liquid Glass Pro Action Button (Deep Teal #154F4B + Specular Sheen) */
+    .btn-sheet-submit {
+      width: 100%;
+      padding: 14px 22px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 42%, rgba(0, 0, 0, 0.1) 100%),
+        linear-gradient(135deg, #1C645F 0%, #154F4B 52%, #0E3633 100%);
+      color: #FFFFFF;
+      border: 0.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-pill);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow:
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.24),
+        0 4px 14px 0 rgba(10, 38, 36, 0.12),
+        0 1px 3px 0 rgba(0, 0, 0, 0.04);
+      margin-top: 6px;
+      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-sheet-submit::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+      transform: skewX(-20deg);
+      pointer-events: none;
+    }
+
+    .btn-sheet-submit:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow:
+        inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.52),
+        inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.24),
+        0 6px 18px 0 rgba(10, 38, 36, 0.16),
+        0 2px 4px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    .btn-sheet-submit:hover::after {
+      left: 180%;
+      transition: left 0.9s ease;
+    }
+
+    .btn-sheet-submit:active {
+      transform: scale(0.975);
+      filter: brightness(0.96);
+      box-shadow:
+        inset 0 1.5px 3px 0 rgba(0, 0, 0, 0.32),
+        0 2px 5px 0 rgba(10, 38, 36, 0.08);
+    }
+
+    /* Error text */
+    .sheet-err-msg {
+      color: #C0392B;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .sheet-err-msg.show {
+      display: block;
+    }
+
+    /* Returning Member Login inside sheet */
+    .returning-login-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px 12px 20px;
+      min-height: 380px;
+    }
+
+    .member-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-family: "Space Grotesk", monospace;
+      font-weight: 700;
+      color: #0E3E3A;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(83, 254, 122, 0.14) 100%);
+      border: 0.5px solid rgba(83, 254, 122, 0.28);
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      margin-top: 6px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 6px rgba(83, 254, 122, 0.06);
+    }
+
+    /* ========================================================
+   VERTEX SACCO · ULTRA-MINIMAL APPLE iOS FINANCIAL UI
+   Apple Wallet & Apple Card Masterclass Design:
+   - Radical simplicity, generous breathing room, zero clutter
+   - Ultra-minimal typography: numbers are the heroes
+   - Sleek translucent obsidian card with satin foil rim
+   - Minimal 4-column quick action hub
+   - Apple Wallet transaction list without text collisions
+   ======================================================== */
+    .step-sheet-card.is-dashboard-mode {
+      padding: 42px 0 0 0 !important;
+      background: #F5F6F7;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sacco-dashboard-app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      background: #F4F8F7;
+      color: #0A1C1A;
+      font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "SF Pro Display", sans-serif;
+    }
+
+    .sacco-dashboard-app.non-home .sacco-top-appbar {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 0.5px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .sacco-dashboard-app.non-home .sacco-greeting-sub {
+      color: #8A9A98;
+    }
+
+    .sacco-dashboard-app.non-home .sacco-greeting-title {
+      color: #0A1C1A;
+    }
+
+    .sacco-dashboard-app.non-home .sacco-icon-btn {
+      background: rgba(0, 0, 0, 0.04);
+      border-color: transparent;
+      color: #1A3E3B;
+    }
+
+    /* TOP APP BAR · Matching Emerald Top */
+    .sacco-top-appbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 10px;
+      background: linear-gradient(180deg, #052220 0%, #072B28 100%);
+      border-bottom: none;
+      z-index: 20;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .sacco-user-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .sacco-user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0A2F2B 0%, #15554F 100%);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 10px rgba(10, 47, 43, 0.15);
+      flex-shrink: 0;
+    }
+
+    .sacco-online-dot {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #0D2E2B;
+      border: 1.5px solid #FFFFFF;
+    }
+
+    .sacco-greeting-wrap {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .sacco-greeting-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .sacco-greeting-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .sacco-verified-glyph {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #00C864;
+      color: #FFFFFF;
+    }
+
+    .sacco-member-chip {
+      display: none;
+      /* Removed from header for pure Apple minimalism */
+    }
+
+    .sacco-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sacco-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .sacco-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .sacco-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .sacco-notif-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FF3B30;
+      border: 1.5px solid #FFFFFF;
+    }
+
+    /* SCROLLABLE MAIN BODY */
+    .sacco-main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 6px 14px 78px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .sacco-main-scroll::before {
+      display: none;
+    }
+
+    #dashTabHome {
+      position: relative;
+      z-index: 1;
+    }
+
+    #dashTabHome::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: -14px;
+      right: -14px;
+      height: 365px;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(0, 200, 100, 0.26) 0%, transparent 55%),
+        radial-gradient(circle at 15% 75%, rgba(83, 254, 122, 0.14) 0%, transparent 50%),
+        linear-gradient(160deg, #072B28 0%, #0B3F3A 52%, #115E55 100%);
+      border-bottom-left-radius: 32px;
+      border-bottom-right-radius: 32px;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .sacco-main-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* APPLE CARD LUXURY HERO (Translucent Emerald Glass) */
+    .sacco-hero-card {
+      background:
+        radial-gradient(circle at 88% 14%, rgba(83, 254, 122, 0.18) 0%, transparent 48%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 24px;
+      padding: 16px 16px 14px;
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 20px 42px -12px rgba(5, 22, 20, 0.36),
+        inset 0 1px 1px rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+    }
+
+    .sacco-hero-card::after {
+      content: "";
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(83, 254, 122, 0.12) 0%, transparent 68%);
+      pointer-events: none;
+    }
+
+    .sacco-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .sacco-card-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sacco-card-logo {
+      height: 16px;
+      width: auto;
+      filter: brightness(0) invert(1);
+      opacity: 0.95;
+    }
+
+    .sacco-card-name {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+
+    .sacco-card-switcher {
+      display: flex;
+      background: rgba(0, 0, 0, 0.32);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+      padding: 2.5px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .sacco-tab-pill {
+      border: none;
+      background: none;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .sacco-tab-pill.active {
+      background: #FFFFFF;
+      color: #072320;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .sacco-card-balance-box {
+      margin-bottom: 15px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .sacco-balance-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .sacco-balance-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .sacco-privacy-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 50%;
+      color: rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .sacco-privacy-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .sacco-balance-amt {
+      font-family: "Space Grotesk", -apple-system, sans-serif;
+      font-size: 31px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+      line-height: 1.1;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+    }
+
+    .sacco-balance-sub {
+      font-size: 11px;
+      color: #53FE7A;
+      font-weight: 600;
+      margin-top: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sacco-balance-sub svg {
+      color: #53FE7A;
+    }
+
+    /* EXECUTIVE PASSBOOK FOOTER ROW */
+    .sacco-card-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+      padding-top: 12px;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sacco-card-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3.5px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+    }
+
+    .sacco-card-emv-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-family: "Space Grotesk", monospace;
+      color: rgba(255, 255, 255, 0.65);
+      letter-spacing: 0.04em;
+    }
+
+    .sacco-card-chip-tag {
+      font-size: 8px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.65);
+      letter-spacing: 0.08em;
+    }
+
+    .sacco-card-masked-num {
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* ====================================================================
+   VIBRANT SACCO CREDIT & QUICK SERVICES ARCHITECTURE (Full of Life)
+   ==================================================================== */
+    .sacco-loan-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(21, 79, 75, 0.08);
+      border-radius: 22px;
+      padding: 16px 18px 14px;
+      box-shadow: 0 4px 18px -4px rgba(10, 38, 36, 0.06), 0 1px 2px rgba(0, 0, 0, 0.02);
+      margin-bottom: 6px;
+      transition: all 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sacco-loan-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -6px rgba(10, 38, 36, 0.10), 0 2px 6px rgba(0, 200, 100, 0.06);
+      border-color: rgba(0, 200, 100, 0.30);
+    }
+
+    .sacco-loan-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sacco-loan-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sacco-loan-top-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .sacco-loan-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: #ECFDF5;
+      border: 0.5px solid rgba(0, 200, 100, 0.22);
+      font-size: 9px;
+      font-weight: 700;
+      color: #059669;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .sacco-loan-val {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: #072320;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .sacco-loan-sub {
+      font-size: 10.5px;
+      color: #64748B;
+      font-weight: 500;
+    }
+
+    .sacco-loan-gauge-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(21, 79, 75, 0.06);
+    }
+
+    .sacco-loan-gauge-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 9999px;
+      background: #EEF2F1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sacco-loan-gauge-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #059669 0%, #00C864 100%);
+      transition: width 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .sacco-loan-gauge-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #154F4B;
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    .sacco-btn-apply-loan {
+      background: linear-gradient(135deg, #00C864 0%, #059669 100%);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 9999px;
+      padding: 9px 18px;
+      box-shadow: 0 4px 12px -2px rgba(0, 200, 100, 0.35);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.45),
+        inset 0 -1px 1.5px rgba(0, 0, 0, 0.22),
+        0 4px 14px rgba(10, 38, 36, 0.14);
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .sacco-btn-apply-loan:hover {
+      transform: translateY(-1px) scale(1.03);
+      filter: brightness(1.06);
+      box-shadow:
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.55),
+        0 6px 18px rgba(10, 38, 36, 0.18);
+    }
+
+    .sacco-btn-apply-loan:active {
+      transform: scale(0.96);
+      filter: brightness(0.96);
+    }
+
+    /* SERVICES SECTION (Clean Apple Executive Design) */
+    .sacco-services-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .sacco-section-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #072320;
+      letter-spacing: -0.02em;
+    }
+
+    .sacco-services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+    }
+
+    .sacco-service-item {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F9FCFB 100%);
+      border: 1px solid rgba(21, 79, 75, 0.08);
+      border-radius: 20px;
+      padding: 16px 8px 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+      box-shadow:
+        0 4px 14px -4px rgba(10, 38, 36, 0.06),
+        0 1px 2px rgba(0, 0, 0, 0.02),
+        inset 0 1px 0 #FFFFFF;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sacco-service-item:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 12px 24px -6px rgba(10, 43, 41, 0.12),
+        0 2px 6px rgba(0, 200, 100, 0.08);
+      border-color: rgba(0, 200, 100, 0.35);
+    }
+
+    .sacco-service-item:active {
+      transform: scale(0.96);
+      box-shadow: 0 2px 6px rgba(10, 38, 36, 0.04);
+    }
+
+    .sacco-service-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #00A86B 0%, #0A4F48 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.25) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 14px -3px rgba(10, 79, 72, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+      transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.24s ease;
+    }
+
+    .sacco-service-item:hover .sacco-service-icon {
+      transform: scale(1.07) translateY(-1px);
+      box-shadow: 0 8px 18px -3px rgba(0, 200, 100, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    }
+
+    .sacco-service-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #072320;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .sacco-service-badge {
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: #EFF7F5 !important;
+      color: #154F4B !important;
+      border: 0.5px solid rgba(21, 79, 75, 0.14) !important;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .badge-emerald {
+      background: rgba(0, 200, 100, 0.12);
+      color: #007D3E;
+      border: 0.5px solid rgba(0, 200, 100, 0.24);
+    }
+
+    .badge-amber {
+      background: rgba(83, 254, 122, 0.16);
+      color: #0D4945;
+      border: 0.5px solid rgba(83, 254, 122, 0.32);
+    }
+
+    .badge-blue {
+      background: rgba(21, 79, 75, 0.10);
+      color: #154F4B;
+      border: 0.5px solid rgba(21, 79, 75, 0.20);
+    }
+
+    .badge-purple {
+      background: rgba(83, 254, 122, 0.14);
+      color: #0C4642;
+      border: 0.5px solid rgba(83, 254, 122, 0.28);
+    }
+
+    .badge-teal {
+      background: rgba(21, 79, 75, 0.12);
+      color: #154F4B;
+      border: 0.5px solid rgba(21, 79, 75, 0.24);
+    }
+
+    .badge-slate {
+      background: rgba(21, 79, 75, 0.08);
+      color: #154F4B;
+      border: 0.5px solid rgba(21, 79, 75, 0.16);
+    }
+
+
+    /* ====================================================================
+   VERTEX BRAND BIOMETRIC TOUCH ID / FINGERPRINT SENSOR & MODAL
+   ==================================================================== */
+    .biometric-login-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 320px;
+      margin-top: 22px;
+    }
+
+    .biometric-divider {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .biometric-divider-line {
+      flex: 1;
+      height: 0.5px;
+      background: rgba(21, 79, 75, 0.16);
+    }
+
+    .biometric-divider-text {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #7A918E;
+      text-transform: uppercase;
+    }
+
+    .btn-fingerprint-sensor {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E8F9F3 55%, #D0F2E7 100%);
+      border: 1.5px solid rgba(83, 254, 122, 0.65);
+      box-shadow:
+        0 12px 28px -4px rgba(21, 79, 75, 0.18),
+        0 0 0 4px rgba(83, 254, 122, 0.14),
+        inset 0 2px 4px #FFFFFF,
+        inset 0 -2px 4px rgba(21, 79, 75, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+      color: #124A45;
+      outline: none;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .bio-sensor-sonar-wave {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(83, 254, 122, 0.55);
+      pointer-events: none;
+      animation: bioSensorSonar 2.6s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
+    }
+
+    @keyframes bioSensorSonar {
+      0% {
+        transform: scale(0.85);
+        opacity: 0.9;
+      }
+
+      50% {
+        opacity: 0.45;
+      }
+
+      100% {
+        transform: scale(1.45);
+        opacity: 0;
+      }
+    }
+
+    .bio-sensor-sonar-wave-2 {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 200, 100, 0.35);
+      pointer-events: none;
+      animation: bioSensorSonar 2.6s cubic-bezier(0.1, 0.8, 0.3, 1) infinite 1.3s;
+    }
+
+    .btn-fingerprint-sensor::before {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(83, 254, 122, 0.6);
+      pointer-events: none;
+      animation: bioSensorRingSpin 14s linear infinite;
+    }
+
+    @keyframes bioSensorRingSpin {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .bio-sensor-laser-line {
+      position: absolute;
+      left: 14%;
+      right: 14%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #53FE7A 25%, #FFFFFF 50%, #53FE7A 75%, transparent);
+      box-shadow: 0 0 10px #53FE7A, 0 0 4px #FFFFFF;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: bioLaserSweep 2.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes bioLaserSweep {
+      0% {
+        top: 22%;
+        opacity: 0.2;
+      }
+
+      20% {
+        opacity: 0.95;
+      }
+
+      80% {
+        opacity: 0.95;
+      }
+
+      100% {
+        top: 76%;
+        opacity: 0.2;
+      }
+    }
+
+    .btn-fingerprint-sensor:hover {
+      transform: scale(1.08);
+      border-color: #00C864;
+      box-shadow:
+        0 16px 36px -4px rgba(21, 79, 75, 0.26),
+        0 0 26px rgba(83, 254, 122, 0.5),
+        inset 0 2px 4px #FFFFFF;
+      color: #008744;
+    }
+
+    .btn-fingerprint-sensor:active {
+      transform: scale(0.92);
+      box-shadow: 0 4px 12px rgba(21, 79, 75, 0.25), 0 0 32px rgba(83, 254, 122, 0.7);
+    }
+
+    .fingerprint-sensor-svg {
+      width: 36px;
+      height: 36px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      transition: transform 0.2s ease, stroke 0.2s ease;
+    }
+
+    .biometric-sensor-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 10px;
+      gap: 2px;
+    }
+
+    .bio-label-main {
+      font-size: 13px;
+      font-weight: 700;
+      color: #154F4B;
+      letter-spacing: -0.01em;
+    }
+
+    .bio-label-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: #7A918E;
+    }
+
+    /* BIOMETRIC SCANNING DIALOG MODAL */
+    .modal-biometric-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 30, 28, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+      padding: 20px;
+    }
+
+    .modal-biometric-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .biometric-prompt-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F5FAF8 100%);
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      border-radius: 26px;
+      padding: 28px 24px 22px;
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow:
+        0 24px 60px -12px rgba(7, 30, 28, 0.35),
+        0 2px 8px rgba(0, 0, 0, 0.06),
+        inset 0 1px 1.5px #FFFFFF;
+      text-align: center;
+      transform: scale(0.92);
+      transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .modal-biometric-backdrop.active .biometric-prompt-card {
+      transform: scale(1);
+    }
+
+    .bio-card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #072320;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+    }
+
+    .bio-card-sub {
+      font-size: 12px;
+      color: #6C827F;
+      margin: 0 0 20px;
+    }
+
+    .bio-scanner-stage {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #F0FBF7 0%, rgba(21, 79, 75, 0.08) 100%);
+      border: 2px solid rgba(83, 254, 122, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 22px -4px rgba(21, 79, 75, 0.14), inset 0 1px 2px #FFFFFF;
+    }
+
+    .bio-scanner-stage.success {
+      border-color: #00C864;
+      background: rgba(0, 200, 100, 0.12);
+    }
+
+    .bio-scan-laser {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, #53FE7A 50%, transparent 100%);
+      box-shadow: 0 0 10px #53FE7A;
+      top: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bio-scanner-stage.scanning .bio-scan-laser {
+      opacity: 1;
+      animation: bioLaserSweep 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes bioLaserSweep {
+      0% {
+        top: 12%;
+      }
+
+      100% {
+        top: 88%;
+      }
+    }
+
+    .bio-scanner-svg {
+      stroke: #154F4B;
+      transition: opacity 0.2s ease;
+    }
+
+    .bio-status-msg {
+      font-size: 13px;
+      font-weight: 600;
+      color: #154F4B;
+      min-height: 18px;
+      margin-bottom: 16px;
+    }
+
+    .btn-bio-cancel {
+      background: rgba(0, 0, 0, 0.04);
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      padding: 10px 24px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #556B68;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-bio-cancel:hover {
+      background: rgba(0, 0, 0, 0.08);
+      color: #072320;
+    }
+
+
+    /* ====================================================================
+   VERTEX BRAND PROMOTIONAL ADVERTISING IMAGE CAROUSEL
+   ==================================================================== */
+    .sacco-ad-carousel-wrap {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #071E1C;
+      box-shadow:
+        0 8px 24px -6px rgba(10, 38, 36, 0.16),
+        0 1px 4px rgba(0, 0, 0, 0.04);
+      border: 0.5px solid rgba(83, 254, 122, 0.22);
+      margin-top: 8px;
+      margin-bottom: 8px;
+      user-select: none;
+      height: 114px;
+    }
+
+    .sacco-ad-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1);
+      will-change: transform;
+    }
+
+    .sacco-ad-image-slide {
+      min-width: 100%;
+      height: 100%;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .sacco-ad-banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .sacco-ad-image-slide:hover .sacco-ad-banner-img {
+      transform: scale(1.03);
+    }
+
+    .sacco-ad-pagination {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 5;
+      background: transparent;
+      padding: 0;
+      border: none;
+    }
+
+    .ad-page-dot {
+      height: 5px;
+      width: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.45);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .ad-page-dot.active {
+      width: 16px;
+      background: #53FE7A;
+      box-shadow: 0 0 6px #53FE7A;
+    }
+
+
+
+
+
+    /* ====================================================================
+   VERTEX BRAND PROFILE: RANKING, LEVEL SYSTEM & THEME SETTINGS
+   ==================================================================== */
+
+    /* VERTEX BRAND OBSIDIAN DARK THEME RULES */
+    .sacco-dashboard-app[data-theme="dark"] {
+      background: #051816 !important;
+      color: #FFFFFF !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-top-appbar {
+      background: rgba(7, 30, 28, 0.94) !important;
+      border-bottom-color: rgba(83, 254, 122, 0.18) !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-greeting-title {
+      color: #FFFFFF !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-section-title {
+      color: #FFFFFF !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-bottom-dock {
+      background: rgba(7, 30, 28, 0.96) !important;
+      border-top-color: rgba(83, 254, 122, 0.18) !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-dock-tab {
+      color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-dock-tab.active {
+      color: #53FE7A !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-service-item {
+      background: #0B2A27 !important;
+      border-color: rgba(83, 254, 122, 0.18) !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.30) !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-service-item:hover {
+      border-color: rgba(83, 254, 122, 0.38) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-service-icon {
+      background: linear-gradient(145deg, rgba(83, 254, 122, 0.12) 0%, rgba(21, 79, 75, 0.45) 100%) !important;
+      border-color: rgba(83, 254, 122, 0.30) !important;
+      color: #53FE7A !important;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-service-label {
+      color: #FFFFFF !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-service-badge {
+      background: rgba(83, 254, 122, 0.16) !important;
+      color: #53FE7A !important;
+      border-color: rgba(83, 254, 122, 0.32) !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-loan-card {
+      background: linear-gradient(135deg, #072320 0%, #0E3532 100%) !important;
+      border-color: rgba(83, 254, 122, 0.28) !important;
+      color: #FFFFFF !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-loan-val {
+      color: #FFFFFF !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-tx-feed {
+      background: #0A2624 !important;
+      border-color: rgba(83, 254, 122, 0.2) !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-tx-title {
+      color: #FFFFFF !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .prof-card-glass {
+      background: #0A2624 !important;
+      border-color: rgba(83, 254, 122, 0.25) !important;
+      color: #FFFFFF !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .prof-meta-text {
+      color: #FFFFFF !important;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .prof-setting-card {
+      background: #0A2624 !important;
+      border-color: rgba(83, 254, 122, 0.2) !important;
+    }
+
+    /* THEME SELECTOR PILL COMPONENT */
+    .theme-selector-wrap {
+      display: flex;
+      background: rgba(0, 0, 0, 0.06);
+      border: 0.5px solid rgba(0, 0, 0, 0.1);
+      border-radius: 9999px;
+      padding: 3px;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .theme-selector-wrap {
+      background: rgba(0, 0, 0, 0.35);
+      border-color: rgba(83, 254, 122, 0.25);
+    }
+
+    .theme-btn-option {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 9999px;
+      border: none;
+      background: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #556B68;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .theme-btn-option {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .theme-btn-option.active {
+      background: #FFFFFF;
+      color: #072320;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .theme-btn-option.active {
+      background: #154F4B;
+      color: #53FE7A;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* PRESTIGE LEVEL & XP PROGRESS CARD */
+    .prestige-level-card {
+      background:
+        radial-gradient(circle at 92% 14%, rgba(83, 254, 122, 0.2) 0%, transparent 45%),
+        linear-gradient(145deg, #072320 0%, #154F4B 100%);
+      border: 0.5px solid rgba(83, 254, 122, 0.38);
+      border-radius: 20px;
+      padding: 16px 18px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 28px -6px rgba(7, 30, 28, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .level-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .level-badge-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: rgba(83, 254, 122, 0.18);
+      color: #53FE7A;
+      border: 0.5px solid rgba(83, 254, 122, 0.4);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .level-main-flex {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .level-radial-chart {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .level-radial-chart svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .level-radial-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .level-radial-center .lvl-num {
+      font-size: 16px;
+      font-weight: 900;
+      color: #53FE7A;
+    }
+
+    .level-radial-center .lvl-sub {
+      font-size: 8px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    .level-info-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+
+    .level-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+    }
+
+    .level-xp-text {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .level-progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .level-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00C864 0%, #53FE7A 100%);
+      border-radius: 9999px;
+      box-shadow: 0 0 8px #53FE7A;
+      transition: width 0.6s ease;
+    }
+
+    /* SAVINGS STREAK MINI CHART */
+    .streak-chart-box {
+      background: rgba(0, 0, 0, 0.22);
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .streak-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 700;
+    }
+
+    .streak-bars-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 40px;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .streak-bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+
+    .streak-bar-fill {
+      width: 100%;
+      max-width: 16px;
+      background: rgba(83, 254, 122, 0.35);
+      border-radius: 4px;
+      transition: height 0.4s ease;
+    }
+
+    .streak-bar-fill.highlight {
+      background: #53FE7A;
+      box-shadow: 0 0 8px #53FE7A;
+    }
+
+    .streak-bar-lbl {
+      font-size: 8.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* RANKING & PERKS UNLOCKED */
+    .ranking-perks-card {
+      background: #FFFFFF;
+      border: 0.5px solid rgba(21, 79, 75, 0.14);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 14px -3px rgba(10, 38, 36, 0.05);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ranking-perks-card {
+      background: #0A2624;
+      border-color: rgba(83, 254, 122, 0.24);
+    }
+
+    .ranking-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .rank-stat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rank-stat-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #154F4B;
+      letter-spacing: -0.01em;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .rank-stat-val {
+      color: #53FE7A;
+    }
+
+    .rank-stat-lbl {
+      font-size: 9px;
+      font-weight: 600;
+      color: #7A918E;
+      text-transform: uppercase;
+    }
+
+    .perks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      border-top: 0.5px solid rgba(0, 0, 0, 0.06);
+      padding-top: 8px;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .perks-list {
+      border-top-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .perk-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #334D49;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .perk-item {
+      color: #E2EDE9;
+    }
+
+    .perk-item-check {
+      color: #00C864;
+      font-weight: 800;
+    }
+
+    /* SETTINGS CARD */
+    .settings-group-card {
+      background: #FFFFFF;
+      border: 0.5px solid rgba(21, 79, 75, 0.14);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 4px 14px -3px rgba(10, 38, 36, 0.05);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .settings-group-card {
+      background: #0A2624;
+      border-color: rgba(83, 254, 122, 0.24);
+    }
+
+    .setting-row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .setting-label-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .setting-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #072320;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .setting-title {
+      color: #FFFFFF;
+    }
+
+    .setting-desc {
+      font-size: 10px;
+      color: #7A918E;
+    }
+
+    /* APPLE TOGGLE SWITCH */
+    .apple-toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .apple-toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .apple-toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #E2E8F0;
+      transition: 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+      border-radius: 9999px;
+    }
+
+    .apple-toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    input:checked+.apple-toggle-slider {
+      background-color: #00C864;
+    }
+
+    input:checked+.apple-toggle-slider:before {
+      transform: translateX(20px);
+    }
+
+    /* ====================================================================
+   VERTEX BRAND WIN & EARN AFFILIATE REWARDS & COUPON SYSTEM
+   ==================================================================== */
+    /* unified icon squircle applied */
+
+    .affiliate-hero-card {
+      background:
+        radial-gradient(circle at 92% 18%, rgba(83, 254, 122, 0.18) 0%, transparent 45%),
+        linear-gradient(145deg, #072320 0%, #154F4B 100%);
+      border-radius: 20px;
+      padding: 16px 18px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      box-shadow: 0 12px 28px -6px rgba(7, 30, 28, 0.28);
+      margin-top: 4px;
+      margin-bottom: 14px;
+    }
+
+    .affiliate-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .affiliate-hero-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .affiliate-tier-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2.5px 8px;
+      border-radius: 9999px;
+      background: rgba(83, 254, 122, 0.16);
+      color: #53FE7A;
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+    }
+
+    .affiliate-earning-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: #53FE7A;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .affiliate-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.14);
+      padding-top: 10px;
+      text-align: center;
+    }
+
+    .affiliate-metric-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .affiliate-metric-col .num {
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .affiliate-metric-col .lbl {
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.65);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* COUPON BOX */
+    .affiliate-coupon-box {
+      background: #FFFFFF;
+      border: 1px dashed rgba(21, 79, 75, 0.3);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px -3px rgba(10, 38, 36, 0.05);
+    }
+
+    .affiliate-coupon-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .affiliate-coupon-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: #154F4B;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .affiliate-coupon-reward-pill {
+      font-size: 10px;
+      font-weight: 800;
+      color: #007D3E;
+      background: rgba(0, 200, 100, 0.12);
+      padding: 3px 8px;
+      border-radius: 9999px;
+    }
+
+    .affiliate-code-display-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #F2F7F6;
+      border: 1px solid rgba(21, 79, 75, 0.15);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .affiliate-code-text {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: #072320;
+      letter-spacing: 0.08em;
+    }
+
+    .btn-coupon-copy {
+      background: #154F4B;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .btn-coupon-copy:hover {
+      background: #00A854;
+    }
+
+    .btn-coupon-copy:active {
+      transform: scale(0.96);
+    }
+
+    .affiliate-share-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-affiliate-share {
+      background: rgba(21, 79, 75, 0.06);
+      border: 0.5px solid rgba(21, 79, 75, 0.18);
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #154F4B;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-affiliate-share:hover {
+      background: rgba(21, 79, 75, 0.12);
+    }
+
+    /* REDEEM COUPON BOX */
+    .affiliate-redeem-box {
+      background: #FFFFFF;
+      border: 0.5px solid rgba(21, 79, 75, 0.14);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .affiliate-redeem-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #072320;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .affiliate-redeem-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* REFERRAL FEED */
+    .affiliate-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .affiliate-feed-item {
+      background: #F8FAF9;
+      border: 0.5px solid rgba(21, 79, 75, 0.10);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+
+    .affiliate-friend-name {
+      font-weight: 700;
+      color: #072320;
+    }
+
+    .affiliate-friend-sub {
+      font-size: 9.5px;
+      color: #7A918E;
+    }
+
+    .affiliate-reward-badge {
+      font-weight: 800;
+      color: #007D3E;
+      font-size: 11px;
+    }
+
+    /* ====================================================================
+   VERTEX BRAND OFFICIAL SAVINGS ACCOUNTS SYSTEM (3 PLANS)
+   ==================================================================== */
+    /* unified icon squircle applied */
+
+    .savings-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .savings-card-item {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7FAF9 100%);
+      border: 0.5px solid rgba(21, 79, 75, 0.14);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      box-shadow: 0 4px 14px -3px rgba(10, 38, 36, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .savings-card-item:hover {
+      transform: translateY(-2px);
+      border-color: rgba(83, 254, 122, 0.5);
+      box-shadow: 0 10px 26px -4px rgba(21, 79, 75, 0.14);
+    }
+
+    .savings-card-item:active {
+      transform: scale(0.985);
+    }
+
+    .savings-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .savings-card-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .savings-card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #072320;
+      letter-spacing: -0.01em;
+    }
+
+    .savings-card-sub {
+      font-size: 11px;
+      color: #6C827F;
+      line-height: 1.35;
+    }
+
+    .savings-yield-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3.5px 9px;
+      border-radius: 9999px;
+      background: rgba(83, 254, 122, 0.15);
+      color: #058547;
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .savings-yield-badge.gold {
+      background: rgba(245, 158, 11, 0.12);
+      color: #B45309;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .savings-card-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10px;
+      color: #4D6360;
+    }
+
+    .savings-feature-pill {
+      background: rgba(21, 79, 75, 0.06);
+      border: 0.5px solid rgba(21, 79, 75, 0.12);
+      padding: 2.5px 8px;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+
+    .savings-card-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 0.5px solid rgba(0, 0, 0, 0.05);
+      padding-top: 8px;
+      margin-top: 2px;
+    }
+
+    .savings-card-terms {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #072320;
+    }
+
+    .savings-card-cta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #154F4B;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.2s ease;
+    }
+
+    .savings-card-item:hover .savings-card-cta {
+      color: #00A854;
+      transform: translateX(3px);
+    }
+
+    /* SAVINGS APPLICATION FORM */
+    .savings-app-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .savings-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .savings-field-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #154F4B;
+    }
+
+    .savings-text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 0.5px solid rgba(21, 79, 75, 0.22);
+      border-radius: 12px;
+      background: #FFFFFF;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: #072320;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .savings-text-input:focus {
+      border-color: #00C864;
+      box-shadow: 0 0 0 3px rgba(83, 254, 122, 0.25);
+    }
+
+    .savings-goal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .savings-goal-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      background: #F1F5F4;
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      color: #334D49;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .savings-goal-tag.active {
+      background: #154F4B;
+      color: #FFFFFF;
+      border-color: #154F4B;
+    }
+
+    /* SAVINGS PROJECTION BOX */
+    .savings-growth-box {
+      background: linear-gradient(135deg, #072320 0%, #154F4B 100%);
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      border-radius: 16px;
+      padding: 15px 16px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 24px -4px rgba(7, 30, 28, 0.25);
+    }
+
+    .savings-growth-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .savings-growth-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .savings-growth-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.15);
+      padding-top: 9px;
+      text-align: center;
+    }
+
+    .savings-growth-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .savings-growth-col .yr {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.65);
+      font-weight: 600;
+    }
+
+    .savings-growth-col .amt {
+      font-size: 13px;
+      font-weight: 800;
+      color: #53FE7A;
+    }
+
+    .savings-growth-col .earn {
+      font-size: 9px;
+      color: #A3FFC0;
+    }
+
+
+    /* ====================================================================
+   APPLE PRO MINIMALIST LOAN UI/UX
+   ==================================================================== */
+    .apple-loan-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .apple-loan-tile {
+      background: #FFFFFF;
+      border: 0.5px solid rgba(21, 79, 75, 0.12);
+      border-radius: 16px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      box-shadow: 0 2px 8px rgba(10, 38, 36, 0.04);
+      position: relative;
+    }
+
+    .apple-loan-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(83, 254, 122, 0.5);
+      box-shadow: 0 8px 20px -4px rgba(21, 79, 75, 0.14);
+    }
+
+    .apple-loan-tile:active {
+      transform: scale(0.96);
+    }
+
+    .apple-tile-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #FFFFFF 0%, rgba(83, 254, 122, 0.16) 100%);
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      color: #154F4B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .apple-tile-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #072320;
+      line-height: 1.2;
+    }
+
+    .apple-tile-meta {
+      font-size: 11px;
+      color: #7A918E;
+      font-weight: 600;
+    }
+
+    .apple-tile-limit {
+      font-size: 11px;
+      font-weight: 800;
+      color: #007D3E;
+      margin-top: auto;
+    }
+
+    /* APPLE INSTALLMENT CALCULATOR VIEW */
+    .apple-calc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .apple-back-btn {
+      background: none;
+      border: none;
+      color: #154F4B;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 9999px;
+      background: rgba(21, 79, 75, 0.06);
+    }
+
+    .apple-amount-hero {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .apple-amount-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #7A918E;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .apple-amount-num-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .apple-amount-num {
+      font-size: 32px;
+      font-weight: 900;
+      color: #072320;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .apple-stepper-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 0.5px solid rgba(21, 79, 75, 0.16);
+      background: #FFFFFF;
+      color: #154F4B;
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      transition: all 0.2s ease;
+    }
+
+    .apple-stepper-btn:hover {
+      background: #F0FAF7;
+      border-color: #00C864;
+    }
+
+    .apple-stepper-btn:active {
+      transform: scale(0.92);
+    }
+
+    .apple-slider-wrap {
+      margin-top: 10px;
+      padding: 0 8px;
+    }
+
+    /* APPLE SEGMENTED TERM SELECTOR */
+    .apple-term-bar {
+      display: flex;
+      background: #F1F5F4;
+      border-radius: 14px;
+      padding: 3px;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .apple-term-btn {
+      flex: 1;
+      padding: 9px 4px;
+      border-radius: 11px;
+      border: none;
+      background: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: #556B68;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .apple-term-btn.active {
+      background: #FFFFFF;
+      color: #072320;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* APPLE HERO PAYMENT CARD */
+    .apple-payment-card {
+      background: linear-gradient(145deg, #072320 0%, #154F4B 100%);
+      border-radius: 20px;
+      padding: 18px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      box-shadow: 0 12px 28px -6px rgba(7, 30, 28, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .apple-payment-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .apple-payment-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .apple-payment-rate-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2.5px 8px;
+      border-radius: 9999px;
+      background: rgba(83, 254, 122, 0.16);
+      color: #53FE7A;
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+    }
+
+    .apple-payment-val {
+      font-size: 28px;
+      font-weight: 900;
+      color: #53FE7A;
+      letter-spacing: -0.02em;
+    }
+
+    .apple-payment-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+      padding-top: 9px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .apple-security-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #F8FAF9;
+      border: 0.5px solid rgba(21, 79, 75, 0.12);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 11.5px;
+      color: #556B68;
+      margin-bottom: 16px;
+    }
+
+    .apple-security-icon {
+      color: #00C864;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* ====================================================================
+   VERTEX BRAND WIN & EARN AFFILIATE REWARDS & COUPON SYSTEM
+   ==================================================================== */
+    /* unified icon squircle applied */
+
+    .affiliate-hero-card {
+      background:
+        radial-gradient(circle at 92% 18%, rgba(83, 254, 122, 0.18) 0%, transparent 45%),
+        linear-gradient(145deg, #072320 0%, #154F4B 100%);
+      border-radius: 20px;
+      padding: 16px 18px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      box-shadow: 0 12px 28px -6px rgba(7, 30, 28, 0.28);
+      margin-top: 4px;
+      margin-bottom: 14px;
+    }
+
+    .affiliate-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .affiliate-hero-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .affiliate-tier-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2.5px 8px;
+      border-radius: 9999px;
+      background: rgba(83, 254, 122, 0.16);
+      color: #53FE7A;
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+    }
+
+    .affiliate-earning-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: #53FE7A;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .affiliate-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.14);
+      padding-top: 10px;
+      text-align: center;
+    }
+
+    .affiliate-metric-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .affiliate-metric-col .num {
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .affiliate-metric-col .lbl {
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.65);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* COUPON BOX */
+    .affiliate-coupon-box {
+      background: #FFFFFF;
+      border: 1px dashed rgba(21, 79, 75, 0.3);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px -3px rgba(10, 38, 36, 0.05);
+    }
+
+    .affiliate-coupon-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .affiliate-coupon-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: #154F4B;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .affiliate-coupon-reward-pill {
+      font-size: 10px;
+      font-weight: 800;
+      color: #007D3E;
+      background: rgba(0, 200, 100, 0.12);
+      padding: 3px 8px;
+      border-radius: 9999px;
+    }
+
+    .affiliate-code-display-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #F2F7F6;
+      border: 1px solid rgba(21, 79, 75, 0.15);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .affiliate-code-text {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: #072320;
+      letter-spacing: 0.08em;
+    }
+
+    .btn-coupon-copy {
+      background: #154F4B;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .btn-coupon-copy:hover {
+      background: #00A854;
+    }
+
+    .btn-coupon-copy:active {
+      transform: scale(0.96);
+    }
+
+    .affiliate-share-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-affiliate-share {
+      background: rgba(21, 79, 75, 0.06);
+      border: 0.5px solid rgba(21, 79, 75, 0.18);
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #154F4B;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-affiliate-share:hover {
+      background: rgba(21, 79, 75, 0.12);
+    }
+
+    /* REDEEM COUPON BOX */
+    .affiliate-redeem-box {
+      background: #FFFFFF;
+      border: 0.5px solid rgba(21, 79, 75, 0.14);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .affiliate-redeem-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #072320;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .affiliate-redeem-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* REFERRAL FEED */
+    .affiliate-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .affiliate-feed-item {
+      background: #F8FAF9;
+      border: 0.5px solid rgba(21, 79, 75, 0.10);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+
+    .affiliate-friend-name {
+      font-weight: 700;
+      color: #072320;
+    }
+
+    .affiliate-friend-sub {
+      font-size: 9.5px;
+      color: #7A918E;
+    }
+
+    .affiliate-reward-badge {
+      font-weight: 800;
+      color: #007D3E;
+      font-size: 11px;
+    }
+
+    /* ====================================================================
+   VERTEX BRAND OFFICIAL SAVINGS ACCOUNTS SYSTEM (3 PLANS)
+   ==================================================================== */
+    /* unified icon squircle applied */
+
+    .savings-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .savings-card-item {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7FAF9 100%);
+      border: 0.5px solid rgba(21, 79, 75, 0.14);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      box-shadow: 0 4px 14px -3px rgba(10, 38, 36, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .savings-card-item:hover {
+      transform: translateY(-2px);
+      border-color: rgba(83, 254, 122, 0.5);
+      box-shadow: 0 10px 26px -4px rgba(21, 79, 75, 0.14);
+    }
+
+    .savings-card-item:active {
+      transform: scale(0.985);
+    }
+
+    .savings-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .savings-card-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .savings-card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #072320;
+      letter-spacing: -0.01em;
+    }
+
+    .savings-card-sub {
+      font-size: 11px;
+      color: #6C827F;
+      line-height: 1.35;
+    }
+
+    .savings-yield-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3.5px 9px;
+      border-radius: 9999px;
+      background: rgba(83, 254, 122, 0.15);
+      color: #058547;
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .savings-yield-badge.gold {
+      background: rgba(245, 158, 11, 0.12);
+      color: #B45309;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .savings-card-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10px;
+      color: #4D6360;
+    }
+
+    .savings-feature-pill {
+      background: rgba(21, 79, 75, 0.06);
+      border: 0.5px solid rgba(21, 79, 75, 0.12);
+      padding: 2.5px 8px;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+
+    .savings-card-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 0.5px solid rgba(0, 0, 0, 0.05);
+      padding-top: 8px;
+      margin-top: 2px;
+    }
+
+    .savings-card-terms {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #072320;
+    }
+
+    .savings-card-cta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #154F4B;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.2s ease;
+    }
+
+    .savings-card-item:hover .savings-card-cta {
+      color: #00A854;
+      transform: translateX(3px);
+    }
+
+    /* SAVINGS APPLICATION FORM */
+    .savings-app-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .savings-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .savings-field-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #154F4B;
+    }
+
+    .savings-text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 0.5px solid rgba(21, 79, 75, 0.22);
+      border-radius: 12px;
+      background: #FFFFFF;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: #072320;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .savings-text-input:focus {
+      border-color: #00C864;
+      box-shadow: 0 0 0 3px rgba(83, 254, 122, 0.25);
+    }
+
+    .savings-goal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .savings-goal-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      background: #F1F5F4;
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      color: #334D49;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .savings-goal-tag.active {
+      background: #154F4B;
+      color: #FFFFFF;
+      border-color: #154F4B;
+    }
+
+    /* SAVINGS PROJECTION BOX */
+    .savings-growth-box {
+      background: linear-gradient(135deg, #072320 0%, #154F4B 100%);
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      border-radius: 16px;
+      padding: 15px 16px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 24px -4px rgba(7, 30, 28, 0.25);
+    }
+
+    .savings-growth-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .savings-growth-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .savings-growth-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.15);
+      padding-top: 9px;
+      text-align: center;
+    }
+
+    .savings-growth-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .savings-growth-col .yr {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.65);
+      font-weight: 600;
+    }
+
+    .savings-growth-col .amt {
+      font-size: 13px;
+      font-weight: 800;
+      color: #53FE7A;
+    }
+
+    .savings-growth-col .earn {
+      font-size: 9px;
+      color: #A3FFC0;
+    }
+
+    /* ====================================================================
+   VERTEX BRAND OFFICIAL LOAN PRODUCTS & INTERACTIVE PROCESS
+   ==================================================================== */
+    /* unified icon squircle applied */
+
+    .loan-catalog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .loan-card-item {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAF9 100%);
+      border: 0.5px solid rgba(21, 79, 75, 0.14);
+      border-radius: 16px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      box-shadow: 0 4px 14px -3px rgba(10, 38, 36, 0.05);
+      position: relative;
+    }
+
+    .loan-card-item:hover {
+      transform: translateY(-2px);
+      border-color: rgba(83, 254, 122, 0.55);
+      box-shadow: 0 8px 24px -4px rgba(21, 79, 75, 0.12);
+    }
+
+    .loan-card-item:active {
+      transform: scale(0.985);
+    }
+
+    .loan-card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .loan-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #072320;
+      letter-spacing: -0.01em;
+    }
+
+    .loan-card-category-pill {
+      font-size: 9px;
+      font-weight: 700;
+      color: #154F4B;
+      background: rgba(21, 79, 75, 0.08);
+      border: 0.5px solid rgba(21, 79, 75, 0.16);
+      padding: 2px 7px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+    }
+
+    .loan-card-metrics-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: #556B68;
+    }
+
+    .loan-metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .loan-metric-label {
+      font-size: 9px;
+      color: #7A918E;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .loan-metric-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0E3633;
+    }
+
+    .loan-card-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 0.5px solid rgba(0, 0, 0, 0.05);
+      padding-top: 7px;
+      margin-top: 2px;
+    }
+
+    .loan-card-badge {
+      font-size: 10px;
+      font-weight: 600;
+      color: #007D3E;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .loan-card-cta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #154F4B;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.2s ease;
+    }
+
+    .loan-card-item:hover .loan-card-cta {
+      color: #00A854;
+      transform: translateX(2px);
+    }
+
+    /* LOAN PROCESS & CALCULATOR VIEW */
+    .loan-process-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .btn-loan-back {
+      background: none;
+      border: none;
+      color: #154F4B;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 9999px;
+      background: rgba(21, 79, 75, 0.06);
+      transition: all 0.2s ease;
+    }
+
+    .btn-loan-back:hover {
+      background: rgba(21, 79, 75, 0.12);
+    }
+
+    .loan-specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .loan-spec-box {
+      background: linear-gradient(145deg, #FFFFFF 0%, #F5FAF8 100%);
+      border: 0.5px solid rgba(21, 79, 75, 0.14);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .loan-spec-box .lbl {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #7A918E;
+      text-transform: uppercase;
+    }
+
+    .loan-spec-box .val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #154F4B;
+      letter-spacing: -0.01em;
+    }
+
+    .loan-calc-container {
+      background: #FFFFFF;
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px -6px rgba(10, 38, 36, 0.08);
+    }
+
+    .loan-calc-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #072320;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .loan-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .loan-slider-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #556B68;
+    }
+
+    .loan-amt-display {
+      font-size: 16px;
+      font-weight: 800;
+      color: #154F4B;
+    }
+
+    .loan-range-input {
+      width: 100%;
+      accent-color: #00C864;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .loan-tenure-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .loan-tenure-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .loan-tenure-btn {
+      flex: 1;
+      min-width: 58px;
+      padding: 7px 4px;
+      border-radius: 10px;
+      background: #F1F5F4;
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      font-size: 11px;
+      font-weight: 700;
+      color: #334D49;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .loan-tenure-btn.active {
+      background: #154F4B;
+      color: #FFFFFF;
+      border-color: #154F4B;
+      box-shadow: 0 4px 12px rgba(21, 79, 75, 0.25);
+    }
+
+    .loan-emi-box {
+      background: linear-gradient(135deg, #0A2624 0%, #154F4B 100%);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+      border: 0.5px solid rgba(83, 254, 122, 0.3);
+      box-shadow: 0 8px 20px -4px rgba(7, 30, 28, 0.25);
+    }
+
+    .loan-emi-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .loan-emi-lbl {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .loan-emi-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #53FE7A;
+      letter-spacing: -0.01em;
+    }
+
+    .loan-breakdown-table {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.14);
+      padding-top: 8px;
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .loan-breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .loan-breakdown-row span:last-child {
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .loan-docs-box {
+      background: #F8FAF9;
+      border: 0.5px solid rgba(21, 79, 75, 0.12);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 11px;
+      color: #556B68;
+    }
+
+    .loan-docs-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #072320;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .loan-doc-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+
+    .loan-doc-check {
+      color: #00C864;
+      font-weight: 800;
+    }
+
+    /* SUCCESS VIEW */
+    .loan-success-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 20px 10px 10px;
+    }
+
+    .loan-success-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(0, 200, 100, 0.12);
+      border: 2px solid #53FE7A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #00C864;
+      margin-bottom: 14px;
+      box-shadow: 0 0 24px rgba(83, 254, 122, 0.35);
+    }
+
+    /* RECENT TRANSACTIONS · Apple Wallet Clean Inset */
+    .sacco-tx-feed {
+      background: linear-gradient(180deg, #FFFFFF 72%, rgba(83, 254, 122, 0.04) 100%);
+      border: 0.5px solid rgba(83, 254, 122, 0.14);
+      border-radius: 18px;
+      padding: 12px 12px 8px;
+      box-shadow:
+        0 4px 16px -2px rgba(10, 38, 36, 0.03),
+        0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .sacco-tx-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .sacco-tx-see-all {
+      background: none;
+      border: none;
+      color: #0D2E2B;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 6px;
+      transition: opacity 0.15s ease;
+    }
+
+    .sacco-tx-see-all:active {
+      opacity: 0.6;
+    }
+
+    /* FULL-WIDTH APPLE SEGMENTED CONTROL */
+    .sacco-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #EEF2F1;
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 10px;
+      border: 0.5px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .sacco-filter-chip {
+      border: none;
+      background: transparent;
+      color: #6C7D7A;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 0;
+      text-align: center;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+      outline: none;
+      user-select: none;
+    }
+
+    .sacco-filter-chip:hover {
+      color: #0D2E2B;
+    }
+
+    .sacco-filter-chip:active {
+      transform: scale(0.95);
+    }
+
+    .sacco-filter-chip.active {
+      background: #FFFFFF;
+      color: #0D2E2B;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+      transform: scale(1.02);
+    }
+
+    .sacco-tx-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sacco-tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 6px;
+      border-bottom: 0.5px solid rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      transition: background 0.15s ease;
+      border-radius: 8px;
+    }
+
+    .sacco-tx-row:last-child {
+      border-bottom: none;
+    }
+
+    .sacco-tx-row:hover {
+      background: #F6F8F7;
+    }
+
+    .sacco-tx-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sacco-tx-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sacco-tx-icon {
+      background: #EBF4F2;
+      color: #0D2E2B;
+    }
+
+    .sacco-tx-icon.deposit {
+      background: #EBF4F2;
+      color: #0D2E2B;
+    }
+
+    .sacco-tx-icon.shares {
+      background: #EBF4F2;
+      color: #0D2E2B;
+    }
+
+    .sacco-tx-icon.fee {
+      background: #EBF4F2;
+      color: #0D2E2B;
+    }
+
+    .sacco-tx-icon.loan {
+      background: #EBF4F2;
+      color: #0D2E2B;
+    }
+
+    .sacco-tx-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .sacco-tx-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #0A1C1A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sacco-tx-sub {
+      font-size: 9px;
+      color: #8A9E9B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sacco-tx-right {
+      text-align: right;
+      flex-shrink: 0;
+      padding-left: 8px;
+    }
+
+    .sacco-tx-amt {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .sacco-tx-amt.positive {
+      color: #0D2E2B;
+    }
+
+    .sacco-tx-amt.neutral {
+      color: #0A1C1A;
+    }
+
+    /* SUB-TAB PANES */
+    .dash-view-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dash-view-pane[hidden] {
+      display: none !important;
+    }
+
+    /* FIXED BOTTOM APP DOCK · Exact Reference Design */
+    .sacco-bottom-dock {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      background: #FFFFFF;
+      border-top: 0.5px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.03);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: flex-end;
+      justify-items: center;
+      padding: 4px 6px 7px;
+      z-index: 40;
+    }
+
+    .sacco-dock-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: none;
+      border: none;
+      color: #7B8B88;
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 3px 2px;
+      border-radius: 10px;
+      transition: all 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+      width: 100%;
+    }
+
+    .sacco-dock-tab svg {
+      color: #7B8B88;
+      transition: all 0.18s ease;
+    }
+
+    .sacco-dock-tab.active {
+      color: #0D2E2B;
+      font-weight: 700;
+    }
+
+    .sacco-dock-tab.active svg {
+      color: #0D2E2B;
+    }
+
+    .sacco-dock-tab:active {
+      transform: scale(0.92);
+    }
+
+    /* CENTER SCAN BUTTON */
+    .sacco-dock-scan-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      margin-top: -16px;
+      padding: 0;
+      outline: none;
+      color: #0D2E2B;
+      font-size: 9.5px;
+      font-weight: 700;
+      width: 100%;
+    }
+
+    .scan-btn-glass-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.12) 100%),
+        linear-gradient(135deg, #1C645F 0%, #154F4B 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.32);
+      box-shadow:
+        inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.48),
+        inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.24),
+        0 4px 14px 0 rgba(10, 38, 36, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .sacco-dock-scan-btn:hover .scan-btn-glass-circle {
+      transform: scale(1.06);
+      background: #092421;
+    }
+
+    .sacco-dock-scan-btn:active .scan-btn-glass-circle {
+      transform: scale(0.92);
+    }
+
+    /* SCANNER MODAL & LASER ANIMATION */
+    .sacco-scanner-box {
+      width: 100%;
+      height: 220px;
+      background: #081816;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .sacco-scanner-reticle {
+      width: 160px;
+      height: 160px;
+      position: relative;
+    }
+
+    .sacco-scanner-reticle::before,
+    .sacco-scanner-reticle::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: #154F4B;
+      border-style: solid;
+    }
+
+    .sacco-scanner-reticle::before {
+      top: 0;
+      left: 0;
+      border-width: 3px 0 0 3px;
+      border-top-left-radius: 6px;
+    }
+
+    .sacco-scanner-reticle::after {
+      bottom: 0;
+      right: 0;
+      border-width: 0 3px 3px 0;
+      border-bottom-right-radius: 6px;
+    }
+
+    .reticle-tr,
+    .reticle-bl {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: #154F4B;
+      border-style: solid;
+    }
+
+    .reticle-tr {
+      top: 0;
+      right: 0;
+      border-width: 3px 3px 0 0;
+      border-top-right-radius: 6px;
+    }
+
+    .reticle-bl {
+      bottom: 0;
+      left: 0;
+      border-width: 0 0 3px 3px;
+      border-bottom-left-radius: 6px;
+    }
+
+    .scanner-laser-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #154F4B 50%, transparent);
+      box-shadow: 0 0 10px #154F4B;
+      animation: laserScan 2.4s infinite ease-in-out;
+    }
+
+    @keyframes laserScan {
+      0% {
+        top: 5%;
+        opacity: 0.2;
+      }
+
+      50% {
+        top: 90%;
+        opacity: 1;
+      }
+
+      100% {
+        top: 5%;
+        opacity: 0.2;
+      }
+    }
+
+    /* MODALS & DRAWERS · Apple Half Sheet */
+    .sacco-drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 18, 17, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .sacco-drawer-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sacco-drawer-sheet {
+      background: #FFFFFF;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 12px 18px 22px;
+      max-height: 88%;
+      overflow-y: auto;
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.22);
+      transform: translateY(100%);
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    .sacco-drawer-backdrop.active .sacco-drawer-sheet {
+      transform: translateY(0);
+    }
+
+    .sacco-drawer-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.15);
+      margin: 0 auto 10px;
+    }
+
+    .sacco-drawer-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .sacco-drawer-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0A1C1A;
+    }
+
+    /* AMOUNT CHIPS */
+    .sacco-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .sacco-amt-chip {
+      background: #F4F6F5;
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0A1C1A;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sacco-amt-chip.active {
+      background: #0A2624;
+      border-color: #0A2624;
+      color: #FFFFFF;
+    }
+
+    /* FLOATING TOAST NOTIFICATION */
+    .sacco-floating-toast {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(8, 28, 26, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #FFFFFF;
+      border: 0.5px solid rgba(0, 200, 100, 0.35);
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      z-index: 100;
+      transform: translateY(-80px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    .sacco-floating-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sacco-toast-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0D2E2B;
+      color: #071E1D;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sacco-toast-msg {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+
+    /* ========================================================
+   APPLE-GRADE INSTANT CREDIT & ANIMATED SLIDER EXPERIENCE
+   ======================================================== */
+    .loan-hero-display {
+      text-align: center;
+      padding: 6px 0 14px;
+      position: relative;
+    }
+
+    .loan-hero-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #EBF4F2;
+      color: #0D2E2B;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 9999px;
+    }
+
+    .loan-hero-amt {
+      font-family: "Space Grotesk", -apple-system, sans-serif;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #0D2E2B;
+      line-height: 1.1;
+      margin-top: 4px;
+      transition: transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .loan-hero-amt.pop {
+      transform: scale(1.05);
+    }
+
+    .loan-hero-sub {
+      font-size: 11px;
+      color: #7B8B88;
+      font-weight: 500;
+      margin-top: 3px;
+    }
+
+    /* CUSTOM APPLE LIQUID SLIDER */
+    .apple-slider-wrap {
+      margin: 10px 0 16px;
+      position: relative;
+    }
+
+    .apple-slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #8E9F9D;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .apple-range-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(to right, #0D2E2B 0%, #0D2E2B var(--range-pct, 40%), #E5EBEA var(--range-pct, 40%), #E5EBEA 100%);
+      outline: none;
+      cursor: pointer;
+      transition: background 0.08s ease;
+    }
+
+    .apple-range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #154F4B;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.16s ease;
+    }
+
+    .apple-range-input:active::-webkit-slider-thumb {
+      transform: scale(1.22);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    .apple-range-input::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #154F4B;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+    }
+
+    /* APPLE SEGMENTED DURATION CONTROL */
+    .apple-duration-section {
+      margin-bottom: 14px;
+    }
+
+    .apple-section-mini-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .apple-section-mini-head span {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0A1C1A;
+    }
+
+    .apple-section-mini-head b {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0D2E2B;
+    }
+
+    .apple-segmented-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      background: #F2F5F4;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .apple-seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 0;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #6C7D7A;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .apple-seg-btn:active {
+      transform: scale(0.94);
+    }
+
+    .apple-seg-btn.active {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.02) 50%, rgba(0, 0, 0, 0.1) 100%),
+        linear-gradient(135deg, #1C645F 0%, #154F4B 100%);
+      color: #FFFFFF;
+      font-weight: 700;
+      border: 0.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow:
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.38),
+        0 2px 8px 0 rgba(10, 38, 36, 0.1);
+    }
+
+    /* APPLE METRIC CARD (TWO STATS & USAGE BAR) */
+    .apple-credit-stats {
+      background: linear-gradient(180deg, #FFFFFF 0%, rgba(83, 254, 122, 0.07) 100%);
+      border: 0.5px solid rgba(83, 254, 122, 0.22);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(83, 254, 122, 0.05);
+    }
+
+    .apple-stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .apple-stat-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .apple-stat-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #8C9E9B;
+    }
+
+    .apple-stat-value {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0D2E2B;
+      letter-spacing: -0.02em;
+    }
+
+    .apple-capacity-track {
+      height: 5px;
+      background: #E5EBEA;
+      border-radius: 9999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .apple-capacity-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #154F4B 0%, #0D2E2B 100%);
+      border-radius: 9999px;
+      transition: width 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .apple-capacity-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: #8C9E9B;
+      font-weight: 500;
+      margin-top: 5px;
+    }
+
+    /* SHIMMERING EXECUTIVE CTA BUTTON */
+    .btn-apple-disburse {
+      width: 100%;
+      border: 0.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: 9999px;
+      padding: 14px 20px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 42%, rgba(0, 0, 0, 0.1) 100%),
+        linear-gradient(135deg, #1C645F 0%, #154F4B 52%, #0E3633 100%);
+      color: #FFFFFF;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.24),
+        0 4px 14px 0 rgba(10, 38, 36, 0.12),
+        0 1px 3px 0 rgba(0, 0, 0, 0.04);
+      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .btn-apple-disburse::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: skewX(-20deg);
+      animation: appleSheen 2.8s infinite;
+    }
+
+    @keyframes appleSheen {
+      0% {
+        left: -100%;
+      }
+
+      35%,
+      100% {
+        left: 160%;
+      }
+    }
+
+    .btn-apple-disburse:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow:
+        inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.52),
+        inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.24),
+        0 6px 18px 0 rgba(10, 38, 36, 0.16);
+    }
+
+    .btn-apple-disburse:active {
+      transform: scale(0.97);
+      filter: brightness(0.96);
+      box-shadow:
+        inset 0 1.5px 3px 0 rgba(0, 0, 0, 0.32),
+        0 2px 5px 0 rgba(10, 38, 36, 0.08);
+    }
+
+
+    /* PROFESSIONAL LOAN CATALOG */
+    .sacco-loan-catalog-box {
+      background: #FFFFFF;
+      border: 0.5px solid rgba(0, 0, 0, 0.05);
+      border-radius: 20px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .sacco-loan-catalog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .sacco-catalog-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #0D2E2B;
+      background: #EBF4F2;
+      padding: 2.5px 8px;
+      border-radius: 9999px;
+    }
+
+    .sacco-loan-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sacco-loan-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #F8FAF9;
+      border-radius: 14px;
+      cursor: pointer;
+      border: 0.5px solid rgba(0, 0, 0, 0.03);
+      transition: all 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .sacco-loan-row:hover {
+      background: #F0F5F4;
+      border-color: rgba(13, 46, 43, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .sacco-loan-row:active {
+      transform: scale(0.98);
+    }
+
+    .sacco-loan-row-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .sacco-loan-badge-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: #EBF4F2;
+      color: #0D2E2B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sacco-loan-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .sacco-loan-row-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0A1C1A;
+      letter-spacing: -0.01em;
+    }
+
+    .sacco-loan-row-sub {
+      font-size: 10px;
+      color: #8A9E9B;
+      font-weight: 500;
+    }
+
+    .sacco-loan-row-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sacco-loan-row-rate {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0D2E2B;
+    }
+
+
+    /* ========================================================
+   APPLE-GRADE ANNOUNCEMENT LIST & PROFESSIONAL POPOUT
+   ======================================================== */
+    .sacco-notif-list-clean {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sacco-notif-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 13px;
+      background: #F8FAF9;
+      border-radius: 15px;
+      cursor: pointer;
+      border: 0.5px solid rgba(21, 79, 75, 0.06);
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+      position: relative;
+    }
+
+    .sacco-notif-row:hover {
+      background: #EFF6F4;
+      border-color: rgba(21, 79, 75, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .sacco-notif-row:active {
+      transform: scale(0.98);
+    }
+
+    .sacco-notif-row.unread {
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(21, 79, 75, 0.05);
+      border-color: rgba(21, 79, 75, 0.12);
+    }
+
+    .sacco-notif-row-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sacco-notif-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: #EBF4F2;
+      color: #154F4B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .sacco-notif-dot-pulse {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #154F4B;
+      border: 1.5px solid #FFFFFF;
+    }
+
+    .sacco-notif-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .sacco-notif-row-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sacco-notif-category {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #154F4B;
+    }
+
+    .sacco-notif-time {
+      font-size: 9.5px;
+      color: #8C9E9B;
+      font-weight: 500;
+    }
+
+    .sacco-notif-row-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0A1C1A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .sacco-notif-chevron {
+      flex-shrink: 0;
+      margin-left: 8px;
+      transition: transform 0.18s ease;
+    }
+
+    .sacco-notif-row:hover .sacco-notif-chevron {
+      transform: translateX(2px);
+      stroke: #154F4B;
+    }
+
+    /* POPOUT DETAIL MODAL SHEET */
+    .notif-popout-card {
+      padding: 4px 0 6px;
+    }
+
+    .notif-popout-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .notif-popout-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #EBF4F2;
+      color: #154F4B;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .notif-popout-time {
+      font-size: 10.5px;
+      color: #8C9E9B;
+      font-weight: 500;
+    }
+
+    .notif-popout-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0A1C1A;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .notif-popout-body {
+      font-size: 12px;
+      line-height: 1.55;
+      color: #4A5E5B;
+      background: #F8FAF9;
+      border: 0.5px solid rgba(21, 79, 75, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .notif-popout-meta-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .notif-meta-col {
+      background: #FFFFFF;
+      border: 0.5px solid rgba(0, 0, 0, 0.06);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .notif-meta-col span {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #8C9E9B;
+      text-transform: uppercase;
+    }
+
+    .notif-meta-col b {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: #154F4B;
+    }
+
+    .btn-notif-action {
+      width: 100%;
+      border: 0.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: 9999px;
+      padding: 13px 18px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 42%, rgba(0, 0, 0, 0.1) 100%),
+        linear-gradient(135deg, #1C645F 0%, #154F4B 52%, #0E3633 100%);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.24),
+        0 4px 14px 0 rgba(10, 38, 36, 0.12);
+      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .btn-notif-action:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow:
+        inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.52),
+        0 6px 18px 0 rgba(10, 38, 36, 0.16);
+    }
+
+    .btn-notif-action:active {
+      transform: scale(0.97);
+      filter: brightness(0.96);
+      box-shadow: inset 0 1.5px 3px 0 rgba(0, 0, 0, 0.32);
+    }
+
+
+
+    /* ====================================================================
+   ABOUT VERTEX & GPS BRANCH LOCATIONS STYLING (Apple Maps & Clean Luxury)
+   ==================================================================== */
+    .about-vertex-hero-card {
+      background: linear-gradient(145deg, #072320 0%, #154F4B 65%, #0A2624 100%);
+      border-radius: 20px;
+      padding: 16px;
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 32px -4px rgba(7, 35, 32, 0.28);
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .about-vertex-hero-card::before {
+      content: "";
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(83, 254, 122, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .about-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .about-brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .about-logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(83, 254, 122, 0.15);
+      border: 1px solid rgba(83, 254, 122, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .about-brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+    }
+
+    .about-brand-license {
+      font-size: 9px;
+      color: #A3D9D2;
+      font-weight: 500;
+      margin-top: 1px;
+    }
+
+    .about-status-pill {
+      font-size: 9px;
+      font-weight: 700;
+      color: #53FE7A;
+      background: rgba(83, 254, 122, 0.15);
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      padding: 3px 8px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .about-mission-text {
+      font-size: 11px;
+      line-height: 1.5;
+      color: #D4EDE8;
+      margin: 0 0 12px;
+    }
+
+    .about-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 0.5px solid rgba(83, 254, 122, 0.15);
+      margin-bottom: 12px;
+    }
+
+    .about-metric-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .about-metric-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: #53FE7A;
+    }
+
+    .about-metric-lbl {
+      font-size: 8.5px;
+      color: #A3D9D2;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .about-contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .about-contact-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 7px 10px;
+      color: #FFFFFF;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .about-contact-row:hover {
+      background: rgba(83, 254, 122, 0.15);
+      border-color: rgba(83, 254, 122, 0.4);
+    }
+
+    .about-contact-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(83, 254, 122, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #53FE7A;
+      flex-shrink: 0;
+    }
+
+    .about-contact-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .about-contact-label {
+      font-size: 9px;
+      color: #A3D9D2;
+      font-weight: 500;
+    }
+
+    .about-contact-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .about-contact-arrow {
+      color: #53FE7A;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    /* BRANCH SECTION & INTERACTIVE GPS MAP */
+    .branch-section-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .branch-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-all-branches-maps {
+      background: rgba(21, 79, 75, 0.08);
+      border: 0.5px solid rgba(21, 79, 75, 0.18);
+      border-radius: 9999px;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #154F4B;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-all-branches-maps:hover {
+      background: #E8F9F3;
+      border-color: #00C864;
+      color: #072320;
+    }
+
+    /* GPS MAP SAMPLE CARD — ULTRA-MODERN APPLE/TESLA RADAR HUD */
+    .branch-gps-map-card {
+      width: 100%;
+      height: 255px;
+      border-radius: 20px;
+      background: #E8F4F0;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(21, 79, 75, 0.16);
+      box-shadow: 0 8px 24px -4px rgba(10, 38, 36, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 6px;
+    }
+
+    .gps-map-art {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, #F2F9F6 0%, #D8ECE5 100%);
+      overflow: hidden;
+    }
+
+    .gps-vector-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Rotating Radar Scanner Cone */
+    .gps-radar-sweep-beam {
+      position: absolute;
+      width: 380px;
+      height: 380px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      pointer-events: none;
+      background: conic-gradient(from 0deg, transparent 0deg, transparent 270deg, rgba(83, 254, 122, 0.04) 310deg, rgba(83, 254, 122, 0.28) 355deg, rgba(0, 200, 100, 0.45) 360deg);
+      animation: gpsRadarSpin 7s linear infinite;
+      z-index: 2;
+    }
+
+    @keyframes gpsRadarSpin {
+      0% {
+        transform: translate(-50%, -50%) rotate(0deg);
+      }
+
+      100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
+
+    /* Pulsing Range Rings */
+    .gps-range-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border-radius: 50%;
+      border: 1px dashed rgba(0, 200, 100, 0.22);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .gps-range-ring.r1 {
+      width: 90px;
+      height: 90px;
+      border-style: solid;
+      border-color: rgba(21, 79, 75, 0.12);
+    }
+
+    .gps-range-ring.r2 {
+      width: 180px;
+      height: 180px;
+    }
+
+    .gps-range-ring.r3 {
+      width: 280px;
+      height: 280px;
+    }
+
+    /* Dynamic Sonar Wave */
+    .gps-radar-wave {
+      position: absolute;
+      top: 62%;
+      left: 74%;
+      width: 40px;
+      height: 40px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 200, 100, 0.45);
+      animation: radarWavePulse 2.8s cubic-bezier(0.1, 0.7, 0.1, 1) infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    @keyframes radarWavePulse {
+      0% {
+        transform: translate(-50%, -50%) scale(0.3);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translate(-50%, -50%) scale(3.5);
+        opacity: 0;
+      }
+    }
+
+    /* Top Floating Apple HUD Bar */
+    .gps-map-top-hud {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      right: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .gps-hud-badge {
+      background: rgba(7, 35, 32, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FFFFFF;
+      padding: 4.5px 10px;
+      border-radius: 9999px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(83, 254, 122, 0.25);
+      pointer-events: auto;
+    }
+
+    .gps-live-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: #53FE7A;
+      box-shadow: 0 0 6px #53FE7A;
+      animation: aiPulseDot 2s infinite;
+      display: inline-block;
+    }
+
+    .gps-compass-widget {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(7, 35, 32, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+      pointer-events: auto;
+      transition: transform 0.25s ease;
+    }
+
+    .gps-compass-widget:hover {
+      transform: rotate(15deg) scale(1.08);
+    }
+
+    /* Bottom Floating Control Dock */
+    .gps-map-bottom-dock {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 4px 6px;
+      background: rgba(7, 35, 32, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 14px;
+      border: 1px solid rgba(83, 254, 122, 0.2);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      scrollbar-width: none;
+    }
+
+    .gps-map-bottom-dock::-webkit-scrollbar {
+      display: none;
+    }
+
+    .gps-dock-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3.5px 8.5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .gps-dock-pill:hover,
+    .gps-dock-pill.active {
+      background: #00C864;
+      color: #072320;
+      border-color: #53FE7A;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 200, 100, 0.4);
+    }
+
+    .gps-dock-pill.action-all {
+      background: rgba(83, 254, 122, 0.2);
+      color: #53FE7A;
+      border-color: rgba(83, 254, 122, 0.4);
+    }
+
+    /* INTERACTIVE BRANCH GPS PINS */
+    .gps-branch-pin {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 10;
+      transform: translate(-50%, -50%);
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1), z-index 0.1s;
+    }
+
+    .gps-branch-pin:hover {
+      transform: translate(-50%, -58%) scale(1.15);
+      z-index: 25;
+    }
+
+    .gps-pin-marker {
+      width: 26px;
+      height: 26px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: linear-gradient(135deg, #00C864 0%, #154F4B 100%);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22), 0 0 12px rgba(83, 254, 122, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .gps-branch-pin.active .gps-pin-marker,
+    .gps-branch-pin.hq-pin .gps-pin-marker {
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, #53FE7A 0%, #072320 100%);
+      border-color: #FFFFFF;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3), 0 0 16px rgba(83, 254, 122, 0.85);
+    }
+
+    .gps-pin-marker svg {
+      transform: rotate(45deg);
+    }
+
+    .gps-pin-label-tag {
+      margin-top: 4px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #072320;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 1.5px 6.5px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      border: 1px solid rgba(21, 79, 75, 0.1);
+      transition: all 0.2s ease;
+    }
+
+    .gps-pin-label-tag span.pin-dist {
+      font-weight: 700;
+      color: #008744;
+      font-size: 7.5px;
+    }
+
+    .gps-branch-pin:hover .gps-pin-label-tag,
+    .gps-branch-pin.active .gps-pin-label-tag {
+      background: #072320;
+      color: #FFFFFF;
+      border-color: #53FE7A;
+    }
+
+    .gps-branch-pin:hover .gps-pin-label-tag span.pin-dist,
+    .gps-branch-pin.active .gps-pin-label-tag span.pin-dist {
+      color: #53FE7A;
+    }
+
+    /* Individual Branch Pin Placement on Coordinates */
+    .p-bole {
+      top: 62%;
+      left: 74%;
+    }
+
+    .p-kazanchis {
+      top: 30%;
+      left: 58%;
+    }
+
+    .p-piassa {
+      top: 22%;
+      left: 24%;
+    }
+
+    .p-mexico {
+      top: 64%;
+      left: 26%;
+    }
+
+    .p-megenagna {
+      top: 32%;
+      left: 84%;
+    }
+
+    /* 5 STREAMLINED BRANCH DETAIL CARDS — MINIMALIST APPLE DESIGN */
+    .branch-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .branch-card-item {
+      background: #FFFFFF;
+      border: 1px solid rgba(21, 79, 75, 0.1);
+      border-radius: 15px;
+      padding: 10px 12px;
+      box-shadow: 0 2px 8px rgba(10, 38, 36, 0.04);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .branch-card-item:hover {
+      border-color: #00C864;
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 16px rgba(0, 200, 100, 0.12);
+    }
+
+    .branch-card-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(21, 79, 75, 0.07);
+      color: #154F4B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .branch-card-avatar.hq {
+      background: linear-gradient(135deg, rgba(83, 254, 122, 0.22) 0%, rgba(21, 79, 75, 0.12) 100%);
+      color: #007D3E;
+      border: 1px solid rgba(0, 200, 100, 0.3);
+    }
+
+    .branch-card-item:hover .branch-card-avatar {
+      background: #154F4B;
+      color: #53FE7A;
+    }
+
+    .branch-card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+
+    .branch-card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .branch-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #072320;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .branch-tag-hq {
+      font-size: 8px;
+      font-weight: 800;
+      color: #007D3E;
+      background: rgba(0, 200, 100, 0.12);
+      border: 0.5px solid rgba(0, 200, 100, 0.25);
+      padding: 1px 5px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .branch-card-sub {
+      font-size: 10px;
+      color: #5A7773;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .branch-dot-open {
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+      background: #00C864;
+      box-shadow: 0 0 5px rgba(0, 200, 100, 0.6);
+      flex-shrink: 0;
+    }
+
+    .branch-open-txt {
+      font-weight: 700;
+      color: #007D3E;
+      flex-shrink: 0;
+    }
+
+    .branch-sub-sep {
+      color: #B0C4C1;
+      font-weight: 700;
+    }
+
+    .branch-sub-loc {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .branch-card-end {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .branch-distance {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #008744;
+      background: rgba(0, 200, 100, 0.08);
+      padding: 1px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .branch-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .branch-btn-circle,
+    .branch-btn-route {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(21, 79, 75, 0.12);
+      background: #F4FAF8;
+      color: #154F4B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .branch-btn-circle:hover {
+      background: #072320;
+      color: #53FE7A;
+      border-color: #072320;
+      transform: scale(1.08);
+    }
+
+    .branch-btn-route {
+      background: linear-gradient(135deg, #154F4B 0%, #072320 100%);
+      color: #53FE7A;
+      border: none;
+    }
+
+    .branch-btn-route:hover {
+      background: #00C864;
+      color: #072320;
+      transform: scale(1.08);
+      box-shadow: 0 2px 8px rgba(0, 200, 100, 0.4);
+    }
+
+    /* DARK MODE FOR ABOUT & BRANCHES */
+    .sacco-dashboard-app[data-theme="dark"] .about-vertex-hero-card {
+      background: linear-gradient(145deg, #072320 0%, #0D3531 100%);
+      border-color: rgba(83, 254, 122, 0.3);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .branch-gps-map-card {
+      background: #041412;
+      border-color: rgba(83, 254, 122, 0.25);
+      box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .gps-map-art {
+      background: radial-gradient(circle at 50% 50%, #072320 0%, #020C0B 100%);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .gps-pin-label-tag {
+      background: rgba(7, 35, 32, 0.94);
+      color: #FFFFFF;
+      border-color: rgba(83, 254, 122, 0.3);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .gps-pin-label-tag span.pin-dist {
+      color: #53FE7A;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .gps-range-ring.r1 {
+      border-color: rgba(83, 254, 122, 0.15);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .branch-card-item {
+      background: #0B2A27;
+      border-color: rgba(83, 254, 122, 0.18);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .branch-name {
+      color: #FFFFFF;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .branch-card-avatar {
+      background: rgba(83, 254, 122, 0.12);
+      color: #53FE7A;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .branch-card-sub {
+      color: #9ECAC4;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .branch-open-txt {
+      color: #53FE7A;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .branch-btn-circle {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(83, 254, 122, 0.2);
+      color: #FFFFFF;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .branch-btn-circle:hover {
+      background: #53FE7A;
+      color: #072320;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .branch-distance {
+      color: #53FE7A;
+      background: rgba(83, 254, 122, 0.15);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .btn-all-branches-maps {
+      background: #0B2A27;
+      border-color: rgba(83, 254, 122, 0.25);
+      color: #53FE7A;
+    }
+
+    /* ====================================================================
+   PROFILE CATEGORY TABS (Apple Pro Liquid Glass Segmented Control)
+   ==================================================================== */
+    .profile-segment-nav {
+      display: flex;
+      background: rgba(21, 79, 75, 0.07);
+      padding: 4px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      gap: 4px;
+      border: 1px solid rgba(21, 79, 75, 0.10);
+      box-shadow: inset 0 1px 3px rgba(10, 38, 36, 0.04);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: relative;
+    }
+
+    .profile-segment-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5.5px;
+      padding: 9px 5px;
+      min-height: 40px;
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: -0.1px;
+      color: #5A7773;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      outline: none;
+      white-space: nowrap;
+      user-select: none;
+      position: relative;
+    }
+
+    .profile-segment-btn:hover {
+      color: #072320;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .profile-segment-btn:active {
+      transform: scale(0.96);
+    }
+
+    .profile-segment-btn.active {
+      background: #FFFFFF;
+      color: #072320;
+      font-weight: 800;
+      box-shadow: 0 3px 12px -2px rgba(10, 38, 36, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
+      border: 0.5px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .profile-segment-btn svg {
+      flex-shrink: 0;
+      transition: transform 0.2s ease, stroke 0.2s ease;
+    }
+
+    .profile-segment-btn.active svg {
+      stroke: #008744;
+      transform: scale(1.05);
+    }
+
+    .prof-subtab-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: profTabFade 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    @keyframes profTabFade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* LANGUAGE SELECTOR IN SETTINGS */
+    .lang-selector-wrap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .lang-opt-btn {
+      background: #F7FAF9;
+      border: 1px solid rgba(21, 79, 75, 0.10);
+      border-radius: 12px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+      outline: none;
+    }
+
+    .lang-opt-btn:hover {
+      border-color: rgba(21, 79, 75, 0.25);
+      background: #FFFFFF;
+    }
+
+    .lang-opt-btn.active {
+      background: #FFFFFF;
+      border-color: #00C864;
+      box-shadow: 0 3px 10px rgba(0, 200, 100, 0.15), inset 0 0 0 1px #00C864;
+    }
+
+    .lang-opt-flag {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .lang-opt-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #072320;
+    }
+
+    .lang-opt-sub {
+      font-size: 8.5px;
+      font-weight: 600;
+      color: #7A918E;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    /* DARK MODE ADAPTATION */
+    .sacco-dashboard-app[data-theme="dark"] .profile-segment-nav {
+      background: rgba(10, 38, 36, 0.75);
+      border-color: rgba(83, 254, 122, 0.16);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .profile-segment-btn {
+      color: #8BAEA8;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .profile-segment-btn:hover {
+      color: #FFFFFF;
+      background: rgba(83, 254, 122, 0.1);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .profile-segment-btn.active {
+      background: linear-gradient(135deg, #154F4B 0%, #0C3632 100%);
+      color: #53FE7A;
+      border-color: rgba(83, 254, 122, 0.3);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), 0 0 12px rgba(83, 254, 122, 0.15);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .profile-segment-btn.active svg {
+      stroke: #53FE7A;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .lang-opt-btn {
+      background: rgba(83, 254, 122, 0.06);
+      border-color: rgba(83, 254, 122, 0.14);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .lang-opt-btn:hover {
+      background: rgba(83, 254, 122, 0.10);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .lang-opt-btn.active {
+      background: #154F4B;
+      border-color: #53FE7A;
+      box-shadow: 0 3px 12px rgba(83, 254, 122, 0.25), inset 0 0 0 1px #53FE7A;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .lang-opt-title {
+      color: #FFFFFF;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .lang-opt-sub {
+      color: #A3D9D2;
+    }
+
+
+    /* ====================================================================
+   FLOATING AI ASSISTANT EXPANDABLE ICON BUTTON (Circular FAB -> Hover Pill)
+   ==================================================================== */
+    .sacco-floating-ai-btn {
+      position: absolute;
+      bottom: 80px;
+      right: 14px;
+      z-index: 100;
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid rgba(21, 79, 75, 0.12);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 8px 24px -4px rgba(7, 35, 32, 0.18),
+        0 2px 6px rgba(0, 0, 0, 0.04),
+        0 0 16px rgba(83, 254, 122, 0.32);
+      cursor: pointer;
+      animation: aiPillFloat 3.6s ease-in-out infinite;
+      transition: width 0.32s cubic-bezier(0.2, 0.9, 0.3, 1),
+        border-radius 0.32s cubic-bezier(0.2, 0.9, 0.3, 1),
+        box-shadow 0.32s cubic-bezier(0.2, 0.9, 0.3, 1),
+        transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1),
+        padding 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+      overflow: hidden;
+      user-select: none;
+      box-sizing: border-box;
+    }
+
+    @keyframes aiPillFloat {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    .ai-btn-avatar {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      min-height: 34px;
+      max-width: 34px;
+      max-height: 34px;
+      border-radius: 50%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      box-sizing: border-box;
+    }
+
+    .ai-mascot-logo-svg {
+      transition: transform 0.25s ease;
+      display: block;
+    }
+
+    .ai-btn-pulse {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00C864;
+      border: 1.5px solid #FFFFFF;
+      box-shadow: 0 0 6px #53FE7A;
+      animation: aiPulseDot 2s infinite;
+      z-index: 2;
+    }
+
+    @keyframes aiPulseDot {
+      0% {
+        transform: scale(0.9);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.3);
+        opacity: 0.6;
+      }
+
+      100% {
+        transform: scale(0.9);
+        opacity: 1;
+      }
+    }
+
+    .ai-btn-text {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #072320;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      max-width: 0;
+      opacity: 0;
+      margin-left: 0;
+      margin-right: 0;
+      overflow: hidden;
+      transition: all 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+      display: inline-block;
+    }
+
+    .ai-btn-sparkle {
+      color: #00C864;
+      font-size: 11px;
+      opacity: 0;
+      transform: scale(0.4);
+      margin-left: 2px;
+      margin-right: 0;
+      transition: all 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+      display: inline-block;
+    }
+
+    /* HOVER EXPANSION: Smoothly reveals "AI Assistant" text on hover */
+    .sacco-floating-ai-btn:hover {
+      width: auto;
+      border-radius: 9999px;
+      padding-right: 12px;
+      padding-left: 3px;
+      transform: translateY(-3px) scale(1.04);
+      border-color: #00C864;
+      box-shadow:
+        0 12px 30px -4px rgba(7, 35, 32, 0.32),
+        0 0 22px rgba(83, 254, 122, 0.55),
+        inset 0 1px 1.5px #FFFFFF;
+    }
+
+    .sacco-floating-ai-btn:hover .ai-btn-text {
+      max-width: 85px;
+      opacity: 1;
+      margin-left: 6px;
+      margin-right: 2px;
+    }
+
+    .sacco-floating-ai-btn:hover .ai-btn-sparkle {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .sacco-floating-ai-btn:hover .ai-mascot-logo-svg {
+      transform: scale(1.08) rotate(-6deg);
+    }
+
+    .sacco-floating-ai-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* AI DRAWER SHEET & CHAT AREA · Apple Siri Pro / Apple Intelligence Aesthetic */
+    .sacco-ai-drawer-sheet {
+      height: 76%;
+      max-height: 520px;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 16px 14px;
+      background: #FFFFFF;
+      box-sizing: border-box;
+      overflow: hidden;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      box-shadow: 0 -16px 48px -4px rgba(7, 35, 32, 0.22);
+    }
+
+    .ai-header-dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00C864;
+      box-shadow: 0 0 8px #53FE7A, 0 0 14px rgba(83, 254, 122, 0.5);
+      animation: aiPulseDot 2s infinite;
+    }
+
+    .ai-sparkle-glyph {
+      color: #00C864;
+      font-size: 13px;
+      display: inline-block;
+      animation: aiSparkleSpin 4s ease-in-out infinite;
+    }
+
+    @keyframes aiSparkleSpin {
+
+      0%,
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 0.9;
+      }
+
+      50% {
+        transform: scale(1.25) rotate(180deg);
+        opacity: 1;
+      }
+    }
+
+    /* ANIMATED CHARACTER STAGE (Apple Siri Pro Iridescent Glow) */
+    .ai-character-stage {
+      padding: 6px 0 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .ai-mascot-card {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(236, 251, 245, 0.85) 0%, rgba(255, 255, 255, 0.98) 100%);
+      border: 1px solid rgba(83, 254, 122, 0.4);
+      border-radius: 20px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow:
+        0 8px 24px -6px rgba(7, 35, 32, 0.06),
+        0 0 16px rgba(83, 254, 122, 0.12),
+        inset 0 1px 2px #FFFFFF;
+      box-sizing: border-box;
+    }
+
+    .ai-bot-avatar-container {
+      width: 58px;
+      height: 58px;
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-bot-aura {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(83, 254, 122, 0.4) 0%, transparent 72%);
+      animation: botAuraPulse 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes botAuraPulse {
+      0% {
+        transform: scale(0.9);
+        opacity: 0.5;
+      }
+
+      100% {
+        transform: scale(1.15);
+        opacity: 0.95;
+      }
+    }
+
+    .ai-bot-svg {
+      animation: botFloat 3.2s ease-in-out infinite;
+      filter: drop-shadow(0 4px 10px rgba(7, 35, 32, 0.12));
+    }
+
+    @keyframes botFloat {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    .bot-eyes {
+      transform-origin: 50% 42px;
+      animation: botEyeBlink 3.8s infinite;
+    }
+
+    @keyframes botEyeBlink {
+
+      0%,
+      93%,
+      100% {
+        transform: scaleY(1);
+      }
+
+      96% {
+        transform: scaleY(0.1);
+      }
+    }
+
+    .antenna-jewel {
+      animation: jewelGlow 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes jewelGlow {
+      0% {
+        filter: drop-shadow(0 0 2px #53FE7A);
+      }
+
+      100% {
+        filter: drop-shadow(0 0 8px #53FE7A);
+      }
+    }
+
+    .ai-mascot-greeting {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ai-greeting-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #072320;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ai-greeting-sub {
+      font-size: 11px;
+      color: #4D6B67;
+      line-height: 1.35;
+    }
+
+    /* APPLE INTELLIGENCE QUICK PROMPT CHIPS WITH VERTEX BRANDED ICONS */
+    .ai-chips-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 2px 8px;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .ai-chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ai-chip-pill {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(21, 79, 75, 0.13);
+      border-radius: 9999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #072320;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      box-shadow: 0 2px 6px rgba(10, 38, 36, 0.04);
+    }
+
+    .ai-chip-glyph {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(83, 254, 122, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #00C864;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .ai-chip-pill:hover {
+      background: #E8F9F3;
+      border-color: #00C864;
+      color: #072320;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(83, 254, 122, 0.25);
+    }
+
+    .ai-chip-pill:hover .ai-chip-glyph {
+      transform: scale(1.12);
+    }
+
+    .ai-chip-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* CHAT THREAD & APPLE CARDS */
+    .ai-chat-thread {
+      flex: 1;
+      min-height: 160px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 6px 2px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .ai-chat-thread::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ai-msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 88%;
+      animation: aiMsgIn 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    @keyframes aiMsgIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .ai-msg.bot {
+      align-self: flex-start;
+    }
+
+    .ai-msg.user {
+      align-self: flex-end;
+    }
+
+    .ai-msg-bubble {
+      border-radius: 18px;
+      padding: 11px 14px;
+      font-size: 12px;
+      line-height: 1.48;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .ai-msg.bot .ai-msg-bubble {
+      background: rgba(246, 250, 248, 0.96);
+      border: 0.5px solid rgba(21, 79, 75, 0.12);
+      color: #072320;
+      border-bottom-left-radius: 4px;
+    }
+
+    .ai-msg.user .ai-msg-bubble {
+      background: linear-gradient(135deg, #154F4B 0%, #072320 100%);
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 14px rgba(7, 35, 32, 0.18);
+    }
+
+    .ai-msg-time {
+      font-size: 9px;
+      color: #7A918E;
+      margin-top: 3px;
+      padding: 0 4px;
+    }
+
+    .ai-msg.user .ai-msg-time {
+      align-self: flex-end;
+    }
+
+    .ai-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(83, 254, 122, 0.15);
+      border: 0.5px solid rgba(83, 254, 122, 0.35);
+      color: #072320;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-top: 5px;
+    }
+
+    /* TYPING INDICATOR */
+    .ai-typing-bubble {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 14px;
+    }
+
+    .ai-typing-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #00C864;
+      animation: typingBounce 1.2s infinite;
+    }
+
+    .ai-typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .ai-typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes typingBounce {
+
+      0%,
+      80%,
+      100% {
+        transform: translateY(0);
+        opacity: 0.4;
+      }
+
+      40% {
+        transform: translateY(-4px);
+        opacity: 1;
+      }
+    }
+
+    /* APPLE SIRI PRO INTELLIGENCE COMMAND INPUT BAR · Frosted Glass Retouch */
+    .ai-header-brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .ai-header-aura-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #072320 0%, #154F4B 100%);
+      color: #53FE7A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 2px 8px rgba(7, 35, 32, 0.2), 0 0 10px rgba(83, 254, 122, 0.3);
+      flex-shrink: 0;
+    }
+
+    .ai-header-aura-badge svg {
+      animation: aiPulseDot 3s infinite;
+    }
+
+    .ai-header-title-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #072320;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ai-header-pro-tag {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #007D3E;
+      background: rgba(0, 200, 100, 0.12);
+      border: 0.5px solid rgba(0, 200, 100, 0.25);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .ai-header-status-text {
+      font-size: 9.5px;
+      color: #6B8580;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 1px;
+    }
+
+    .ai-status-live-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #00C864;
+      box-shadow: 0 0 6px #53FE7A;
+    }
+
+    /* FROSTED GLASS COMMAND INPUT */
+    .ai-chat-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #F4F6F5;
+      border: 1px solid rgba(21, 79, 75, 0.12);
+      border-radius: 9999px;
+      padding: 5px 6px 5px 14px;
+      box-shadow:
+        0 4px 16px -2px rgba(10, 38, 36, 0.05),
+        inset 0 1px 1px rgba(255, 255, 255, 0.8);
+      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+      flex-shrink: 0;
+    }
+
+    .ai-chat-input-bar:focus-within {
+      background: #FFFFFF;
+      border-color: #00C864;
+      box-shadow:
+        0 6px 20px -2px rgba(10, 38, 36, 0.1),
+        0 0 0 3px rgba(83, 254, 122, 0.2),
+        inset 0 1px 1px #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .ai-input-sparkle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #00C864;
+      flex-shrink: 0;
+    }
+
+    .ai-input-field {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: #072320;
+      font-family: inherit;
+      padding: 4px 0;
+    }
+
+    .ai-input-field::placeholder {
+      color: #7A918E;
+      font-weight: 500;
+    }
+
+    .ai-send-btn {
+      width: 33px;
+      height: 33px;
+      min-width: 33px;
+      min-height: 33px;
+      border-radius: 50%;
+      background: #0D2E2B;
+      color: #53FE7A;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+      box-shadow: 0 2px 6px rgba(7, 35, 32, 0.2);
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .ai-send-btn:hover {
+      background: #00C864;
+      color: #072320;
+      transform: scale(1.06);
+      box-shadow: 0 3px 10px rgba(0, 200, 100, 0.35);
+    }
+
+    .ai-send-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* HIDE FLOATING AI BUTTON WHEN MODAL IS ACTIVE */
+    .sacco-floating-ai-btn.ai-modal-hidden,
+    .sacco-drawer-backdrop.active~.sacco-floating-ai-btn {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: scale(0.3) translateY(30px) !important;
+      visibility: hidden !important;
+      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+    }
+
+    /* DARK MODE FOR AI */
+    .sacco-dashboard-app[data-theme="dark"] .sacco-floating-ai-btn {
+      background: linear-gradient(135deg, #0C3834 0%, #154F4B 100%);
+      border-color: rgba(83, 254, 122, 0.5);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(83, 254, 122, 0.3);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-btn-text {
+      color: #FFFFFF;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .sacco-ai-drawer-sheet {
+      background: #072320;
+      box-shadow: 0 -16px 48px -4px rgba(0, 0, 0, 0.7);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-mascot-card {
+      background: linear-gradient(135deg, #0B2A27 0%, #071F1D 100%);
+      border-color: rgba(83, 254, 122, 0.3);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(83, 254, 122, 0.2);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-chip-pill {
+      background: #0B2A27;
+      border-color: rgba(83, 254, 122, 0.25);
+      color: #FFFFFF;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-chip-glyph {
+      background: rgba(83, 254, 122, 0.15);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-chip-pill:hover {
+      background: #154F4B;
+      border-color: #53FE7A;
+      color: #53FE7A;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-chat-input-bar {
+      background: #0B2A27;
+      border-color: rgba(83, 254, 122, 0.35);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-input-field {
+      color: #FFFFFF;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-input-field::placeholder {
+      color: #5C827E;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-msg.bot .ai-msg-bubble {
+      background: #0B2A27;
+      border-color: rgba(83, 254, 122, 0.2);
+      color: #FFFFFF;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-stat-pill {
+      background: rgba(83, 254, 122, 0.12);
+      color: #53FE7A;
+      border-color: rgba(83, 254, 122, 0.25);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-greeting-title {
+      color: #FFFFFF;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-greeting-sub {
+      color: #A3D9D2;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-chip-pill {
+      background: #0B2A27;
+      border-color: rgba(83, 254, 122, 0.22);
+      color: #A3D9D2;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-chip-pill:hover {
+      background: rgba(83, 254, 122, 0.15);
+      color: #53FE7A;
+      border-color: #53FE7A;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-msg.bot .ai-msg-bubble {
+      background: #0B2A27;
+      border-color: rgba(83, 254, 122, 0.2);
+      color: #FFFFFF;
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-chat-input-bar {
+      background: #0B2A27;
+      border-color: rgba(83, 254, 122, 0.24);
+    }
+
+    .sacco-dashboard-app[data-theme="dark"] .ai-input-field {
+      color: #FFFFFF;
+    }
+
+    /* PAYMENT GATEWAY SELECTOR CARDS */
+    .gateway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .gateway-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(21, 79, 75, 0.14);
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+
+    .gateway-opt:hover {
+      border-color: rgba(21, 79, 75, 0.4);
+      background: #F4F9F8;
+    }
+
+    .gateway-opt.active {
+      border-color: #00A854;
+      background: #EAFFF3;
+      box-shadow: 0 4px 12px rgba(0, 200, 100, 0.14);
+    }
+
+    .gateway-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 10px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .gateway-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--pri);
+      line-height: 1.2;
+    }
+
+    .gateway-sub {
+      font-size: 9px;
+      color: var(--ink-sub);
+    }
+  
