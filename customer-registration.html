@@ -9836,7 +9836,7 @@ function syncStorySegments(paneId) {
   const map = {
     'stepChannel': 1,
     'stepVerify': 1,
-    'stepPassword': 2,
+    'stepPassword': 6,
     'stepPersonal': 3,
     'stepAddress': 4,
     'stepShares': 5,
@@ -11301,7 +11301,17 @@ function verifyFaydaOtp() {
   appState.member.gender = 'Female';
   appState.member.dob = '1994-03-15';
 
-  openStepSheet('stepPassword');
+  const regName = document.getElementById('regName');
+  if (regName) {
+    regName.value = appState.member.fullName;
+    regName.readOnly = true;
+  }
+  const gEl = document.getElementById('regGender');
+  if (gEl) gEl.value = 'Female';
+  const dEl = document.getElementById('regDob');
+  if (dEl) dEl.value = '1994-03-15';
+
+  openStepSheet('stepPersonal');
 }
 
 // PHONE OTP
