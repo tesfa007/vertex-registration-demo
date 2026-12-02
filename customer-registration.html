@@ -6853,6 +6853,9 @@ input:checked + .apple-toggle-slider:before {
               <div class="video-chip" onclick="pickSavings(2000, this)">2,000 ETB / mo</div>
               <div class="video-chip" onclick="pickSavings(5000, this)">5,000 ETB / mo</div>
             </div>
+            <div class="video-input-box" style="margin-top:8px;margin-bottom:10px">
+              <input class="video-input-field" id="customSavingsInput" type="number" min="100" step="50" placeholder="Or enter custom monthly savings (ETB)" oninput="setCustomSavings(this.value)">
+            </div>
 
             <!-- CBS Summary -->
             <div class="video-cbs-box">
@@ -12055,5 +12058,11 @@ function closeAppsModal() {
   if (m) m.classList.remove('active');
 }
 </script>
+function setCustomSavings(val) {
+  const num = Math.max(0, parseInt(val, 10) || 0);
+  document.querySelectorAll('#savingsGrid .video-chip').forEach(c => c.classList.remove('active'));
+  appState.member.monthlySavings = num;
+  if (typeof updateSharesUI === 'function') updateSharesUI();
+}
 </body>
 </html>
