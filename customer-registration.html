@@ -6768,7 +6768,7 @@ input:checked + .apple-toggle-slider:before {
               <div class="sheet-err-msg" id="pass2Err">Passwords do not match</div>
             </div>
 
-            <button type="button" class="btn-sheet-submit" onclick="savePasswordStep()">Next: Personal Details</button>
+            <button type="button" class="btn-sheet-submit" onclick="savePasswordStep()">Complete &amp; Activate Account</button>
           </div>
 
           <!-- STEP 4: PERSONAL DETAILS -->
@@ -6958,14 +6958,46 @@ input:checked + .apple-toggle-slider:before {
               </button>
             </div>
 
-            <div class="video-input-box">
-              <input class="video-input-field" id="regPayAccount" type="tel" placeholder="Wallet Phone or Account Number (e.g. 0911...)">
-              <div class="sheet-err-msg" id="regPayErr">Enter valid wallet phone or account number</div>
+            <div id="bankPayInfoCard" style="background:#F7FAF9;border:1px solid rgba(21,79,75,0.12);border-radius:16px;padding:13px 14px;margin:10px 0 12px;font-size:12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <span style="font-size:10px;font-weight:800;color:var(--pri);text-transform:uppercase;letter-spacing:0.05em">Transfer To Vertex Account</span>
+                <span id="bankPayAmountBadge" style="font-size:11px;font-weight:800;color:#059669;background:#ECFDF5;padding:2px 8px;border-radius:9999px">ETB 1,700</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+                <div>
+                  <div style="font-size:10px;color:var(--ink-sub)">Bank / Wallet</div>
+                  <div id="bankPayName" style="font-weight:700;color:#072320">Telebirr SuperApp</div>
+                </div>
+                <div>
+                  <div style="font-size:10px;color:var(--ink-sub)">Account Name</div>
+                  <div style="font-weight:700;color:#072320">Vertex SACCO Ltd</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid rgba(21,79,75,0.1);border-radius:10px;padding:8px 10px">
+                <div>
+                  <div style="font-size:9.5px;color:var(--ink-sub)">Account / Merchant No.</div>
+                  <div id="bankPayAccNum" style="font-family:'Space Grotesk',monospace;font-weight:800;font-size:13.5px;color:#072320">0911 00 44 88</div>
+                </div>
+                <button type="button" onclick="copyBankPayAcc()" style="background:#EFF7F5;color:#154F4B;border:1px solid rgba(21,79,75,0.14);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer" id="btnCopyBankAcc">Copy</button>
+              </div>
+            </div>
+
+            <div id="chapaProgressWrap" hidden style="background:#F0FDF7;border:1px solid rgba(0,200,100,0.25);border-radius:16px;padding:14px;margin:10px 0 12px;text-align:center">
+              <div style="font-size:12.5px;font-weight:800;color:#064E3B;margin-bottom:4px" id="chapaStatusText">Chapa Instant Checkout Ready</div>
+              <div style="font-size:11px;color:#047857;margin-bottom:10px">Cards, Telebirr &amp; Bank Apps supported</div>
+              <div style="height:6px;background:rgba(0,200,100,0.16);border-radius:9999px;overflow:hidden">
+                <div id="chapaProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#059669,#00C864);border-radius:9999px;transition:width 0.35s ease"></div>
+              </div>
+            </div>
+
+            <div class="video-input-box" id="regFtInputBox">
+              <input class="video-input-field" id="regPayAccount" type="text" placeholder="Enter FT / Transaction Ref No. (e.g. FT26334...)">
+              <div class="sheet-err-msg" id="regPayErr">Enter valid FT / Transaction Reference Number</div>
             </div>
 
             <button type="button" class="btn-sheet-submit" id="btnPayAndActivate" onclick="processRegistrationPayment()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-              <span id="btnPayAndActivateText">Pay &amp; Activate Account</span>
+              <span id="btnPayAndActivateText">Verify FT &amp; Continue</span>
             </button>
           </div>
 
@@ -11007,6 +11039,27 @@ function selectPaymentGateway(context, name, prefix, btnEl) {
     grid.querySelectorAll('.gateway-opt').forEach(b => b.classList.remove('active'));
   }
   if (btnEl) btnEl.classList.add('active');
+  if (context === 'reg') {
+    const isChapa = prefix === 'CH' || name === 'Chapa';
+    const bankCard = document.getElementById('bankPayInfoCard');
+    const ftBox = document.getElementById('regFtInputBox');
+    const chapaWrap = document.getElementById('chapaProgressWrap');
+    const btnTxt = document.getElementById('btnPayAndActivateText');
+    if (bankCard) bankCard.hidden = isChapa;
+    if (ftBox) ftBox.hidden = isChapa;
+    if (chapaWrap) chapaWrap.hidden = !isChapa;
+    if (btnTxt) btnTxt.textContent = isChapa ? 'Pay with Chapa' : 'Verify FT & Continue';
+    if (!isChapa && typeof VERTEX_BANK_ACCOUNTS !== 'undefined') {
+      const info = VERTEX_BANK_ACCOUNTS[prefix] || { name, acc: '1000482910384' };
+      const bName = document.getElementById('bankPayName');
+      const bAcc = document.getElementById('bankPayAccNum');
+      const tot = document.getElementById('paySummaryTotal');
+      const badge = document.getElementById('bankPayAmountBadge');
+      if (bName) bName.textContent = info.name;
+      if (bAcc) bAcc.textContent = info.acc;
+      if (badge && tot) badge.textContent = tot.textContent;
+    }
+  }
   if (context === 'loan') {
     const lbl = document.getElementById('btnDisburseLoanText');
     if (lbl) lbl.textContent = `Disburse to ${name}`;
@@ -11280,11 +11333,16 @@ function verifyPhoneOtp() {
     return;
   }
   err.classList.remove('show');
-  openStepSheet('stepPassword');
+  const regName = document.getElementById('regName');
+  if (regName && appState.channel === 'fayda') {
+    regName.value = appState.member.fullName || 'Selam Tesfaye Kebede';
+    regName.readOnly = true;
+  }
+  openStepSheet('stepPersonal');
 }
 
 // --------------------------------------------------------
-// STEP 3: PASSWORD
+// FINAL STEP: PASSWORD
 // --------------------------------------------------------
 function savePasswordStep() {
   const p1 = document.getElementById('pass1').value;
@@ -11298,11 +11356,8 @@ function savePasswordStep() {
   if (!ok) return;
 
   appState.member.password = p1;
-
-  const regName = document.getElementById('regName');
-  if (appState.channel === 'fayda') {
-    regName.value = appState.member.fullName || 'Selam Tesfaye Kebede';
-    regName.readOnly = true;
+  submitFinalRegistration();
+}
     document.getElementById('regGender').value = 'Female';
     document.getElementById('regDob').value = '1994-03-15';
   } else {
@@ -11426,30 +11481,67 @@ function goToRegistrationPayment() {
   openStepSheet('stepPayment');
 }
 
-function processRegistrationPayment() {
-  const accEl = document.getElementById('regPayAccount');
-  const errEl = document.getElementById('regPayErr');
-  const accVal = (accEl?.value || '').trim();
-  if (accVal.length < 6) {
-    if (errEl) errEl.classList.add('show');
-    return;
-  }
-  if (errEl) errEl.classList.remove('show');
+const VERTEX_BANK_ACCOUNTS = {
+  TB: { name: 'Telebirr SuperApp', acc: '0911 00 44 88 (Merchant)' },
+  CBE: { name: 'CBE Birr Wallet', acc: '884410 (Shortcode)' },
+  CB: { name: 'Commercial Bank of Ethiopia', acc: '1000482910384' },
+  AW: { name: 'Awash International Bank', acc: '0132049182000' },
+  AM: { name: 'Dashen Bank / Amole', acc: '5018293019284' },
+  BOA: { name: 'Bank of Abyssinia', acc: '99182039481' },
+  HB: { name: 'Hibret Bank', acc: '104092837461' },
+  ZB: { name: 'Zemen Bank', acc: '103291048271' }
+};
 
+function copyBankPayAcc() {
+  const el = document.getElementById('bankPayAccNum');
+  const btn = document.getElementById('btnCopyBankAcc');
+  if (el && navigator.clipboard) navigator.clipboard.writeText(el.textContent.trim()).catch(() => {});
+  if (btn) { btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy'; }, 1400); }
+}
+
+function processRegistrationPayment() {
   const gw = selectedGateways.reg || { name: 'Telebirr SuperApp', prefix: 'TB' };
   appState.member.payMethod = gw.name;
   appState.member.payRefPrefix = gw.prefix;
 
   const btn = document.getElementById('btnPayAndActivate');
   const btnTxt = document.getElementById('btnPayAndActivateText');
+
+  if (gw.prefix === 'CH' || gw.name === 'Chapa') {
+    const bar = document.getElementById('chapaProgressBar');
+    const st = document.getElementById('chapaStatusText');
+    if (btn) btn.disabled = true;
+    if (btnTxt) btnTxt.textContent = 'Processing Chapa Payment...';
+    if (st) st.textContent = 'Connecting to Chapa Gateway...';
+    if (bar) bar.style.width = '35%';
+    setTimeout(() => { if (bar) bar.style.width = '75%'; if (st) st.textContent = 'Confirming Instant Settlement...'; }, 350);
+    setTimeout(() => {
+      if (bar) bar.style.width = '100%';
+      if (st) st.textContent = 'Payment Confirmed!';
+      if (btn) btn.disabled = false;
+      if (btnTxt) btnTxt.textContent = 'Pay with Chapa';
+      openStepSheet('stepPassword');
+    }, 900);
+    return;
+  }
+
+  const accEl = document.getElementById('regPayAccount');
+  const errEl = document.getElementById('regPayErr');
+  const accVal = (accEl?.value || '').trim();
+  if (accVal.length < 4) {
+    if (errEl) errEl.classList.add('show');
+    return;
+  }
+  if (errEl) errEl.classList.remove('show');
+
   if (btn) btn.disabled = true;
-  if (btnTxt) btnTxt.textContent = `Authorizing via ${gw.name}...`;
+  if (btnTxt) btnTxt.textContent = `Verifying FT via ${gw.name}...`;
 
   setTimeout(() => {
     if (btn) btn.disabled = false;
-    if (btnTxt) btnTxt.textContent = 'Pay & Activate Account';
-    submitFinalRegistration();
-  }, 700);
+    if (btnTxt) btnTxt.textContent = 'Verify FT & Continue';
+    openStepSheet('stepPassword');
+  }, 650);
 }
 
 function submitFinalRegistration() {
