@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vertex SACCO · System Guide &amp; Role-Based Chatbot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="assets/logo-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pri: #154F4B;
+    --pri-dark: #0A2624;
+    --acc: #00C864;
+    --mint: #53FE7A;
+    --ink: #0C2826;
+    --mut: #52716E;
+    --bg: #F3F7F6;
+    --card: #FFFFFF;
+    --line: rgba(21, 79, 75, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    background: radial-gradient(circle at 10% 10%, rgba(0, 200, 100, 0.08), transparent 45%), var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    background: var(--pri-dark);
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 4px 16px rgba(10, 38, 36, 0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
+  .brand img { height: 28px; width: auto; }
+  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-pill {
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    transition: 0.2s;
+  }
+  .nav-pill:hover { background: var(--acc); color: var(--pri-dark); border-color: var(--acc); }
+
+  .layout {
+    max-width: 1180px;
+    width: 100%;
+    margin: 20px auto;
+    padding: 0 16px 32px;
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 20px;
+    flex: 1;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 8px 28px rgba(10, 38, 36, 0.06);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #FAFDFC;
+  }
+  .card-title { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: var(--pri); }
+  .role-switch {
+    display: inline-flex;
+    background: #E8F0EE;
+    padding: 3px;
+    border-radius: 9999px;
+    gap: 2px;
+  }
+  .role-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mut);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .role-btn.active {
+    background: var(--pri);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(21, 79, 75, 0.25);
+  }
+
+  .quick-prompts {
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    border-bottom: 1px solid var(--line);
+    background: #FFFFFF;
+  }
+  .q-chip {
+    background: #F0F7F5;
+    border: 1px solid rgba(21, 79, 75, 0.14);
+    color: var(--pri);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .q-chip:hover { background: var(--pri); color: #fff; }
+
+  .chat-thread {
+    flex: 1;
+    min-height: 360px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #F8FBFA;
+  }
+  .msg { display: flex; flex-direction: column; max-width: 86%; }
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .msg.bot { align-self: flex-start; align-items: flex-start; }
+  .bubble {
+    padding: 11px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .msg.user .bubble {
+    background: var(--pri);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.bot .bubble {
+    background: #FFFFFF;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 4px;
+  }
+  .msg-time { font-size: 10px; color: var(--mut); margin-top: 4px; }
+  .loc-tag {
+    display: inline-block;
+    margin-top: 7px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #EBF4F2;
+    color: var(--pri);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .go-link {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: var(--acc);
+    color: var(--pri-dark);
+    font-size: 11.5px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .chat-input-bar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    background: #fff;
+  }
+  .chat-input-bar input {
+    flex: 1;
+    border: 1.5px solid var(--line);
+    border-radius: 9999px;
+    padding: 10px 16px;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .chat-input-bar input:focus { border-color: var(--pri); }
+  .send-btn {
+    background: var(--pri);
+    color: #fff;
+    border: none;
+    border-radius: 9999px;
+    padding: 10px 18px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .send-btn:hover { background: var(--pri-dark); }
+
+  /* REQUEST SECTION */
+  .req-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .fld label { display: block; font-size: 11.5px; font-weight: 700; color: var(--pri); margin-bottom: 5px; }
+  .fld input, .fld select, .fld textarea {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 13px;
+    background: #FAFDFC;
+    outline: none;
+  }
+  .fld input:focus, .fld select:focus, .fld textarea:focus { border-color: var(--pri); background: #fff; }
+  .req-submit {
+    background: linear-gradient(135deg, var(--pri), var(--pri-dark));
+    color: #fff;
+    border: none;
+    border-radius: 9999px;
+    padding: 12px;
+    font-weight: 800;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .req-status {
+    display: none;
+    padding: 12px;
+    border-radius: 12px;
+    background: #EAFFF3;
+    border: 1px solid rgba(0, 200, 100, 0.35);
+    color: #007D3E;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="assets/logo-dark-transparent.png" alt="Vertex SACCO" onerror="this.style.display='none'">
+    <span>Vertex SACCO · System Guide &amp; Assistant</span>
+  </div>
+  <nav class="nav-links">
+    <a class="nav-pill" href="index.html">Portal Home</a>
+    <a class="nav-pill" href="customer-registration.html">Customer Mobile App</a>
+    <a class="nav-pill" href="member-registration.html">Branch Staff CBS</a>
+  </nav>
+</header>
+
+<main class="layout">
+  <!-- LEFT: RESPONSIVE ROLE-BASED CHATBOT -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Vertex AI System Navigator</div>
+        <div style="font-size:11.5px;color:var(--mut)">Ask how the system works or where any function is located</div>
+      </div>
+      <div class="role-switch" role="group" aria-label="Select User Role">
+        <button type="button" class="role-btn active" onclick="setRole('customer', this)">Customer</button>
+        <button type="button" class="role-btn" onclick="setRole('officer', this)">Desk Officer</button>
+      </div>
+    </div>
+
+    <div class="quick-prompts" id="quickPrompts">
+      <button type="button" class="q-chip" onclick="askBot('How does the Vertex SACCO system work?')">How does the system work?</button>
+      <button type="button" class="q-chip" onclick="askBot('Where do I register as a new member?')">Where to register?</button>
+      <button type="button" class="q-chip" onclick="askBot('Where is the payment gateway (Telebirr, CBE Birr, Chapa)?')">Where is Payment Gateway?</button>
+      <button type="button" class="q-chip" onclick="askBot('Where are COA, Products, Finance, and Reports for Desk Officers?')">Where are Staff CBS modules?</button>
+      <button type="button" class="q-chip" onclick="askBot('Where can I apply for a loan or instant credit?')">Where are Loans?</button>
+      <button type="button" class="q-chip" onclick="askBot('How does Fayda National ID verification work?')">Fayda ID e-KYC</button>
+    </div>
+
+    <div class="chat-thread" id="chatThread">
+      <div class="msg bot">
+        <div class="bubble">
+          Welcome to <b>Vertex SACCO</b>! Select your role above (<b>Customer</b> or <b>Desk Officer</b>) and ask me how the system works or where to find any feature.
+        </div>
+        <span class="msg-time">System Ready</span>
+      </div>
+    </div>
+
+    <form class="chat-input-bar" onsubmit="event.preventDefault(); sendUserMsg();">
+      <input type="text" id="chatInput" placeholder="Ask e.g. 'Where is Telebirr payment?' or 'How do desk officers approve?'">
+      <button type="submit" class="send-btn">Send</button>
+    </form>
+  </section>
+
+  <!-- RIGHT: INTERACTIVE REQUEST SECTION -->
+  <aside class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Request &amp; Support Desk</div>
+        <div style="font-size:11.5px;color:var(--mut)">Submit a service request to the Branch Desk</div>
+      </div>
+    </div>
+    <form class="req-body" onsubmit="event.preventDefault(); submitSupportRequest();">
+      <div class="fld">
+        <label for="reqRole">I am a</label>
+        <select id="reqRole">
+          <option value="Customer / Member">Customer / Member</option>
+          <option value="Branch Desk Officer">Branch Desk Officer</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label for="reqTopic">Request Category</label>
+        <select id="reqTopic">
+          <option value="Account Activation &amp; Payment">Account Activation &amp; Payment</option>
+          <option value="Fayda ID / KYC Verification">Fayda ID / KYC Verification</option>
+          <option value="Loan &amp; Credit Inquiry">Loan &amp; Credit Inquiry</option>
+          <option value="CBS Module / Staff Access">CBS Module / Staff Access</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label for="reqContact">Phone or Staff ID</label>
+        <input id="reqContact" type="text" placeholder="e.g. 0911223344 or VTX-104" required>
+      </div>
+      <div class="fld">
+        <label for="reqDetails">Describe your request</label>
+        <textarea id="reqDetails" rows="4" placeholder="Tell us what you need help with..." required></textarea>
+      </div>
+      <button type="submit" class="req-submit">Submit Request</button>
+      <div class="req-status" id="reqStatusBox"></div>
+    </form>
+  </aside>
+</main>
+
+<script>
+  let currentRole = 'customer';
+
+  function setRole(role, btn) {
+    currentRole = role;
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const roleLabel = role === 'officer' ? 'Desk Officer (Branch CBS)' : 'Customer (Mobile App)';
+    appendBot(`Switched guide mode to <b>${roleLabel}</b>. Ask me where any function is located!`);
+  }
+
+  function askBot(text) {
+    document.getElementById('chatInput').value = text;
+    sendUserMsg();
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function appendBot(html) {
+    const thread = document.getElementById('chatThread');
+    const div = document.createElement('div');
+    div.className = 'msg bot';
+    div.innerHTML = `<div class="bubble">${html}</div><span class="msg-time">Just now</span>`;
+    thread.appendChild(div);
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function sendUserMsg() {
+    const input = document.getElementById('chatInput');
+    const q = input.value.trim();
+    if (!q) return;
+
+    const thread = document.getElementById('chatThread');
+    const uDiv = document.createElement('div');
+    uDiv.className = 'msg user';
+    uDiv.innerHTML = `<div class="bubble">${esc(q)}</div><span class="msg-time">Just now</span>`;
+    thread.appendChild(uDiv);
+    input.value = '';
+    thread.scrollTop = thread.scrollHeight;
+
+    setTimeout(() => {
+      const lq = q.toLowerCase();
+      let html = '';
+
+      if (lq.includes('work') || lq.includes('overview') || lq.includes('system')) {
+        html = `<b>How Vertex SACCO Works:</b><br>1. <b>Customer Mobile App</b> (<code>customer-registration.html</code>): Members self-register using Fayda ID or Phone OTP, choose Shares &amp; Savings, pay via Telebirr/CBE Birr/Chapa, sign, and receive a Digital Passbook.<br>2. <b>Branch Staff CBS</b> (<code>member-registration.html</code>): Desk Officers sign in to view visual analytics, onboard walk-in members, and manage Finance, Loans, Auditing, and Settings.`;
+      } else if (lq.includes('register') || lq.includes('onboard') || lq.includes('sign up')) {
+        if (currentRole === 'officer') {
+          html = `<b>Desk Officer Member Registration:</b><br>Open the Staff CBS Portal, sign in, and click <b>Registration</b> in the left sidebar (or <b>+ New Member Registration</b> on the Dashboard).<div class="loc-tag">Location: member-registration.html → Sidebar → Registration</div><br><a class="go-link" href="member-registration.html">Open Staff CBS →</a>`;
+        } else {
+          html = `<b>Customer Self-Registration:</b><br>Tap <b>Get Started</b> on the mobile hero screen, verify via Fayda ID or Phone OTP, fill Personal &amp; Address details, select Shares &amp; Savings, complete the <b>Payment Gateway</b>, and sign to activate.<div class="loc-tag">Location: customer-registration.html → Get Started</div><br><a class="go-link" href="customer-registration.html">Open Mobile App →</a>`;
+        }
+      } else if (lq.includes('payment') || lq.includes('telebirr') || lq.includes('cbe') || lq.includes('chapa') || lq.includes('gateway')) {
+        html = `<b>Payment Gateways (Telebirr, CBE Birr, AwashBirr, Amole, Chapa):</b><br>• <b>During Registration:</b> Appears right after <i>Shares &amp; Savings</i> before account activation.<br>• <b>After Login:</b> Available in <i>Deposit</i>, <i>Instant Credit</i>, and <i>Savings Plans</i>.<div class="loc-tag">Location: customer-registration.html → Payment Gateway / Deposit</div><br><a class="go-link" href="customer-registration.html">Go to Mobile App →</a>`;
+      } else if (lq.includes('coa') || lq.includes('product') || lq.includes('setting') || lq.includes('finance') || lq.includes('audit') || lq.includes('report') || lq.includes('staff') || lq.includes('cbs')) {
+        html = `<b>Branch Staff CBS Modules:</b><br>All modules are in the <b>left sidebar</b> of the Staff Portal:<br>• <b>Dashboard</b> (Visual charts &amp; live status)<br>• <b>Registration</b> (5-step onboarding)<br>• <b>Setting &amp; Configuration</b> (COA &amp; Products)<br>• <b>Finance</b> (Ledger &amp; Payments)<br>• <b>Loan, Auditing, Reports, Admin, Search</b><div class="loc-tag">Location: member-registration.html → Left Sidebar</div><br><a class="go-link" href="member-registration.html">Open Staff CBS →</a>`;
+      } else if (lq.includes('loan') || lq.includes('credit')) {
+        html = `<b>Loans &amp; Instant Credit:</b><br>• <b>Customers:</b> Tap <i>Instant Credit</i> or <i>Loans</i> on the Mobile Dashboard.<br>• <b>Desk Officers:</b> Use the <b>Loan</b> module in the Staff CBS left sidebar.<div class="loc-tag">Location: Mobile Dashboard → Loans / Instant Credit</div>`;
+      } else if (lq.includes('fayda') || lq.includes('kyc') || lq.includes('otp')) {
+        html = `<b>Fayda National ID e-KYC:</b><br>In Step 1 of registration (both Mobile &amp; Staff CBS), choose <b>Fayda National ID</b>, enter the 16-digit FAN, and verify with the 6-digit OTP to auto-fill legal name, gender, and DOB.`;
+      } else {
+        html = `I can help you locate any feature! Try asking about <b>registration</b>, <b>payment gateway (Telebirr/CBE)</b>, <b>Staff CBS modules (COA, Finance, Reports)</b>, <b>loans</b>, or <b>how the system works</b>. You can also submit a request on the right.`;
+      }
+      appendBot(html);
+    }, 250);
+  }
+
+  function submitSupportRequest() {
+    const role = document.getElementById('reqRole').value;
+    const topic = document.getElementById('reqTopic').value;
+    const contact = document.getElementById('reqContact').value.trim();
+    const box = document.getElementById('reqStatusBox');
+    const ref = 'REQ-2026-' + Math.floor(1000 + Math.random() * 9000);
+    box.style.display = 'block';
+    box.innerHTML = `✓ Request submitted! Reference: <b>${ref}</b><br>Role: ${esc(role)} · Topic: ${esc(topic)} · Contact: ${esc(contact)}`;
+    document.getElementById('reqDetails').value = '';
+  }
+</script>
+</body>
+</html>
+
