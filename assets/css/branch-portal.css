@@ -3044,6 +3044,59 @@
     }
 
     /* MULTI-MODE CUSTOMER SEARCH & LIVE DROPDOWN */
+    .cbs-dashboard-view[hidden] {
+      display: none !important;
+    }
+
+    /* APPLE PRO ICON TILES */
+    .pro-tile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .pro-tile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid rgba(21, 79, 75, 0.09);
+      box-shadow: 0 2px 8px rgba(10, 43, 41, 0.03);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .pro-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 200, 100, 0.45);
+      box-shadow: 0 10px 22px rgba(10, 43, 41, 0.08);
+    }
+
+    .pro-tile-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(0, 200, 100, 0.11);
+      color: var(--pri);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pro-tile-ico.teal { background: rgba(21, 79, 75, 0.08); color: var(--pri); }
+    .pro-tile-ico.amber { background: rgba(245, 158, 11, 0.12); color: #B45309; }
+    .pro-tile-ico.rose { background: rgba(220, 38, 38, 0.10); color: #DC2626; }
+    .pro-tile-ico.sky { background: rgba(14, 165, 233, 0.12); color: #0369A1; }
+
+    .pro-tile-body { flex: 1; min-width: 0; }
+    .pro-tile-title { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .pro-tile-sub { font-size: 11.5px; color: var(--mut); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pro-tile-chev { color: #94A3B8; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+
     .pay-search-wrap {
       position: relative;
     }
