@@ -1995,15 +1995,20 @@
     }
 
     function calcCBS() {
-      const sAmt = appState.member.shares * 1000;
+      const shares = Number(appState.member.shares || 1);
+      const sAmt = shares * 1000;
       const regFee = 200;
-      const saveAmt = appState.member.monthlySavings;
+      const saveAmt = Number(appState.member.monthlySavings ?? 1000);
       const total = sAmt + regFee + saveAmt;
 
-      document.getElementById('cbsSharesCount').textContent = appState.member.shares;
-      document.getElementById('cbsSharesAmount').textContent = sAmt.toLocaleString() + ' ETB';
-      document.getElementById('cbsSavingsAmount').textContent = saveAmt.toLocaleString() + ' ETB';
-      document.getElementById('cbsGrandTotal').textContent = total.toLocaleString() + ' ETB';
+      const elCount = document.getElementById('cbsSharesCount');
+      const elShare = document.getElementById('cbsSharesAmount');
+      const elSav = document.getElementById('cbsSavingsAmount');
+      const elTot = document.getElementById('cbsGrandTotal');
+      if (elCount) elCount.textContent = shares;
+      if (elShare) elShare.textContent = sAmt.toLocaleString() + ' ETB';
+      if (elSav) elSav.textContent = saveAmt.toLocaleString() + ' ETB';
+      if (elTot) elTot.textContent = total.toLocaleString() + ' ETB';
     }
 
     function saveSharesStep() {
@@ -2480,7 +2485,16 @@
         let replyText = '';
         let actionBtnHtml = '';
 
-        if (lowerQ.includes('loan') || lowerQ.includes('credit') || lowerQ.includes('borrow')) {
+        if (lowerQ.includes('work') || lowerQ.includes('how') || lowerQ.includes('system')) {
+          replyText = `<b>How Vertex SACCO Works:</b><br>1. <b>Customer Mobile App:</b> Self-register via Fayda ID or Phone OTP, pick Shares &amp; Savings, pay via Telebirr/CBE Birr/Chapa, and get your Digital Passbook.<br>2. <b>Branch Staff CBS:</b> Desk officers manage onboarding, Finance, Loans, and Settings.`;
+          actionBtnHtml = `<a href="vertex-assistant.html" class="btn-sheet-submit" style="display:inline-block;text-decoration:none;padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Open Full System Guide &amp; Request Desk →</a>`;
+        } else if (lowerQ.includes('where') || lowerQ.includes('officer') || lowerQ.includes('staff') || lowerQ.includes('desk') || lowerQ.includes('coa') || lowerQ.includes('finance')) {
+          replyText = `<b>Where Functions Are Located:</b><br>• <b>Customer App:</b> Tap <i>Deposit</i>, <i>Instant Credit</i>, <i>Loans</i>, or <i>Savings</i> on your Dashboard.<br>• <b>Desk Officer CBS:</b> Open <code>member-registration.html</code> and use the left sidebar (Dashboard, Registration, Setting &amp; Configuration, Finance, Loan, Reports).`;
+          actionBtnHtml = `<a href="vertex-assistant.html" class="btn-sheet-submit" style="display:inline-block;text-decoration:none;padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Open Interactive Navigator →</a>`;
+        } else if (lowerQ.includes('payment') || lowerQ.includes('telebirr') || lowerQ.includes('cbe') || lowerQ.includes('chapa') || lowerQ.includes('gateway')) {
+          replyText = `<b>Payment Gateways:</b> We support <b>Telebirr</b>, <b>CBE Birr</b>, <b>AwashBirr</b>, <b>Amole</b>, and <b>Chapa</b>. You'll see the gateway selector right before account activation and inside Deposit, Instant Credit, and Savings Plans.`;
+          actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openDepositModal('savings')" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Open Deposit &amp; Gateways →</button>`;
+        } else if (lowerQ.includes('loan') || lowerQ.includes('credit') || lowerQ.includes('borrow')) {
           replyText = `Based on your compulsory savings of <b>ETB 1,000.00</b>, your pre-approved 3X credit limit is <b>ETB 3,000.00</b> at a guaranteed co-op rate of <b>9.5% p.a.</b> fixed. We also have 8 specialized loan categories available!`;
           actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openLoanCatalogModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Explore 8 Loan Types →</button>`;
         } else if (lowerQ.includes('saving') || lowerQ.includes('yield') || lowerQ.includes('interest')) {
@@ -2584,4 +2598,20 @@
       appState.member.monthlySavings = num >= 500 ? num : 500;
       if (typeof calcCBS === 'function') calcCBS();
     }
+  
+
+    /* Visual only: moves the background with the dashboard scroll and flips header text colour once the
+       header area has scrolled over the light part of the background */
+    (function () {
+      var sc = document.getElementById('dashMainScroll');
+      var st = document.getElementById('phoneStage');
+      if (!sc || !st) return;
+      function sync() {
+        var y = sc.scrollTop;
+        st.style.setProperty('--vx-scroll', y + 'px');
+        st.classList.toggle('vx-scrolled', y > 300);
+      }
+      sc.addEventListener('scroll', sync, { passive: true });
+      sync();
+    })();
   
