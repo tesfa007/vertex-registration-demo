@@ -3628,3 +3628,76 @@ function renderRepEntity() {
     </tbody></table></div>`;
   }
 }
+
+/* ============================================================================
+   BUY / ALLOCATE MEMBER SHARES (ACCOUNT NO. SEARCH — NO AUTO-ASSIGN)
+   ============================================================================ */
+let selectedShareMember = null;
+
+function openBuySharesModal() {
+  selectedShareMember = null;
+  document.getElementById('buySharesModal')?.remove();
+  const modal = document.createElement('div');
+  modal.id = 'buySharesModal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(7,35,32,0.45);backdrop-filter:blur(4px);z-index:990;display:flex;align-items:center;justify-content:center;padding:16px';
+  modal.innerHTML = `<div style="width:100%;max-width:420px;background:#fff;border-radius:18px;padding:22px;box-shadow:0 24px 60px rgba(7,35,32,0.25)">
+    <div style="font-size:16px;font-weight:800;color:var(--ink)">Buy / Allocate Member Shares</div>
+    <div style="font-size:12px;color:var(--mut);margin-top:2px;margin-bottom:14px">Search member by Account No., Member ID, Name, or Phone</div>
+    <div class="pay-field" style="margin-bottom:10px">
+      <label>Account No. / Member Search *</label>
+      <div style="display:flex;gap:6px">
+        <input class="pay-input" id="shareSearchInp" placeholder="Enter Account No. (e.g. VTX0018021 or 10008021)" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupShareMember()}">
+        <button type="button" class="btn p" style="padding:0 14px" onclick="lookupShareMember()">Lookup</button>
+      </div>
+      <div id="shareMemberPreview" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#F6F9F8;border:1px solid rgba(21,79,75,0.1);font-size:12px;color:var(--mut)">No member selected. Enter Account No. and click Lookup.</div>
+    </div>
+    <div class="pay-field" style="margin-bottom:10px">
+      <label>Share Category</label>
+      <select class="pay-input" id="shareCatInp"><option>MEMBERS SHARE</option><option>FOUNDER SHARE</option><option>PREFERRED SHARE</option></select>
+    </div>
+    <div class="pay-field" style="margin-bottom:16px">
+      <label>Number of Shares (ETB 1,000 / share)</label>
+      <input class="pay-input" id="shareQtyInp" type="number" value="5" min="1">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button type="button" class="btn-table-action" onclick="document.getElementById('buySharesModal').remove()">Cancel</button>
+      <button type="button" class="btn p" onclick="confirmBuyShares()">Confirm Share Purchase</button>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
+}
+
+function lookupShareMember() {
+  const q = (document.getElementById('shareSearchInp')?.value || '').trim().toLowerCase();
+  const box = document.getElementById('shareMemberPreview');
+  if (!box) return;
+  if (!q) {
+    selectedShareMember = null;
+    box.innerHTML = 'Please enter an Account No., Member ID, Name, or Phone.';
+    return;
+  }
+  const found = (typeof REG_CUSTOMERS !== 'undefined' ? REG_CUSTOMERS : []).find(c =>
+    (c.id || '').toLowerCase().includes(q) ||
+    ('1000' + (c.id || '').slice(-4)).includes(q) ||
+    (c.name || '').toLowerCase().includes(q) ||
+    (c.phone || '').includes(q)
+  );
+  if (!found) {
+    selectedShareMember = null;
+    box.innerHTML = `<span style="color:#DC2626;font-weight:700">No member found for "${esc(q)}"</span>`;
+    return;
+  }
+  selectedShareMember = found;
+  box.innerHTML = `<b style="color:var(--pri)">${esc(found.name)}</b> (${esc(found.id)}) &bull; SAV-1000-${esc(found.id.slice(-4))} &bull; ${esc(found.phone)}`;
+}
+
+function confirmBuyShares() {
+  if (!selectedShareMember) {
+    showToast('Please search and select a member by Account No. first!');
+    return;
+  }
+  const qty = Math.max(1, parseInt(document.getElementById('shareQtyInp')?.value || '1', 10));
+  const amt = qty * 1000;
+  document.getElementById('buySharesModal')?.remove();
+  showToast(`Allocated ${qty} share(s) (ETB ${amt.toLocaleString()}) to ${selectedShareMember.name}`);
+}

@@ -1012,9 +1012,13 @@
 
                 <!-- TAB 2: ACCOUNTS DETAIL VIEW -->
                 <div class="dash-view-pane" id="dashTabAccounts" hidden>
-                  <div class="sacco-services-header">
+                  <div class="sacco-services-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                     <span class="sacco-section-title">Member Accounts</span>
+                    <button type="button" id="accEyeBtn" onclick="toggleAccAmounts()" title="Hide/Show Balances" style="width:32px;height:32px;border-radius:50%;border:1px solid rgba(21,79,75,0.14);background:#fff;color:#0D2E2B;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
                   </div>
+                  <div id="customSavingsCards" style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px"></div>
 
                   <!-- COMPULSORY SAVINGS CARD -->
                   <div
@@ -1087,8 +1091,11 @@
 
                 <!-- TAB 3: LOANS & CREDIT HUB -->
                 <div class="dash-view-pane" id="dashTabLoans" hidden>
-                  <div class="sacco-services-header">
+                  <div class="sacco-services-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                     <span class="sacco-section-title">Credit &amp; Loans</span>
+                    <button type="button" id="loanEyeBtn" onclick="toggleLoanAmounts()" title="Hide/Show Loan Amounts" style="width:32px;height:32px;border-radius:50%;border:1px solid rgba(21,79,75,0.14);background:#fff;color:#0D2E2B;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
                   </div>
 
                   <!-- CREDIT LIMIT CARD -->
@@ -2819,37 +2826,52 @@
                       </div>
                       <div class="affiliate-feed">
                         <div class="affiliate-feed-item">
-                          <div>
-                            <div class="affiliate-friend-name">Abel K.</div>
-                            <div class="affiliate-friend-sub">Joined with coupon · First Deposit</div>
+                          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Abel K." style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(0,200,100,0.28)">
+                            <div style="min-width:0">
+                              <div class="affiliate-friend-name">Abel K.</div>
+                              <div class="affiliate-friend-sub">Joined with coupon · First Deposit</div>
+                            </div>
                           </div>
                           <span class="affiliate-reward-badge">+ETB 500.00</span>
                         </div>
                         <div class="affiliate-feed-item">
-                          <div>
-                            <div class="affiliate-friend-name">Blen M.</div>
-                            <div class="affiliate-friend-sub">Applied for Vehicle Loan Program</div>
+                          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                            <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Blen M." style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(0,200,100,0.28)">
+                            <div style="min-width:0">
+                              <div class="affiliate-friend-name">Blen M.</div>
+                              <div class="affiliate-friend-sub">Applied for Vehicle Loan Program</div>
+                            </div>
                           </div>
                           <span class="affiliate-reward-badge">+ETB 500.00</span>
                         </div>
                         <div class="affiliate-feed-item">
-                          <div>
-                            <div class="affiliate-friend-name">Kidus T.</div>
-                            <div class="affiliate-friend-sub">Active Monthly Regular Saver</div>
+                          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                            <img src="https://randomuser.me/api/portraits/men/46.jpg" alt="Kidus T." style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(0,200,100,0.28)">
+                            <div style="min-width:0">
+                              <div class="affiliate-friend-name">Kidus T.</div>
+                              <div class="affiliate-friend-sub">Active Monthly Regular Saver</div>
+                            </div>
                           </div>
                           <span class="affiliate-reward-badge">+ETB 500.00</span>
                         </div>
                         <div class="affiliate-feed-item">
-                          <div>
-                            <div class="affiliate-friend-name">Ephrem A.</div>
-                            <div class="affiliate-friend-sub">Completed Fayda KYC Registration</div>
+                          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                            <img src="https://randomuser.me/api/portraits/men/65.jpg" alt="Ephrem A." style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(0,200,100,0.28)">
+                            <div style="min-width:0">
+                              <div class="affiliate-friend-name">Ephrem A.</div>
+                              <div class="affiliate-friend-sub">Completed Fayda KYC Registration</div>
+                            </div>
                           </div>
                           <span class="affiliate-reward-badge">+ETB 500.00</span>
                         </div>
                         <div class="affiliate-feed-item">
-                          <div>
-                            <div class="affiliate-friend-name">Yared D.</div>
-                            <div class="affiliate-friend-sub">Opened Kids Future Savings Account</div>
+                          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                            <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="Yared D." style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(0,200,100,0.28)">
+                            <div style="min-width:0">
+                              <div class="affiliate-friend-name">Yared D.</div>
+                              <div class="affiliate-friend-sub">Opened Kids Future Savings Account</div>
+                            </div>
                           </div>
                           <span class="affiliate-reward-badge">+ETB 500.00</span>
                         </div>

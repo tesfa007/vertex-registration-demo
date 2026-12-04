@@ -372,12 +372,18 @@
   shareModal.id = 'vxShareModal';
   shareModal.hidden = true;
   shareModal.style.cssText = 'position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,43,41,.5)';
-  shareModal.innerHTML = `<form style="width:100%;max-width:430px;padding:22px;border-radius:18px;background:#fff">
+  shareModal.innerHTML = `<form style="width:100%;max-width:440px;padding:22px;border-radius:18px;background:#fff">
     <h3 style="margin:0 0 4px">Buy / Allocate Member Shares</h3>
-    <p style="font-size:12px;color:#5F7A77;margin:0 0 12px">Select a registered member with an active account</p>
-    <label style="display:block;font-size:11.5px;font-weight:700;color:#5F7A77">Member (with Account)
-      <select id="vxShareMember" style="display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #CDD8D7;border-radius:9px"></select>
+    <p style="font-size:12px;color:#5F7A77;margin:0 0 12px">Search and select a registered customer by ID, Account No., Name, or Phone</p>
+    <label style="display:block;font-size:11.5px;font-weight:700;color:#5F7A77">Customer ID / Account Search *
+      <div style="display:flex;gap:6px;margin-top:4px">
+        <input id="vxShareSearch" type="text" placeholder="Search Customer ID (VTX...), Acc No., Name..." style="flex:1;padding:8px 10px;border:1px solid #CDD8D7;border-radius:9px" autocomplete="off">
+        <button type="button" class="btn p" id="vxShareLookupBtn" style="padding:0 14px;border-radius:9px">Search</button>
+      </div>
     </label>
+    <div id="vxShareResults" style="max-height:130px;overflow-y:auto;margin-top:6px;border:1px solid #E5EDED;border-radius:9px;display:none"></div>
+    <div id="vxShareSelectedBox" style="margin-top:8px;padding:8px 10px;border-radius:9px;background:#F6F9F8;border:1px solid #E5EDED;font-size:12px;color:#5F7A77">No customer selected</div>
+    <input type="hidden" id="vxShareMember" value="">
     <label style="display:block;font-size:11.5px;font-weight:700;color:#5F7A77;margin-top:10px">Share Category
       <select id="vxShareCat" style="display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #CDD8D7;border-radius:9px">
         <option>MEMBERS SHARE</option><option>MEMBERSHIP SHARE_NEW</option><option>REGULAR SHARE</option>
@@ -394,10 +400,43 @@
   document.body.appendChild(shareModal);
   shareModal.hidden = true;
 
+  function searchShareCustomers() {
+    const q = (el('vxShareSearch')?.value || '').trim().toLowerCase().replace(/-/g, '');
+    const resBox = el('vxShareResults');
+    if (!resBox) return;
+    if (!q) { resBox.style.display = 'none'; resBox.innerHTML = ''; return; }
+    const norm = s => (s || '').toLowerCase().replace(/-/g, '');
+    const matches = CBS_ACCOUNTS_DATA.filter(a =>
+      norm(a.custNo).includes(q) || norm(a.accNo).includes(q) ||
+      (a.name || '').toLowerCase().includes(q) || (a.phone || '').includes(q)
+    );
+    if (!matches.length) {
+      resBox.innerHTML = `<div style="padding:10px;font-size:12px;color:#5F7A77;text-align:center">No customer matched "${q}"</div>`;
+      resBox.style.display = 'block';
+      return;
+    }
+    resBox.innerHTML = matches.map(a => `<div class="vx-share-pick" data-acc="${a.accNo}" style="padding:8px 10px;cursor:pointer;border-bottom:1px solid #F0F5F4;font-size:12px"><b>${a.name}</b> <span style="color:#5F7A77">(${a.custNo} &bull; ${a.accNo})</span></div>`).join('');
+    resBox.style.display = 'block';
+    resBox.querySelectorAll('.vx-share-pick').forEach(row => {
+      row.onclick = () => {
+        const picked = CBS_ACCOUNTS_DATA.find(x => x.accNo === row.dataset.acc);
+        if (!picked) return;
+        el('vxShareMember').value = picked.accNo;
+        el('vxShareSearch').value = `${picked.name} (${picked.custNo})`;
+        el('vxShareSelectedBox').innerHTML = `<b style="color:#154F4B">${picked.name}</b> &bull; ID: <b>${picked.custNo}</b> &bull; Acc: ${picked.accNo}`;
+        resBox.style.display = 'none';
+      };
+    });
+  }
+
+  el('vxShareSearch').oninput = searchShareCustomers;
+  el('vxShareLookupBtn').onclick = searchShareCustomers;
+
   function openBuyShareModal() {
-    const sel = el('vxShareMember');
-    const withAcc = CBS_ACCOUNTS_DATA.filter(a => a.status === 'Verified' || a.status === 'Pending');
-    sel.innerHTML = withAcc.map(a => `<option value="${a.accNo}">${a.name} (${a.accNo})</option>`).join('');
+    el('vxShareSearch').value = '';
+    el('vxShareMember').value = '';
+    el('vxShareResults').style.display = 'none';
+    el('vxShareSelectedBox').innerHTML = 'No customer selected';
     shareModal.hidden = false;
   }
 
@@ -405,7 +444,8 @@
   shareModal.querySelector('form').onsubmit = e => {
     e.preventDefault();
     const accNo = val('vxShareMember');
-    const a = CBS_ACCOUNTS_DATA.find(x => x.accNo === accNo) || CBS_ACCOUNTS_DATA[0];
+    const a = CBS_ACCOUNTS_DATA.find(x => x.accNo === accNo);
+    if (!a) { toast('Please search and select a customer first.', true); return; }
     const count = Math.max(1, parseInt(val('vxShareCount'), 10) || 1);
     const amt = (count * 1000).toLocaleString('en-US');
     if (typeof CBS_SHARES_DATA !== 'undefined') {
