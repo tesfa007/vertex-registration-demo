@@ -1,0 +1,30 @@
+/* Vertex staff portal add-on styles. Load AFTER branch-portal.css. */
+
+/* every button reacts to hover, press and keyboard focus */
+button, .btn, .launch-btn { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .12s ease, filter .12s ease, box-shadow .2s ease; }
+@media (hover: hover) { button:not(:disabled):hover { filter: brightness(1.06); transform: translateY(-1px); } }
+button:not(:disabled):active { transform: scale(.96); filter: brightness(.94); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #00C864; outline-offset: 2px; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+@media (pointer: coarse) { button, input:not([type=radio]):not([type=checkbox]), select { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } button:hover, button:active { transform: none !important; } }
+
+#vxFilters { margin: 0 0 16px; padding: 14px; border: 1px solid rgba(21,79,75,.12); border-radius: 14px; background: #F6F9F8; }
+#vxFilters[hidden], #vxModal[hidden] { display: none; }
+.vx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+#vxFilters label, #vxModal label { display: block; font-size: 11.5px; font-weight: 700; color: #5F7A77; }
+#vxFilters input, #vxFilters select, #vxModal input, #vxModal select { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px; border: 1px solid #CDD8D7; border-radius: 9px; background: #fff; font: inherit; font-size: 13px; }
+.vx-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 12px; }
+#vxCount { margin-right: auto; font-size: 12px; color: #5F7A77; }
+.vx-row-actions { text-align: right; white-space: nowrap; }
+.vx-row-actions button { margin-left: 6px; }
+.vx-sub { font-size: 11px; color: #5F7A77; }
+.vx-empty { text-align: center; padding: 24px; }
+
+#vxModal { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10,43,41,.5); }
+#vxModal form { width: 100%; max-width: 420px; padding: 22px; border-radius: 18px; background: #fff; }
+#vxModal h3 { margin: 0 0 4px; } #vxModal label { margin-top: 12px; }
+#vxToast { position: fixed; left: 50%; bottom: 20px; z-index: 10001; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: #0A2B29; color: #fff; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transform: translate(-50%, 10px); transition: .2s; }
+#vxToast.show { opacity: 1; transform: translate(-50%, 0); }
+#vxToast.bad { background: #B42318; }
+
