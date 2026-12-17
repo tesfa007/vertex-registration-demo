@@ -3629,7 +3629,7 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
                 <span>Back to Dashboard</span>
               </button>
-              <button type="button" class="btn-dash-primary" onclick="showToast('New Share Purchase opened')">+ Buy Shares</button>
+              <button type="button" class="btn-dash-primary" onclick="openBuySharesModal()">+ Buy Shares</button>
             </div>
           </div>
           <div class="dash-card" style="margin-bottom:14px">
@@ -3912,13 +3912,16 @@
     const qPhone = (document.getElementById('accPhone')?.value || '').trim().toLowerCase();
     const qName = (document.getElementById('accName')?.value || '').trim().toLowerCase();
 
+    const norm = s => (s || '').toLowerCase().replace(/-/g, '');
+    const nNo = norm(qNo);
+    const nCust = norm(qCust);
     const rows = CBS_ACCOUNTS_DATA.filter(r => {
       if (accTabFilter !== 'all' && r.status !== accTabFilter) return false;
       if (off !== 'all' && r.office !== off) return false;
       if (cat !== 'all' && r.cat !== cat) return false;
       if (st !== 'all' && r.status !== st) return false;
-      if (qNo && !r.accNo.toLowerCase().includes(qNo)) return false;
-      if (qCust && !r.custNo.toLowerCase().includes(qCust)) return false;
+      if (nNo && !norm(r.accNo).includes(nNo) && !norm(r.custNo).includes(nNo)) return false;
+      if (nCust && !norm(r.custNo).includes(nCust) && !norm(r.accNo).includes(nCust)) return false;
       if (qPhone && !r.phone.toLowerCase().includes(qPhone)) return false;
       if (qName && !r.name.toLowerCase().includes(qName)) return false;
       return true;

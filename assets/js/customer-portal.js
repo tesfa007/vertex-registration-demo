@@ -349,6 +349,10 @@
         'stepAuthorize': 5,
         'stepPayment': 5
       };
+      const segBar = document.getElementById('seg1')?.parentElement;
+      if (segBar) {
+        segBar.style.display = (paneId === 'stepDashboard' || paneId === 'stepLogin') ? 'none' : '';
+      }
       const currentStep = map[paneId] || 0;
       for (let i = 1; i <= 5; i++) {
         const seg = document.getElementById('seg' + i);
@@ -712,6 +716,18 @@
       const randomSuffix = Math.floor(1000 + Math.random() * 9000);
       const accNum = `${plan.prefix}-2026-${randomSuffix}`;
 
+      if (typeof CUSTOM_SAVING_ACCOUNTS !== 'undefined') {
+        CUSTOM_SAVING_ACCOUNTS.unshift({
+          id: accNum,
+          name: plan.title || plan.name || 'New Saving Account',
+          rate: (plan.apy || '9.5%') + ' p.a.',
+          balance: initialAmt,
+          pledge: plan.minDeposit || 300,
+          status: 'Active'
+        });
+        if (typeof renderCustomSavingsCards === 'function') renderCustomSavingsCards();
+      }
+
       let beneficiary = (appState && appState.member && appState.member.fullName) || 'Selam Tesfaye';
       if (activeSavingsPlanId === 'kids') {
         const kName = document.getElementById('kidFullName').value.trim();
@@ -1029,6 +1045,35 @@
       const factor = Math.pow(1 + r, activeLoanSelectedMonths);
       const emi = (activeLoanSelectedAmount * r * factor) / (factor - 1);
       if (emiEl) emiEl.textContent = `ETB ${Math.round(emi).toLocaleString()} / mo (${activeLoanSelectedMonths} Mo)`;
+
+      try {
+        if (typeof MOBILE_USER_LOANS !== 'undefined') {
+          MOBILE_USER_LOANS.unshift({
+            id: refNum,
+            purpose: activeSelectedLoan.title,
+            loaned: activeLoanSelectedAmount,
+            paid: 0,
+            overdue: 0,
+            dueDate: 'Next Month',
+            status: 'Pending Review'
+          });
+          if (typeof renderMobileLoansList === 'function') renderMobileLoansList();
+        }
+        if (appState?.dashboard?.transactions) {
+          appState.dashboard.transactions.unshift({
+            id: refNum,
+            title: `Loan Request: ${activeSelectedLoan.title}`,
+            sub: 'Pending Credit Committee',
+            amt: activeLoanSelectedAmount,
+            date: 'Just now',
+            type: 'loan'
+          });
+          if (typeof refreshDashboardBalances === 'function') refreshDashboardBalances();
+        }
+        if (typeof pushMobileNotification === 'function') {
+          pushMobileNotification('Loan Request Sent', `Your ${activeSelectedLoan.title} request (ETB ${activeLoanSelectedAmount.toLocaleString()}) was sent and will be reviewed.`);
+        }
+      } catch (e) {}
 
       showLoanCatalogView('success');
       if (typeof showToast === 'function') {
@@ -1493,9 +1538,29 @@
     }
 
     function openDepositModal(target = 'savings') {
+      renderCustomDepositTargets();
       selectDepositTarget(target);
       const modal = document.getElementById('modalDeposit');
       if (modal) modal.classList.add('active');
+    }
+
+    function renderCustomDepositTargets() {
+      const tSav = document.getElementById('depTargetSavings');
+      const grid = tSav?.parentElement;
+      if (!grid) return;
+      grid.querySelectorAll('.custom-dep-target').forEach(el => el.remove());
+      if (typeof CUSTOM_SAVING_ACCOUNTS === 'undefined' || !CUSTOM_SAVING_ACCOUNTS.length) return;
+      CUSTOM_SAVING_ACCOUNTS.forEach(acc => {
+        const div = document.createElement('div');
+        div.className = tSav.className + ' custom-dep-target';
+        div.id = 'depTarget_' + acc.id;
+        div.style.cssText = 'display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:56px';
+        div.setAttribute('onclick', `selectDepositTarget('${acc.id}')`);
+        const shortName = acc.name.replace(/\s+Savings$/i, '').trim();
+        const shortRate = (acc.rate || '9.5%').replace(/\s*p\.a\..*/i, '').trim();
+        div.innerHTML = `<div style="font-size:11.5px;font-weight:800;color:var(--pri);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${shortName}</div><div style="font-size:10px;color:#7A8E8B;font-weight:600">${shortRate} p.a.</div>`;
+        grid.appendChild(div);
+      });
     }
 
     function closeDepositModal() {
@@ -1509,6 +1574,9 @@
       const tShr = document.getElementById('depTargetShares');
       if (tSav) tSav.classList.toggle('active', target === 'savings');
       if (tShr) tShr.classList.toggle('active', target === 'shares');
+      document.querySelectorAll('.custom-dep-target').forEach(el => {
+        el.classList.toggle('active', el.id === 'depTarget_' + target);
+      });
       updateDepositButtonText();
     }
 
@@ -1798,7 +1866,22 @@
         };
         appState.dashboard.transactions.unshift(newTx);
 
-        // Update active loan card title
+        // Update active loan card & add to My Loans list
+        if (typeof MOBILE_USER_LOANS !== 'undefined') {
+          MOBILE_USER_LOANS.unshift({
+            id: 'LN-' + Math.floor(1000 + Math.random() * 9000),
+            purpose: 'Instant Loan (' + gw.name + ')',
+            loaned: amt,
+            paid: 0,
+            overdue: 0,
+            dueDate: 'Dec 5',
+            status: 'Active'
+          });
+          if (typeof renderMobileLoansList === 'function') renderMobileLoansList();
+          if (typeof pushMobileNotification === 'function') {
+            pushMobileNotification('Loan Request Sent', `Your loan request (ETB ${amt.toLocaleString()}) has been sent and will be reviewed.`);
+          }
+        }
         const activeTitle = document.getElementById('activeLoanStatusTitle');
         const activeSub = document.getElementById('activeLoanStatusSub');
         if (activeTitle) activeTitle.textContent = `Active Loan: ETB ${appState.dashboard.activeLoan.toLocaleString()}`;
@@ -2615,3 +2698,314 @@
       sync();
     })();
   
+
+/* ============================================================================
+   MOBILE MEMBER ACCOUNTS: HIDE/SHOW BALANCES + NEW SAVING ACCOUNT + MANAGE
+   ============================================================================ */
+let accAmountsHidden = false;
+const CUSTOM_SAVING_ACCOUNTS = [];
+
+function toggleAccAmounts() {
+  accAmountsHidden = !accAmountsHidden;
+  const targets = ['accSavingsVal', 'accShareVal', 'accEmergencyVal'];
+  targets.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (accAmountsHidden) {
+      if (!el.dataset.realVal) el.dataset.realVal = el.textContent;
+      el.textContent = 'ETB ••••••';
+    } else if (el.dataset.realVal) {
+      el.textContent = el.dataset.realVal;
+    }
+  });
+  document.querySelectorAll('#dashTabAccounts .acc-bal-mask').forEach(el => {
+    if (accAmountsHidden) {
+      if (!el.dataset.realVal) el.dataset.realVal = el.textContent;
+      el.textContent = 'ETB ••••••';
+    } else if (el.dataset.realVal) {
+      el.textContent = el.dataset.realVal;
+    }
+  });
+  const btn = document.getElementById('accEyeBtn');
+  if (btn) btn.style.opacity = accAmountsHidden ? '0.65' : '1';
+}
+
+function openNewSavingSheet() {
+  let sheet = document.getElementById('customSavingSheet');
+  if (!sheet) {
+    sheet = document.createElement('div');
+    sheet.id = 'customSavingSheet';
+    sheet.style.cssText = 'position:absolute;inset:0;background:rgba(7,35,32,0.45);backdrop-filter:blur(6px);z-index:260;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease';
+    sheet.innerHTML = `<div style="width:100%;background:#fff;border-radius:24px 24px 0 0;padding:18px 18px 24px;box-shadow:0 -12px 32px rgba(7,35,32,0.18)">
+      <div style="width:36px;height:4px;border-radius:99px;background:#D1D5DB;margin:0 auto 12px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <b style="font-size:15px;color:#0A1C1A">New Saving Account</b>
+        <button type="button" onclick="document.getElementById('customSavingSheet').remove()" style="border:none;background:#F3F4F6;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:15px">&times;</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+        <select id="newSavTypeInp" class="video-input-field" style="width:100%">
+          <option>Women's Savings (9.5% p.a.)</option>
+          <option>Kids Future Savings (9.5% p.a.)</option>
+          <option>Education Fund (9.0% p.a.)</option>
+          <option>Wedding Goal (8.5% p.a.)</option>
+          <option>Hajj / Umrah Savings (9.0% p.a.)</option>
+        </select>
+        <input id="newSavAmtInp" type="number" class="video-input-field" placeholder="Initial Deposit (ETB)" value="500">
+        <input id="newSavPledgeInp" type="number" class="video-input-field" placeholder="Monthly Pledge (ETB)" value="300">
+      </div>
+      <button type="button" class="btn-sheet-submit" onclick="submitNewSavingSheet()" style="border-radius:9999px">Create Saving Account</button>
+    </div>`;
+    (document.getElementById('phoneStage') || document.body).appendChild(sheet);
+  }
+}
+
+function submitNewSavingSheet() {
+  const type = document.getElementById('newSavTypeInp')?.value || 'Women\'s Savings';
+  const amt = Math.max(0, parseFloat(document.getElementById('newSavAmtInp')?.value || '0') || 0);
+  const pledge = Math.max(0, parseFloat(document.getElementById('newSavPledgeInp')?.value || '0') || 0);
+  CUSTOM_SAVING_ACCOUNTS.unshift({
+    id: 'SAV-' + Math.floor(1000 + Math.random() * 9000),
+    name: type.split(' (')[0],
+    rate: '9.5% p.a.',
+    balance: amt,
+    pledge: pledge,
+    status: 'Active'
+  });
+  document.getElementById('customSavingSheet')?.remove();
+  renderCustomSavingsCards();
+  if (typeof showToast === 'function') showToast(`${type.split(' (')[0]} account created!`);
+}
+
+function manageMobileAccount(idx) {
+  const acc = CUSTOM_SAVING_ACCOUNTS[idx];
+  if (!acc) return;
+  document.getElementById('manageAccSheet')?.remove();
+  const sheet = document.createElement('div');
+  sheet.id = 'manageAccSheet';
+  sheet.style.cssText = 'position:absolute;inset:0;background:rgba(7,35,32,0.45);backdrop-filter:blur(6px);z-index:260;display:flex;align-items:flex-end;justify-content:center';
+  sheet.innerHTML = `<div style="width:100%;background:#fff;border-radius:24px 24px 0 0;padding:18px 18px 24px;box-shadow:0 -12px 32px rgba(7,35,32,0.18)">
+    <div style="width:36px;height:4px;border-radius:99px;background:#D1D5DB;margin:0 auto 12px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div><b style="font-size:15px;color:#0A1C1A">${acc.name}</b><div style="font-size:11px;color:#7A8E8B">${acc.id}</div></div>
+      <button type="button" onclick="document.getElementById('manageAccSheet').remove()" style="border:none;background:#F3F4F6;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:15px">&times;</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button type="button" class="btn-sheet-submit" style="border-radius:9999px" onclick="document.getElementById('manageAccSheet').remove();if(typeof openDepositModal==='function'){openDepositModal('${acc.id}');}else{acc.balance+=500;renderCustomSavingsCards();}">+ Deposit to Account</button>
+      <button type="button" onclick="CUSTOM_SAVING_ACCOUNTS[${idx}].status=CUSTOM_SAVING_ACCOUNTS[${idx}].status==='Active'?'Frozen':'Active';document.getElementById('manageAccSheet').remove();renderCustomSavingsCards();if(typeof showToast==='function')showToast('Account status updated');" style="padding:11px;border-radius:9999px;border:1px solid rgba(21,79,75,0.18);background:#F9FBFA;color:#0D2E2B;font-size:12.5px;font-weight:700;cursor:pointer">${acc.status === 'Active' ? 'Freeze Account' : 'Activate Account'}</button>
+      <button type="button" onclick="CUSTOM_SAVING_ACCOUNTS.splice(${idx},1);document.getElementById('manageAccSheet').remove();renderCustomSavingsCards();if(typeof showToast==='function')showToast('Account closed');" style="padding:11px;border-radius:9999px;border:1px solid rgba(220,38,38,0.2);background:#FEF2F2;color:#DC2626;font-size:12.5px;font-weight:700;cursor:pointer">Close Account</button>
+    </div>
+  </div>`;
+  (document.getElementById('phoneStage') || document.body).appendChild(sheet);
+}
+
+function renderCustomSavingsCards() {
+  const box = document.getElementById('customSavingsCards');
+  if (!box) return;
+  box.innerHTML = CUSTOM_SAVING_ACCOUNTS.map((a, idx) => `
+    <div style="background:linear-gradient(180deg, #FFFFFF 68%, rgba(83, 254, 122, 0.05) 100%);border:0.5px solid rgba(83, 254, 122, 0.22);border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(10,38,36,0.03)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#0A1C1A">${a.name}</div>
+          <div style="font-size:10px;color:#0D2E2B;font-weight:600">${a.rate} &bull; ${a.id}</div>
+        </div>
+        <span style="font-size:9.5px;font-weight:600;padding:2px 8px;border-radius:9999px;background:${a.status === 'Active' ? '#EBF4F2' : '#FEF3C7'};color:${a.status === 'Active' ? '#0D2E2B' : '#92400E'}">${a.status}</span>
+      </div>
+      <div class="acc-bal-mask" style="font-family:'Space Grotesk';font-size:22px;font-weight:800;color:#0A1C1A;margin-bottom:8px">${accAmountsHidden ? 'ETB ••••••' : 'ETB ' + a.balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#7A8E8B;border-top:0.5px solid rgba(0,0,0,0.05);padding-top:8px">
+        <span>Pledge: <b style="color:#0A1C1A">ETB ${a.pledge.toLocaleString()}/mo</b></span>
+        <button type="button" onclick="manageMobileAccount(${idx})" style="padding:5px 12px;border-radius:9999px;border:1px solid rgba(21,79,75,0.18);background:#fff;color:#0D2E2B;font-size:11px;font-weight:700;cursor:pointer">Manage</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================================
+   MOBILE CREDIT & LOANS: HIDE/SHOW AMOUNTS + LOAN MANAGEMENT + PAYMENT GATEWAY
+   ============================================================================ */
+let loanAmountsHidden = false;
+const MOBILE_USER_LOANS = [];
+
+function toggleLoanAmounts() {
+  loanAmountsHidden = !loanAmountsHidden;
+  const lim = document.getElementById('loanTabLimit');
+  if (lim) {
+    if (loanAmountsHidden) {
+      if (!lim.dataset.realVal) lim.dataset.realVal = lim.textContent;
+      lim.textContent = 'ETB ••••••';
+    } else if (lim.dataset.realVal) {
+      lim.textContent = lim.dataset.realVal;
+    }
+  }
+  const btn = document.getElementById('loanEyeBtn');
+  if (btn) btn.style.opacity = loanAmountsHidden ? '0.65' : '1';
+  renderMobileLoansList();
+}
+
+// Original openLoanModal() preserved for native Instant Loan UI & animation
+
+function payMobileLoan(idx) {
+  const ln = MOBILE_USER_LOANS[idx];
+  if (!ln) return;
+  const rem = Math.max(0, ln.loaned - ln.paid);
+  if (rem <= 0) return;
+  document.getElementById('payLoanSheet')?.remove();
+  const sheet = document.createElement('div');
+  sheet.id = 'payLoanSheet';
+  sheet.style.cssText = 'position:absolute;inset:0;background:rgba(7,35,32,0.45);backdrop-filter:blur(6px);z-index:260;display:flex;align-items:flex-end;justify-content:center';
+  sheet.innerHTML = `<div style="width:100%;background:#fff;border-radius:24px 24px 0 0;padding:18px 18px 24px;box-shadow:0 -12px 32px rgba(7,35,32,0.18);max-height:85vh;overflow-y:auto">
+    <div style="width:36px;height:4px;border-radius:99px;background:#D1D5DB;margin:0 auto 12px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div><b style="font-size:15px;color:#0A1C1A">Repay ${ln.purpose}</b><div style="font-size:11px;color:#7A8E8B">${ln.id} &bull; Remaining: ETB ${rem.toLocaleString()}</div></div>
+      <button type="button" onclick="document.getElementById('payLoanSheet').remove()" style="border:none;background:#F3F4F6;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:15px">&times;</button>
+    </div>
+    <div style="font-size:11px;font-weight:700;color:#0D2E2B;margin-bottom:6px">PAYMENT METHOD</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px" id="payLoanBankGrid">
+      <button type="button" class="sacco-gw-card active" onclick="selectLoanPayBank(this,'Telebirr SuperApp','0911 00 44 88')" style="padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;border:1.5px solid #00C864;background:#ECFDF5;cursor:pointer">
+        <img src="assets/banks/telebirr.png" alt="Telebirr" style="width:24px;height:24px;object-fit:contain">
+        <span style="font-size:10.5px;font-weight:700;color:#0A1C1A">Telebirr</span>
+      </button>
+      <button type="button" class="sacco-gw-card" onclick="selectLoanPayBank(this,'CBE Birr','0911 00 44 88')" style="padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;border:1px solid rgba(0,0,0,0.08);background:#fff;cursor:pointer">
+        <img src="assets/banks/cbe-birr.png" alt="CBE Birr" style="width:24px;height:24px;object-fit:contain">
+        <span style="font-size:10.5px;font-weight:700;color:#0A1C1A">CBE Birr</span>
+      </button>
+      <button type="button" class="sacco-gw-card" onclick="selectLoanPayBank(this,'CBE Bank','1000482910442')" style="padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;border:1px solid rgba(0,0,0,0.08);background:#fff;cursor:pointer">
+        <img src="assets/banks/cbe.png" alt="CBE" style="width:24px;height:24px;object-fit:contain">
+        <span style="font-size:10.5px;font-weight:700;color:#0A1C1A">CBE</span>
+      </button>
+      <button type="button" class="sacco-gw-card" onclick="selectLoanPayBank(this,'Awash Bank','0132084910200')" style="padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;border:1px solid rgba(0,0,0,0.08);background:#fff;cursor:pointer">
+        <img src="assets/banks/awash.png" alt="Awash" style="width:24px;height:24px;object-fit:contain">
+        <span style="font-size:10.5px;font-weight:700;color:#0A1C1A">Awash</span>
+      </button>
+      <button type="button" class="sacco-gw-card" onclick="selectLoanPayBank(this,'Dashen Bank','5019283746100')" style="padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;border:1px solid rgba(0,0,0,0.08);background:#fff;cursor:pointer">
+        <img src="assets/banks/dashen.png" alt="Dashen" style="width:24px;height:24px;object-fit:contain">
+        <span style="font-size:10.5px;font-weight:700;color:#0A1C1A">Dashen</span>
+      </button>
+      <button type="button" class="sacco-gw-card" onclick="selectLoanPayBank(this,'Chapa','CHAPA-VTX-8820')" style="padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;border:1px solid rgba(0,0,0,0.08);background:#fff;cursor:pointer">
+        <img src="assets/banks/chapa.png" alt="Chapa" style="width:24px;height:24px;object-fit:contain">
+        <span style="font-size:10.5px;font-weight:700;color:#0A1C1A">Chapa</span>
+      </button>
+    </div>
+    <div style="padding:10px 12px;border-radius:14px;background:#F4F8F7;border:1px solid rgba(21,79,75,0.1);margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;margin-bottom:6px">
+        <span style="color:#154F4B">TRANSFER TO VERTEX SACCO</span>
+        <span id="payLoanBankLabel" style="color:#0A1C1A">Telebirr SuperApp</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06)">
+        <b id="payLoanAccNum" style="font-family:'Space Grotesk';font-size:13px;color:#0A1C1A">0911 00 44 88</b>
+        <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('payLoanAccNum').textContent);if(typeof showToast==='function')showToast('Copied!')" style="padding:4px 10px;border-radius:8px;border:1px solid rgba(21,79,75,0.14);background:#EEF5F4;color:#154F4B;font-size:11px;font-weight:700;cursor:pointer">Copy</button>
+      </div>
+    </div>
+    <div style="font-size:11px;font-weight:700;color:#0D2E2B;margin-bottom:6px">QUICK AMOUNT (ETB)</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">
+      <button type="button" class="sacco-amt-chip" onclick="document.getElementById('payLoanAmtInp').value=500" style="padding:6px;font-size:11px">500</button>
+      <button type="button" class="sacco-amt-chip" onclick="document.getElementById('payLoanAmtInp').value=1000" style="padding:6px;font-size:11px">1,000</button>
+      <button type="button" class="sacco-amt-chip" onclick="document.getElementById('payLoanAmtInp').value=2500" style="padding:6px;font-size:11px">2,500</button>
+      <button type="button" class="sacco-amt-chip" onclick="document.getElementById('payLoanAmtInp').value=${rem}" style="padding:6px;font-size:11px">Full</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+      <input id="payLoanAmtInp" type="number" class="video-input-field" value="${Math.min(rem, 500)}" max="${rem}" placeholder="Repayment Amount (ETB)">
+      <input id="payLoanFtInp" type="text" class="video-input-field" placeholder="Attach FT / Reference No. (e.g. FT26338...)">
+    </div>
+    <button type="button" class="btn-sheet-submit" style="border-radius:9999px" onclick="confirmMobileLoanPay(${idx})">Confirm Repayment</button>
+  </div>`;
+  (document.getElementById('phoneStage') || document.body).appendChild(sheet);
+}
+
+function confirmMobileLoanPay(idx) {
+  const ln = MOBILE_USER_LOANS[idx];
+  if (!ln) return;
+  const rem = Math.max(0, ln.loaned - ln.paid);
+  const payAmt = Math.min(rem, Math.max(0, parseFloat(document.getElementById('payLoanAmtInp')?.value || '0') || 0));
+  const ft = (document.getElementById('payLoanFtInp')?.value || '').trim();
+  if (payAmt <= 0) return;
+  if (!ft) {
+    if (typeof showToast === 'function') showToast('Please attach FT / Reference Number');
+    return;
+  }
+  document.getElementById('payLoanSheet')?.remove();
+  ln.paid += payAmt;
+  ln.status = ln.paid >= ln.loaned ? 'Paid Off' : 'Active';
+  if (appState?.dashboard?.transactions) {
+    appState.dashboard.transactions.unshift({
+      id: 'PAY-' + Math.floor(1000 + Math.random() * 9000),
+      title: `Loan Repayment (${ln.id})`,
+      sub: `Ref: ${ft}`,
+      amt: -payAmt,
+      date: 'Just now',
+      type: 'loan'
+    });
+    if (typeof refreshDashboardBalances === 'function') refreshDashboardBalances();
+  }
+  renderMobileLoansList();
+  if (typeof showToast === 'function') showToast(`Paid ETB ${payAmt.toLocaleString()} (Ref: ${ft})`);
+}
+
+function pushMobileNotification(title, body) {
+  const dot = document.querySelector('.sacco-notif-dot');
+  if (dot) dot.style.display = 'block';
+  const list = document.querySelector('#modalNotif .sacco-notif-list-clean') || document.querySelector('#modalNotif .sacco-modal-body');
+  if (list) {
+    const item = document.createElement('div');
+    item.className = 'sacco-notif-row unread';
+    item.innerHTML = `<div class="sacco-notif-row-left">
+      <div class="sacco-notif-icon-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#154F4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span class="sacco-notif-dot-pulse"></span>
+      </div>
+      <div class="sacco-notif-row-info">
+        <div class="sacco-notif-row-top"><span class="sacco-notif-tag">LOAN REQUEST</span><span class="sacco-notif-time">Just now</span></div>
+        <div class="sacco-notif-title">${title}</div>
+        <div style="font-size:11px;color:#64748B;margin-top:2px">${body}</div>
+      </div>
+    </div>
+    <span class="sacco-notif-chev">&rsaquo;</span>`;
+    list.prepend(item);
+  }
+}
+
+function renderMobileLoansList() {
+  const container = document.getElementById('activeLoanContainer');
+  if (!container) return;
+  let box = document.getElementById('mobileLoansList');
+  if (!box) {
+    container.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-size:12px;font-weight:700;color:#0A1C1A">My Loans &amp; Applications</div>
+      <span id="mobileLoanCount" style="font-size:10px;font-weight:700;color:#0D2E2B;background:#EBF4F2;padding:2px 8px;border-radius:9999px">${MOBILE_USER_LOANS.length} Active</span>
+    </div><div id="mobileLoansList" style="display:flex;flex-direction:column;gap:8px"></div>`;
+    box = document.getElementById('mobileLoansList');
+  }
+  const cnt = document.getElementById('mobileLoanCount');
+  if (cnt) cnt.textContent = `${MOBILE_USER_LOANS.length} Loan(s)`;
+  if (!MOBILE_USER_LOANS.length) return;
+  const mask = v => loanAmountsHidden ? 'ETB ••••••' : 'ETB ' + v.toLocaleString();
+  box.innerHTML = MOBILE_USER_LOANS.map((ln, idx) => {
+    const rem = Math.max(0, ln.loaned - ln.paid);
+    return `<div style="padding:12px;border-radius:14px;background:#F9FBFA;border:0.5px solid rgba(21,79,75,0.12)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div><div style="font-size:12.5px;font-weight:700;color:#0A1C1A">${ln.purpose}</div><div style="font-size:10px;color:#7A8E8B">${ln.id} &bull; Due: ${ln.dueDate || 'Dec 5'} &bull; Overdue: ${mask(ln.overdue || 0)}</div></div>
+        <span style="font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:9999px;background:${ln.status === 'Paid Off' ? '#DCFCE7' : '#FEF3C7'};color:${ln.status === 'Paid Off' ? '#166534' : '#92400E'}">${ln.status}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:10.5px;margin-bottom:8px">
+        <div><span style="color:#7A8E8B;display:block">Loaned</span><b style="color:#0A1C1A">${mask(ln.loaned)}</b></div>
+        <div><span style="color:#7A8E8B;display:block">Paid</span><b style="color:#059669">${mask(ln.paid)}</b></div>
+        <div><span style="color:#7A8E8B;display:block">Remaining</span><b style="color:#DC2626">${mask(rem)}</b></div>
+      </div>
+      ${rem > 0 ? `<button type="button" onclick="payMobileLoan(${idx})" class="btn-sheet-submit" style="padding:7px;font-size:11px;border-radius:9999px">Pay via Telebirr / CBE Birr</button>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function selectLoanPayBank(btn, label, acc) {
+  btn.parentElement.querySelectorAll('button').forEach(b => {
+    b.classList.remove('active');
+    b.style.border = '1px solid rgba(0,0,0,0.08)';
+    b.style.background = '#fff';
+  });
+  btn.classList.add('active');
+  btn.style.border = '1.5px solid #00C864';
+  btn.style.background = '#ECFDF5';
+  const lbl = document.getElementById('payLoanBankLabel');
+  const num = document.getElementById('payLoanAccNum');
+  if (lbl) lbl.textContent = label;
+  if (num) num.textContent = acc;
+}
