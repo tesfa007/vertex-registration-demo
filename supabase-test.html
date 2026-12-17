@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vertex-CBS Supabase Test</title>
+</head>
+<body>
+    <h1>Vertex-CBS Database Connection Test</h1>
+
+    <button id="testConnection">Test Supabase Connection</button>
+
+    <pre id="result">Waiting for test...</pre>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        const SUPABASE_URL = "https://hhjtpxhvcynphahckyas.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_TNifJk983HQ-p4hVn057vQ_xsBUdb-7";
+
+        const client = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        document.getElementById("testConnection")
+            .addEventListener("click", async () => {
+
+                const result = document.getElementById("result");
+                result.textContent = "Connecting...";
+
+                const { data, error } = await client
+                    .from("connection_test")
+                    .select("*");
+
+                if (error) {
+                    result.textContent =
+                        "Connection or database error: " + error.message;
+                    console.error(error);
+                    return;
+                }
+
+                result.textContent =
+                    JSON.stringify(data, null, 2);
+            });
+    </script>
+</body>
+</html>

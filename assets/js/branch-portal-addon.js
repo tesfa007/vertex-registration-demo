@@ -367,17 +367,18 @@
     }
   });
 
-  /* ---------- + Buy Shares / + New Share Modal & ⋮ Actions ---------- */
+  /* ---------- + Buy Shares / + New Share Modal (with Customer Search) ---------- */
   const shareModal = document.createElement('div');
   shareModal.id = 'vxShareModal';
   shareModal.hidden = true;
   shareModal.style.cssText = 'position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,43,41,.5)';
-  shareModal.innerHTML = `<form style="width:100%;max-width:430px;padding:22px;border-radius:18px;background:#fff">
+  shareModal.innerHTML = `<form style="width:100%;max-width:450px;padding:22px;border-radius:18px;background:#fff">
     <h3 style="margin:0 0 4px">Buy / Allocate Member Shares</h3>
-    <p style="font-size:12px;color:#5F7A77;margin:0 0 12px">Select a registered member with an active account</p>
-    <label style="display:block;font-size:11.5px;font-weight:700;color:#5F7A77">Member (with Account)
-      <select id="vxShareMember" style="display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #CDD8D7;border-radius:9px"></select>
+    <p style="font-size:12px;color:#5F7A77;margin:0 0 12px">Search a registered member by ID, Phone, Account No., or Name</p>
+    <label style="display:block;font-size:11.5px;font-weight:700;color:#5F7A77">Search Member (ID, Phone, Account, or Name)
+      <input id="vxShareSearch" type="text" placeholder="e.g. VTX0018021, 0911..., 100450..., or Name" autocomplete="off" style="display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #CDD8D7;border-radius:9px">
     </label>
+    <p id="vxShareWho" style="margin:6px 0 0;font-size:12px;font-weight:700;color:#154F4B">Type above to find member with active account...</p>
     <label style="display:block;font-size:11.5px;font-weight:700;color:#5F7A77;margin-top:10px">Share Category
       <select id="vxShareCat" style="display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #CDD8D7;border-radius:9px">
         <option>MEMBERS SHARE</option><option>MEMBERSHIP SHARE_NEW</option><option>REGULAR SHARE</option>
@@ -393,19 +394,36 @@
   </form>`;
   document.body.appendChild(shareModal);
   shareModal.hidden = true;
+  let shareTargetAcc = null;
 
   function openBuyShareModal() {
-    const sel = el('vxShareMember');
-    const withAcc = CBS_ACCOUNTS_DATA.filter(a => a.status === 'Verified' || a.status === 'Pending');
-    sel.innerHTML = withAcc.map(a => `<option value="${a.accNo}">${a.name} (${a.accNo})</option>`).join('');
+    shareTargetAcc = null;
+    shareModal.querySelector('form').reset();
+    if (el('vxShareSearch')) el('vxShareSearch').value = '';
+    if (el('vxShareWho')) el('vxShareWho').textContent = 'Type above to find member with active account...';
     shareModal.hidden = false;
+  }
+
+  if (el('vxShareSearch')) {
+    el('vxShareSearch').addEventListener('input', () => {
+      const q = norm(val('vxShareSearch'));
+      if (!q) { shareTargetAcc = null; el('vxShareWho').textContent = 'Type above to find member with active account...'; return; }
+      const match = CBS_ACCOUNTS_DATA.find(a => norm(a.custNo).includes(q) || norm(a.phone).includes(q) || norm(a.accNo).includes(q) || norm(a.name).includes(q));
+      if (match) {
+        shareTargetAcc = match;
+        el('vxShareWho').textContent = `✓ Found: ${match.name} · ${match.custNo} · Acc ${match.accNo} (${match.status})`;
+      } else {
+        shareTargetAcc = null;
+        el('vxShareWho').textContent = 'No matching member with account found';
+      }
+    });
   }
 
   el('vxShareCancel').onclick = () => shareModal.hidden = true;
   shareModal.querySelector('form').onsubmit = e => {
     e.preventDefault();
-    const accNo = val('vxShareMember');
-    const a = CBS_ACCOUNTS_DATA.find(x => x.accNo === accNo) || CBS_ACCOUNTS_DATA[0];
+    if (!shareTargetAcc) return toast('Please search and find a valid member first', true);
+    const a = shareTargetAcc;
     const count = Math.max(1, parseInt(val('vxShareCount'), 10) || 1);
     const amt = (count * 1000).toLocaleString('en-US');
     if (typeof CBS_SHARES_DATA !== 'undefined') {
