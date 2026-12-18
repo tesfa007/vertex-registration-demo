@@ -315,5 +315,44 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(wireNewButtonsToSupabase, 300));
   else setTimeout(wireNewButtonsToSupabase, 300);
+
+  // Unified Mobile -> Supabase -> Staff Portal Sync (Self-Registration Account/Shares & Deposits)
+  function wireMobileToSupabase() {
+    const sb = window.vertexSupabase;
+    if (!sb) return;
+
+    const origDeposit = window.executeDeposit;
+    if (typeof origDeposit === 'function' && !window.__vxMobileDepositWired) {
+      window.__vxMobileDepositWired = true;
+      window.executeDeposit = async function () {
+        const res = origDeposit.apply(this, arguments);
+        const { data: sess } = await sb.auth.getSession();
+        const uid = sess?.session?.user?.id;
+        if (!uid) return res;
+        const { data: mem } = await sb.from('members').select('id, branch_id').eq('user_id', uid).maybeSingle();
+        if (!mem) return res;
+        const { data: acc } = await sb.from('accounts').select('id, balance').eq('member_id', mem.id).limit(1).maybeSingle();
+        if (!acc) return res;
+        const amt = Math.max(100, parseInt(document.getElementById('customDepositAmt')?.value, 10) || 1000);
+        await sb.from('transactions').insert({
+          idempotency_key: 'MOB-DEP-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          account_id: acc.id,
+          member_id: mem.id,
+          branch_id: mem.branch_id,
+          tx_ref: 'MOB-' + Math.floor(10000000 + Math.random() * 90000000),
+          tx_type: 'deposit',
+          amount: amt,
+          balance_before: acc.balance,
+          balance_after: Number(acc.balance) + amt,
+          payment_gateway: 'Telebirr SuperApp',
+          status: 'Pending'
+        });
+        return res;
+      };
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(wireMobileToSupabase, 400));
+  else setTimeout(wireMobileToSupabase, 400);
 })();
 
