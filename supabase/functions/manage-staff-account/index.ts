@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Supabase Edge Function: manage-staff-account
 // Server-side Super Admin only: invite staff, update role/branch/status, ban/unban sessions, send recovery email.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -41,9 +42,15 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const { action } = body;
 
+    const ALLOWED_STAFF_ROLES = [
+      'staff_officer', 'customer_service_officer', 'finance_officer',
+      'loan_officer', 'branch_manager', 'auditor', 'branch_admin'
+    ];
+
     if (action === 'create_staff') {
-      const { email, full_name, phone, role, branch_id, staff_code } = body;
-      if (!email || !full_name || !['staff_officer', 'branch_manager'].includes(role) || !branch_id) {
+      const { email, full_name, phone, role, roles, branch_id, staff_code, committee_member, tx_approval_limit, loan_approval_limit, can_make_tx, can_check_tx, can_approve_tx } = body;
+      const roleList: string[] = Array.isArray(roles) && roles.length ? roles : (role ? [role] : []);
+      if (!email || !full_name || !roleList.length || !roleList.every(r => ALLOWED_STAFF_ROLES.includes(r)) || !branch_id) {
         return json({ error: 'Invalid or missing staff parameters' }, 400);
       }
 
@@ -63,20 +70,42 @@ Deno.serve(async (req) => {
         return json({ error: invErr?.message || 'Invite failed' }, 400);
       }
 
+      const primaryRole = roleList[0];
       const { error: updErr } = await adminClient
         .from('profiles')
-        .update({ role, branch_id, staff_code: staff_code || null, full_name, phone: phone || null, account_status: 'active' })
+        .update({ role: primaryRole, branch_id, staff_code: staff_code || null, full_name, phone: phone || null, account_status: 'active' })
         .eq('id', invited.user.id);
       if (updErr) return json({ error: updErr.message }, 400);
+
+      await adminClient.from('employee_roles').insert(
+        roleList.map(r => ({ user_id: invited.user.id, role: r, assigned_by: caller.id }))
+      );
+
+      if (committee_member) {
+        await adminClient.from('committee_members').upsert({ user_id: invited.user.id, branch_id, is_active: true, assigned_by: caller.id });
+      }
+
+      await adminClient.from('employee_limits').upsert({
+        user_id: invited.user.id,
+        tx_approval_limit: Number(tx_approval_limit || 0),
+        loan_approval_limit: Number(loan_approval_limit || 0),
+        can_make_tx: can_make_tx !== false,
+        can_check_tx: Boolean(can_check_tx),
+        can_approve_tx: Boolean(can_approve_tx),
+        updated_by: caller.id
+      });
 
       return json({ ok: true, user_id: invited.user.id });
     }
 
     if (action === 'update_staff') {
-      const { user_id, role, branch_id, account_status } = body;
+      const { user_id, role, roles, branch_id, account_status, committee_member, tx_approval_limit, loan_approval_limit } = body;
       if (!user_id) return json({ error: 'user_id is required' }, 400);
-      if (role !== undefined && !['staff_officer', 'branch_manager'].includes(role)) {
-        return json({ error: 'Invalid role: must be staff_officer or branch_manager' }, 400);
+      if (role !== undefined && !ALLOWED_STAFF_ROLES.includes(role)) {
+        return json({ error: 'Invalid role' }, 400);
+      }
+      if (Array.isArray(roles) && (!roles.length || !roles.every((r: string) => ALLOWED_STAFF_ROLES.includes(r)))) {
+        return json({ error: 'Invalid roles array' }, 400);
       }
       if (account_status !== undefined && !['active', 'suspended', 'disabled'].includes(account_status)) {
         return json({ error: 'Invalid account_status: must be active, suspended, or disabled' }, 400);
@@ -84,12 +113,12 @@ Deno.serve(async (req) => {
 
       const { data: targetProf } = await adminClient
         .from('profiles')
-        .select('id, role, account_status')
+        .select('id, role, branch_id, account_status')
         .eq('id', user_id)
         .maybeSingle();
       if (!targetProf) return json({ error: 'Target profile not found' }, 404);
-      if (!['staff_officer', 'branch_manager'].includes(targetProf.role)) {
-        return json({ error: 'Forbidden: Only staff_officer or branch_manager profiles can be modified' }, 403);
+      if (!ALLOWED_STAFF_ROLES.includes(targetProf.role)) {
+        return json({ error: 'Forbidden: Only staff profiles can be modified' }, 403);
       }
 
       if (branch_id !== undefined) {
@@ -104,15 +133,38 @@ Deno.serve(async (req) => {
       }
 
       const updates: Record<string, unknown> = {};
-      if (role !== undefined) updates.role = role;
+      if (Array.isArray(roles) && roles.length) updates.role = roles[0];
+      else if (role !== undefined) updates.role = role;
       if (branch_id !== undefined) updates.branch_id = branch_id;
       if (account_status !== undefined) updates.account_status = account_status;
-      if (Object.keys(updates).length === 0) {
-        return json({ error: 'No valid update fields provided' }, 400);
+
+      if (Object.keys(updates).length > 0) {
+        const { error: updErr } = await adminClient.from('profiles').update(updates).eq('id', user_id);
+        if (updErr) return json({ error: updErr.message }, 400);
       }
 
-      const { error: updErr } = await adminClient.from('profiles').update(updates).eq('id', user_id);
-      if (updErr) return json({ error: updErr.message }, 400);
+      if (Array.isArray(roles) && roles.length) {
+        await adminClient.from('employee_roles').delete().eq('user_id', user_id);
+        await adminClient.from('employee_roles').insert(
+          roles.map((r: string) => ({ user_id, role: r, assigned_by: caller.id }))
+        );
+      }
+
+      if (committee_member !== undefined) {
+        await adminClient.from('committee_members').upsert({
+          user_id,
+          branch_id: branch_id || targetProf.branch_id,
+          is_active: Boolean(committee_member),
+          assigned_by: caller.id
+        });
+      }
+
+      if (tx_approval_limit !== undefined || loan_approval_limit !== undefined) {
+        const limUpdates: Record<string, unknown> = { user_id, updated_by: caller.id };
+        if (tx_approval_limit !== undefined) limUpdates.tx_approval_limit = Number(tx_approval_limit);
+        if (loan_approval_limit !== undefined) limUpdates.loan_approval_limit = Number(loan_approval_limit);
+        await adminClient.from('employee_limits').upsert(limUpdates);
+      }
 
       // Enforce session revocation / reactivation via Supabase Auth ban_duration
       if (account_status === 'suspended' || account_status === 'disabled') {

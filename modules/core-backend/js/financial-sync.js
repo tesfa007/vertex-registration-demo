@@ -165,13 +165,23 @@
         </div>
         <button type="button" class="btn-dash-primary" id="vxRefreshStaffBtn" style="padding:7px 14px;font-size:12px">Refresh Staff</button>
       </div>
-      <form id="vxCreateStaffForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px;padding:12px;background:#F6F9F8;border-radius:12px">
+      <form id="vxCreateStaffForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px;padding:14px;background:#F6F9F8;border-radius:12px">
         <input class="pay-input" id="vxNewStaffEmail" type="email" placeholder="Staff Email" required>
         <input class="pay-input" id="vxNewStaffName" type="text" placeholder="Full Name" required>
         <input class="pay-input" id="vxNewStaffPhone" type="tel" placeholder="Phone (optional)">
-        <select class="pay-input" id="vxNewStaffRole"><option value="staff_officer">staff_officer</option><option value="branch_manager">branch_manager</option></select>
         <select class="pay-input" id="vxNewStaffBranch" required><option value="">Select Branch...</option></select>
-        <button type="submit" class="btn-dash-primary" style="padding:8px 14px;font-size:12.5px">+ Invite Staff</button>
+        <input class="pay-input" id="vxNewTxLimit" type="number" min="0" placeholder="Tx Approval Limit (ETB)">
+        <input class="pay-input" id="vxNewLoanLimit" type="number" min="0" placeholder="Loan Approval Limit (ETB)">
+        <div class="vx-role-pills" aria-label="Assign Roles">
+          <label class="vx-role-pill"><input type="checkbox" name="vxRoles" value="customer_service_officer" checked> Customer Service</label>
+          <label class="vx-role-pill"><input type="checkbox" name="vxRoles" value="finance_officer"> Finance Officer</label>
+          <label class="vx-role-pill"><input type="checkbox" name="vxRoles" value="loan_officer"> Loan Officer</label>
+          <label class="vx-role-pill"><input type="checkbox" name="vxRoles" value="branch_manager"> Branch Manager</label>
+          <label class="vx-role-pill"><input type="checkbox" name="vxRoles" value="auditor"> Auditor (Read-Only)</label>
+          <label class="vx-role-pill"><input type="checkbox" name="vxRoles" value="branch_admin"> Branch Admin</label>
+          <label class="vx-role-pill" style="border-color:#00C864"><input type="checkbox" id="vxNewCommittee"> Loan Approval Committee</label>
+        </div>
+        <button type="submit" class="btn-dash-primary" style="padding:9px 16px;font-size:12.5px;grid-column:1 / -1;justify-self:start">+ Invite Staff &amp; Assign Roles</button>
       </form>
       <div class="dash-table-responsive">
         <table class="dash-table">
@@ -216,12 +226,20 @@
 
     document.getElementById('vxCreateStaffForm')?.addEventListener('submit', async e => {
       e.preventDefault();
+      const roles = [...document.querySelectorAll('input[name="vxRoles"]:checked')].map(c => c.value);
+      if (!roles.length) {
+        if (typeof showToast === 'function') showToast('Select at least one role', true);
+        return;
+      }
       const res = await window.vertexStaffAdmin.createStaff({
         email: document.getElementById('vxNewStaffEmail').value.trim(),
         full_name: document.getElementById('vxNewStaffName').value.trim(),
         phone: document.getElementById('vxNewStaffPhone').value.trim(),
-        role: document.getElementById('vxNewStaffRole').value,
-        branch_id: document.getElementById('vxNewStaffBranch').value
+        roles,
+        branch_id: document.getElementById('vxNewStaffBranch').value,
+        committee_member: document.getElementById('vxNewCommittee')?.checked || false,
+        tx_approval_limit: Number(document.getElementById('vxNewTxLimit')?.value || 0),
+        loan_approval_limit: Number(document.getElementById('vxNewLoanLimit')?.value || 0)
       });
       if (res.error || res.data?.error) {
         if (typeof showToast === 'function') showToast(res.data?.error || res.error.message, true);
@@ -354,5 +372,44 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(wireMobileToSupabase, 400));
   else setTimeout(wireMobileToSupabase, 400);
+
+  // Maker-Checker Transaction Queue & Loan Approval Committee Helpers
+  window.vertexWorkflows = {
+    async listPendingTransactions() {
+      const sb = window.vertexSupabase;
+      if (!sb) return { data: [] };
+      return sb.from('transactions')
+        .select('id, tx_ref, tx_type, amount, payment_gateway, status, created_at, maker_id, members(full_name), accounts(account_number), branches(name)')
+        .eq('status', 'Pending')
+        .order('created_at', { ascending: false });
+    },
+    async reviewTransaction(txId, decision, reason) {
+      const sb = window.vertexSupabase;
+      if (!sb) return { error: new Error('Supabase not initialized') };
+      return sb.rpc('review_pending_transaction', { p_tx_id: txId, p_decision: decision, p_reason: reason || null });
+    },
+    async listLoansForCommittee() {
+      const sb = window.vertexSupabase;
+      if (!sb) return { data: [] };
+      return sb.from('loans')
+        .select('id, product_type, principal, interest_rate, term_months, status, created_at, members(full_name, member_number), loan_committee_votes(voter_id, vote, comment)')
+        .in('status', ['Pending', 'Approved'])
+        .order('created_at', { ascending: false });
+    },
+    async castCommitteeVote(loanId, vote, comment) {
+      const sb = window.vertexSupabase;
+      if (!sb) return { error: new Error('Supabase not initialized') };
+      return sb.rpc('cast_loan_committee_vote', { p_loan_id: loanId, p_vote: vote, p_comment: comment || null });
+    },
+    async disburseLoan(loanId, gateway) {
+      const sb = window.vertexSupabase;
+      if (!sb) return { error: new Error('Supabase not initialized') };
+      return sb.rpc('disburse_approved_loan', {
+        p_idempotency_key: 'DISB-' + loanId + '-' + Date.now(),
+        p_loan_id: loanId,
+        p_gateway: gateway || 'Telebirr SuperApp'
+      });
+    }
+  };
 })();
 

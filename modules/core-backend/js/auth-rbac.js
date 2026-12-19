@@ -7,29 +7,38 @@
     if (!sb || !userId) return { profile: null, error: new Error('Supabase client not initialized') };
     const { data, error } = await sb
       .from('profiles')
-      .select('id, role, branch_id, staff_code, full_name, phone, account_status, branches(name, code)')
+      .select('id, role, branch_id, staff_code, full_name, phone, account_status, branches(name, code), employee_roles(role), committee_members(is_active)')
       .eq('id', userId)
       .maybeSingle();
     if (error) return { profile: null, error };
     if (!data) return { profile: null, error: new Error('Profile record not found for this user.') };
+    data.all_roles = [...new Set([data.role, ...(data.employee_roles || []).map(r => r.role)])];
     return { profile: data, error: null };
   }
 
   function applyStaffRoleUI(profile) {
-    const role = profile.role;
-    const hideIds = [];
-    if (role === 'staff_officer') {
-      hideIds.push('cbsNavSettingsConfig', 'cbsNavAdmin', 'cbsNavAuditing', 'cbsNavReports', 'cbsNavFinance', 'cbsNavLoan');
-    } else if (role === 'branch_manager') {
-      hideIds.push('cbsNavSettingsConfig', 'cbsNavAdmin');
-    }
-    // Reset all first, then hide unauthorized
-    ['cbsNavSettingsConfig', 'cbsNavAdmin', 'cbsNavAuditing', 'cbsNavReports', 'cbsNavFinance', 'cbsNavLoan'].forEach(id => {
+    const roles = profile.all_roles || [profile.role];
+    const isSuper = roles.includes('super_admin');
+    const isBranchMgr = roles.includes('branch_manager');
+    const isFinance = roles.includes('finance_officer');
+    const isLoan = roles.includes('loan_officer');
+    const isAuditor = roles.includes('auditor');
+    const isBranchAdmin = roles.includes('branch_admin');
+
+    const showMap = {
+      cbsNavSettingsConfig: isSuper,
+      cbsNavAdmin: isSuper || isBranchAdmin,
+      cbsNavAuditing: isSuper || isBranchMgr || isAuditor,
+      cbsNavReports: isSuper || isBranchMgr || isFinance || isAuditor,
+      cbsNavFinance: isSuper || isBranchMgr || isFinance,
+      cbsNavLoan: isSuper || isBranchMgr || isLoan || Boolean(profile.committee_members?.is_active)
+    };
+    Object.entries(showMap).forEach(([id, allowed]) => {
       const el = document.getElementById(id);
-      if (el) el.hidden = hideIds.includes(id);
+      if (el) el.hidden = !allowed;
     });
 
-    const roleLabel = role === 'super_admin' ? 'Super Admin' : (role === 'branch_manager' ? 'Branch Manager' : 'Staff Officer');
+    const roleLabel = isSuper ? 'Super Admin' : roles.join(', ');
     const branchName = profile.branches?.name || 'HQ';
     const userEl = document.getElementById('sidebarUserName');
     const statusEl = document.querySelector('.user-status');
@@ -218,37 +227,54 @@
     });
   }
 
-  // Persist Staff New Member Registration to Supabase public.members
-  const origSubmitApp = window.submitApplication;
-  if (typeof origSubmitApp === 'function') {
+  // Persist Staff New Member Registration to Supabase public.members (hooked after branch-portal-addon.js)
+  function wireStaffSubmitToSupabase() {
+    const origSubmitApp = window.submitApplication;
+    if (typeof origSubmitApp !== 'function' || window.__vxStaffSubmitWired) return;
+    window.__vxStaffSubmitWired = true;
     window.submitApplication = async function (d) {
       const ok = await origSubmitApp.apply(this, arguments);
       const sb = window.vertexSupabase;
       const prof = window.vertexAuthProfile;
-      if (sb && prof && prof.branch_id) {
-        const { data, error } = await sb.from('members').insert({
-          branch_id: prof.branch_id,
-          channel: (d.channel || 'manual').toLowerCase() === 'fayda' ? 'fayda' : 'manual',
-          fan: d.fan || null,
-          fin: d.fin || null,
-          id_type: d.idtype || (d.channel === 'Fayda' ? 'Fayda NID' : 'Manual'),
-          full_name: [d.fn, d.fa, d.gf].filter(Boolean).join(' '),
-          phone: d.phone,
-          city: d.region || 'Addis Ababa',
-          subcity: d.subcity || 'Bole',
-          woreda: d.woreda || null,
-          occupation: d.prof || null,
-          nominee_name: d.nom || 'Not Specified',
-          nominee_relationship: 'Other',
-          nominee_phone: d.nomphone || d.phone,
-          kyc_status: 'pending'
-        }).select('id').single();
-        if (error && typeof showToast === 'function') showToast('Supabase save error: ' + error.message, true);
-        else if (data && typeof REG_CUSTOMERS !== 'undefined' && REG_CUSTOMERS[0]) REG_CUSTOMERS[0]._dbId = data.id;
+      if (!sb || !prof) return ok;
+
+      let targetBranchId = prof.branch_id;
+      if (!targetBranchId) {
+        const { data: br } = await sb.from('branches').select('id').eq('is_active', true).limit(1).maybeSingle();
+        targetBranchId = br?.id || null;
+      }
+      if (!targetBranchId) {
+        if (typeof showToast === 'function') showToast('No active branch found for member registration', true);
+        return ok;
+      }
+
+      const { data, error } = await sb.from('members').insert({
+        branch_id: targetBranchId,
+        channel: (d.channel || 'manual').toLowerCase() === 'fayda' ? 'fayda' : 'manual',
+        fan: d.fan || null,
+        fin: d.fin || null,
+        id_type: d.idtype || (d.channel === 'Fayda' ? 'Fayda NID' : 'Manual'),
+        full_name: [d.fn, d.fa, d.gf].filter(Boolean).join(' '),
+        phone: d.phone,
+        city: d.region || 'Addis Ababa',
+        subcity: d.subcity || 'Bole',
+        woreda: d.woreda || null,
+        occupation: d.prof || null,
+        nominee_name: d.nom || 'Not Specified',
+        nominee_relationship: 'Other',
+        nominee_phone: d.nomphone || d.phone,
+        kyc_status: 'pending'
+      }).select('id').single();
+      if (error && typeof showToast === 'function') showToast('Supabase save error: ' + error.message, true);
+      else if (data && typeof REG_CUSTOMERS !== 'undefined' && REG_CUSTOMERS[0]) {
+        REG_CUSTOMERS[0]._dbId = data.id;
+        if (typeof showToast === 'function') showToast('Saved to Supabase database');
       }
       return ok;
     };
   }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(wireStaffSubmitToSupabase, 200));
+  else setTimeout(wireStaffSubmitToSupabase, 200);
 
   // Persist Customer Self-Registration to Supabase public.members
   const origFinalReg = window.submitFinalRegistration;

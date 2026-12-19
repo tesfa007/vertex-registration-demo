@@ -28,3 +28,12 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 #vxToast.show { opacity: 1; transform: translate(-50%, 0); }
 #vxToast.bad { background: #B42318; }
 
+/* Responsive Super Admin Staff Management */
+.vx-role-pills { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
+.vx-role-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #CDD8D7; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+.vx-role-pill input { width: auto; margin: 0; min-height: auto; }
+@media (max-width: 768px) {
+  #vxCreateStaffForm { grid-template-columns: 1fr !important; }
+  #vxStaffAdminCard .dash-table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
