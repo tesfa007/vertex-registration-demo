@@ -1,8 +1,13 @@
-    // Strictly purge all web storages & caches on startup
-    try {
-      localStorage.clear();
-      sessionStorage.clear();
-    } catch (e) { }
+    // Purge stale app caches on startup but KEEP the Supabase login session (sb-* keys)
+    function vxClearStorage() {
+      try {
+        const keep = {};
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('sb-') === 0) keep[k] = localStorage.getItem(k); }
+        localStorage.clear(); sessionStorage.clear();
+        Object.keys(keep).forEach(k => localStorage.setItem(k, keep[k]));
+      } catch (e) { }
+    }
+    vxClearStorage();
 
     const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -319,10 +324,7 @@
     }
 
     function resetAllData() {
-      try {
-        localStorage.clear();
-        sessionStorage.clear();
-      } catch (e) { }
+      vxClearStorage();
       $$('input').forEach(i => {
         if (i.type === 'radio') {
           i.checked = (i.name === 'channel' && i.value === 'Fayda');
@@ -547,7 +549,7 @@
         </div>
       </div>
     `;
-        try { localStorage.clear(); sessionStorage.clear(); } catch (e) { }
+        vxClearStorage();
         scrollTo(0, 0);
       };
       scrollTo(0, 0);

@@ -135,18 +135,19 @@
     const f = document.createElement('input');
     f.type = 'file';
     f.accept = 'image/*';
-    f.onchange = () => { if (f.files[0]) done(URL.createObjectURL(f.files[0])); };
+    f.onchange = () => { if (f.files[0]) done(URL.createObjectURL(f.files[0]), f.files[0]); };
     f.click();
   }
   const refresh = () => renderRegCustomerTable();
 
   function act(name, c) {
-    if (name === 'photo') pickImage(url => { c.photo = url; c.hasPhoto = true; toast(`Photo added for ${c.name}`); refresh(); });
-    else if (name === 'sign') pickImage(url => { c.signature = url; c.hasSig = true; toast(`Signature added for ${c.name}`); refresh(); });
+    if (name === 'photo') pickImage(async (url, file) => { c.photo = url; c.hasPhoto = true; toast(`Photo added for ${c.name}`); refresh(); if (window.vertexMemberDocs) { const r = await window.vertexMemberDocs.upload(c, 'photo', file); if (r.error) { c.hasPhoto = false; c.photo = ''; refresh(); } } });
+    else if (name === 'sign') pickImage(async (url, file) => { c.signature = url; c.hasSig = true; toast(`Signature added for ${c.name}`); refresh(); if (window.vertexMemberDocs) { const r = await window.vertexMemberDocs.upload(c, 'signature', file); if (r.error) { c.hasSig = false; c.signature = ''; refresh(); } } });
     else if (name === 'verify') {
       if (!confirm(`Confirm that you checked the ID documents of ${c.name}?`)) return;
       c.status = 'verified'; c.kyc = 'Verified';
       toast(`${c.name} is verified and ready for account creation`); refresh();
+      if (window.vertexMemberDocs) window.vertexMemberDocs.verify(c);
     } else if (name === 'account') openAccountForm(c);
     else inspect(c);
   }

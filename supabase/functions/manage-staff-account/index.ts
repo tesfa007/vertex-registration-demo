@@ -12,6 +12,13 @@ const corsHeaders = {
 const json = (body: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: corsHeaders });
 
+const genPassword = () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  const buf = new Uint32Array(14);
+  crypto.getRandomValues(buf);
+  return Array.from(buf, (n) => chars[n % chars.length]).join('') + '#7';
+};
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -63,11 +70,22 @@ Deno.serve(async (req) => {
         return json({ error: 'Target branch does not exist or is inactive' }, 400);
       }
 
-      const { data: invited, error: invErr } = await adminClient.auth.admin.inviteUserByEmail(email, {
-        data: { full_name },
-      });
-      if (invErr || !invited?.user) {
-        return json({ error: invErr?.message || 'Invite failed' }, 400);
+      const method = body.method === 'password' ? 'password' : 'invite';
+      let tempPassword: string | null = null;
+      let invited: any = null;
+      if (method === 'password') {
+        const supplied = typeof body.password === 'string' ? body.password : '';
+        if (supplied && supplied.length < 10) return json({ error: 'Password must be at least 10 characters' }, 400);
+        tempPassword = supplied || genPassword();
+        const { data: created, error: crErr } = await adminClient.auth.admin.createUser({
+          email, password: tempPassword, email_confirm: true, user_metadata: { full_name },
+        });
+        if (crErr || !created?.user) return json({ error: crErr?.message || 'Create user failed' }, 400);
+        invited = created;
+      } else {
+        const { data: inv, error: invErr } = await adminClient.auth.admin.inviteUserByEmail(email, { data: { full_name } });
+        if (invErr || !inv?.user) return json({ error: invErr?.message || 'Invite failed' }, 400);
+        invited = inv;
       }
 
       const primaryRole = roleList[0];
@@ -75,7 +93,10 @@ Deno.serve(async (req) => {
         .from('profiles')
         .update({ role: primaryRole, branch_id, staff_code: staff_code || null, full_name, phone: phone || null, account_status: 'active' })
         .eq('id', invited.user.id);
-      if (updErr) return json({ error: updErr.message }, 400);
+      if (updErr) {
+        await adminClient.auth.admin.deleteUser(invited.user.id);
+        return json({ error: updErr.message }, 400);
+      }
 
       await adminClient.from('employee_roles').insert(
         roleList.map(r => ({ user_id: invited.user.id, role: r, assigned_by: caller.id }))
@@ -95,7 +116,7 @@ Deno.serve(async (req) => {
         updated_by: caller.id
       });
 
-      return json({ ok: true, user_id: invited.user.id });
+      return json({ ok: true, user_id: invited.user.id, method, temp_password: tempPassword });
     }
 
     if (action === 'update_staff') {

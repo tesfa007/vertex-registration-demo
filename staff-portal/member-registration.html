@@ -3167,7 +3167,7 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
                 <span>Back to Dashboard</span>
               </button>
-              <button type="button" class="btn-dash-primary" onclick="showToast('New Staff User modal opened')">+ New Staff User</button>
+              <button type="button" class="btn-dash-primary" onclick="window.vxOpenStaffModal ? window.vxOpenStaffModal() : showToast('Sign in first', true)">+ New Staff User</button>
             </div>
           </div>
 
@@ -3177,7 +3177,7 @@
             </div>
             <div class="dash-table-responsive">
               <table class="dash-table">
-                <thead><tr><th>Staff ID</th><th>Full Name</th><th>Role</th><th>Branch / Desk</th><th>Approval Limit</th><th>Status</th><th style="text-align:right">Action</th></tr></thead>
+                <thead><tr><th>Staff ID</th><th>Full Name</th><th>Role(s)</th><th>Branch</th><th>Committee</th><th>Status</th><th style="text-align:right">Action</th></tr></thead>
                 <tbody id="adminStaffTbody"></tbody>
               </table>
             </div>

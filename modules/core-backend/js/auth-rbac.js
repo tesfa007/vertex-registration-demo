@@ -50,6 +50,99 @@
     window.vertexAuthProfile = profile;
   }
 
+
+  // ---- Shared member hydration: members + photo/signature docs -> REG_CUSTOMERS ----
+  const fmtDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+  let hydrating = null;
+  window.vertexHydrateMembers = function (opts) {
+    if (hydrating) return hydrating;
+    hydrating = (async () => {
+      try {
+        const sb = window.vertexSupabase;
+        if (!sb || !window.vertexAuthProfile || typeof REG_CUSTOMERS === 'undefined') return;
+        const { data, error } = await sb
+          .from('members')
+          .select('id, member_number, channel, fan, fin, id_type, full_name, phone, kyc_status, city, subcity, woreda, occupation, created_at, branches(name)')
+          .order('created_at', { ascending: false });
+        if (error) { if (typeof showToast === 'function') showToast('Could not load members: ' + error.message, true); return; }
+        if (!Array.isArray(data)) return;
+
+        // latest photo / signature per member
+        const ids = data.map(m => m.id);
+        const docs = {};
+        if (ids.length) {
+          const { data: kd } = await sb.from('kyc_documents')
+            .select('member_id, doc_type, storage_path, created_at')
+            .in('member_id', ids).in('doc_type', ['photo', 'signature'])
+            .order('created_at', { ascending: false });
+          (kd || []).forEach(k => { const key = k.member_id + ':' + k.doc_type; if (!docs[key]) docs[key] = k.storage_path; });
+        }
+        const paths = Object.values(docs);
+        const urlByPath = {};
+        if (paths.length) {
+          const { data: signed } = await sb.storage.from('member-docs').createSignedUrls(paths, 3600);
+          (signed || []).forEach(x => { if (x && x.signedUrl) urlByPath[x.path] = x.signedUrl; });
+        }
+
+        data.forEach(m => {
+          const cid = m.member_number || m.id.slice(0, 8).toUpperCase();
+          const photo = urlByPath[docs[m.id + ':photo']] || '';
+          const sig = urlByPath[docs[m.id + ':signature']] || '';
+          const verified = m.kyc_status === 'verified';
+          let c = REG_CUSTOMERS.find(x => x._dbId === m.id);
+          if (!c) {
+            c = {
+              _dbId: m.id, id: cid, memberNumber: cid, name: m.full_name, phone: m.phone,
+              fan: m.fan || m.id_type || m.channel, fin: m.fin || '', idType: m.id_type || m.channel,
+              joinDate: fmtDate(m.created_at), branch: m.branches?.name || 'Bole Main',
+              address: [m.subcity, m.city].filter(Boolean).join(', '), occupation: m.occupation || '',
+              accounts: [], bal: 0, totalBalance: 0, loanLimit: 0, activeLoan: 0
+            };
+            REG_CUSTOMERS.unshift(c);
+          }
+          c.id = cid; c.memberNumber = cid;
+          c.status = verified ? 'verified' : 'pending'; c.kyc = verified ? 'Verified' : 'Pending';
+          if (docs[m.id + ':photo']) { c.hasPhoto = true; if (photo) c.photo = photo; } else if (!c.photo) c.hasPhoto = false;
+          if (docs[m.id + ':signature']) { c.hasSig = true; if (sig) c.signature = sig; } else if (!c.signature) c.hasSig = false;
+        });
+        if (typeof window.renderRegCustomerTable === 'function') window.renderRegCustomerTable();
+        if (opts && opts.toast && typeof showToast === 'function') showToast('Members refreshed from database');
+      } finally { hydrating = null; }
+    })();
+    return hydrating;
+  };
+
+  // Upload a photo/signature/ID scan to private storage and record it in kyc_documents.
+  window.vertexMemberDocs = {
+    async upload(c, docType, file) {
+      const sb = window.vertexSupabase;
+      if (!sb || !window.vertexAuthProfile) return { error: new Error('Not signed in') };
+      if (!c || !c._dbId) {
+        const err = new Error('This customer is not saved to the database yet');
+        if (typeof showToast === 'function') showToast(err.message, true);
+        return { error: err };
+      }
+      const ext = ({ 'image/png': 'png', 'image/webp': 'webp' })[file.type] || 'jpg';
+      const path = `${c._dbId}/${docType}-${Date.now()}.${ext}`;
+      const up = await sb.storage.from('member-docs').upload(path, file, { contentType: file.type || 'image/jpeg', upsert: false });
+      if (up.error) { if (typeof showToast === 'function') showToast('Upload failed: ' + up.error.message, true); return { error: up.error }; }
+      const ins = await sb.from('kyc_documents').insert({ member_id: c._dbId, doc_type: docType, storage_path: path, status: 'pending' });
+      if (ins.error) { if (typeof showToast === 'function') showToast('Could not record document: ' + ins.error.message, true); return { error: ins.error }; }
+      if (typeof showToast === 'function') showToast(`${docType === 'photo' ? 'Photo' : 'Signature'} saved to database`);
+      return { path };
+    },
+    async verify(c) {
+      const sb = window.vertexSupabase, prof = window.vertexAuthProfile;
+      if (!sb || !prof || !c || !c._dbId) return { error: new Error('not saved') };
+      const r = await sb.from('members').update({ kyc_status: 'verified', verified_by: prof.id, verified_at: new Date().toISOString() }).eq('id', c._dbId);
+      if (r.error && typeof showToast === 'function') showToast('KYC sync error: ' + r.error.message, true);
+      return r;
+    }
+  };
+
+  // Keep the list fresh when returning to the tab.
+  window.addEventListener('focus', () => { if (window.vertexAuthProfile) window.vertexHydrateMembers(); });
+
   // Staff Portal Login Integration (#lgo in member-registration.html)
   const lgo = document.getElementById('lgo');
   if (lgo && document.getElementById('lstaff')) {
@@ -100,40 +193,7 @@
       if (typeof view === 'function') view('dashboard');
     }, true);
 
-    async function syncBranchMembersFromSupabase() {
-      const sb = window.vertexSupabase;
-      if (!sb || typeof REG_CUSTOMERS === 'undefined') return;
-      const { data, error } = await sb
-        .from('members')
-        .select('id, member_number, channel, fan, fin, id_type, full_name, phone, kyc_status, city, subcity, occupation, created_at, branches(name)')
-        .order('created_at', { ascending: false });
-      if (error || !Array.isArray(data) || !data.length) return;
-      data.forEach(m => {
-        const cid = m.member_number || m.id.slice(0, 8).toUpperCase();
-        if (!REG_CUSTOMERS.some(x => x.id === cid || x._dbId === m.id)) {
-          REG_CUSTOMERS.unshift({
-            _dbId: m.id,
-            id: cid,
-            memberNumber: cid,
-            name: m.full_name,
-            phone: m.phone,
-            fan: m.fan || m.id_type || m.channel,
-            fin: m.fin || '',
-            idType: m.id_type || m.channel,
-            hasPhoto: false,
-            hasSig: false,
-            status: m.kyc_status === 'verified' ? 'verified' : 'pending',
-            kyc: m.kyc_status === 'verified' ? 'Verified' : 'Pending',
-            joinDate: new Date(m.created_at).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
-            branch: m.branches?.name || 'Bole Main',
-            address: [m.subcity, m.city].filter(Boolean).join(', '),
-            occupation: m.occupation || '',
-            accounts: [], bal: 0, totalBalance: 0, loanLimit: 0, activeLoan: 0
-          });
-        }
-      });
-      if (typeof window.renderRegCustomerTable === 'function') window.renderRegCustomerTable();
-    }
+    async function syncBranchMembersFromSupabase() { return window.vertexHydrateMembers(); }
 
     const origSignOut = window.signOut;
     window.signOut = async function () {
@@ -148,7 +208,7 @@
       window.vertexSupabase.auth.onAuthStateChange(async (event, session) => {
         if (event !== 'INITIAL_SESSION' && event !== 'SIGNED_IN') return;
         if (!session?.user) return;
-        if (window.vertexAuthProfile?.id === session.user.id) return;
+        if (window.vertexAuthProfile?.id === session.user.id) { window.vertexHydrateMembers(); return; }
 
         const { profile, error: profErr } = await fetchTrustedProfile(session.user.id);
         if (profErr) {
@@ -201,38 +261,13 @@
     }
   };
 
-  // Persist Staff KYC Verification to Supabase public.members
-  const regTbody = document.getElementById('regHubTbody');
-  if (regTbody) {
-    regTbody.addEventListener('click', async e => {
-      const btn = e.target.closest('[data-vx="verify"]');
-      if (!btn) return;
-      const sb = window.vertexSupabase;
-      const prof = window.vertexAuthProfile;
-      if (!sb || !prof || typeof REG_CUSTOMERS === 'undefined') return;
-      const cid = btn.dataset.id;
-      const c = REG_CUSTOMERS.find(x => x.id === cid);
-      if (!c || !c._dbId) return;
-      const { error } = await sb
-        .from('members')
-        .update({
-          kyc_status: 'verified',
-          verified_by: prof.id,
-          verified_at: new Date().toISOString()
-        })
-        .eq('id', c._dbId);
-      if (error && typeof showToast === 'function') {
-        showToast('KYC sync error: ' + error.message, true);
-      }
-    });
-  }
-
   // Persist Staff New Member Registration to Supabase public.members (hooked after branch-portal-addon.js)
   function wireStaffSubmitToSupabase() {
     const origSubmitApp = window.submitApplication;
     if (typeof origSubmitApp !== 'function' || window.__vxStaffSubmitWired) return;
     window.__vxStaffSubmitWired = true;
     window.submitApplication = async function (d) {
+      const photoFile = document.getElementById('photo')?.files?.[0] || null;
       const ok = await origSubmitApp.apply(this, arguments);
       const sb = window.vertexSupabase;
       const prof = window.vertexAuthProfile;
@@ -264,11 +299,15 @@
         nominee_relationship: 'Other',
         nominee_phone: d.nomphone || d.phone,
         kyc_status: 'pending'
-      }).select('id').single();
+      }).select('id, member_number').single();
       if (error && typeof showToast === 'function') showToast('Supabase save error: ' + error.message, true);
       else if (data && typeof REG_CUSTOMERS !== 'undefined' && REG_CUSTOMERS[0]) {
-        REG_CUSTOMERS[0]._dbId = data.id;
-        if (typeof showToast === 'function') showToast('Saved to Supabase database');
+        const c = REG_CUSTOMERS[0];
+        c._dbId = data.id;
+        if (data.member_number) { c.id = data.member_number; c.memberNumber = data.member_number; }
+        if (typeof showToast === 'function') showToast('Saved to database as ' + c.id);
+        if (photoFile) await window.vertexMemberDocs.upload(c, 'photo', photoFile);
+        if (typeof window.renderRegCustomerTable === 'function') window.renderRegCustomerTable();
       }
       return ok;
     };
