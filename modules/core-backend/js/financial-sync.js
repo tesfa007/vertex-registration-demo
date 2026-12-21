@@ -156,6 +156,14 @@
   };
 
   // ---- Staff management (Admin page): live table + New/Edit Staff modal ----
+  // supabase-js hides the server's message behind a generic non-2xx error; read the real one.
+  async function fnError(res) {
+    if (res && res.data && res.data.error) return res.data.error;
+    const e = res && res.error;
+    if (!e) return null;
+    try { if (e.context && typeof e.context.json === 'function') { const j = await e.context.json(); if (j && j.error) return j.error; } } catch (_) {}
+    return e.message || String(e);
+  }
   const STAFF_ROLES = [
     ['staff_officer', 'Staff Officer'], ['customer_service_officer', 'Customer Service'],
     ['finance_officer', 'Finance Officer'], ['loan_officer', 'Loan Officer'],
@@ -287,7 +295,7 @@
         });
       }
       saveBtn.disabled = false;
-      const err = res.data?.error || res.error?.message;
+      const err = await fnError(res);
       if (err) { toastMsg(err, true); return; }
       if (!ed && res.data?.temp_password) {
         const email = document.getElementById('vxfEmail').value.trim();
@@ -326,14 +334,14 @@
       if (act === 'status') {
         const next = btn.dataset.next;
         const res = await window.vertexStaffAdmin.updateStaff(uid, { account_status: next });
-        const err = res.data?.error || res.error?.message;
+        const err = await fnError(res);
         toastMsg(err || (next === 'active' ? 'Account unlocked' : 'Account locked'), !!err);
         loadStaff();
       } else if (act === 'reset') {
         const email = prompt('Enter staff email to send password recovery:');
         if (!email) return;
         const res = await window.vertexStaffAdmin.resetPassword(email.trim());
-        const err = res.data?.error || res.error?.message;
+        const err = await fnError(res);
         toastMsg(err || 'Password recovery email sent', !!err);
       }
     });

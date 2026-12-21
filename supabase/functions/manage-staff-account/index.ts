@@ -36,11 +36,12 @@ Deno.serve(async (req) => {
     if (authErr || !caller) return json({ error: 'Unauthorized' }, 401);
 
     const adminClient = createClient(supabaseUrl, serviceKey);
-    const { data: callerProf } = await adminClient
+    const { data: callerProf, error: callerErr } = await adminClient
       .from('profiles')
       .select('role, account_status')
       .eq('id', caller.id)
-      .single();
+      .maybeSingle();
+    if (callerErr) return json({ error: 'Server could not verify your role: ' + callerErr.message }, 500);
 
     if (!callerProf || callerProf.role !== 'super_admin' || callerProf.account_status !== 'active') {
       return json({ error: 'Forbidden: Active Super Admin required' }, 403);
@@ -98,15 +99,22 @@ Deno.serve(async (req) => {
         return json({ error: updErr.message }, 400);
       }
 
-      await adminClient.from('employee_roles').insert(
+      const rollback = async (msg: string) => {
+        await adminClient.auth.admin.deleteUser(invited.user.id);
+        return json({ error: msg }, 400);
+      };
+
+      const { error: rolesErr } = await adminClient.from('employee_roles').insert(
         roleList.map(r => ({ user_id: invited.user.id, role: r, assigned_by: caller.id }))
       );
+      if (rolesErr) return await rollback('Could not assign roles: ' + rolesErr.message);
 
       if (committee_member) {
-        await adminClient.from('committee_members').upsert({ user_id: invited.user.id, branch_id, is_active: true, assigned_by: caller.id });
+        const { error: cmErr } = await adminClient.from('committee_members').upsert({ user_id: invited.user.id, branch_id, is_active: true, assigned_by: caller.id });
+        if (cmErr) return await rollback('Could not add committee membership: ' + cmErr.message);
       }
 
-      await adminClient.from('employee_limits').upsert({
+      const { error: limErr } = await adminClient.from('employee_limits').upsert({
         user_id: invited.user.id,
         tx_approval_limit: Number(tx_approval_limit || 0),
         loan_approval_limit: Number(loan_approval_limit || 0),
@@ -115,6 +123,7 @@ Deno.serve(async (req) => {
         can_approve_tx: Boolean(can_approve_tx),
         updated_by: caller.id
       });
+      if (limErr) return await rollback('Could not save limits: ' + limErr.message);
 
       return json({ ok: true, user_id: invited.user.id, method, temp_password: tempPassword });
     }
@@ -165,26 +174,30 @@ Deno.serve(async (req) => {
       }
 
       if (Array.isArray(roles) && roles.length) {
-        await adminClient.from('employee_roles').delete().eq('user_id', user_id);
-        await adminClient.from('employee_roles').insert(
+        const { error: delErr } = await adminClient.from('employee_roles').delete().eq('user_id', user_id);
+        if (delErr) return json({ error: 'Could not update roles: ' + delErr.message }, 400);
+        const { error: insErr } = await adminClient.from('employee_roles').insert(
           roles.map((r: string) => ({ user_id, role: r, assigned_by: caller.id }))
         );
+        if (insErr) return json({ error: 'Could not update roles: ' + insErr.message }, 400);
       }
 
       if (committee_member !== undefined) {
-        await adminClient.from('committee_members').upsert({
+        const { error: cmErr } = await adminClient.from('committee_members').upsert({
           user_id,
           branch_id: branch_id || targetProf.branch_id,
           is_active: Boolean(committee_member),
           assigned_by: caller.id
         });
+        if (cmErr) return json({ error: 'Could not update committee membership: ' + cmErr.message }, 400);
       }
 
       if (tx_approval_limit !== undefined || loan_approval_limit !== undefined) {
         const limUpdates: Record<string, unknown> = { user_id, updated_by: caller.id };
         if (tx_approval_limit !== undefined) limUpdates.tx_approval_limit = Number(tx_approval_limit);
         if (loan_approval_limit !== undefined) limUpdates.loan_approval_limit = Number(loan_approval_limit);
-        await adminClient.from('employee_limits').upsert(limUpdates);
+        const { error: limErr } = await adminClient.from('employee_limits').upsert(limUpdates);
+        if (limErr) return json({ error: 'Could not update limits: ' + limErr.message }, 400);
       }
 
       // Enforce session revocation / reactivation via Supabase Auth ban_duration
@@ -219,8 +232,8 @@ Deno.serve(async (req) => {
         .select('role')
         .eq('id', authUser.id)
         .maybeSingle();
-      if (!targetProf || !['staff_officer', 'branch_manager'].includes(targetProf.role)) {
-        return json({ error: 'Forbidden: Password reset is restricted to staff_officer and branch_manager accounts' }, 403);
+      if (!targetProf || !ALLOWED_STAFF_ROLES.includes(targetProf.role)) {
+        return json({ error: 'Forbidden: Password reset is restricted to staff accounts' }, 403);
       }
 
       const { error: recErr } = await adminClient.auth.resetPasswordForEmail(email);
