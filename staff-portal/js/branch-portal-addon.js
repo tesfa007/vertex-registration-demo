@@ -173,7 +173,7 @@
     <p id="vxWho" style="margin:6px 0 0;font-size:12px;font-weight:700;color:#154F4B"></p>
     <label>Account category<select id="vxCat"><option>Compulsory Saving</option><option>Voluntary Saving</option><option>Regular Saving</option><option>Kids Saving</option><option>Time Deposit</option></select></label>
     <label>Account type<select id="vxAccType"><option>Personal</option><option>Group</option><option>Company</option></select></label>
-    <label>Opening deposit (ETB)<input id="vxDep" type="number" min="0" step="0.01" required></label>
+    <label>Planned opening deposit (ETB, optional)<input id="vxDep" type="number" min="0" step="0.01"></label><div style="font-size:11px;color:#667;margin:-4px 0 6px">Money is posted through Deposit once the account is approved.</div>
     <div class="vx-actions"><button type="button" class="btn s" id="vxCancel">Cancel</button><button type="submit" class="btn p" id="vxCreateBtn">Create account</button></div></form>`;
   document.body.appendChild(modal);
   let target = null;
@@ -208,18 +208,36 @@
     });
   }
   el('vxCancel').onclick = () => modal.hidden = true;
-  modal.querySelector('form').onsubmit = e => {
+  modal.querySelector('form').onsubmit = async e => {
     e.preventDefault();
     if (!target) return toast('Please search and select a valid customer first', true);
-    const amount = Number(val('vxDep')).toLocaleString('en-US');
-    const accNo = String(1 + Math.max(1004501200, ...CBS_ACCOUNTS_DATA.map(a => Number(a.accNo))));
-    CBS_ACCOUNTS_DATA.unshift({ name: target.name, custNo: target.id, cat: val('vxCat'), accNo, type: val('vxAccType') || 'Personal', office: target.branch,
-      credits: amount, debits: '0', reserved: '0', balance: amount, interest: '—', status: 'Pending', phone: target.phone, date: isoDay(new Date()) });
+    const ops = window.vertexFinanceOps;
+    const live = ops && ops.available();
+    let accNo, dbId;
+    if (live) {
+      if (!target._dbId) return toast('This is a demo record that is not in the database. Register a real customer first.', true);
+      const r = await ops.createAccount(target._dbId, val('vxCat'), val('vxAccType') || 'Personal');
+      if (r.error) return toast('Could not create account: ' + r.error, true);
+      accNo = r.data.account_number; dbId = r.data.id;
+    } else {
+      accNo = String(1 + Math.max(1004501200, ...CBS_ACCOUNTS_DATA.map(a => Number(a.accNo))));
+    }
+    CBS_ACCOUNTS_DATA.unshift({ _dbId: dbId, name: target.name, custNo: target.id, cat: val('vxCat'), accNo, type: val('vxAccType') || 'Personal', office: target.branch,
+      credits: '0', debits: '0', reserved: '0', balance: '0', interest: '8.5%', status: 'Pending', phone: target.phone, date: isoDay(new Date()) });
     modal.hidden = true;
-    toast(`Account ${accNo} created for ${target.name}, pending approval`);
+    toast(`Account ${accNo} created for ${target.name}, pending approval. Deposits can be made once it is approved.`);
     refresh();
     renderAccountsTable();
   };
+
+  // Change account status in the database first (when the row is a real account), then update the screen.
+  async function setAccStatus(a, status, okMsg, bad) {
+    if (a._dbId && window.vertexFinanceOps && window.vertexFinanceOps.available()) {
+      const r = await window.vertexFinanceOps.setAccountStatus(a._dbId, status);
+      if (r.error) return toast(r.error, true);
+    }
+    a.status = status; toast(okMsg, bad); window.renderAccountsTable();
+  }
 
   const baseAccounts = window.renderAccountsTable;
   window.renderAccountsTable = function () {
@@ -270,12 +288,12 @@
 
       item('👁 Open Details', () => openDetailModal('ACCOUNT', a.name, [['Account no.', a.accNo], ['Category', a.cat], ['Balance (ETB)', a.balance], ['Status', a.status]], '', a.custNo));
       if (a.status === 'Pending') {
-        item('✓ Approve', () => { a.status = 'Verified'; toast(`Account ${a.accNo} (${a.name}) is now Verified & Active`); window.renderAccountsTable(); });
-        item('🗑 Delete Account', () => { const idx = CBS_ACCOUNTS_DATA.indexOf(a); if (idx > -1) CBS_ACCOUNTS_DATA.splice(idx, 1); toast(`Account ${a.accNo} deleted`, true); window.renderAccountsTable(); });
+        item('✓ Approve', () => setAccStatus(a, 'Verified', `Account ${a.accNo} (${a.name}) is now Verified & Active`));
+        item('🗑 Delete Account', async () => { if (a._dbId && window.vertexFinanceOps?.available()) { const r = await window.vertexFinanceOps.setAccountStatus(a._dbId, 'Closed'); if (r.error) return toast(r.error, true); } const idx = CBS_ACCOUNTS_DATA.indexOf(a); if (idx > -1) CBS_ACCOUNTS_DATA.splice(idx, 1); toast(`Account ${a.accNo} closed and removed`, true); window.renderAccountsTable(); });
       } else if (a.status === 'Verified') {
-        item('⏸ Suspend', () => { a.status = 'Suspended'; toast(`Account ${a.accNo} suspended`, true); window.renderAccountsTable(); });
+        item('⏸ Suspend', () => setAccStatus(a, 'Suspended', `Account ${a.accNo} suspended`, true));
       } else if (/Suspend/i.test(a.status)) {
-        item('✓ Activate', () => { a.status = 'Verified'; toast(`Account ${a.accNo} (${a.name}) is now Verified & Active`); window.renderAccountsTable(); });
+        item('✓ Activate', () => setAccStatus(a, 'Verified', `Account ${a.accNo} (${a.name}) is now Verified & Active`));
       } else if (a.status === 'Closed') {
         item('🗑 Delete Account', () => { const idx = CBS_ACCOUNTS_DATA.indexOf(a); if (idx > -1) CBS_ACCOUNTS_DATA.splice(idx, 1); toast(`Closed account ${a.accNo} deleted`, true); window.renderAccountsTable(); });
       }
@@ -421,23 +439,43 @@
   }
 
   el('vxShareCancel').onclick = () => shareModal.hidden = true;
-  shareModal.querySelector('form').onsubmit = e => {
+  shareModal.querySelector('form').onsubmit = async e => {
     e.preventDefault();
     if (!shareTargetAcc) return toast('Please search and find a valid member first', true);
     const a = shareTargetAcc;
     const count = Math.max(1, parseInt(val('vxShareCount'), 10) || 1);
     const amt = (count * 1000).toLocaleString('en-US');
+    const ops = window.vertexFinanceOps;
+    let dbId;
+    if (ops && ops.available()) {
+      if (!a._dbId) return toast('This is a demo account that is not in the database.', true);
+      const r = await ops.registerShares(a._dbId, val('vxShareCat'), count);
+      if (r.error) return toast('Could not register shares: ' + r.error, true);
+      dbId = r.data.id;
+    }
     if (typeof CBS_SHARES_DATA !== 'undefined') {
       CBS_SHARES_DATA.unshift({
-        name: a.name, custNo: a.custNo, branch: '121212', phone: a.phone,
+        _dbId: dbId, name: a.name, custNo: a.custNo, branch: '121212', phone: a.phone,
         cat: val('vxShareCat'), accNo: a.accNo, bal: amt, div: '0',
-        shares: String(count), amt: amt, regBy: 'Selam-VTX', status: 'Pending'
+        shares: String(count), amt: amt, regBy: (window.vertexAuthProfile && window.vertexAuthProfile.full_name) || 'Staff', status: 'Pending'
       });
     }
     shareModal.hidden = true;
-    toast(`Purchased ${count} share(s) (ETB ${amt}) for ${a.name} — Pending approval`);
+    toast(`Purchased ${count} share(s) (ETB ${amt}) for ${a.name}. Pending approval`);
     if (typeof renderSharesTable === 'function') renderSharesTable();
   };
+
+  async function reviewShareUi(s, decision) {
+    if (s._dbId && window.vertexFinanceOps && window.vertexFinanceOps.available()) {
+      const r = await window.vertexFinanceOps.reviewShare(s._dbId, decision);
+      if (r.error) return toast(r.error, true);
+      if (window.vertexFinanceOps.refresh) await window.vertexFinanceOps.refresh();
+    }
+    if (decision === 'approve') { s.status = 'Verified'; toast(`Share ${s.accNo} (${s.name}) verified and paid from the account`); }
+    else { const idx = CBS_SHARES_DATA.indexOf(s); if (idx > -1) CBS_SHARES_DATA.splice(idx, 1); toast(`Share request for ${s.name} rejected`, true); }
+    if (typeof renderSharesTable === 'function') renderSharesTable();
+    if (typeof renderAccountsTable === 'function') window.renderAccountsTable();
+  }
 
   if (typeof CBS_SHARES_DATA !== 'undefined' && CBS_SHARES_DATA.length < 8) {
     CBS_SHARES_DATA.push(
@@ -489,8 +527,8 @@
         sItem('↑ Upgrade', () => { s.status = 'Upgrade'; toast(`Share upgrade requested for ${s.name}`); if (typeof renderSharesTable === 'function') renderSharesTable(); });
         sItem('↓ Downgrade', () => { s.status = 'Downgrade'; toast(`Share downgrade requested for ${s.name}`); if (typeof renderSharesTable === 'function') renderSharesTable(); });
       } else if (s.status === 'Pending') {
-        sItem('✓ Verify Share', () => { s.status = 'Verified'; toast(`Share ${s.accNo} (${s.name}) verified`); if (typeof renderSharesTable === 'function') renderSharesTable(); });
-        sItem('🗑 Delete Share', () => { const idx = CBS_SHARES_DATA.indexOf(s); if (idx > -1) CBS_SHARES_DATA.splice(idx, 1); toast(`Pending share ${s.accNo} deleted`, true); if (typeof renderSharesTable === 'function') renderSharesTable(); });
+        sItem('✓ Verify Share', () => reviewShareUi(s, 'approve'));
+        sItem(s._dbId ? '✕ Reject Share' : '🗑 Delete Share', () => reviewShareUi(s, 'reject'));
       } else if (s.status === 'Upgrade' || s.status === 'Downgrade') {
         sItem('✓ Approve Request', () => { s.status = 'Verified'; toast(`${s.status} request approved for ${s.name}`); if (typeof renderSharesTable === 'function') renderSharesTable(); });
         sItem('✕ Reject Request', () => { const idx = CBS_SHARES_DATA.indexOf(s); if (idx > -1) CBS_SHARES_DATA.splice(idx, 1); toast(`Request rejected for ${s.name}`, true); if (typeof renderSharesTable === 'function') renderSharesTable(); });

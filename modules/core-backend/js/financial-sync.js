@@ -14,7 +14,11 @@
         .order('created_at', { ascending: false });
       if (!accErr && Array.isArray(accs) && accs.length) {
         accs.forEach(a => {
-          if (!CBS_ACCOUNTS_DATA.some(x => x.accNo === a.account_number || x._dbId === a.id)) {
+          const exA = CBS_ACCOUNTS_DATA.find(x => x._dbId === a.id);
+          if (exA) {
+            exA.status = a.status; exA.balance = Number(a.balance || 0).toLocaleString('en-US');
+            exA.credits = exA.balance; exA.reserved = Number(a.reserved_fund || 0).toLocaleString('en-US');
+          } else {
             CBS_ACCOUNTS_DATA.unshift({
               _dbId: a.id,
               name: a.members?.full_name || 'Member',
@@ -46,7 +50,9 @@
       if (!shrErr && Array.isArray(shrs) && shrs.length) {
         shrs.forEach(s => {
           const accNo = s.accounts?.account_number || s.id.slice(0, 10);
-          if (!CBS_SHARES_DATA.some(x => x._dbId === s.id)) {
+          const exS = CBS_SHARES_DATA.find(x => x._dbId === s.id);
+          if (exS) { exS.status = s.status; }
+          else {
             CBS_SHARES_DATA.unshift({
               _dbId: s.id,
               name: s.members?.full_name || 'Member',
@@ -71,6 +77,7 @@
 
   // Trigger sync when staff profile is loaded
   window.vertexSyncFinancialData = syncStaffFinancialData;
+  window.addEventListener('focus', () => { if (window.vertexAuthProfile && window.vertexAuthProfile.role !== 'customer') syncStaffFinancialData(); });
   if (window.vertexSupabase) {
     window.vertexSupabase.auth.onAuthStateChange((event, session) => {
       if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
@@ -334,61 +341,28 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSuperAdminStaffUI);
   else initSuperAdminStaffUI();
 
-  // Persist "+ New Account" (#vxModal) and "+ Buy Shares / + New" (#vxShareModal) to Supabase
-  function wireNewButtonsToSupabase() {
-    const sb = window.vertexSupabase;
-    if (!sb) return;
-
-    const accForm = document.querySelector('#vxModal form');
-    if (accForm && !accForm.dataset.sbWired) {
-      accForm.dataset.sbWired = '1';
-      accForm.addEventListener('submit', async () => {
-        const prof = window.vertexAuthProfile;
-        if (!prof || typeof CBS_ACCOUNTS_DATA === 'undefined' || !CBS_ACCOUNTS_DATA[0]) return;
-        const newest = CBS_ACCOUNTS_DATA[0];
-        const cust = (typeof REG_CUSTOMERS !== 'undefined') ? REG_CUSTOMERS.find(c => c.id === newest.custNo) : null;
-        if (!cust?._dbId || !prof.branch_id) return;
-        const { data, error } = await sb.from('accounts').insert({
-          member_id: cust._dbId,
-          branch_id: prof.branch_id,
-          account_number: newest.accNo,
-          category: newest.cat,
-          account_type: newest.type || 'Personal',
-          balance: Number(String(newest.balance).replace(/,/g, '')) || 0,
-          status: 'Pending'
-        }).select('id').single();
-        if (error && typeof showToast === 'function') showToast('Supabase account save error: ' + error.message, true);
-        else if (data) newest._dbId = data.id;
-      });
-    }
-
-    const shareForm = document.querySelector('#vxShareModal form');
-    if (shareForm && !shareForm.dataset.sbWired) {
-      shareForm.dataset.sbWired = '1';
-      shareForm.addEventListener('submit', async () => {
-        const prof = window.vertexAuthProfile;
-        if (!prof || typeof CBS_SHARES_DATA === 'undefined' || !CBS_SHARES_DATA[0]) return;
-        const newest = CBS_SHARES_DATA[0];
-        const acc = (typeof CBS_ACCOUNTS_DATA !== 'undefined') ? CBS_ACCOUNTS_DATA.find(a => a.accNo === newest.accNo) : null;
-        const cust = (typeof REG_CUSTOMERS !== 'undefined') ? REG_CUSTOMERS.find(c => c.id === newest.custNo) : null;
-        if (!cust?._dbId || !acc?._dbId || !prof.branch_id) return;
-        const { data, error } = await sb.from('shares').insert({
-          member_id: cust._dbId,
-          account_id: acc._dbId,
-          branch_id: prof.branch_id,
-          category: newest.cat,
-          shares_count: parseInt(newest.shares, 10) || 1,
-          status: 'Pending',
-          registered_by: prof.id
-        }).select('id').single();
-        if (error && typeof showToast === 'function') showToast('Supabase share save error: ' + error.message, true);
-        else if (data) newest._dbId = data.id;
-      });
-    }
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(wireNewButtonsToSupabase, 300));
-  else setTimeout(wireNewButtonsToSupabase, 300);
+  // Secure account / share operations (server-side RPCs enforce permissions + maker-checker)
+  const rpcErr = r => (r && r.error) ? (r.error.message || String(r.error)) : null;
+  window.vertexFinanceOps = {
+    available() { return !!(window.vertexSupabase && window.vertexAuthProfile); },
+    async createAccount(memberDbId, category, accountType) {
+      const r = await window.vertexSupabase.rpc('create_member_account', { p_member_id: memberDbId, p_category: category, p_account_type: accountType || 'Personal' });
+      return rpcErr(r) ? { error: rpcErr(r) } : { data: r.data };
+    },
+    async setAccountStatus(accountDbId, status) {
+      const r = await window.vertexSupabase.rpc('manage_account_status', { p_account_id: accountDbId, p_new_status: status });
+      return rpcErr(r) ? { error: rpcErr(r) } : { ok: true };
+    },
+    async registerShares(accountDbId, category, count) {
+      const r = await window.vertexSupabase.rpc('register_shares', { p_account_id: accountDbId, p_category: category, p_shares_count: count });
+      return rpcErr(r) ? { error: rpcErr(r) } : { data: r.data };
+    },
+    async reviewShare(shareDbId, decision) {
+      const r = await window.vertexSupabase.rpc('review_share', { p_share_id: shareDbId, p_decision: decision });
+      return rpcErr(r) ? { error: rpcErr(r) } : { ok: true };
+    },
+    refresh() { return syncStaffFinancialData(); }
+  };
 
   // Unified Mobile -> Supabase -> Staff Portal Sync (Self-Registration Account/Shares & Deposits)
   function wireMobileToSupabase() {
