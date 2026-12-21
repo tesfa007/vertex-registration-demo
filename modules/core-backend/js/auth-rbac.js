@@ -7,7 +7,7 @@
     if (!sb || !userId) return { profile: null, error: new Error('Supabase client not initialized') };
     const { data, error } = await sb
       .from('profiles')
-      .select('id, role, branch_id, staff_code, full_name, phone, account_status, branches(name, code), employee_roles(role), committee_members(is_active)')
+      .select('id, role, branch_id, staff_code, full_name, phone, account_status, branches(name, code), employee_roles!employee_roles_user_id_fkey(role), committee_members(is_active)')
       .eq('id', userId)
       .maybeSingle();
     if (error) return { profile: null, error };
