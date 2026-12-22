@@ -145,9 +145,10 @@
     else if (name === 'sign') pickImage(async (url, file) => { c.signature = url; c.hasSig = true; toast(`Signature added for ${c.name}`); refresh(); if (window.vertexMemberDocs) { const r = await window.vertexMemberDocs.upload(c, 'signature', file); if (r.error) { c.hasSig = false; c.signature = ''; refresh(); } } });
     else if (name === 'verify') {
       if (!confirm(`Confirm that you checked the ID documents of ${c.name}?`)) return;
-      c.status = 'verified'; c.kyc = 'Verified';
-      toast(`${c.name} is verified and ready for account creation`); refresh();
-      if (window.vertexMemberDocs) window.vertexMemberDocs.verify(c);
+      const done = () => { c.status = 'verified'; c.kyc = 'Verified'; toast(`${c.name} is verified and ready for account creation`); refresh(); };
+      // Saved members count as verified only after the database accepts it.
+      if (window.vertexMemberDocs && c._dbId) window.vertexMemberDocs.verify(c).then(r => { if (!r.error) done(); });
+      else done();
     } else if (name === 'account') openAccountForm(c);
     else inspect(c);
   }

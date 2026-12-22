@@ -134,9 +134,11 @@
     async verify(c) {
       const sb = window.vertexSupabase, prof = window.vertexAuthProfile;
       if (!sb || !prof || !c || !c._dbId) return { error: new Error('not saved') };
-      const r = await sb.from('members').update({ kyc_status: 'verified', verified_by: prof.id, verified_at: new Date().toISOString() }).eq('id', c._dbId);
-      if (r.error && typeof showToast === 'function') showToast('KYC sync error: ' + r.error.message, true);
-      return r;
+      const r = await sb.from('members').update({ kyc_status: 'verified', verified_by: prof.id, verified_at: new Date().toISOString() }).eq('id', c._dbId).select('id');
+      // A row hidden by the access rules comes back as "no rows", not as an error.
+      const error = r.error || (r.data && r.data.length ? null : new Error('You are not allowed to update this member'));
+      if (error && typeof showToast === 'function') showToast('KYC not verified: ' + error.message, true);
+      return { data: r.data, error };
     }
   };
 
@@ -197,10 +199,17 @@
 
     const origSignOut = window.signOut;
     window.signOut = async function () {
-      if (window.vertexSupabase) await window.vertexSupabase.auth.signOut();
+      try { if (window.vertexSupabase) await window.vertexSupabase.auth.signOut(); } catch (_) { }
       window.vertexAuthProfile = null;
-      if (typeof origSignOut === 'function') return origSignOut.apply(this, arguments);
+      // If the server could not be reached the saved session survives, so remove it here too.
+      Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+      if (typeof origSignOut === 'function') origSignOut.apply(this, arguments);
+      // Reload so the previous officer's member data does not stay in memory on a shared computer.
+      window.location.reload();
     };
+    // The sidebar button only switched screens and left the session signed in.
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) logoutBtn.onclick = () => window.signOut();
 
     // Restore Supabase Auth session on page refresh (Staff Portal)
     if (!window.__vertexStaffSessionRestored && window.vertexSupabase) {
