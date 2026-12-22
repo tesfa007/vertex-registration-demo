@@ -296,6 +296,156 @@
     el.querySelector('[data-save]').onclick = () => act(() => rpc('admin_set_group_permissions', { p_id: g.id, p_permissions: [...el.querySelectorAll('.as-acc input[value]:checked')].map(x => x.value) }), 'Permissions saved. They apply immediately.');
   }
 
+  /* ---------- branches ---------- */
+  let branchTab = 'list', branchEdit = null;
+  const OFFICE = ['Head Office', 'Branch', 'Sub-branch'], KIND = ['Urban', 'Rural', 'Mobile'];
+  const SERVICES = ['Deposit', 'Withdrawal', 'Loan Application', 'Account Opening', 'Foreign Exchange', 'Bill Payment', 'Money Transfer', 'Card Services'];
+  const same = list => list.map(x => [x, x]);
+
+  async function branchesTab(el) {
+    const [branches, people] = await Promise.all([rows(sb().from('branches').select('*').order('name')), rows(sb().from('profiles').select('id, full_name, branch_id, role, account_status').neq('role', 'customer').order('full_name'))]);
+    const editing = branchTab === 'form' && branchEdit ? branches.find(b => b.id === branchEdit) : null;
+    el.innerHTML = head('Branches', 'Offices of the organization. Staff, members and calendar rules belong to a branch.') +
+      tabs([['list', `Branches (${branches.length})`], ['form', editing ? 'Edit branch' : 'New branch'], ['import', 'Import branches']], branchTab) + '<div data-b></div>';
+    el.querySelector('.as-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { branchTab = b.dataset.tab; branchEdit = null; open('branches'); } };
+    const box = el.querySelector('[data-b]');
+    if (branchTab === 'form') return branchForm(box, editing, branches, people);
+    if (branchTab === 'import') return branchImport(box, branches);
+    box.className = 'as-card';
+    const name = id => branches.find(b => b.id === id)?.name || '—', person = id => people.find(p => p.id === id)?.full_name || '—';
+    const staff = id => people.filter(p => p.branch_id === id && p.role !== 'super_admin' && p.account_status === 'active').length;
+    table(box, branches, [
+      ['Name', b => b.name, b => `<b>${esc(b.name)}</b><div class="as-sub">${esc(b.code)}</div>`], ['Office type', b => b.office_type], ['Under', b => name(b.parent_id)],
+      ['City', b => [b.city, b.region].filter(Boolean).join(', ')], ['Phone', b => b.phones[0] || b.mobile || '—'], ['Manager', b => person(b.manager_id)], ['Staff', b => staff(b.id)],
+      ['Status', b => b.is_active ? 'Active' : 'Inactive', b => pill(b.is_active ? 'Active' : 'Inactive', b.is_active ? 'ok' : 'bad')]
+    ], {
+      name: 'branches', filters: [['regions', b => b.region], ['office types', b => b.office_type]], empty: 'No branches yet.',
+      actions: b => [['view', 'Details'], ['edit', 'Edit'], ['status', b.is_active ? 'Switch off' : 'Switch on', b.is_active ? 'danger' : 'alt']],
+      onAction: async (a, b) => {
+        if (a === 'edit') { branchTab = 'form'; branchEdit = b.id; return open('branches'); }
+        if (a === 'view') return branchDetails(b, name(b.parent_id), person(b.manager_id), staff(b.id));
+        if (b.is_active && !confirm(`Switch off ${b.name}? It can no longer be chosen for new staff or members.`)) return;
+        if (await act(() => rpc('set_branch_status', { p_id: b.id, p_active: !b.is_active }), b.is_active ? 'Branch switched off' : 'Branch switched on')) open('branches');
+      }
+    });
+  }
+
+  function branchDetails(b, parent, manager, staff) {
+    const kv = list => `<div class="as-kv">${list.map(([k, v]) => `<div><span>${k}</span>${esc(v || '—')}</div>`).join('')}</div>`, h = t => `<h3 style="font-size:14px;margin:18px 0 8px">${t}</h3>`;
+    dialog(`${b.name} (${b.code})`, kv([['Office type', b.office_type], ['Branch type', b.branch_type], ['Under', parent], ['Manager', manager], ['Active staff', String(staff)], ['Status', b.is_active ? 'Active' : 'Inactive'], ['Started operating', b.operation_start], ['Established', b.established_on]]) +
+      h('Contact and location') + kv([['Region and city', [b.region, b.city].filter(Boolean).join(', ')], ['Address', b.address], ['House number', b.house_no], ['PO box', b.pobox], ['Postal code', b.postal_code], ['Phones', b.phones.join(', ')], ['Mobile', b.mobile], ['Email', b.email]]) +
+      (b.latitude !== null ? `<p><a class="as-link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(b.latitude)},${Number(b.longitude)}">Open in Google Maps</a></p>` : '') +
+      h('Opening hours') + kv([['Weekdays', b.hours_weekdays], ['Saturday', b.hours_saturday], ['Sunday', b.hours_sunday]]) +
+      h('Services') + `<div class="as-row">${[...b.services, b.has_atm && 'ATM', b.has_parking && 'Parking', b.wheelchair && 'Wheelchair access'].filter(Boolean).map(x => pill(x)).join('') || '<span class="as-sub">None listed</span>'}</div>`);
+  }
+
+  function branchForm(box, b, branches, people) {
+    const v = b || { office_type: '', phones: [], services: [] };
+    const inp = (n, l, o = {}) => `<label>${l}${o.req ? ' <span aria-hidden="true" style="color:var(--err)">*</span>' : ''}<input class="pay-input" name="${n}" type="${o.type || 'text'}" ${o.req ? 'required' : ''} ${o.attr || ''} placeholder="${esc(o.ph || '')}" value="${esc(v[n])}"></label>`;
+    const sel = (n, l, list, req) => `<label>${l}${req ? ' <span aria-hidden="true" style="color:var(--err)">*</span>' : ''}<select class="pay-input" name="${n}" ${req ? 'required' : ''}>${opts(list, v[n], 'Select')}</select></label>`;
+    const phone = (x = '') => `<div class="as-row" style="flex-wrap:nowrap;margin-bottom:6px"><input class="pay-input" name="phone" type="tel" aria-label="Phone number" placeholder="0111223344" value="${esc(x)}"><button type="button" class="as-btn alt sm" data-rm aria-label="Remove phone">Remove</button></div>`;
+    const check = (n, l, on, val) => `<label class="as-check"><input type="checkbox" name="${n}" ${val ? `value="${esc(val)}"` : ''} ${on ? 'checked' : ''}> ${l}</label>`;
+    box.innerHTML = `<form class="as-branch"><p class="as-err" role="alert" hidden></p>
+      <section class="as-card"><h2>${b ? 'Edit ' + esc(b.name) : 'Register new branch'}</h2><div class="as-form four">${inp('name', 'Name', { req: 1, attr: 'maxlength="80"', ph: 'Bole Main' })}${inp('code', 'Branch code', { req: 1, attr: 'maxlength="20" pattern="[A-Za-z0-9_\\-]+" title="Letters, numbers, dashes and underscores"', ph: 'BOL-01' })}${sel('office_type', 'Office type', same(OFFICE), 1)}${sel('parent_id', 'Under (parent)', branches.filter(x => x.id !== b?.id && (x.is_active || x.id === v.parent_id)).map(x => [x.id, `${x.name} (${x.code})`]))}
+      ${inp('region', 'Region', { req: 1, ph: 'Addis Ababa' })}${inp('city', 'City', { req: 1, ph: 'Addis Ababa' })}${inp('address', 'Address')}${inp('house_no', 'House number')}${inp('pobox', 'PO box')}${inp('postal_code', 'Postal code', { ph: '1000' })}${inp('operation_start', 'Started operating', { type: 'date' })}${inp('established_on', 'Established', { type: 'date' })}</div></section>
+      <section class="as-card"><h2>Contact and manager</h2><div class="as-form four"><div class="as-f">Phone numbers<div data-phones style="margin-top:4px">${(v.phones.length ? v.phones : ['']).map(phone).join('')}</div><button type="button" class="as-btn alt sm" data-add>Add phone</button></div>${inp('mobile', 'Mobile', { type: 'tel', ph: '0911223344' })}${inp('email', 'Email', { type: 'email', ph: 'bole@example.com' })}${sel('manager_id', 'Manager', people.filter(p => p.account_status === 'active' || p.id === v.manager_id).map(p => [p.id, p.full_name]))}${sel('branch_type', 'Branch type', same(KIND))}</div></section>
+      <section class="as-card"><h2>Map location (optional)</h2><div class="as-form four">${inp('latitude', 'Latitude', { type: 'number', attr: 'step="any" min="-90" max="90"', ph: '8.9950' })}${inp('longitude', 'Longitude', { type: 'number', attr: 'step="any" min="-180" max="180"', ph: '38.7890' })}${inp('altitude', 'Altitude (metres)', { type: 'number', attr: 'step="any"' })}</div></section>
+      <section class="as-card"><h2>Opening hours</h2><div class="as-form four">${inp('hours_weekdays', 'Weekdays', { ph: '8:00 AM - 5:00 PM' })}${inp('hours_saturday', 'Saturday', { ph: '9:00 AM - 1:00 PM' })}${inp('hours_sunday', 'Sunday', { ph: 'Closed' })}</div></section>
+      <section class="as-card"><h2>Services and facilities</h2><div class="as-checks">${SERVICES.map(x => check('services', x, v.services.includes(x), x)).join('')}</div><div class="as-checks" style="border-top:1px solid rgba(21,79,75,.1);margin-top:8px;padding-top:8px">${check('has_atm', 'ATM available', v.has_atm)}${check('has_parking', 'Parking available', v.has_parking)}${check('wheelchair', 'Wheelchair accessible', v.wheelchair)}</div></section>
+      <div class="as-row"><button class="as-btn" data-save>${b ? 'Save changes' : 'Create branch'}</button>${b ? '<button type="button" class="as-btn alt" data-cancel>Cancel</button>' : ''}</div></form>`;
+    const form = box.querySelector('form'), list = form.querySelector('[data-phones]'), err = form.querySelector('.as-err');
+    form.onclick = e => {
+      const x = e.target.closest('button'); if (!x) return;
+      if (x.dataset.add !== undefined) { list.insertAdjacentHTML('beforeend', phone()); list.lastElementChild.querySelector('input').focus(); }
+      else if (x.dataset.rm !== undefined) { if (list.children.length > 1) x.parentNode.remove(); else x.parentNode.querySelector('input').value = ''; }
+      else if (x.dataset.cancel !== undefined) { branchTab = 'list'; branchEdit = null; open('branches'); }
+    };
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const f = new FormData(form), data = Object.fromEntries(f), btn = form.querySelector('[data-save]');
+      delete data.phone;
+      const clean = x => x.replace(/[\s()-]/g, '');
+      data.phones = f.getAll('phone').map(clean).filter(Boolean); data.mobile = clean(data.mobile); data.services = f.getAll('services');
+      ['has_atm', 'has_parking', 'wheelchair'].forEach(k => { data[k] = form[k].checked; });
+      btn.disabled = true; err.hidden = true;
+      try { await rpc('save_branch', { p_id: b?.id || null, p_data: data }); say(b ? 'Branch updated' : 'Branch created'); branchTab = 'list'; branchEdit = null; open('branches'); }
+      catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); btn.disabled = false; }
+    };
+  }
+
+  // Excel columns: [heading, field, required, example]
+  const SHEET = [['Name', 'name', 1, 'Adama Branch'], ['Code', 'code', 1, 'ADM-01'], ['Office type', 'office_type', 1, 'Branch'], ['Parent code', 'parent_code', 0, ''], ['Region', 'region', 1, 'Oromia'], ['City', 'city', 1, 'Adama'],
+    ['Address', 'address', 0, ''], ['House number', 'house_no', 0, ''], ['PO box', 'pobox', 0, ''], ['Postal code', 'postal_code', 0, ''], ['Phones', 'phones', 0, '0221112233, 0911223344'], ['Mobile', 'mobile', 0, '0911223344'], ['Email', 'email', 0, ''],
+    ['Branch type', 'branch_type', 0, 'Urban'], ['Started operating', 'operation_start', 0, '2026-01-15'], ['Established', 'established_on', 0, ''], ['Latitude', 'latitude', 0, ''], ['Longitude', 'longitude', 0, ''], ['Altitude', 'altitude', 0, ''],
+    ['Weekday hours', 'hours_weekdays', 0, '8:00 AM - 5:00 PM'], ['Saturday hours', 'hours_saturday', 0, '9:00 AM - 1:00 PM'], ['Sunday hours', 'hours_sunday', 0, 'Closed'], ['Services', 'services', 0, 'Deposit, Withdrawal'], ['ATM', 'has_atm', 0, 'No'], ['Parking', 'has_parking', 0, 'Yes'], ['Wheelchair', 'wheelchair', 0, 'No']];
+
+  function readBranchRows(sheet, branches) {
+    const norm = s => s.toLowerCase().replace(/[^a-z]/g, ''), heads = (sheet[0]?.cells || []).map(norm);
+    const at = SHEET.map(c => heads.indexOf(norm(c[0]))), missing = SHEET.filter((c, i) => c[2] && at[i] < 0).map(c => c[0]);
+    if (missing.length) throw new Error('These columns are missing: ' + missing.join(', ') + '. Download the template and use its headings.');
+    if (sheet.length < 2) throw new Error('The file has headings but no branches');
+    if (sheet.length > 501) throw new Error('Import up to 500 branches at a time');
+    const used = new Set(branches.map(b => b.code.toUpperCase())), all = new Set([...used, ...sheet.slice(1).map(r => (r.cells[at[1]] || '').toUpperCase())]);
+    const pick = (list, x) => list.find(o => norm(o) === norm(x));
+    // Excel drops the first 0 of a phone number that is stored as a number.
+    const tel = x => { const t = x.replace(/[\s()-]/g, ''); return /^[1-9]\d{8}$/.test(t) ? '0' + t : /^251\d{9}$/.test(t) ? '+' + t : t; };
+    return sheet.slice(1).map(r => {
+      const d = { row: r.row }, bad = [];
+      SHEET.forEach((c, i) => {
+        const x = at[i] < 0 ? '' : r.cells[at[i]] || '', k = c[1];
+        if (c[2] && !x) return bad.push(c[0] + ' is empty');
+        if (k === 'phones') d[k] = x.split(/[,;/]/).map(tel).filter(Boolean);
+        else if (k === 'mobile') d[k] = tel(x);
+        else if (k === 'services') d[k] = x.split(/[,;]/).map(y => y.trim()).filter(Boolean).map(y => { const s = pick(SERVICES, y); if (!s) bad.push(`Unknown service "${y}"`); return s || y; });
+        else if (['has_atm', 'has_parking', 'wheelchair'].includes(k)) { if (x && !/^(yes|no|true|false|1|0)$/i.test(x)) bad.push(`${c[0]} must be Yes or No`); d[k] = /^(yes|true|1)$/i.test(x); }
+        else if (k === 'office_type' || k === 'branch_type') { const list = k === 'office_type' ? OFFICE : KIND; d[k] = x ? pick(list, x) || x : ''; if (x && !pick(list, x)) bad.push(`${c[0]} must be ${list.join(', ')}`); }
+        else if (k === 'operation_start' || k === 'established_on') {
+          // Excel stores real dates as the number of days since 30 Dec 1899.
+          d[k] = /^\d{4,5}(\.\d+)?$/.test(x) ? plus('1899-12-30', Math.floor(+x)) : x;
+          if (d[k] && (!/^\d{4}-\d{2}-\d{2}$/.test(d[k]) || isNaN(D(d[k])) || iso(D(d[k])) !== d[k])) bad.push(`${c[0]} must look like 2026-01-15`);
+        } else if (['latitude', 'longitude', 'altitude'].includes(k)) { d[k] = x; if (x && isNaN(Number(x))) bad.push(`${c[0]} must be a number`); }
+        else d[k] = x;
+      });
+      const code = (d.code || '').toUpperCase();
+      if (code) { if (used.has(code)) bad.push(`Code ${code} is already used`); used.add(code); }
+      if (d.parent_code && !all.has(d.parent_code.toUpperCase())) bad.push(`Parent code ${d.parent_code} does not exist`);
+      return { ...d, bad };
+    });
+  }
+
+  function branchImport(box, branches) {
+    let ready = [];
+    box.innerHTML = `<div class="as-card"><h2>Import branches from Excel</h2><p class="as-sub" style="margin-bottom:12px">Fill in the template, one branch per row, then upload it here. You see every row before anything is saved.</p>
+      <ul class="as-sub" style="margin:0 0 14px;padding-left:18px"><li>Keep the headings of the template.</li><li>Name, Code, Office type, Region and City are required.</li><li>Use "Parent code" to place a branch under another one. Replace or delete the example row.</li></ul>
+      <div class="as-row"><button type="button" class="as-btn alt" data-tpl>Download template</button><input type="file" accept=".xlsx" class="pay-input" style="width:auto" aria-label="Excel file"><button type="button" class="as-btn alt" data-clear>Clear</button><button type="button" class="as-btn" data-import disabled>Import branches</button></div>
+      <p class="as-err" role="alert" style="margin-top:12px" hidden></p></div><div class="as-card" data-prev hidden></div>`;
+    const file = box.querySelector('input'), go = box.querySelector('[data-import]'), err = box.querySelector('.as-err'), prev = box.querySelector('[data-prev]');
+    const fail = m => { err.textContent = m; err.hidden = !m; };
+    const reset = () => { ready = []; go.disabled = true; go.textContent = 'Import branches'; prev.hidden = true; fail(''); };
+    box.querySelector('[data-clear]').onclick = () => { file.value = ''; reset(); };
+    box.querySelector('[data-tpl]').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(window.vxXlsx.write([SHEET.map(c => c[0]), SHEET.map(c => c[3])], 'Branches')); a.download = 'branches-template.xlsx'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    file.onchange = async () => {
+      reset(); const f = file.files[0]; if (!f) return;
+      try {
+        if (f.size > 2 * 1024 * 1024) throw new Error('The file is larger than 2 MB');
+        const list = readBranchRows(await window.vxXlsx.read(f), branches), bad = list.filter(r => r.bad.length).length;
+        prev.hidden = false;
+        prev.innerHTML = `<h2>${list.length} row${list.length === 1 ? '' : 's'} found${bad ? `, ${bad} with problems` : ', all ready'}</h2><div class="as-table-wrap"><table class="dash-table"><thead><tr><th>Row</th><th>Name</th><th>Code</th><th>Office type</th><th>Under</th><th>City</th><th>Check</th></tr></thead><tbody>${list.map(r => `<tr><td>${r.row}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.code)}</td><td>${esc(r.office_type)}</td><td>${esc(r.parent_code || '—')}</td><td>${esc(r.city)}</td><td>${r.bad.length ? `<span style="color:#A3281B">${esc(r.bad.join('. '))}</span>` : pill('Ready', 'ok')}</td></tr>`).join('')}</tbody></table></div>`;
+        if (bad) return fail('Fix the rows with problems in Excel, then choose the file again. Nothing has been saved.');
+        ready = list.map(({ bad: _, ...r }) => r); go.disabled = false; go.textContent = `Import ${ready.length} branch${ready.length === 1 ? '' : 'es'}`;
+      } catch (x) { fail(x.message); }
+    };
+    go.onclick = async () => {
+      go.disabled = true; fail('');
+      try { const n = await rpc('import_branches', { p_rows: ready }); say(`${n} branch${n === 1 ? '' : 'es'} imported`); branchTab = 'list'; open('branches'); }
+      catch (x) { fail(x.message + '. Nothing has been saved.'); go.disabled = false; }
+    };
+  }
+
   /* ---------- business calendar ---------- */
   // Dates are plain YYYY-MM-DD strings handled in UTC, so no time zone can shift a day.
   const D = s => new Date(s + 'T00:00:00Z'), iso = d => d.toISOString().slice(0, 10);
@@ -547,6 +697,7 @@
   /* ---------- shell ---------- */
   const TABS = [
     ['users', 'Users', () => isSuper(), usersTab], ['groups', 'User groups', () => isSuper(), groupsTab],
+    ['branches', 'Branches', () => isSuper(), branchesTab],
     ['calendar', 'Calendar', () => can('calendar.manage') || can('calendar.verify') || can('calendar.decide'), calendarTab],
     ['messages', 'Messages', () => can('messages.send'), messagesTab], ['audit', 'Audit log', () => true, auditTabView], ['devices', 'Device access', () => isSuper(), devicesTab]
   ];

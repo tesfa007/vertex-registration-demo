@@ -107,3 +107,6 @@ dialog.as-dialog::backdrop { background: rgba(10,43,41,.5); }
 .as-table-wrap .dash-table td, .as-table-wrap .dash-table th { padding-left: 9px; padding-right: 9px; }
 .as-table-wrap td .as-row { gap: 5px; }
 .as-table-wrap .as-btn.sm { padding: 4px 8px; }
+.as-form.four { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: start; }
+.as-link { color: var(--pri); font-weight: 600; }
+.as-form [data-phones] .pay-input { font-size: 13.5px; font-weight: 400; padding: 10px; border-radius: 8px; }
