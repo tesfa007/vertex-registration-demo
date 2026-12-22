@@ -2,80 +2,75 @@
 (function () {
   'use strict';
 
-  async function syncStaffFinancialData() {
+  // The server sends at most 1,000 rows at a time.
+  async function all(build) {
+    const out = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await build().range(from, from + 999);
+      if (error) throw error;
+      out.push(...(data || []));
+      if (!data || data.length < 1000) return out;
+    }
+  }
+  const fill = (list, rows) => { list.length = 0; rows.forEach(r => list.push(r)); };
+  const nf = v => Number(v || 0).toLocaleString('en-US');
+  const day = ts => new Date(ts).toLocaleDateString('en-CA', { timeZone: 'Africa/Addis_Ababa' });
+  let loanSums = {};
+
+  // Puts each member's own accounts, shares and running loans on the member record.
+  window.vxAttachMoney = function () {
+    if (typeof REG_CUSTOMERS === 'undefined' || typeof CBS_ACCOUNTS_DATA === 'undefined') return;
+    const acc = {}, shr = {};
+    CBS_ACCOUNTS_DATA.forEach(a => (acc[a.memberId] = acc[a.memberId] || []).push({ no: a.accNo, type: a.cat, status: a.status, balance: a.money }));
+    CBS_SHARES_DATA.forEach(s => { if (s.status === 'Verified') shr[s.memberId] = (shr[s.memberId] || 0) + Number(s.count); });
+    REG_CUSTOMERS.forEach(c => {
+      c.accounts = acc[c._dbId] || [];
+      c.totalBalance = c.bal = c.accounts.some(a => typeof a.balance !== 'number') ? 'Hidden' : c.accounts.reduce((t, a) => t + a.balance, 0);
+      c.shares = shr[c._dbId] || 0;
+      c.loanBalance = loanSums[c._dbId] || 0; c.activeLoan = c.loanBalance > 0;
+    });
+    if (typeof window.renderRegCustomerTable === 'function') window.renderRegCustomerTable();
+  };
+
+  let syncing = null, again = false;
+  function syncStaffFinancialData() {
+    if (syncing) { again = true; return syncing; }
+    syncing = syncOnce().catch(e => { if (typeof showToast === 'function') showToast('Could not load accounts and shares: ' + e.message, true); })
+      .finally(() => { syncing = null; });
+    return syncing.then(() => { if (again) { again = false; return syncStaffFinancialData(); } });
+  }
+
+  async function syncOnce() {
     const sb = window.vertexSupabase;
-    if (!sb || !window.vertexAuthProfile) return;
-
-    // 1. Sync Accounts
-    if (typeof CBS_ACCOUNTS_DATA !== 'undefined') {
-      const { data: accs, error: accErr } = await sb
-        .from('accounts')
-        .select('id, member_id, account_number, category, account_type, interest_rate, status, members(full_name, member_number, phone), branches(name)')
-        .order('created_at', { ascending: false });
-      if (!accErr && Array.isArray(accs) && accs.length) {
-        // The server sends balances only to people who may see them.
-        const { data: money } = await sb.rpc('account_balances');
-        const show = (a, k) => money && money[a.id] ? Number(money[a.id][k] || 0).toLocaleString('en-US') : 'Hidden';
-        accs.forEach(a => {
-          const exA = CBS_ACCOUNTS_DATA.find(x => x._dbId === a.id);
-          if (exA) {
-            exA.status = a.status; exA.balance = show(a, 'balance');
-            exA.credits = exA.balance; exA.reserved = show(a, 'reserved');
-          } else {
-            CBS_ACCOUNTS_DATA.unshift({
-              _dbId: a.id,
-              name: a.members?.full_name || 'Member',
-              custNo: a.members?.member_number || a.member_id.slice(0, 8).toUpperCase(),
-              cat: a.category,
-              accNo: a.account_number,
-              type: a.account_type,
-              office: a.branches?.name || 'Bole Main',
-              credits: show(a, 'balance'),
-              debits: '0',
-              reserved: show(a, 'reserved'),
-              balance: show(a, 'balance'),
-              interest: (a.interest_rate || 8.5) + '%',
-              status: a.status,
-              phone: a.members?.phone || ''
-            });
-          }
-        });
-        if (typeof window.renderAccountsTable === 'function') window.renderAccountsTable();
-      }
-    }
-
-    // 2. Sync Shares
-    if (typeof CBS_SHARES_DATA !== 'undefined') {
-      const { data: shrs, error: shrErr } = await sb
-        .from('shares')
-        .select('id, member_id, category, shares_count, total_amount, dividend_earned, status, members(full_name, member_number, phone), accounts(account_number)')
-        .order('created_at', { ascending: false });
-      if (!shrErr && Array.isArray(shrs) && shrs.length) {
-        shrs.forEach(s => {
-          const accNo = s.accounts?.account_number || s.id.slice(0, 10);
-          const exS = CBS_SHARES_DATA.find(x => x._dbId === s.id);
-          if (exS) { exS.status = s.status; }
-          else {
-            CBS_SHARES_DATA.unshift({
-              _dbId: s.id,
-              name: s.members?.full_name || 'Member',
-              custNo: s.members?.member_number || s.member_id.slice(0, 8).toUpperCase(),
-              branch: '121212',
-              phone: s.members?.phone || '',
-              cat: s.category,
-              accNo: accNo,
-              bal: Number(s.total_amount || 0).toLocaleString('en-US'),
-              div: Number(s.dividend_earned || 0).toLocaleString('en-US'),
-              shares: String(s.shares_count || 1),
-              amt: Number(s.total_amount || 0).toLocaleString('en-US'),
-              regBy: 'CBS-Sync',
-              status: s.status
-            });
-          }
-        });
-        if (typeof window.renderSharesTable === 'function') window.renderSharesTable();
-      }
-    }
+    if (!sb || !window.vertexAuthProfile || typeof CBS_ACCOUNTS_DATA === 'undefined') return;
+    const [accs, shrs, loans, money, names] = await Promise.all([
+      all(() => sb.from('accounts').select('id, member_id, account_number, category, account_type, interest_rate, status, created_at, members(full_name, member_number, phone), branches(name)').order('created_at', { ascending: false }).order('id')),
+      all(() => sb.from('shares').select('id, member_id, category, shares_count, total_amount, dividend_earned, status, registered_by, created_at, members(full_name, member_number, phone), accounts(account_number), branches(code)').order('created_at', { ascending: false }).order('id')),
+      all(() => sb.from('loans').select('id, member_id, outstanding_balance').eq('status', 'Active').order('id')),
+      // Balances come only for people who may see them.
+      sb.rpc('account_balances').then(r => r.data || {}),
+      sb.rpc('staff_names').then(r => r.data || {})
+    ]);
+    loanSums = {};
+    loans.forEach(l => { loanSums[l.member_id] = (loanSums[l.member_id] || 0) + Number(l.outstanding_balance); });
+    const show = (id, k) => money[id] ? nf(money[id][k]) : 'Hidden';
+    fill(CBS_ACCOUNTS_DATA, accs.map(a => ({
+      _dbId: a.id, memberId: a.member_id, name: a.members?.full_name || 'Member', custNo: a.members?.member_number || '', phone: a.members?.phone || '',
+      cat: a.category, accNo: a.account_number, type: a.account_type, office: a.branches?.name || '',
+      credits: show(a.id, 'in'), debits: show(a.id, 'out'), reserved: show(a.id, 'reserved'), balance: show(a.id, 'balance'),
+      money: money[a.id] ? Number(money[a.id].balance) : 'Hidden',
+      interest: a.interest_rate == null ? 'Not set' : Number(a.interest_rate) + '%', status: a.status, date: day(a.created_at)
+    })));
+    fill(CBS_SHARES_DATA, shrs.map(s => ({
+      _dbId: s.id, memberId: s.member_id, name: s.members?.full_name || 'Member', custNo: s.members?.member_number || '', phone: s.members?.phone || '',
+      branch: s.branches?.code || '', cat: s.category, accNo: s.accounts?.account_number || '', count: s.shares_count,
+      bal: s.status === 'Verified' ? nf(s.total_amount) : '0', div: nf(s.dividend_earned), shares: nf(s.shares_count), amt: nf(s.total_amount),
+      regBy: names[s.registered_by] || 'Not recorded', status: s.status, date: day(s.created_at)
+    })));
+    window.renderAccountsTable?.();
+    window.renderSharesTable?.();
+    window.vxAttachMoney();
+    window.vxRefreshBadges?.();
   }
 
   // Trigger sync when staff profile is loaded

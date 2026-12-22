@@ -67,6 +67,7 @@
     if (avatarEl) avatarEl.textContent = (profile.full_name || 'S').charAt(0).toUpperCase();
 
     window.vertexAuthProfile = profile;
+    if (typeof staffOfficer !== 'undefined') staffOfficer = { id: profile.staff_code || '', name: profile.full_name || '', branch: branchName };
   }
 
 
@@ -79,51 +80,53 @@
       try {
         const sb = window.vertexSupabase;
         if (!sb || !window.vertexAuthProfile || typeof REG_CUSTOMERS === 'undefined') return;
-        const { data, error } = await sb
-          .from('members')
-          .select('id, member_number, channel, fan, fin, id_type, full_name, phone, kyc_status, city, subcity, woreda, occupation, created_at, branches(name)')
-          .order('created_at', { ascending: false });
-        if (error) { if (typeof showToast === 'function') showToast('Could not load members: ' + error.message, true); return; }
-        if (!Array.isArray(data)) return;
+        // The server sends at most 1,000 rows at a time.
+        const all = async build => {
+          const out = [];
+          for (let from = 0; ; from += 1000) {
+            const { data, error } = await build().range(from, from + 999);
+            if (error) throw error;
+            out.push(...(data || []));
+            if (!data || data.length < 1000) return out;
+          }
+        };
+        let data, kd;
+        try {
+          [data, kd] = await Promise.all([
+            all(() => sb.from('members').select('id, member_number, channel, fan, fin, id_type, full_name, gender, date_of_birth, phone, kyc_status, city, subcity, woreda, occupation, nominee_name, nominee_phone, created_at, branches(name)').order('created_at', { ascending: false }).order('id')),
+            all(() => sb.from('kyc_documents').select('member_id, doc_type, storage_path, created_at').in('doc_type', ['photo', 'signature']).order('created_at', { ascending: false }).order('id'))
+          ]);
+        } catch (e) { if (typeof showToast === 'function') showToast('Could not load members: ' + e.message, true); return; }
 
         // latest photo / signature per member
-        const ids = data.map(m => m.id);
         const docs = {};
-        if (ids.length) {
-          const { data: kd } = await sb.from('kyc_documents')
-            .select('member_id, doc_type, storage_path, created_at')
-            .in('member_id', ids).in('doc_type', ['photo', 'signature'])
-            .order('created_at', { ascending: false });
-          (kd || []).forEach(k => { const key = k.member_id + ':' + k.doc_type; if (!docs[key]) docs[key] = k.storage_path; });
-        }
-        const paths = Object.values(docs);
-        const urlByPath = {};
-        if (paths.length) {
-          const { data: signed } = await sb.storage.from('member-docs').createSignedUrls(paths, 3600);
+        kd.forEach(k => { const key = k.member_id + ':' + k.doc_type; if (!docs[key]) docs[key] = k.storage_path; });
+        const paths = Object.values(docs), urlByPath = {};
+        for (let i = 0; i < paths.length; i += 500) {
+          const { data: signed } = await sb.storage.from('member-docs').createSignedUrls(paths.slice(i, i + 500), 3600);
           (signed || []).forEach(x => { if (x && x.signedUrl) urlByPath[x.path] = x.signedUrl; });
         }
 
-        data.forEach(m => {
-          const cid = m.member_number || m.id.slice(0, 8).toUpperCase();
-          const photo = urlByPath[docs[m.id + ':photo']] || '';
-          const sig = urlByPath[docs[m.id + ':signature']] || '';
-          const verified = m.kyc_status === 'verified';
-          let c = REG_CUSTOMERS.find(x => x._dbId === m.id);
-          if (!c) {
-            c = {
-              _dbId: m.id, id: cid, memberNumber: cid, name: m.full_name, phone: m.phone,
-              fan: m.fan || m.id_type || m.channel, fin: m.fin || '', idType: m.id_type || m.channel,
-              joinDate: fmtDate(m.created_at), branch: m.branches?.name || 'Bole Main',
-              address: [m.subcity, m.city].filter(Boolean).join(', '), occupation: m.occupation || '',
-              accounts: [], bal: 0, totalBalance: 0, loanLimit: 0, activeLoan: 0
-            };
-            REG_CUSTOMERS.unshift(c);
-          }
-          c.id = cid; c.memberNumber = cid;
-          c.status = verified ? 'verified' : 'pending'; c.kyc = verified ? 'Verified' : 'Pending';
-          if (docs[m.id + ':photo']) { c.hasPhoto = true; if (photo) c.photo = photo; } else if (!c.photo) c.hasPhoto = false;
-          if (docs[m.id + ':signature']) { c.hasSig = true; if (sig) c.signature = sig; } else if (!c.signature) c.hasSig = false;
+        const given = v => v && v !== 'Not given';
+        const KYC = { verified: 'Verified', pending: 'Pending', kyc_waiting: 'KYC waiting', rejected: 'Rejected' };
+        const age = d => { if (!d) return null; const b = new Date(d), n = new Date(); return n.getFullYear() - b.getFullYear() - (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate()) ? 1 : 0); };
+        const known = new Map(REG_CUSTOMERS.map(c => [c._dbId, c]));
+        const list = data.map(m => {
+          const c = known.get(m.id) || { accounts: [], totalBalance: 0, bal: 0, activeLoan: 0, loanBalance: 0, shares: 0 };
+          const cid = m.member_number || m.id.slice(0, 8).toUpperCase(), photo = docs[m.id + ':photo'], sig = docs[m.id + ':signature'];
+          return Object.assign(c, {
+            _dbId: m.id, id: cid, memberNumber: cid, name: m.full_name, phone: m.phone, channel: m.channel,
+            fan: m.fan || '', fin: m.fin || '', idType: m.id_type || m.channel, gender: m.gender || '', dob: m.date_of_birth || '', age: age(m.date_of_birth),
+            createdAt: m.created_at, joinDate: fmtDate(m.created_at), branch: m.branches?.name || '',
+            region: m.city, woreda: m.woreda || '', address: [m.subcity, m.woreda, m.city].filter(given).join(', '), occupation: m.occupation || '',
+            nominee: [m.nominee_name, m.nominee_phone].filter(given).join(', '),
+            status: m.kyc_status, kyc: KYC[m.kyc_status] || m.kyc_status,
+            hasPhoto: !!photo, photo: urlByPath[photo] || '', hasSig: !!sig, signature: urlByPath[sig] || ''
+          });
         });
+        REG_CUSTOMERS.length = 0;
+        list.forEach(c => REG_CUSTOMERS.push(c));
+        window.vxAttachMoney?.();
         if (typeof window.renderRegCustomerTable === 'function') window.renderRegCustomerTable();
         if (opts && opts.toast && typeof showToast === 'function') showToast('Members refreshed from database');
       } finally { hydrating = null; }
@@ -296,58 +299,44 @@
   };
 
   // Persist Staff New Member Registration to Supabase public.members (hooked after branch-portal-addon.js)
-  function wireStaffSubmitToSupabase() {
-    const origSubmitApp = window.submitApplication;
-    if (typeof origSubmitApp !== 'function' || window.__vxStaffSubmitWired) return;
-    window.__vxStaffSubmitWired = true;
-    window.submitApplication = async function (d) {
-      const photoFile = document.getElementById('photo')?.files?.[0] || null;
-      const ok = await origSubmitApp.apply(this, arguments);
-      const sb = window.vertexSupabase;
-      const prof = window.vertexAuthProfile;
-      if (!sb || !prof) return ok;
-
-      let targetBranchId = prof.branch_id;
-      if (!targetBranchId) {
-        const { data: br } = await sb.from('branches').select('id').eq('is_active', true).limit(1).maybeSingle();
-        targetBranchId = br?.id || null;
-      }
-      if (!targetBranchId) {
-        if (typeof showToast === 'function') showToast('No active branch found for member registration', true);
-        return ok;
-      }
-
-      const { data, error } = await sb.from('members').insert({
-        branch_id: targetBranchId,
-        channel: (d.channel || 'manual').toLowerCase() === 'fayda' ? 'fayda' : 'manual',
-        fan: d.fan || null,
-        fin: d.fin || null,
-        id_type: d.idtype || (d.channel === 'Fayda' ? 'Fayda NID' : 'Manual'),
-        full_name: [d.fn, d.fa, d.gf].filter(Boolean).join(' '),
-        phone: d.phone,
-        city: d.region || 'Addis Ababa',
-        subcity: d.subcity || 'Bole',
-        woreda: d.woreda || null,
-        occupation: d.prof || null,
-        nominee_name: d.nom || 'Not Specified',
-        nominee_relationship: 'Other',
-        nominee_phone: d.nomphone || d.phone,
-        kyc_status: 'pending'
-      }).select('id, member_number').single();
-      if (error && typeof showToast === 'function') showToast('Supabase save error: ' + error.message, true);
-      else if (data && typeof REG_CUSTOMERS !== 'undefined' && REG_CUSTOMERS[0]) {
-        const c = REG_CUSTOMERS[0];
-        c._dbId = data.id;
-        if (data.member_number) { c.id = data.member_number; c.memberNumber = data.member_number; }
-        if (typeof showToast === 'function') showToast('Saved to database as ' + c.id);
-        if (photoFile) await window.vertexMemberDocs.upload(c, 'photo', photoFile);
-        if (typeof window.renderRegCustomerTable === 'function') window.renderRegCustomerTable();
-      }
-      return ok;
-    };
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(wireStaffSubmitToSupabase, 200));
-  else setTimeout(wireStaffSubmitToSupabase, 200);
+  // The success page is shown only after the database accepted the member.
+  if (document.getElementById('lstaff')) window.submitApplication = async function (d) {
+    const sb = window.vertexSupabase, prof = window.vertexAuthProfile;
+    if (!sb || !prof) throw new Error('Sign in first. Nothing was saved.');
+    const photoFile = document.getElementById('photo')?.files?.[0] || null;
+    if (window.vxPhoneTaken?.(d.phone) && !confirm('Another member already uses this phone number. Save anyway?')) return null;
+    let branchId = prof.branch_id;
+    if (!branchId) {
+      const { data: br } = await sb.from('branches').select('id').eq('is_active', true).order('created_at').limit(1).maybeSingle();
+      branchId = br?.id;
+    }
+    if (!branchId) throw new Error('Not saved: there is no active branch.');
+    const fayda = d.channel === 'Fayda', dob = String(d.dob || '');
+    const { data, error } = await sb.from('members').insert({
+      branch_id: branchId,
+      channel: fayda ? 'fayda' : 'manual',
+      fan: d.fan || null,
+      fin: d.fin || null,
+      id_type: d.idtype || (fayda ? 'Fayda NID' : 'Manual'),
+      full_name: [d.fn, d.fa, d.gf].filter(Boolean).join(' '),
+      gender: /female/i.test(d.sex || '') ? 'Female' : /male/i.test(d.sex || '') ? 'Male' : null,
+      date_of_birth: /^\d{4}-\d{2}-\d{2}$/.test(dob) ? dob : null,
+      phone: d.phone,
+      city: d.region || 'Not given',
+      subcity: d.subcity || 'Not given',
+      woreda: d.woreda || null,
+      occupation: d.prof || null,
+      nominee_name: d.nom || 'Not given',
+      nominee_relationship: 'Other',
+      nominee_phone: d.nomphone || 'Not given',
+      kyc_status: 'pending'
+    }).select('id, member_number').single();
+    if (error) throw new Error('Not saved: ' + error.message);
+    if (photoFile) await window.vertexMemberDocs.upload({ _dbId: data.id }, 'photo', photoFile);
+    await window.vertexHydrateMembers();
+    window.vxRefreshBadges?.();
+    return data;
+  };
 
   // Persist Customer Self-Registration to Supabase public.members
   const origFinalReg = window.submitFinalRegistration;

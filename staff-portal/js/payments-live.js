@@ -36,35 +36,40 @@
     if (relooking || !live()) return r;
     const obj = activeLookups[previewId];
     if (!obj) return r;
-    if (!obj._dbId) { obj._acc = null; note('This is a demo record that is not in the database. Register a real customer and open an account first.'); return r; }
-    loadAccountFor(obj).then(acc => {
+        loadAccountFor(obj).then(acc => {
       if (activeLookups[previewId] !== obj) return;
       obj._acc = acc;
       if (!acc) { note('This customer has no active (Verified) account yet. Create and approve one under Member Management.'); return; }
-      obj.bal = acc.balance; obj.totalBalance = obj.bal;
+      const own = (obj.accounts || []).find(a => a.no === acc.account_number);
+      if (own) own.balance = acc.balance;
+      setTotal(obj, acc.balance);
       relooking = true; try { origLookup.call(window, inputId, previewId); } finally { relooking = false; }
       activeLookups[previewId] = obj;
     });
     return r;
   };
 
+  // The preview shows all accounts of the member together; posting uses the balance of the one account.
+  function setTotal(obj, one) {
+    const list = (obj.accounts || []).map(a => a.balance);
+    obj.totalBalance = obj.bal = !list.length ? one : list.some(v => typeof v !== 'number') ? HIDDEN : list.reduce((a, b) => a + b, 0);
+  }
   async function freshBalance(obj) {
-    obj.bal = await balanceOf(obj._acc.id); obj.totalBalance = obj.bal;
-    return obj.bal;
+    const now = await balanceOf(obj._acc.id), own = (obj.accounts || []).find(a => a.no === obj._acc.account_number);
+    if (own) own.balance = now;
+    setTotal(obj, now);
+    return now;
   }
   const who = o => `${o.name} (${o.id})`;
   function needAccount(o) {
     if (!o) { note('Please enter Account Number and click Lookup first'); return false; }
-    if (!o._dbId) { note('Demo record: not in the database. Use a registered customer.'); return false; }
     if (!o._acc) { note('This customer has no active (Verified) account.'); return false; }
     return true;
   }
 
   // ---- posting ----
-  const origSubmit = window.submitPayAction;
   window.submitPayAction = async function (type, isApproved) {
-    if (!live() || !['Deposit', 'Withdraw', 'Transfer'].includes(type)) return origSubmit.apply(this, arguments);
-    const sb = sbc();
+    if (!live()) return note('Sign in first. Nothing was saved.');
     if (type === 'Deposit') {
       const o = activeLookups.depAcctPreview;
       if (!needAccount(o)) return;
@@ -127,10 +132,9 @@
   };
 
   // ---- authorize / reject (checker) ----
-  const origAuth = window.authorizePayTrxn;
   window.authorizePayTrxn = async function (ref, approve) {
     const t = PAY_TRXNS.find(x => x.ref === ref);
-    if (!live() || !t || !t._dbId) return origAuth.apply(this, arguments);
+    if (!live() || !t) return note('Reload the page and try again. Nothing was saved.');
     let reason = null;
     if (!approve) { reason = (prompt('Reason for rejection (required):') || '').trim(); if (!reason) return note('A rejection reason is required'); }
     const { error } = await sbc().rpc('review_pending_transaction', { p_tx_id: t._dbId, p_decision: approve ? 'approve' : 'reject', p_reason: reason });
@@ -147,14 +151,6 @@
       } else resetWdBtn();
     }
     if (approve) showPayReceipt({ ref: t.ref, type: t.type, member: t.member, ch: t.ch, amt: t.amt, status: 'Completed', prevBal: 0, newBal: 0, gref: t.gref, note: t.note });
-  };
-
-  // Demo "Complete" button must not pretend to post database rows.
-  const origComplete = window.completePendingTrxn;
-  window.completePendingTrxn = function (ref) {
-    const t = PAY_TRXNS.find(x => x.ref === ref);
-    if (live() && t && t._dbId) return note('This is completed through Authorize by a second officer.');
-    return origComplete.apply(this, arguments);
   };
 
   // ---- show the description under the customer in the lists ----
@@ -176,20 +172,23 @@
     if (!live() || loading) return;
     loading = true;
     try {
-      const { data, error } = await sbc().from('transactions')
-        .select('id, tx_ref, tx_type, amount, payment_gateway, gateway_ref, narration, status, created_at, members(full_name, member_number), accounts(account_number)')
-        .order('created_at', { ascending: false }).limit(200);
-      if (error) return note('Could not load transactions: ' + error.message, true);
-      for (let i = PAY_TRXNS.length - 1; i >= 0; i--) if (!PAY_TRXNS[i]._dbId) PAY_TRXNS.splice(i, 1);
-      const rows = (data || []).map(r => ({
+      const list = () => sbc().from('transactions')
+        .select('id, tx_ref, tx_type, amount, payment_gateway, gateway_ref, narration, status, created_at, maker_id, members(full_name, member_number), accounts(account_number), branches(name)')
+        .order('created_at', { ascending: false });
+      // Waiting transactions are always loaded, however old they are.
+      const [{ data, error }, wait, names] = await Promise.all([list().limit(300), list().eq('status', 'Pending').limit(1000), sbc().rpc('staff_names').then(r => r.data || {})]);
+      if (error || wait.error) return note('Could not load transactions: ' + (error || wait.error).message, true);
+      const seen = new Set(data.map(r => r.id));
+      const rows = [...data, ...wait.data.filter(r => !seen.has(r.id))].map(r => ({
         ref: r.tx_ref, type: TYPE[r.tx_type] || r.tx_type,
         member: `${r.members?.full_name || 'Member'} (${r.members?.member_number || r.accounts?.account_number || ''})`,
         ch: r.payment_gateway || 'Internal', amt: Number(r.amount),
         status: r.status === 'Pending' ? (['withdrawal', 'deposit'].includes(r.tx_type) ? 'Needs Auth' : 'Pending') : r.status,
-        _dbId: r.id, gref: r.gateway_ref, note: r.narration
+        _dbId: r.id, gref: r.gateway_ref, note: r.narration, at: r.created_at, branch: r.branches?.name, maker: names[r.maker_id]
       }));
       PAY_TRXNS.splice(0, PAY_TRXNS.length, ...rows);
       renderPayTables();
+      window.vxRefreshBadges?.();
     } finally { loading = false; }
   }
   window.vertexLoadLedger = loadLedger;

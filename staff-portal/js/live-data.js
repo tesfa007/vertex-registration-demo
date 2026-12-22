@@ -1,0 +1,472 @@
+// Menu badges, dashboard, overviews, reports, auditing and lists, all read from the database.
+// Load last. Where the system does not record something yet, the screen says so instead of showing figures.
+(function () {
+  'use strict';
+  const K = window.vxKit;
+  if (!K || !document.getElementById('ldDash')) return;
+  const { esc, rpc, rows, dialog, opts, pill, nice, can, isSuper, me, say, download } = K;
+  const $id = id => document.getElementById(id);
+  const num = n => Number(n || 0).toLocaleString('en-US');
+  const money = n => n == null || isNaN(n) ? 'Hidden' : Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const etb = n => n == null || isNaN(n) ? 'Hidden' : 'ETB ' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const sum = (list, key, test) => list.reduce((t, x) => t + (!test || test(x) ? Number(x[key] || 0) : 0), 0);
+  const TZ = { timeZone: 'Africa/Addis_Ababa' };
+  const timeOf = v => new Date(v).toLocaleString('en-GB', { ...TZ, dateStyle: 'medium', timeStyle: 'short' });
+  const dayOf = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
+  const monthOf = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'short', year: 'numeric' });
+  const todayIso = () => new Date().toLocaleDateString('en-CA', TZ);
+  const TYPES = [['deposit', 'Deposits'], ['withdrawal', 'Withdrawals'], ['transfer', 'Transfers'], ['share_purchase', 'Share purchases'], ['loan_disbursement', 'Loan payouts'], ['loan_repayment', 'Loan repayments'], ['fee', 'Fees']];
+  const typeName = t => (TYPES.find(x => x[0] === t) || [0, nice(t)])[1];
+  const CHANNEL = { fayda: 'Fayda ID', phone: 'Mobile app', manual: 'Branch, manual documents' };
+  const KYC = { verified: ['Verified', 'ok'], pending: ['Pending', 'wait'], kyc_waiting: ['KYC waiting', 'wait'], rejected: ['Rejected', 'bad'] };
+
+  /* ---------- building blocks ---------- */
+  const card = (title, sub, body, tools = '') => `<section class="dash-card ld-card"><div class="dash-card-header"><div><h3 class="dash-card-title">${esc(title)}</h3>${sub ? `<p class="dash-card-sub">${esc(sub)}</p>` : ''}</div>${tools}</div>${body}</section>`;
+  const note = (title, text) => card(title, '', `<p class="ld-note">${esc(text)}</p>`);
+  const tile = (label, value, foot) => `<div class="dash-stat-card"><div class="dash-stat-header"><span class="dash-stat-label">${esc(label)}</span></div><div class="dash-stat-value">${esc(value)}</div><div class="dash-stat-footer">${esc(foot || '')}</div></div>`;
+  const tiles = list => `<div class="dash-stats-grid">${list.map(t => tile(...t)).join('')}</div>`;
+  // cols: [label, right-aligned]; cells are HTML and must already be escaped.
+  const table = (cols, list, empty, total) => `<div class="as-table-wrap"><table class="dash-table"><thead><tr>${cols.map(([l, r]) => `<th${r ? ' class="ld-r"' : ''}>${esc(l)}</th>`).join('')}</tr></thead><tbody>${
+    list.map(r => `<tr>${r.map((c, i) => `<td${cols[i][1] ? ' class="ld-r"' : ''}>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="as-empty">${esc(empty)}</td></tr>`}</tbody>${
+    total && list.length ? `<tfoot><tr>${total.map((c, i) => `<td${cols[i][1] ? ' class="ld-r"' : ''}><b>${c}</b></td>`).join('')}</tr></tfoot>` : ''}</table></div>`;
+
+  // One or two series on a single axis. Each column is a hover and keyboard target; the table below holds the same numbers.
+  function bars(points, series, fmt) {
+    const raw = Math.max(0, ...points.flatMap(p => series.map(s => Number(p[s.key]))));
+    if (!raw) return '<p class="as-empty">Nothing recorded in this period.</p>';
+    const step = 10 ** Math.floor(Math.log10(raw)), top = [1, 2, 4, 5, 10].map(k => k * step).find(v => v >= raw && (fmt !== num || v / 2 === Math.round(v / 2))) || Math.max(2, 10 * step);
+    const short = v => v >= 1e6 ? v / 1e6 + 'M' : v >= 1e4 ? v / 1e3 + 'K' : num(v);
+    return `${series.length > 1 ? `<div class="ld-legend">${series.map(s => `<span><i class="${s.cls}"></i>${s.name}</span>`).join('')}</div>` : ''}
+      <div class="ld-chart"><div class="ld-axis"><span>${short(top)}</span><span>${short(top / 2)}</span><span>0</span></div><div class="ld-plot">${points.map(p => {
+        const tip = series.map(s => `${s.name}: ${fmt(p[s.key])}`).join('\n');
+        return `<div class="ld-col" tabindex="0" role="img" aria-label="${esc(p.label + ', ' + tip.replace('\n', ', '))}"><div class="ld-tip"><b>${esc(p.label)}</b>\n${esc(tip)}</div><div class="ld-bars">${series.map(s => `<i class="${s.cls}" style="height:${Number(p[s.key]) / top * 100}%"></i>`).join('')}</div><span>${esc(p.short)}</span></div>`;
+      }).join('')}</div></div>
+      <details class="ld-data"><summary>Show as table</summary>${table([['Period'], ...series.map(s => [s.name, 1])], points.map(p => [esc(p.label), ...series.map(s => fmt(p[s.key]))]), '')}</details>`;
+  }
+
+  /* ---------- data ---------- */
+  let cache = {}, branches = [];
+  const summary = branch => {
+    const k = branch || '', c = cache[k];
+    if (c && Date.now() - c.at < 10000) return c.p;
+    const p = rpc('live_summary', { p_branch: branch || null });
+    cache[k] = { at: Date.now(), p };
+    p.catch(() => { delete cache[k]; });
+    return p;
+  };
+  const branchPick = (sel, all = 'All branches') => isSuper() ? `<label class="ld-f">Branch<select class="pay-input" name="branch">${opts(branches.map(b => [b.id, b.name]), sel, all)}</select></label>` : '';
+  const S = {
+    savings: s => s.balances ? sum(s.accounts, 'balance') : null,
+    shares: s => sum(s.shares, 'amount', x => x.status === 'Verified'),
+    owed: s => sum(s.loans, 'outstanding', x => x.status === 'Active'),
+    loans: (s, st) => sum(s.loans, 'n', x => x.status === st),
+    accounts: (s, ...st) => sum(s.accounts, 'n', x => !st.length || st.includes(x.status)),
+    today: (s, t, k = 'today') => sum(s.transactions, k, x => x.type === t && x.status === 'Completed')
+  };
+
+  /* ---------- menu badges ---------- */
+  const BADGES = {
+    transactions: w => [w.transactions, 'waiting for a second person'],
+    loans: w => [w.loans_committee + w.loans_payout, `${w.loans_committee} for the committee, ${w.loans_payout} to pay out`],
+    members: w => [w.members + w.accounts + w.shares, `${w.members} members, ${w.accounts} accounts and ${w.shares} share requests waiting`],
+    kyc: w => [w.members, 'members waiting for the ID check'],
+    accounts: w => [w.accounts, 'accounts waiting for approval'],
+    shares: w => [w.shares, 'share requests waiting for approval']
+  };
+  async function badges() {
+    if (!me() || window.vxAccess?.mode === 'blocked') return;
+    let w;
+    try { w = await rpc('work_waiting'); } catch (_) { w = {}; }
+    document.querySelectorAll('[data-ld-badge]').forEach(b => {
+      const [n, text] = BADGES[b.dataset.ldBadge](w);
+      b.hidden = !(n > 0);
+      b.textContent = n > 99 ? '99+' : n || '';
+      b.title = n > 0 ? `${text}` : '';
+    });
+  }
+  let badgeTimer = null;
+  window.vxRefreshBadges = () => { cache = {}; clearTimeout(badgeTimer); badgeTimer = setTimeout(badges, 250); };
+
+  /* ---------- reports ---------- */
+  // id: [title, what it shows, kind of period]
+  const REPORTS = {
+    trial: ['Trial balance', 'Every ledger account on the last date. Debits and credits must be equal.', 'to'],
+    movement: ['Daily movement by ledger account', 'What each ledger account received and paid per day.', 'range'],
+    journal: ['Posting journal', 'Both sides of every completed transaction.', 'range'],
+    cash_channel: ['Cash and channel position', 'Money in and out of the cash desk and each payment channel.', 'range'],
+    cash_officer: ['Cash per officer', 'Cash each officer took in and paid out.', 'range'],
+    income: ['Income', 'Fees recorded per month.', 'range'],
+    savings: ['Savings by account category', 'Accounts and balances now.'],
+    top_savers: ['Accounts by balance', 'Highest balance first.'],
+    branches: ['Branches compared', 'Members, savings, shares and loans now.'],
+    loan_status: ['Loans by status', 'All loans requested up to the last date.', 'to'],
+    loan_product: ['Loans by product', 'All loans requested up to the last date.', 'to'],
+    loan_gender: ['Loans by gender', 'All loans requested up to the last date.', 'to'],
+    loans_active: ['Active loans', 'Paid out and not fully repaid.'],
+    loans_closed: ['Closed loans', 'Fully repaid.'],
+    loans_past_term: ['Loans past their term', 'Still owed on the last date although the term has ended.', 'to'],
+    top_borrowers: ['Largest borrowers', 'The 50 members who owe the most.'],
+    tx_deposit: ['Deposits', '', 'range'], tx_withdrawal: ['Withdrawals', '', 'range'], tx_transfer: ['Transfers', '', 'range'],
+    tx_loan_disbursement: ['Loan payouts', '', 'range'], tx_loan_repayment: ['Loan repayments', '', 'range'], tx_share_purchase: ['Share purchases', '', 'range'], tx_fee: ['Fees', '', 'range'],
+    tx_not_posted: ['Waiting and rejected transactions', 'Entered but not posted.', 'range'],
+    large_cash: ['Large cash transactions', 'Cash of ETB 100,000 or more.', 'range'],
+    many_cash: ['Repeated cash deposits', 'Members with three or more cash deposits on one day.', 'range'],
+    tx_member: ['Activity per member', '', 'range'], tx_day: ['Activity per day', '', 'range'],
+    member_gender: ['Members by gender', ''], member_month: ['New members per month', ''], member_channel: ['Members by registration channel', ''],
+    shareholders: ['Shareholders', 'Approved shares per member.']
+  };
+  const cell = (v, type) => v == null || v === '' ? '' : type === 'money' ? money(v) : type === 'num' ? num(v) : type === 'time' ? esc(timeOf(v)) : type === 'date' ? esc(dayOf(v)) : type === 'month' ? esc(monthOf(v)) : esc(v);
+  // The total row starts with the word "Total", whatever the column type is.
+  const totalCell = (v, type) => typeof v === 'number' ? cell(v, type) : esc(v ?? '');
+  const reportState = {};
+  function reportPane(key, ids, { before = '', today = false } = {}) {
+    return async box => {
+      const st = reportState[key] || (reportState[key] = { id: ids[0], from: today ? todayIso() : todayIso().slice(0, 8) + '01', to: todayIso(), branch: '' });
+      box.innerHTML = before + `<section class="dash-card ld-card"><form class="as-tools">
+        ${ids.length > 1 ? `<label class="ld-f grow">Report<select class="pay-input" name="id">${opts(ids.map(i => [i, REPORTS[i][0]]), st.id)}</select></label>` : ''}${branchPick(st.branch)}
+        <label class="ld-f" data-from>From<input class="pay-input" type="date" name="from" value="${st.from}"></label><label class="ld-f" data-to>To<input class="pay-input" type="date" name="to" value="${st.to}"></label>
+        <button class="as-btn">Show</button><button type="button" class="as-btn alt" data-csv disabled>Export CSV</button></form><div data-out aria-live="polite"></div></section>`;
+      const f = box.querySelector('form'), out = box.querySelector('[data-out]'), csv = box.querySelector('[data-csv]');
+      let last = null, turn = 0;
+      const show = async () => {
+        const R = REPORTS[st.id], mine = ++turn;
+        f.querySelector('[data-from]').hidden = R[2] !== 'range'; f.querySelector('[data-to]').hidden = !R[2];
+        csv.disabled = true; out.innerHTML = '<p class="as-empty">Loading</p>';
+        try {
+          const r = await rpc('run_report', { p_id: st.id, p_branch: st.branch || null, p_from: R[2] === 'range' ? st.from || null : null, p_to: R[2] ? st.to || null : null });
+          if (mine !== turn) return;
+          last = r; csv.disabled = !r.rows.length;
+          const right = t => t === 'money' || t === 'num';
+          out.innerHTML = `<h3 class="dash-card-title">${esc(R[0])}</h3><p class="dash-card-sub" style="margin-bottom:10px">${esc([R[1], R[2] === 'range' ? `${dayOf(r.from)} to ${dayOf(r.to)}.` : R[2] === 'to' ? `Up to ${dayOf(r.to)}.` : ''].filter(Boolean).join(' '))}</p>` +
+            table(r.columns.map(c => [c[0], right(c[1])]), r.rows.map(x => x.map((v, i) => cell(v, r.columns[i][1]))), 'Nothing recorded for this choice.', r.total && r.total.map((v, i) => totalCell(v, r.columns[i][1]))) +
+            (r.cut ? '<p class="as-foot">Only the first 1,000 rows are shown. Choose a shorter period or one branch to see the rest.</p>' : '');
+        } catch (e) { if (mine === turn) out.innerHTML = `<p class="as-err" role="alert">${esc(e.message)}</p>`; }
+      };
+      const read = () => ['id', 'branch', 'from', 'to'].forEach(n => { if (f.elements[n]) st[n] = f.elements[n].value; });
+      f.onsubmit = e => { e.preventDefault(); read(); show(); };
+      f.onchange = e => { if (e.target.tagName === 'SELECT') { read(); show(); } };
+      csv.onclick = () => download(st.id, last.columns.map(c => c[0]), [...last.rows, ...(last.total && last.rows.length ? [last.total] : [])].map(x => x.map((v, i) => last.columns[i][1] === 'time' && v ? timeOf(v) : v ?? '')));
+      show();
+    };
+  }
+
+  /* ---------- dashboard ---------- */
+  const dash = { branch: '', span: 'days', q: '' };
+  async function dashboard(box) {
+    const s = await summary(dash.branch), m = s.members, w = s.waiting;
+    const pts = s[dash.span === 'days' ? 'days' : 'months'].slice(dash.span === 'half' ? -6 : 0).map(p => ({ ...p, label: dash.span === 'days' ? dayOf(p.at) : monthOf(p.at), short: dash.span === 'days' ? dayOf(p.at).slice(0, 6) : monthOf(p.at).slice(0, 3) }));
+    const span = `<div class="ld-seg" role="group" aria-label="Period">${[['days', '7 days'], ['half', '6 months'], ['year', '12 months']].map(([v, l]) => `<button type="button" data-span="${v}" aria-pressed="${v === dash.span}">${l}</button>`).join('')}</div>`;
+    const wait = [['Members waiting for the ID check', w.members], ['Accounts to approve', w.accounts], ['Share requests to approve', w.shares], ['Transactions to authorize', w.transactions], ['Loans for the committee', w.loans_committee], ['Loans to pay out', w.loans_payout]].filter(x => x[1] !== undefined);
+    box.innerHTML = `${isSuper() ? `<div class="as-tools">${branchPick(dash.branch)}</div>` : ''}` + tiles([
+      ['Members', num(m.total), `${num(m.verified)} verified, ${num(m.today)} registered today`],
+      ['Savings', etb(S.savings(s)), `${num(S.accounts(s, 'Verified'))} active accounts`],
+      ['Share capital', etb(S.shares(s)), `${num(sum(s.shares, 'shares', x => x.status === 'Verified'))} approved shares`],
+      ['Loans outstanding', etb(S.owed(s)), `${num(S.loans(s, 'Active'))} active loans`]]) +
+      `<div class="ld-two">${card('New members', '', bars(pts, [{ key: 'members', name: 'Members', cls: 'a' }], num), span)}${card('Deposits and withdrawals (ETB)', '', bars(pts, [{ key: 'dep', name: 'Deposits', cls: 'a' }, { key: 'wd', name: 'Withdrawals', cls: 'b' }], money), span)}</div>
+      <div class="ld-two">${card('Waiting now', '', table([['Work'], ['Waiting', 1]], wait.map(x => [esc(x[0]), num(x[1])]), 'Your access does not include this.'))}
+      ${card('Today', dayOf(s.today), table([['Entry'], ['Number', 1], ['Amount (ETB)', 1]], TYPES.map(([t, l]) => [l, num(S.today(s, t, 'n_today')), money(S.today(s, t))]), ''))}</div>
+      <div class="ld-two">${card('How members registered', '', table([['Channel'], ['Members', 1], ['Today', 1]], Object.keys(CHANNEL).map(c => [CHANNEL[c], num(m[c]), num(m['today_' + c])]), ''))}
+      ${card('Members per branch', '', table([['Branch'], ['Members', 1], ['Verified', 1]], s.branches.map(b => [esc(b.name), num(b.members), num(b.verified)]), 'No branches yet.'))}</div>` +
+      card('Latest registrations', '', table([['Member'], ['Member ID'], ['Phone'], ['Channel'], ['Branch'], ['Registered'], ['Status']], s.recent.map(r => [`<b>${esc(r.name)}</b>`, `<span class="cbs-code-chip">${esc(r.number)}</span>`, esc(r.phone), esc(CHANNEL[r.channel] || r.channel), esc(r.branch), esc(timeOf(r.created_at)), pill(...(KYC[r.status] || [r.status]))]), 'No members registered yet.'), '<button type="button" class="as-btn alt" data-all>All members</button>');
+    box.onclick = e => {
+      const b = e.target.closest('[data-span]');
+      if (b) { dash.span = b.dataset.span; paintOne('ldDash'); }
+      if (e.target.closest('[data-all]')) { window.navTo('regHub'); window.openRegModule('all'); }
+    };
+    box.onchange = e => { if (e.target.name === 'branch') { dash.branch = e.target.value; paintOne('ldDash'); } };
+  }
+
+  /* ---------- overviews ---------- */
+  async function finOverview(box) {
+    const s = await summary(), fees = s.transactions.filter(t => t.type === 'fee' && t.status === 'Completed');
+    box.innerHTML = tiles([['Savings', etb(S.savings(s)), `${num(S.accounts(s))} accounts`], ['Share capital', etb(S.shares(s)), `${etb(sum(s.shares, 'this_month', x => x.status === 'Verified'))} this month`], ['Loans outstanding', etb(S.owed(s)), `${num(S.loans(s, 'Active'))} active loans`], ['Fees collected', etb(sum(fees, 'amount')), 'Since the start']]) +
+      card('Savings by category', '', table([['Category'], ['Status'], ['Accounts', 1], ['Balance (ETB)', 1]], s.accounts.map(a => [esc(a.category), esc(a.status), num(a.n), money(a.balance)]), 'No accounts yet.')) + txTable(s);
+  }
+  function txTable(s) {
+    const by = {};
+    s.transactions.forEach(t => { const x = by[t.type] = by[t.type] || {}; x[t.status] = [(x[t.status]?.[0] || 0) + t.n, (x[t.status]?.[1] || 0) + Number(t.amount)]; });
+    return card('Transactions by type', 'All recorded transactions', table([['Type'], ['Posted', 1], ['Posted (ETB)', 1], ['Waiting', 1], ['Waiting (ETB)', 1], ['Rejected', 1]], TYPES.filter(([t]) => by[t]).map(([t, l]) => [l, num(by[t].Completed?.[0]), money(by[t].Completed?.[1] || 0), num(by[t].Pending?.[0]), money(by[t].Pending?.[1] || 0), num(by[t].Rejected?.[0])]), 'No transactions recorded.'));
+  }
+  async function payOverview(box) {
+    const s = await summary(), ch = {};
+    s.transactions.forEach(t => { if (t.status !== 'Completed' || !['deposit', 'withdrawal'].includes(t.type)) return; const c = ch[t.channel] = ch[t.channel] || { deposit: 0, withdrawal: 0 }; c[t.type] += Number(t.amount); });
+    box.innerHTML = tiles([['Deposits today', etb(S.today(s, 'deposit')), `${num(S.today(s, 'deposit', 'n_today'))} posted`], ['Withdrawals today', etb(S.today(s, 'withdrawal')), `${num(S.today(s, 'withdrawal', 'n_today'))} paid`], ['Transfers today', etb(S.today(s, 'transfer')), `${num(S.today(s, 'transfer', 'n_today'))} posted`], ['Waiting to authorize', num(s.waiting.transactions), 'Need a second person']]) +
+      txTable(s) + card('Deposits and withdrawals by channel', 'Posted, all dates', table([['Channel'], ['Deposits (ETB)', 1], ['Withdrawals (ETB)', 1]], Object.keys(ch).sort().map(c => [esc(c), money(ch[c].deposit), money(ch[c].withdrawal)]), 'No transactions recorded.'));
+  }
+  async function loanOverview(box) {
+    const s = await summary(), by = {};
+    s.loans.forEach(l => { const x = by[l.product] = by[l.product] || { n: 0, principal: 0, out: 0 }; x.n += l.n; x.principal += Number(l.principal); if (l.status === 'Active') x.out += Number(l.outstanding); });
+    box.innerHTML = tiles([['Active loans', num(S.loans(s, 'Active')), `${etb(S.owed(s))} outstanding`], ['For the committee', num(S.loans(s, 'Pending')), etb(sum(s.loans, 'principal', x => x.status === 'Pending'))], ['Approved, not paid out', num(S.loans(s, 'Approved')), etb(sum(s.loans, 'principal', x => x.status === 'Approved'))], ['Fully repaid', num(S.loans(s, 'Closed')), `${num(S.loans(s, 'Rejected'))} rejected`]]) +
+      card('Loans by product', '', table([['Product'], ['Applications', 1], ['Requested (ETB)', 1], ['Outstanding (ETB)', 1]], Object.keys(by).sort().map(p => [esc(p), num(by[p].n), money(by[p].principal), money(by[p].out)]), 'No loan applications yet.'));
+  }
+  async function committee(box) {
+    const c = (await summary()).committee;
+    box.innerHTML = card('Credit committee', `${c.quorum} approval${c.quorum === 1 ? ' is' : 's are'} needed for each loan`, c.people.length ? `<div class="as-row">${c.people.map(p => pill(p)).join('')}</div>` : '<p class="ld-note">No committee members yet. A Super Admin adds them under Admin, Users.</p>');
+  }
+  async function performance(box) {
+    box.innerHTML = card('Loan performance of a member', 'Savings, shares and loan history from the database', `<form class="as-tools"><label class="ld-f grow">Member ID, phone or name<input class="pay-input" name="q" required autocomplete="off"></label><button class="as-btn">Show</button></form><div data-out aria-live="polite"></div>`);
+    const out = box.querySelector('[data-out]');
+    box.querySelector('form').onsubmit = async e => {
+      e.preventDefault();
+      await window.vertexSyncFinancialData?.();
+      const q = e.target.q.value.trim().toLowerCase(), hit = REG_CUSTOMERS.filter(c => [c.id, c.phone, c.name].some(x => String(x || '').toLowerCase().includes(q))), c = hit.find(x => [x.id, x.phone].some(v => String(v).toLowerCase() === q)) || hit[0];
+      if (!c) { out.innerHTML = '<p class="as-empty">No member matches that.</p>'; return; }
+      try {
+        const loans = await rows(K_sb().from('loans').select('loan_number, product_type, principal, outstanding_balance, term_months, status, created_at').eq('member_id', c._dbId).order('created_at', { ascending: false }));
+        const paid = loans.filter(l => ['Active', 'Closed'].includes(l.status));
+        out.innerHTML = `<h3 class="dash-card-title">${esc(c.name)} <span class="cbs-code-chip">${esc(c.id)}</span></h3>${hit.length > 1 ? `<p class="dash-card-sub">${hit.length} members match. Enter the member ID for another one.</p>` : ''}<div style="height:10px"></div>` +
+          tiles([['Savings', typeof c.totalBalance === 'number' ? etb(c.totalBalance) : 'Hidden', `${num(c.accounts.length)} accounts`], ['Shares', num(c.shares), 'Approved'], ['Borrowed', etb(sum(paid, 'principal')), `${num(paid.length)} loans paid out`], ['Still owed', etb(sum(paid, 'outstanding_balance')), `${etb(sum(paid, 'principal') - sum(paid, 'outstanding_balance'))} repaid`]]) +
+          table([['Loan'], ['Product'], ['Applied'], ['Term (months)', 1], ['Amount (ETB)', 1], ['Outstanding (ETB)', 1], ['Status']], loans.map(l => [esc(l.loan_number), esc(l.product_type), esc(timeOf(l.created_at)), num(l.term_months), money(l.principal), money(['Active', 'Closed'].includes(l.status) ? l.outstanding_balance : 0), pill(l.status, l.status === 'Active' ? 'ok' : '')]), 'No loans.');
+      } catch (x) { out.innerHTML = `<p class="as-err">${esc(x.message)}</p>`; }
+    };
+  }
+  const K_sb = () => window.vertexSupabase;
+
+  /* ---------- lists staff keep ---------- */
+  const F = (name, label, more = {}) => ({ name, label, ...more });
+  const LISTS = {
+    loan_product: ['Loan products', 'product', [F('category', 'Category', { from: 'loan_category' }), F('rate', 'Interest per year (%)', { num: 1, need: 1 })]],
+    loan_category: ['Loan categories', 'category', [F('description', 'Description')]],
+    collateral_category: ['Collateral categories', 'category', [F('max_ltv', 'Largest loan (% of value)', { num: 1 })]],
+    collateral: ['Collateral', 'collateral', [F('owner', 'Owner', { need: 1 }), F('category', 'Category', { from: 'collateral_category' }), F('estimated', 'Estimated value (ETB)', { num: 1, need: 1, money: 1 }), F('insurance', 'Insurance')], true],
+    loan_group: ['Loan groups', 'group', [F('max_members', 'Most members', { num: 1, need: 1 }), F('guarantee', 'Guarantee')], true],
+    charge: ['Charges', 'charge', [F('applies', 'Applies to', { of: ['Deposit', 'Withdrawal', 'Transfer', 'Loan', 'Account', 'Membership'] }), F('type', 'Type', { of: ['Fixed amount', 'Percentage'] }), F('amount', 'Amount', { num: 1, need: 1, money: 1 })]],
+    asset: ['Assets', 'asset', [F('opening', 'Opening value (ETB)', { num: 1, need: 1, money: 1 }), F('depreciation', 'Depreciation so far (ETB)', { num: 1, money: 1 }), F('method', 'Method', { of: ['Straight line', 'Declining balance'] }), F('rate', 'Rate per year (%)', { num: 1 })], true]
+  };
+  const register = kind => rows(K_sb().from('register_items').select('id, kind, branch_id, code, name, data, status').eq('kind', kind).order('code'));
+  function registerPane(kind, sub, paneId) {
+    return async box => {
+      const [title, one, fields, own] = LISTS[kind], list = await register(kind), edit = isSuper() || (own && kind !== 'asset' && can('loans.process_branch'));
+      const show = (f, v) => v == null || v === '' ? '' : f.money ? money(v) : f.num ? num(v) : esc(v);
+      box.innerHTML = card(title, sub, table([['Code'], ['Name'], ...fields.map(f => [f.label, f.num]), ...(own && isSuper() ? [['Branch']] : []), ['Status'], ...(edit ? [['']] : [])], list.map(r => [`<span class="cbs-code-chip">${esc(r.code)}</span>`, `<b>${esc(r.name)}</b>`, ...fields.map(f => show(f, r.data[f.name])), ...(own && isSuper() ? [esc(branches.find(b => b.id === r.branch_id)?.name || '')] : []), pill(r.status, r.status === 'Active' ? 'ok' : ''),
+        ...(edit ? [`<div class="as-row"><button type="button" class="as-btn alt sm" data-edit="${r.id}">Edit</button><button type="button" class="as-btn alt sm" data-flip="${r.id}">${r.status === 'Active' ? 'Switch off' : 'Switch on'}</button></div>`] : [])]), 'Nothing added yet.'), edit ? `<button type="button" class="as-btn" data-edit="">New ${one}</button>` : '');
+      box.onclick = async e => {
+        const b = e.target.closest('[data-edit]'), flip = e.target.closest('[data-flip]');
+        if (flip) {
+          const r = list.find(x => x.id === flip.dataset.flip); flip.disabled = true;
+          try { await rpc('save_register_item', { p_id: r.id, p_kind: kind, p_data: { status: r.status === 'Active' ? 'Inactive' : 'Active' } }); say('Saved'); } catch (x) { say(x.message, true); }
+          return paintOne(paneId || box.dataset.pane, kind);
+        }
+        if (!b) return;
+        const r = list.find(x => x.id === b.dataset.edit) || { data: {} };
+        const from = {};
+        try { for (const f of fields) if (f.from) from[f.name] = (await register(f.from)).filter(x => x.status === 'Active' || x.name === r.data[f.name]).map(x => [x.name, x.name]); } catch (x) { return say(x.message, true); }
+        const input = f => { const v = r.data[f.name] ?? ''; return `<label>${esc(f.label)}${f.of || f.from ? `<select class="pay-input" name="${f.name}">${opts(f.of ? f.of.map(x => [x, x]) : from[f.name], v, 'None')}</select>` : `<input class="pay-input" name="${f.name}" value="${esc(v)}" ${f.num ? 'type="number" min="0" step="any"' : 'maxlength="100"'} ${f.need ? 'required' : ''}>`}</label>`; };
+        dialog((r.id ? 'Edit ' : 'New ') + one, `<div class="as-form"><label>Code<input class="pay-input" name="code" required maxlength="30" value="${esc(r.code || '')}"></label><label>Name<input class="pay-input" name="name" required maxlength="100" value="${esc(r.name || '')}"></label>${fields.map(input).join('')}${own && isSuper() ? `<label>Branch<select class="pay-input" name="branch_id" required>${opts(branches.map(x => [x.id, x.name]), r.branch_id, 'Choose')}</select></label>` : ''}</div>`, {
+          save: 'Save', onSave: async (_, d) => { await rpc('save_register_item', { p_id: r.id || null, p_kind: kind, p_data: Object.fromEntries(d) }); say('Saved'); paintOne(paneId || box.dataset.pane, kind); }
+        });
+      };
+    };
+  }
+  async function products(box) {
+    const s = await summary();
+    const parts = ['loan_product', 'charge'].map(() => document.createElement('div'));
+    box.innerHTML = card('Savings accounts by category', 'Categories in use now', table([['Category'], ['Accounts', 1], ['Active', 1], ['Balance (ETB)', 1]], [...new Set(s.accounts.map(a => a.category))].map(c => { const l = s.accounts.filter(a => a.category === c); return [esc(c), num(sum(l, 'n')), num(sum(l, 'n', a => a.status === 'Verified')), s.balances ? money(sum(l, 'balance')) : 'Hidden']; }), 'No accounts yet.')) +
+      card('Shares by category', 'Approved shares', table([['Category'], ['Shares', 1], ['Amount (ETB)', 1]], s.shares.filter(x => x.status === 'Verified').map(x => [esc(x.category), num(x.shares), money(x.amount)]), 'No approved shares yet.'));
+    for (const [i, kind] of ['loan_product', 'charge'].entries()) {
+      box.append(parts[i]);
+      await registerPane(kind, kind === 'charge' ? 'A list for reference. Charges are not taken automatically yet.' : 'The loan form offers the active products', 'settingsTabProducts')(parts[i]);
+    }
+  }
+
+  /* ---------- auditing ---------- */
+  const audit = { tab: 'overview', type: 'deposit', q: '', branch: null, last: null };
+  const auditBranch = () => audit.tab.startsWith('ho') ? null : isSuper() ? audit.branch ?? (audit.branch = branches[0]?.id || null) : null;
+  const auditTools = more => { const ho = audit.tab.startsWith('ho'); return isSuper() && !ho || more ? `<form class="as-tools">${isSuper() && !ho ? `<label class="ld-f">Branch<select class="pay-input" name="branch">${opts(branches.map(b => [b.id, b.name]), auditBranch())}</select></label>` : ''}${more}</form>` : ''; };
+  const auditWire = (box, id) => {
+    const f = box.querySelector('form'); if (!f) return;
+    const go = () => { ['branch', 'type', 'q'].forEach(n => { if (f.elements[n]) audit[n] = f.elements[n].value; }); paintOne(id); };
+    f.onsubmit = e => { e.preventDefault(); go(); }; f.onchange = e => { if (e.target.tagName === 'SELECT') go(); };
+  };
+  async function auditOverview(box) {
+    const list = await rpc('audit_overview', { p_branch: auditBranch() }), n = k => sum(list, k), open = n('total') - n('exact') - n('discrepant');
+    if ($id('auditDiscCount')) { $id('auditDiscCount').textContent = num(n('discrepant')); $id('auditDiscCount').hidden = !n('discrepant'); }
+    audit.last = [['Type', 'Completed', 'Matches', 'Different', 'Not checked'], list.map(r => [typeName(r.type), r.total, r.exact, r.discrepant, r.total - r.exact - r.discrepant])];
+    box.innerHTML = auditTools('') + tiles([['Completed transactions', num(n('total')), audit.tab.startsWith('ho') ? 'All branches' : 'This branch'], ['Ticket matches', num(n('exact')), 'Checked'], ['Ticket is different', num(n('discrepant')), 'Checked'], ['Not checked yet', num(open), n('total') ? `${Math.round((n('total') - open) / n('total') * 100)}% checked` : 'Nothing to check']]) +
+      card('Ticket checks by type', '', table(audit.last[0].map((l, i) => [l, i > 0]), audit.last[1].map(r => r.map((v, i) => i ? num(v) : esc(v))), 'No completed transactions yet.'));
+    auditWire(box, 'auditPaneOverview');
+  }
+  async function auditList(box) {
+    const state = nice(audit.tab.replace(/^ho/, '').toLowerCase());
+    const list = await rpc('audit_list', { p_state: state, p_type: audit.type, p_branch: auditBranch(), p_search: audit.q || null });
+    audit.last = [['Reference', 'Time', 'Member', 'Account', 'Amount', 'Entered by', 'Approved by', 'Result', 'Note', 'Checked by'], list.map(r => [r.ref, timeOf(r.at), r.member, r.account, r.amount, r.maker, r.checker, r.result || 'Not checked', r.note, r.auditor])];
+    box.innerHTML = auditTools(`<label class="ld-f">Type<select class="pay-input" name="type">${opts(TYPES, audit.type)}</select></label><label class="ld-f grow">Reference, member or account<input class="pay-input" name="q" value="${esc(audit.q)}"></label><button class="as-btn">Search</button>`) +
+      card({ Audited: 'Ticket matches', Discrepant: 'Ticket is different', Unaudited: 'Not checked yet' }[state], 'Compare each entry with its paper ticket. The latest 200 are shown.', table([['Reference'], ['Member'], ['Amount (ETB)', 1], ['Balance before', 1], ['Balance after', 1], ['Entered by'], ['Approved by'], [state === 'Unaudited' ? '' : 'Check']], list.map(r => [
+        `<span class="cbs-code-chip">${esc(r.ref)}</span><div class="as-sub">${esc(timeOf(r.at))}</div>`, `<b>${esc(r.member)}</b><div class="as-sub">${esc(r.account)}</div>`, (r.money_in ? '+' : '-') + money(r.amount), money(r.before), money(r.after), esc(r.maker || 'Not recorded'), esc(r.checker || ''),
+        (r.result ? `<div>${pill(r.result === 'Audited' ? 'Matches' : 'Different', r.result === 'Audited' ? 'ok' : 'bad')}<div class="as-sub">${esc([r.auditor, r.note].filter(Boolean).join(': '))}</div></div>` : '') +
+        (r.own ? '<span class="as-sub">Your own entry</span>' : `<div class="as-row">${r.result === 'Audited' ? '' : `<button type="button" class="as-btn sm" data-ok="${r.id}">Matches</button>`}${r.result === 'Discrepant' ? '' : `<button type="button" class="as-btn alt sm" data-bad="${r.id}">Different</button>`}</div>`)]), 'Nothing here.'));
+    auditWire(box, 'auditPaneList');
+    box.onclick = async e => {
+      const y = e.target.closest('[data-ok]'), n = e.target.closest('[data-bad]');
+      if (y) { y.disabled = true; try { await rpc('check_transaction', { p_tx: y.dataset.ok, p_result: 'Audited' }); say('Saved: the ticket matches'); } catch (x) { say(x.message, true); } paintOne('auditPaneList'); }
+      if (n) dialog('What is different?', '<div class="as-form"><label class="full">Difference between the ticket and the system<textarea class="pay-input" name="note" rows="3" maxlength="300" required></textarea></label></div>', { save: 'Save', onSave: async (_, d) => { await rpc('check_transaction', { p_tx: n.dataset.bad, p_result: 'Discrepant', p_note: d.get('note') }); say('Saved: the ticket is different'); paintOne('auditPaneList'); } });
+    };
+  }
+  window.openAuditTab = (tab, btn) => {
+    audit.tab = tab; audit.last = null;
+    const over = /overview$/i.test(tab);
+    $id('auditPaneOverview').hidden = !over; $id('auditPaneList').hidden = over;
+    document.querySelectorAll('#auditSubBar .pay-sub-btn').forEach(b => { b.classList.toggle('active', btn ? b === btn : b.dataset.auditTab === tab); if (b.dataset.auditTab.startsWith('ho')) b.hidden = !isSuper(); });
+    paint();
+  };
+  window.ldAuditExport = () => { if (!audit.last?.[1].length) return say('There is nothing to export', true); download('audit-' + audit.tab, ...audit.last); };
+
+  /* ---------- report groups ---------- */
+  const GROUPS = {
+    finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_closed', 'loans_past_term', 'top_borrowers'],
+    hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['trial', 'cash_channel', 'income'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
+    amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_fee', 'tx_not_posted', 'tx_day', 'tx_member'],
+    custRep: ['member_gender', 'member_month', 'member_channel'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase'], onboardRep: ['member_month', 'member_channel']
+  };
+  const GROUP_NOTE = {
+    nbeRep: ['National Bank forms', 'The official form layouts are not built yet. These reports hold the figures that go on them.'],
+    amlRep: ['Money laundering checks', 'These lists show transactions worth a closer look. Case files and reporting to the authorities are not built yet.'],
+    loanRep: ['Late payments', 'The system does not keep a repayment schedule yet, so it cannot show days late or portfolio at risk. It can show loans whose whole term has ended.']
+  };
+  let repTab = 'finRep';
+  window.openRepTab = (tab, btn) => {
+    repTab = GROUPS[tab] ? tab : 'finRep';
+    document.querySelectorAll('#repSubBar .pay-sub-btn').forEach(b => b.classList.toggle('active', btn ? b === btn : b.dataset.repTab === repTab));
+    document.querySelectorAll('.rep-pane').forEach(p => { p.hidden = p.id !== 'repPaneCatalog'; });
+    $id('repPaneCatalog').replaceChildren();
+    paint();
+  };
+  const reports = box => reportPane('rep-' + repTab, GROUPS[repTab], { before: GROUP_NOTE[repTab] ? note(...GROUP_NOTE[repTab]) : '' })(box);
+
+  /* ---------- which pane shows what ---------- */
+  const say2 = (t, x) => async box => { box.innerHTML = note(t, x); };
+  const PANES = {
+    ldDash: dashboard,
+    settingsTabCoa: reportPane('coa', ['trial', 'movement'], { before: note('Ledger accounts', 'The ledger accounts come from the transactions themselves: one per payment channel, account category, loan product and type of income. Adding your own accounts is not built yet.') }),
+    settingsTabProducts: products,
+    settingsTabBatch: say2('Batch jobs', 'There are no automatic jobs yet. Interest, fees and loan reminders are not calculated by the system.'),
+    finPaneOverview: finOverview, finPaneTrial: reportPane('trial', ['trial']), finPaneDailyTrial: reportPane('daily', ['movement'], { today: true }), finPaneJournal: reportPane('journal', ['journal']),
+    finPaneCashPos: reportPane('cash', ['cash_channel', 'cash_officer']), finPaneGlReports: reportPane('gl', ['movement', 'savings', 'branches']),
+    finPaneDividends: reportPane('dividends', ['shareholders'], { before: note('Dividends', 'Declaring and paying dividends is not built yet. The list shows who holds shares.') }),
+    finPaneAssets: registerPane('asset', 'Kept by hand. Depreciation is not posted automatically.'), finPaneIncome: reportPane('income', ['income']),
+    finPaneProfitLoss: reportPane('pl', ['income'], { before: note('Profit and loss', 'Expenses are not recorded in the system yet, so a profit cannot be calculated. This is the income side.') }),
+    finPaneClosing: say2('Closing the day, month or year', 'Closing is not built yet. Nothing is locked or carried forward.'),
+    payPaneOverview: payOverview, payPaneDop: reportPane('dop', ['cash_officer'], { today: true }),
+    payPaneBackdate: say2('Back date posting', 'Not built yet. Every transaction is recorded with the time it is entered.'),
+    payPaneClaims: say2('Branch claims', 'Not built yet. The system does not record claims between branches.'),
+    payPaneMass: say2('Mass transfer', 'Not built yet. Use Transfer for one transfer at a time.'),
+    loanPaneOverview: loanOverview, ldCommittee: committee, loanPanePerformance: performance,
+    loanPaneCollateral: registerPane('collateral', 'Can be linked to a loan application'), loanPaneColCat: registerPane('collateral_category', ''), loanPaneLoanCat: registerPane('loan_category', ''),
+    loanPaneGroups: registerPane('loan_group', 'A list only. Loans are given to single members.'), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
+    loanPaneConfig: say2('Loan settings', 'Interest is set per product under Loan Portfolio, Products. The votes needed for each loan are shown under Credit Committee; members are chosen under Admin, Users. Changing the number of votes, penalties and grace periods is not built yet.'),
+    loanPaneBatch: say2('Batch jobs', 'There are no automatic loan jobs yet.'),
+    loanPaneRequests: say2('Loan requests from the mobile app', 'The mobile app does not send loan requests to the database yet. Use Create Application for a registered member.'),
+    auditPaneOverview: auditOverview, auditPaneList: auditList, repPaneCatalog: reports
+  };
+  const turns = {};
+  async function paintOne(id) {
+    const el = $id(id);
+    if (!el || !me() || !el.getClientRects().length && el.childElementCount) return;
+    const mine = turns[id] = (turns[id] || 0) + 1, box = document.createElement('div');
+    box.dataset.pane = id;
+    if (!el.childElementCount) el.innerHTML = '<p class="as-empty">Loading</p>';
+    try { await PANES[id](box); } catch (e) { box.innerHTML = `<section class="dash-card ld-card"><p class="as-err" role="alert" style="margin:0">${esc(e.message)}</p></section>`; }
+    if (mine === turns[id]) el.replaceChildren(box);
+  }
+  // Draws every pane the person can see now.
+  function paint() { if (me()) Object.keys(PANES).forEach(id => { const el = $id(id), sec = el?.closest('.cbs-dashboard-view'); if (el && !el.hidden && !el.closest('[hidden]') && sec) paintOne(id); }); }
+
+  window.renderAllFinanceModules = paint;
+  window.switchSettingsTab = (tab, btn) => {
+    const P = { coa: 'settingsTabCoa', products: 'settingsTabProducts', batch: 'settingsTabBatch' };
+    Object.entries(P).forEach(([k, id]) => { $id(id).hidden = k !== tab; });
+    btn?.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+    paint();
+  };
+  const after = (name, fn) => { const old = window[name]; window[name] = function () { const r = old.apply(this, arguments); fn.apply(this, arguments); return r; }; };
+  after('openPayTab', paint);
+  after('openLoanTab', tab => { paint(); if (tab === 'create') loanForm(); });
+  // Settings, Transaction and Loan pages have no opening step of their own; the others paint from it.
+  after('navTo', t => { if (['settingsConfig', 'paymentView', 'loanView'].includes(t)) { paint(); if (t === 'loanView' && !$id('loanPaneCreate').hidden) loanForm(); } });
+  // Other people work at the same time: opening a list loads it again.
+  after('navTo', t => { if (t === 'regHub' && me()) window.vertexHydrateMembers(); });
+  ['openAccountsModule', 'openSharesModule'].forEach(n => after(n, () => { if (me()) window.vertexSyncFinancialData(); }));
+  after('view', v => { if (v === 'dashboard') paint(); });
+
+  async function loanForm() {
+    try {
+      const [p, c] = await Promise.all([register('loan_product'), register('collateral')]), old = [$id('loanAppProd').value, $id('loanAppCol').value];
+      $id('loanAppProd').innerHTML = opts(p.filter(x => x.status === 'Active').map(x => { const t = `${x.name} (${x.data.rate}% p.a.)`; return [t, t]; }), old[0], 'Choose');
+      $id('loanAppCol').innerHTML = opts(c.filter(x => x.status === 'Active').map(x => [x.id, `${x.name} (${x.code})`]), old[1], 'None');
+    } catch (e) { say(e.message, true); }
+  }
+
+  /* ---------- accounts and shares: files ---------- */
+  const fileOf = (name, list, cols) => { if (!list?.length) return say('There is nothing to export', true); download(name, cols.map(c => c[0]), list.map(r => cols.map(c => r[c[1]]))); };
+  window.ldExportAccounts = () => fileOf('accounts', window.ldAccRows, [['Name', 'name'], ['Customer no.', 'custNo'], ['Category', 'cat'], ['Account no.', 'accNo'], ['Type', 'type'], ['Office', 'office'], ['Credits', 'credits'], ['Debits', 'debits'], ['Reserved', 'reserved'], ['Balance', 'balance'], ['Interest', 'interest'], ['Status', 'status'], ['Registered', 'date']]);
+  window.ldExportShares = () => fileOf('shares', window.ldShareRows, [['Name', 'name'], ['Customer no.', 'custNo'], ['Branch code', 'branch'], ['Phone', 'phone'], ['Category', 'cat'], ['Account no.', 'accNo'], ['Shares', 'shares'], ['Amount', 'amt'], ['Registered by', 'regBy'], ['Status', 'status'], ['Registered', 'date']]);
+
+  /* ---------- search ---------- */
+  const scope = $id('globalSearchScope');
+  scope.innerHTML = opts([['all', 'Everything'], ['members', 'Members'], ['accounts', 'Accounts'], ['loans', 'Loans'], ['transactions', 'Transactions']]);
+  $id('globalSearchInput').placeholder = 'Name, member ID, phone, account, loan or transaction reference';
+  let searchTurn = 0, found = [];
+  window.runGlobalCbsSearch = async () => {
+    const q = $id('globalSearchInput').value.trim().toLowerCase(), w = scope.value, mine = ++searchTurn, body = $id('globalSearchTbody'), count = $id('globalSearchCount');
+    if (q.length < 2) { count.textContent = 'Type at least two letters or numbers'; body.innerHTML = '<tr><td colspan="6" class="as-empty">Results appear here.</td></tr>'; return; }
+    const has = (...v) => v.some(x => String(x || '').toLowerCase().includes(q)), on = k => w === 'all' || w === k, out = [];
+    if (on('members')) REG_CUSTOMERS.filter(c => has(c.name, c.id, c.phone, c.fan, c.fin)).forEach(c => out.push(['Member', c.id, c.name, `${c.phone}, ${c.branch}`, c.kyc, () => window.quickFixCustomer(c.id)]));
+    if (on('accounts')) CBS_ACCOUNTS_DATA.filter(a => has(a.accNo, a.name, a.custNo)).forEach(a => out.push(['Account', a.accNo, a.name, `${a.cat}, balance ${a.balance}`, a.status, () => openDetailModal('ACCOUNT', a.accNo, [['Category', a.cat], ['Balance (ETB)', a.balance], ['Status', a.status], ['Branch', a.office]], '', a.custNo)]));
+    if (on('loans')) LOAN_FILES.filter(l => has(l.id, l.customer)).forEach(l => out.push(['Loan', l.id, l.customer, `${l.product}, ${etb(l.reqAmt)}`, l.status, () => openDetailModal('LOAN', l.id, [['Product', l.product], ['Amount', etb(l.reqAmt)], ['Outstanding', etb(l.status === 'Active' ? l._outstanding : 0)], ['Stage', l.stage], ['Purpose', l.purpose || 'Not recorded']], '', l.customer)]));
+    if (on('transactions')) {
+      const add = (t, member) => out.push(['Transaction', t.tx_ref, member, `${typeName(t.tx_type)}, ${etb(t.amount)}`, t.status, () => openDetailModal('TRANSACTION', t.tx_ref, [['Type', typeName(t.tx_type)], ['Amount', etb(t.amount)], ['Status', t.status], ['Channel', t.payment_gateway || 'Internal'], ['Time', timeOf(t.created_at)]], '', member)]);
+      try {
+        const T = () => K_sb().from('transactions').select('tx_ref, tx_type, amount, status, payment_gateway, created_at, member_id').order('created_at', { ascending: false }).limit(50);
+        const ids = REG_CUSTOMERS.filter(c => has(c.name, c.id)).slice(0, 40), byRef = await rows(T().ilike('tx_ref', `%${q.replace(/[%_\\,()*]/g, '')}%`)), byMember = ids.length ? await rows(T().in('member_id', ids.map(c => c._dbId))) : [];
+        if (mine !== searchTurn) return;
+        [...new Map([...byRef, ...byMember].map(t => [t.tx_ref, t])).values()].forEach(t => { const c = REG_CUSTOMERS.find(x => x._dbId === t.member_id); add(t, c ? `${c.name} (${c.id})` : ''); });
+      } catch (e) { say(e.message, true); }
+    }
+    found = out.slice(0, 100);
+    count.textContent = `${num(out.length)} result${out.length === 1 ? '' : 's'}${out.length > 100 ? ', first 100 shown' : ''}`;
+    body.innerHTML = found.map((r, i) => `<tr><td>${esc(r[0])}</td><td><span class="cbs-code-chip">${esc(r[1])}</span></td><td><b>${esc(r[2])}</b></td><td>${esc(r[3])}</td><td>${pill(r[4], /Verified|Active|Completed/.test(r[4]) ? 'ok' : '')}</td><td class="ld-r"><button type="button" class="btn-table-action" data-hit="${i}">View</button></td></tr>`).join('') || '<tr><td colspan="6" class="as-empty">Nothing matches.</td></tr>';
+  };
+  $id('globalSearchTbody').onclick = e => { const b = e.target.closest('[data-hit]'); if (b) found[b.dataset.hit][5](); };
+  $id('globalSearchInput').addEventListener('keydown', e => { if (e.key === 'Enter') window.runGlobalCbsSearch(); });
+
+  /* ---------- assistant: answers from the same data ---------- */
+  async function answer(q) {
+    const l = q.toLowerCase(), key = l.replace(/^(lookup|find|search|member)\s+/, '').trim();
+    const hit = key.length > 2 && REG_CUSTOMERS.filter(c => [c.id, c.phone, c.name].some(x => String(x || '').toLowerCase().includes(key)));
+    if (hit && hit.length) return hit.slice(0, 3).map(c => `${c.name} (${c.id}): ${c.kyc}, ${c.accounts.length} account${c.accounts.length === 1 ? '' : 's'}, balance ${typeof c.totalBalance === 'number' ? etb(c.totalBalance) : 'hidden'}.`).join('\n') + (hit.length > 3 ? `\n${hit.length - 3} more match.` : '');
+    const s = await summary(), w = s.waiting;
+    if (/cash|summary|today/.test(l)) return `Today: ${etb(S.today(s, 'deposit'))} deposited, ${etb(S.today(s, 'withdrawal'))} withdrawn. Savings ${etb(S.savings(s))}, share capital ${etb(S.shares(s))}, loans outstanding ${etb(S.owed(s))}.`;
+    if (/loan|committee/.test(l)) return `${num(S.loans(s, 'Pending'))} loans wait for the committee and ${num(S.loans(s, 'Approved'))} wait for payout. ${num(S.loans(s, 'Active'))} loans are active.`;
+    if (/member|kyc|account|share/.test(l)) return `${num(s.members.total)} members, ${num(s.members.verified)} verified. Waiting: ${num(w.members)} ID checks, ${num(w.accounts)} accounts, ${num(w.shares)} share requests.`;
+    if (/pending|auth|wait/.test(l)) return `${num(w.transactions)} transactions wait for a second person. Open Transaction, Authorize Trxns.`;
+    return 'I can look up a member by ID, phone or name, and tell you what is waiting, the loan queue and the cash summary for today.';
+  }
+  window.sendStaffAi = async () => {
+    const inp = $id('staffAiInput'), box = $id('staffAiMsgs'), q = inp.value.trim();
+    if (!q) return;
+    const add = (cls, text) => { const d = document.createElement('div'); d.className = 'sai-msg ' + cls; d.style.whiteSpace = 'pre-line'; d.textContent = text; box.append(d); box.scrollTop = box.scrollHeight; };
+    inp.value = ''; add('user', q);
+    if (!me()) return add('bot', 'Sign in first.');
+    try { add('bot', await answer(q)); } catch (e) { add('bot', e.message); }
+  };
+
+  /* ---------- start ---------- */
+  let started = false;
+  async function start() {
+    if (!me() || window.vxAccess?.mode === 'blocked') return;
+    badges();
+    document.querySelectorAll('[data-ld-branch]').forEach(x => { x.textContent = me().branches?.name || 'All branches'; });
+    try { branches = await rows(K_sb().from('branches').select('id, name').eq('is_active', true).order('name')); } catch (_) { }
+    const names = branches.filter(b => isSuper() || b.id === me().branch_id).map(b => [b.name, b.name]);
+    if ($id('accOffice')) $id('accOffice').innerHTML = '<option value="all">Select</option>' + opts(names);
+    if ($id('vxBranch')) $id('vxBranch').innerHTML = opts(names, '', 'Any');
+    window.vertexSyncFinancialData?.();
+    paint();
+    if (started) return;
+    started = true;
+    setInterval(() => { if (!document.hidden) badges(); }, 60000);
+    window.addEventListener('focus', () => window.vxRefreshBadges());
+  }
+  document.addEventListener('vx:access', start);
+  if (window.vxAccess !== undefined) start();
+})();

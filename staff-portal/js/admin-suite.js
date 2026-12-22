@@ -922,6 +922,8 @@
     }
   };
 
+  window.vxKit = { esc, say, rpc, rows, dialog, download, opts, pill, nice, when, etb, isSuper, can, me };
+
   /* ---------- access gate ---------- */
   function gate(a) {
     document.querySelector('.as-gate')?.remove(); document.querySelector('.as-limited')?.remove();
