@@ -28,7 +28,7 @@
     const showMap = {
       cbsNavSettingsConfig: isSuper,
       cbsNavAdmin: isSuper || isBranchAdmin,
-      cbsNavAuditing: isSuper || isBranchMgr || isAuditor,
+      cbsNavAudit: isSuper || isBranchMgr || isAuditor,
       cbsNavReports: isSuper || isBranchMgr || isFinance || isAuditor,
       cbsNavFinance: isSuper || isBranchMgr || isFinance,
       cbsNavLoan: isSuper || isBranchMgr || isLoan || Boolean(profile.committee_members?.is_active)
