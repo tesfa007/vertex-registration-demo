@@ -11,13 +11,13 @@
   async function loadLoans() {
     if (!live()) return;
     const { data, error } = await sbc().from('loans')
-      .select('id, product_type, principal, outstanding_balance, term_months, status, created_at, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)')
+      .select('id, loan_number, product_type, principal, outstanding_balance, term_months, status, created_at, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)')
       .order('created_at', { ascending: false }).limit(200);
     if (error) return note('Could not load loans: ' + error.message, true);
     const rows = (data || []).map(l => {
       const approves = (l.loan_committee_votes || []).filter(v => v.vote === 'approve').length;
       return {
-        id: 'LN-' + String(l.id).slice(0, 8).toUpperCase(),
+        id: l.loan_number || 'LN-' + String(l.id).slice(0, 8).toUpperCase(),
         customer: `${l.members?.full_name || 'Member'} (${l.members?.member_number || ''})`,
         product: l.product_type, reqAmt: Number(l.principal),
         disbursed: ['Active', 'Closed'].includes(l.status) ? Number(l.principal) : 0,

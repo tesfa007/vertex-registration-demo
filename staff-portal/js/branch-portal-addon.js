@@ -305,7 +305,7 @@
   /* ---------- new registration -> pending customer ---------- */
   window.submitApplication = async function (d) {
     if (find(d.phone)) toast('Note: another customer already uses this phone number', true);
-    const next = 1 + Math.max(...REG_CUSTOMERS.map(c => Number(c.id.replace(/\D/g, ''))));
+    const next = 1 + Math.max(...REG_CUSTOMERS.map(c => Number((String(c.id).match(/\d+$/) || [0])[0])));
     const id = 'VTX' + String(next).padStart(7, '0');
     const photo = el('photo')?.files[0];
     const fayda = d.channel === 'Fayda';

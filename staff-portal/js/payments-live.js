@@ -66,15 +66,18 @@
       const amt = parseFloat(document.getElementById('depAmt')?.value) || 0;
       if (amt <= 0) return note('Enter a valid deposit amount');
       const ch = document.getElementById('depCh')?.value || 'Cash';
+      const gref = document.getElementById('depRef')?.value.trim() || null;
+      if (!gref && window.vxOrg?.reference_required) return note('Enter the reference number');
       const prev = await freshBalance(o);
-      const { data, error } = await sb.rpc('post_financial_transaction', { p_idempotency_key: key('dep'), p_account_id: o._acc.id, p_tx_type: 'deposit', p_amount: amt, p_gateway: gw(ch), p_gateway_ref: null });
+      const { data, error } = await sb.rpc('post_financial_transaction', { p_idempotency_key: key('dep'), p_account_id: o._acc.id, p_tx_type: 'deposit', p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref });
       if (error) return note('Deposit failed: ' + error.message, true);
       const ref = await txRef(data);
       const next = await freshBalance(o);
       PAY_TRXNS.unshift({ ref, type: 'Deposit', member: who(o), ch: gw(ch), amt, status: 'Completed', _dbId: data });
       renderPayTables(); lookupPayAccount('depMem', 'depAcctPreview');
+      if (gref) document.getElementById('depRef').value = '';
       note(`Deposit (${ref}): Completed`);
-      return showPayReceipt({ ref, type: 'Deposit', member: who(o), ch: gw(ch), amt, status: 'Completed', prevBal: prev, newBal: next });
+      return showPayReceipt({ ref, type: 'Deposit', member: who(o), ch: gw(ch), amt, status: 'Completed', prevBal: prev, newBal: next, gref });
     }
     if (type === 'Withdraw') {
       const o = activeLookups.wdAcctPreview;
@@ -82,9 +85,11 @@
       const amt = parseFloat(document.getElementById('wdAmt')?.value) || 0;
       if (amt <= 0) return note('Enter a valid withdrawal amount');
       const ch = document.getElementById('wdCh')?.value || 'Cash';
+      const gref = document.getElementById('wdRef')?.value.trim() || null;
+      if (!gref && window.vxOrg?.reference_required) return note('Enter the reference number');
       const prev = await freshBalance(o);
       if (amt > prev) return note(`Insufficient balance (Available: ETB ${prev.toLocaleString()})`);
-      const { data, error } = await sb.rpc('request_withdrawal', { p_idempotency_key: key('wd'), p_account_id: o._acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: null });
+      const { data, error } = await sb.rpc('request_withdrawal', { p_idempotency_key: key('wd'), p_account_id: o._acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref });
       if (error) return note('Withdrawal request failed: ' + error.message, true);
       const t = { ref: data.tx_ref, type: 'Withdraw', member: who(o), ch: gw(ch), amt, status: 'Needs Auth', _dbId: data.id };
       PAY_TRXNS.unshift(t);
@@ -92,8 +97,9 @@
       const btn = document.getElementById('btnWdRequest');
       if (btn) { btn.disabled = true; btn.textContent = 'Waiting for Authorization (another officer must approve)'; btn.style.background = '#F59E0B'; btn.style.color = '#fff'; }
       renderPayTables();
+      if (gref) document.getElementById('wdRef').value = '';
       note(`Withdrawal ${t.ref} sent for authorization`);
-      return showPayReceipt({ ...t, prevBal: prev, newBal: prev });
+      return showPayReceipt({ ...t, prevBal: prev, newBal: prev, gref });
     }
     // Transfer
     const s = activeLookups.trSenderPreview, r = activeLookups.trReceiverPreview;

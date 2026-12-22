@@ -1,4 +1,4 @@
-// Admin section: users, user groups, business calendar, messages, audit log and device access.
+// Admin section: organization, users, user groups, business calendar, messages, audit log and device access.
 // Every action calls a database function; the database decides what is allowed, not this file.
 (function () {
   'use strict';
@@ -295,6 +295,138 @@
     el.querySelector('[data-back]').onclick = () => open('groups');
     el.querySelector('[data-save]').onclick = () => act(() => rpc('admin_set_group_permissions', { p_id: g.id, p_permissions: [...el.querySelectorAll('.as-acc input[value]:checked')].map(x => x.value) }), 'Permissions saved. They apply immediately.');
   }
+
+  /* ---------- organization ---------- */
+  const IMAGES = [['logo', 'Logo', 'Shown at the top of the menu'], ['slip_logo', 'Receipt logo', 'Printed on receipts and certificates'], ['stamp', 'Digital stamp', 'Printed on completed receipts and certificates']];
+  const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((n, c, i) => n + c * [.2126, .7152, .0722][i], 0);
+
+  // Makes the picture small enough to load with every sign-in.
+  async function shrink(file) {
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Use a PNG or JPG picture');
+    if (file.size > 10 * 1024 * 1024) throw new Error('The picture is larger than 10 MB');
+    let img;
+    try { img = await createImageBitmap(file); } catch (_) { throw new Error('This picture cannot be opened'); }
+    const k = Math.min(1, 480 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+    const png = c.toDataURL('image/png');
+    if (png.length <= 250000) return png;
+    x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .85);
+  }
+
+  async function orgTab(el) {
+    const [o, last] = await Promise.all([rpc('org_profile'), rpc('org_numbers')]);
+    applyOrg(o);
+    const inp = (n, l, a = '', hint = '') => `<label>${l}<input class="pay-input" name="${n}" value="${esc(n === 'phones' ? o.phones.join(', ') : o[n])}" ${a}>${hint && `<small>${hint}</small>`}</label>`;
+    const flag = (n, l, hint) => `<label class="as-check"><input type="checkbox" name="${n}" ${o[n] ? 'checked' : ''}> <span>${l}<small>${hint}</small></span></label>`;
+    const card = (title, body, btn = 'Save') => `<form class="as-card" data-org><h2>${title}</h2><p class="as-err" role="alert" hidden></p>${body}<button class="as-btn" style="margin-top:12px">${btn}</button></form>`;
+    const color = (n, l, d) => `<label>${l}<input type="color" class="as-color" name="${n}" value="${esc(o[n] || d)}"></label>`;
+    const number = (k, l) => `<form class="as-num" data-num="${k}"><label>${l}<input class="pay-input" name="last" type="number" min="${last[k]}" step="1" required value="${last[k]}"></label><button class="as-btn alt">Save</button></form>`;
+    el.innerHTML = head('Organization', 'Details, look and rules of the whole organization.') +
+      `<div class="as-card"><h2>Pictures</h2><div class="as-pics">${IMAGES.map(([k, l, h]) => `<div class="as-pic"><div class="box">${o.images[k] ? `<img src="${esc(o.images[k])}" alt="${l}">` : '<span class="as-sub">Not added</span>'}</div><b>${l}</b><small>${h}</small><div class="as-row"><label class="as-btn alt sm">Choose picture<input type="file" accept="image/png,image/jpeg,image/webp" data-pic="${k}" class="as-hide"></label>${o.images[k] ? `<button type="button" class="as-btn danger sm" data-del="${k}">Remove</button>` : ''}</div></div>`).join('')}</div></div>` +
+      card('Details', `<div class="as-form four">${inp('name', 'Organization name <span aria-hidden="true" style="color:var(--err)">*</span>', 'required maxlength="100"')}${inp('short_name', 'Short name', 'maxlength="40"')}${inp('code', 'Code', 'maxlength="20"')}${inp('slogan', 'Slogan', 'maxlength="150"')}${inp('tin', 'TIN number', 'inputmode="numeric" maxlength="10"')}${inp('tin_date', 'TIN registration date', 'type="date"')}${inp('vat', 'VAT number', 'inputmode="numeric" maxlength="15"')}${inp('vat_date', 'VAT registration date', 'type="date"')}</div>`) +
+      card('Address and contacts', `<div class="as-form four">${inp('region', 'Region')}${inp('city', 'City')}${inp('subtown', 'Sub-city')}${inp('kebele', 'Kebele')}${inp('pobox', 'PO box')}${inp('phones', 'Phone numbers', 'placeholder="0111223344, 0911223344"', 'Put a comma between numbers')}${inp('email', 'Email', 'type="email"')}${inp('fax', 'Fax')}</div>`) +
+      card('Colours and session', `<div class="as-form four">${color('primary_color', 'Main colour', '#154F4B')}${color('secondary_color', 'Second colour', '#00C864')}${inp('idle_minutes', 'Sign out after (minutes idle)', 'type="number" min="1" max="480" placeholder="Never"', 'A user group can have its own time. 20 or less is recommended.')}${inp('max_branches', 'Most active branches allowed', 'type="number" min="1" placeholder="No limit"')}</div>`, 'Save') .replace('</form>', ' <button type="button" class="as-btn alt" data-colors>Use the original colours</button></form>') +
+      `<div class="as-card"><h2>Numbering</h2><p class="as-sub" style="margin-bottom:12px">The next record gets the number after the last one. Numbers can only be raised, never lowered.</p><div class="as-form four">${number('member', 'Last customer number')}${number('account', 'Last account number')}${number('loan', 'Last loan file number')}</div></div>` +
+      card('Rules', `<div class="as-rules">${flag('member_branch_prefix', 'Start customer numbers with the branch code', 'New customers only. Example: BOL01-0018100.')}${flag('loan_sequential', 'Number loan files one after the other', 'New loans get LF-0000001, LF-0000002 and so on.')}${flag('reference_required', 'Reference number is required', 'Deposits and withdrawals are refused without one.')}${flag('ho_verifies_members', 'Head Office approves customers', 'Only a Super Admin can verify a customer.')}${flag('ho_verifies_accounts', 'Head Office approves accounts', 'Only a Super Admin can activate a new account.')}</div>`, 'Save rules') +
+      card('Share certificate', `<div class="as-form">${inp('cert_title', 'Certificate title', 'placeholder="Share Certificate" maxlength="150"')}${inp('cert_manager', 'General manager')}${inp('cert_chairman', 'Chairperson')}<label class="full">Legal wording<textarea class="pay-input" name="cert_text" rows="3" maxlength="1000">${esc(o.cert_text)}</textarea></label></div>`).replace('</form>', ' <button type="button" class="as-btn alt" data-cert>Print a certificate</button></form>');
+
+    el.querySelectorAll('[data-org]').forEach(form => {
+      form.onsubmit = async e => {
+        e.preventDefault();
+        const err = form.querySelector('.as-err'), btn = form.querySelector('.as-btn:not(.alt)'), d = Object.fromEntries(new FormData(form));
+        form.querySelectorAll('[type=checkbox]').forEach(x => { d[x.name] = x.checked; });
+        btn.disabled = true; err.hidden = true;
+        try {
+          if ('phones' in d) d.phones = d.phones.split(/[,;/]/).map(x => x.replace(/[\s()-]/g, '')).filter(Boolean);
+          if (d.primary_color) {
+            if (1.05 / (lum(d.primary_color) + .05) < 4.5) throw new Error('The main colour is too light. White text on it would be hard to read. Choose a darker one.');
+            // Unchanged original colours stay "not set".
+            if (!o.primary_color && !o.secondary_color && d.primary_color.toUpperCase() === '#154F4B' && d.secondary_color.toUpperCase() === '#00C864') { d.primary_color = ''; d.secondary_color = ''; }
+          }
+          await rpc('save_org_settings', { p_data: d });
+          Object.assign(o, await rpc('org_profile')); applyOrg(o); say('Saved');
+        } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); }
+        btn.disabled = false;
+      };
+    });
+    el.querySelectorAll('[data-num]').forEach(form => {
+      form.onsubmit = async e => {
+        e.preventDefault(); const n = Number(form.last.value);
+        if (n === last[form.dataset.num]) return say('The number is already ' + n);
+        if (!confirm(`The next number will be ${n + 1}. You cannot go back to a lower number later. Continue?`)) return;
+        if (await act(() => rpc('set_last_number', { p_kind: form.dataset.num, p_last: n }), 'Number changed')) { last[form.dataset.num] = n; form.last.min = n; }
+      };
+    });
+    el.querySelectorAll('[data-pic]').forEach(f => { f.onchange = async () => { if (f.files[0] && await act(async () => rpc('save_org_image', { p_kind: f.dataset.pic, p_data: await shrink(f.files[0]) }), 'Picture saved')) open('org'); f.value = ''; }; });
+    el.onclick = async e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.del) { if (confirm('Remove this picture?') && await act(() => rpc('save_org_image', { p_kind: b.dataset.del, p_data: null }), 'Picture removed')) open('org'); }
+      else if (b.dataset.colors !== undefined) { if (await act(() => rpc('save_org_settings', { p_data: { primary_color: '', secondary_color: '' } }), 'Original colours are back')) open('org'); }
+      else if (b.dataset.cert !== undefined) certificate(o);
+    };
+  }
+
+  function certificate(o) {
+    dialog('Print a share certificate', `<div class="as-row" style="flex-wrap:nowrap;align-items:flex-end;margin-bottom:12px"><label style="flex:1;font-size:12.5px;font-weight:600">Customer number<input class="pay-input" name="member" placeholder="VTX0018100" style="margin-top:4px"></label><button type="button" class="as-btn alt" data-find>Show</button><button type="button" class="as-btn" data-print disabled>Print</button></div><p class="as-sub">Only shares that are already approved are counted. Save the certificate settings first if you changed them.</p><iframe title="Certificate preview" sandbox="allow-same-origin allow-modals" class="as-cert" hidden></iframe>`, {
+      onOpen: form => {
+        const frame = form.querySelector('iframe'), print = form.querySelector('[data-print]'), err = form.querySelector('.as-err');
+        const show = async () => {
+          print.disabled = true; frame.hidden = true; err.hidden = true;
+          try {
+            const no = form.member.value.trim().toUpperCase(), m = no && (await rows(sb().from('members').select('id, full_name, member_number').eq('member_number', no).limit(1)))[0];
+            if (!m) throw new Error('No customer has that number');
+            const list = await rows(sb().from('shares').select('shares_count, total_amount').eq('member_id', m.id).eq('status', 'Verified'));
+            const n = list.reduce((a, x) => a + x.shares_count, 0), total = list.reduce((a, x) => a + Number(x.total_amount), 0);
+            if (!n) throw new Error('This customer has no approved shares yet');
+            const color = o.primary_color || '#154F4B', logo = o.images.slip_logo || o.images.logo;
+            const sign = (who, role) => `<div class="s"><i></i><b>${esc(who || '')}</b><span>${role}</span></div>`;
+            frame.srcdoc = `<!DOCTYPE html><meta charset="utf-8"><title>${esc(m.member_number)}</title><style>@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Georgia,"Noto Serif Ethiopic",serif;color:#1d2b2a;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{border:6px double ${color};padding:32px 48px;min-height:180mm;display:flex;flex-direction:column;align-items:center;gap:12px}img{max-height:84px;max-width:220px}h1{color:${color};margin:4px 0;font-size:36px}h2{margin:0;font-size:20px}p{margin:0;font-size:17px;line-height:1.6;max-width:760px}.n{font-size:28px;font-weight:700;border-bottom:1px solid #999;padding:0 40px 4px}.f{display:flex;width:100%;justify-content:space-between;align-items:flex-end;margin-top:auto}.s{width:230px;font-size:14px}.s i{display:block;border-top:1px solid #333;margin:44px 0 6px}.s b,.s span{display:block}small{color:#555}</style><main>${logo ? `<img src="${esc(logo)}" alt="">` : ''}<h2>${esc(o.name)}</h2><h1>${esc(o.cert_title || 'Share Certificate')}</h1><p>This certifies that</p><div class="n">${esc(m.full_name)}</div><p>customer number <b>${esc(m.member_number)}</b>, owns <b>${n.toLocaleString()}</b> share${n === 1 ? '' : 's'} with a total value of <b>${esc(etb(total))}</b>.</p>${o.cert_text ? `<p style="font-size:14px;white-space:pre-line">${esc(o.cert_text)}</p>` : ''}<div class="f">${sign(o.cert_manager, 'General Manager')}<div>${o.images.stamp ? `<img src="${esc(o.images.stamp)}" alt="">` : ''}<br><small>${esc(new Date().toLocaleDateString('en-GB', { dateStyle: 'long' }))}</small></div>${sign(o.cert_chairman, 'Chairperson')}</div></main>`;
+            frame.onload = () => { print.disabled = false; }; frame.hidden = false;
+          } catch (x) { err.textContent = x.message; err.hidden = false; }
+        };
+        form.querySelector('[data-find]').onclick = show; form.onsubmit = e => { e.preventDefault(); show(); };
+        print.onclick = () => frame.contentWindow.print();
+      }
+    });
+  }
+
+  // Shows the saved name, pictures, colours and rules on the rest of the portal.
+  function applyOrg(o) {
+    window.vxOrg = o;
+    const css = document.documentElement.style, mix = (c, n, w) => `color-mix(in srgb, ${c} ${n}%, ${w})`, p = o.primary_color, s = o.secondary_color;
+    const set = (k, v) => v ? css.setProperty(k, v) : css.removeProperty(k);
+    document.documentElement.classList.toggle('org-theme', !!p);
+    set('--pri', p); set('--pri-dark', p && mix(p, 50, 'black')); set('--pri-hover', p && mix(p, 82, 'black')); set('--pri-light', p && mix(p, 9, 'white'));
+    set('--acc', s); set('--acc-hover', s && mix(s, 88, 'black')); set('--mint', s && mix(s, 70, 'white'));
+    const pic = (img, src) => { if (!img) return; img.dataset.first ??= img.getAttribute('src'); img.src = src || img.dataset.first; img.classList.toggle('org-pic', !!src); img.alt = o.name; };
+    pic(document.querySelector('.cbs-nav-brand img'), o.images.logo);
+    const slip = document.getElementById('cbsReceiptPrintArea');
+    if (slip) {
+      const img = slip.querySelector('img'), box = img.nextElementSibling, stamp = document.getElementById('recTeller').parentNode.nextElementSibling;
+      pic(img, o.images.slip_logo || o.images.logo); img.classList.remove('org-pic');
+      box.children[0].textContent = o.name;
+      box.children[1].textContent = ['Official receipt', me()?.branches?.name].filter(Boolean).join(', ');
+      box.querySelector('[data-more]')?.remove();
+      const more = [[o.city, o.subtown].filter(Boolean).join(', '), o.phones.join(', '), o.tin && 'TIN ' + o.tin].filter(Boolean).join(' | ');
+      if (more) { const d = document.createElement('div'); d.dataset.more = ''; d.style.cssText = 'font-size:11px;color:var(--mut)'; d.textContent = more; box.append(d); }
+      stamp.id = 'recStamp';
+    }
+    ['depRef', 'wdRef'].forEach(id => { const x = document.getElementById(id); if (x) { x.required = o.reference_required; x.previousElementSibling.textContent = 'Reference number' + (o.reference_required ? ' *' : ''); } });
+  }
+  const plainReceipt = window.showPayReceipt;
+  if (plainReceipt) window.showPayReceipt = function (r) {
+    plainReceipt.apply(this, arguments);
+    const put = (id, v) => { const x = document.getElementById(id); if (x) x.textContent = v; }, money = n => 'ETB ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const known = r.prevBal || r.newBal;
+    put('recPrevBal', known ? money(r.prevBal) : 'Not shown'); put('recNewBal', known ? money(r.newBal) : 'Not shown'); put('recTrxnAmt', money(r.amt));
+    if (me()) put('recTeller', me().full_name);
+    document.getElementById('recGateRef')?.remove();
+    if (r.gref) { const d = document.createElement('div'); d.className = 'receipt-kv'; d.id = 'recGateRef'; d.innerHTML = `<span style="color:var(--mut)">Reference number</span><b>${esc(r.gref)}</b>`; document.getElementById('recTrxnChannel').parentNode.after(d); }
+    const stamp = document.getElementById('recStamp'), src = window.vxOrg?.images.stamp;
+    if (stamp) stamp.innerHTML = r.status !== 'Completed' ? 'Not completed yet' : src ? `<img src="${esc(src)}" alt="Stamp" style="max-height:72px;max-width:110px">` : '';
+  };
 
   /* ---------- branches ---------- */
   let branchTab = 'list', branchEdit = null;
@@ -616,7 +748,7 @@
 
   /* ---------- audit log ---------- */
   let auditTab = 'trail', auditStart = null;
-  const ENTITIES = ['Member', 'KYC document', 'Account', 'Share request', 'Transaction', 'Loan', 'Loan vote', 'Branch', 'User', 'User role', 'User limits', 'Committee membership', 'User settings', 'User group', 'Group permission', 'Calendar rule', 'Branch opening decision', 'Device', 'Security setting', 'Staff notice', 'Message template', 'Customer SMS'];
+  const ENTITIES = ['Member', 'KYC document', 'Account', 'Share request', 'Transaction', 'Loan', 'Loan vote', 'Branch', 'User', 'User role', 'User limits', 'Committee membership', 'User settings', 'User group', 'Group permission', 'Calendar rule', 'Branch opening decision', 'Device', 'Organization setting', 'Security setting', 'Staff notice', 'Message template', 'Customer SMS'];
   async function auditTabView(el) {
     const start = auditStart; auditStart = null;
     if (start) auditTab = 'trail';
@@ -696,7 +828,7 @@
 
   /* ---------- shell ---------- */
   const TABS = [
-    ['users', 'Users', () => isSuper(), usersTab], ['groups', 'User groups', () => isSuper(), groupsTab],
+    ['org', 'Organization', () => isSuper(), orgTab], ['users', 'Users', () => isSuper(), usersTab], ['groups', 'User groups', () => isSuper(), groupsTab],
     ['branches', 'Branches', () => isSuper(), branchesTab],
     ['calendar', 'Calendar', () => can('calendar.manage') || can('calendar.verify') || can('calendar.decide'), calendarTab],
     ['messages', 'Messages', () => can('messages.send'), messagesTab], ['audit', 'Audit log', () => true, auditTabView], ['devices', 'Device access', () => isSuper(), devicesTab]
@@ -816,8 +948,9 @@
     // The sidebar shipped with a sample officer's name; show who is really signed in.
     const nameEl = document.getElementById('cbsNavOfficerName');
     if (nameEl) { nameEl.textContent = me().full_name; if (nameEl.nextElementSibling) nameEl.nextElementSibling.textContent = [roleName(me().role), me().branches?.name].filter(Boolean).join(', '); }
-    gate(a); applyMenu(a); inbox.mount(); idle(a.idle_minutes);
-    if (a.mode === 'blocked') return;
+    gate(a); applyMenu(a); inbox.mount();
+    if (a.mode === 'blocked') return idle(a.idle_minutes);
+    rpc('org_profile').then(applyOrg).catch(() => { }).finally(() => idle(a.idle_minutes || window.vxOrg?.idle_minutes));
     if (a.must_change_password) firstPassword(); else inbox.check();
   }
   document.addEventListener('vx:access', onAccess);
