@@ -218,6 +218,25 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    if (action === 'set_password') {
+      const { user_id, password } = body;
+      if (!user_id || typeof password !== 'string' || password.length < 10) {
+        return json({ error: 'Password must be at least 10 characters' }, 400);
+      }
+      const { data: target } = await adminClient.from('profiles').select('role, full_name, branch_id').eq('id', user_id).maybeSingle();
+      if (!target || !ALLOWED_STAFF_ROLES.includes(target.role)) {
+        return json({ error: 'Forbidden: Only staff passwords can be set' }, 403);
+      }
+      const { error: pwErr } = await adminClient.auth.admin.updateUserById(user_id, { password });
+      if (pwErr) return json({ error: pwErr.message }, 400);
+      const { data: actor } = await adminClient.from('profiles').select('full_name').eq('id', caller.id).maybeSingle();
+      const { error: logErr } = await adminClient.from('audit_logs').insert({
+        actor_id: caller.id, actor_name: actor?.full_name || 'Super Admin', actor_role: 'super_admin',
+        action: 'User password set by admin', entity: 'User', record_id: user_id, reference: target.full_name, branch_id: target.branch_id
+      });
+      return json({ ok: true, warning: logErr ? 'Password set, but it was not written to the audit log: ' + logErr.message : undefined });
+    }
+
     if (action === 'reset_password') {
       const email = String(body.email || '').trim().toLowerCase();
       if (!email) return json({ error: 'email is required' }, 400);

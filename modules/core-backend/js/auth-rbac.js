@@ -16,6 +16,25 @@
     return { profile: data, error: null };
   }
 
+  // Tell the server a session started and get back what this person may do right now
+  // (group permissions, calendar closures, device approval). The database enforces the same rules.
+  const deviceLabel = () => {
+    const ua = navigator.userAgent;
+    const browser = (ua.match(/(Edg|OPR|Firefox|Chrome|Safari)\//) || [])[1] || 'Browser';
+    const os = (ua.match(/Windows|Android|iPhone|iPad|Mac OS|Linux/) || [])[0] || 'Unknown system';
+    return ({ Edg: 'Edge', OPR: 'Opera' }[browser] || browser) + ' on ' + os;
+  };
+  let sessionStart = null;
+  function startStaffSession(isNewLogin) {
+    if (!sessionStart) sessionStart = (async () => {
+      const { data, error } = await window.vertexSupabase.rpc('start_staff_session', { p_label: deviceLabel(), p_new_login: isNewLogin });
+      if (error) console.warn('[Vertex-CBS] Access check unavailable:', error.message);
+      window.vxAccess = error ? null : data;
+      document.dispatchEvent(new Event('vx:access'));
+    })();
+    return sessionStart;
+  }
+
   function applyStaffRoleUI(profile) {
     const roles = profile.all_roles || [profile.role];
     const isSuper = roles.includes('super_admin');
@@ -154,10 +173,12 @@
       e.preventDefault();
       e.stopImmediatePropagation();
 
-      const email = (document.getElementById('lstaff')?.value || '').trim();
-      const password = (document.getElementById('lpw')?.value || '').trim();
+      // Staff registered without an email sign in with their username.
+      const typed = (document.getElementById('lstaff')?.value || '').trim();
+      const email = typed && !typed.includes('@') ? typed.toLowerCase() + '@staff.vertex.local' : typed;
+      const password = document.getElementById('lpw')?.value || '';
       if (!email || !password) {
-        if (typeof showToast === 'function') showToast('Email and password are required', true);
+        if (typeof showToast === 'function') showToast('Username or email, and password, are required', true);
         return;
       }
 
@@ -190,15 +211,17 @@
       }
 
       applyStaffRoleUI(profile);
+      await startStaffSession(true);
       await syncBranchMembersFromSupabase();
       lgo.disabled = false;
-      if (typeof view === 'function') view('dashboard');
+      if (typeof view === 'function' && !document.getElementById('login')?.hidden) view('dashboard');
     }, true);
 
     async function syncBranchMembersFromSupabase() { return window.vertexHydrateMembers(); }
 
     const origSignOut = window.signOut;
     window.signOut = async function () {
+      try { if (window.vertexSupabase && window.vertexAuthProfile) await window.vertexSupabase.rpc('end_staff_session', { p_label: deviceLabel() }); } catch (_) { }
       try { if (window.vertexSupabase) await window.vertexSupabase.auth.signOut(); } catch (_) { }
       window.vertexAuthProfile = null;
       // If the server could not be reached the saved session survives, so remove it here too.
@@ -229,8 +252,10 @@
           return;
         }
         applyStaffRoleUI(profile);
+        await startStaffSession(event === 'SIGNED_IN');
         await syncBranchMembersFromSupabase();
-        if (typeof view === 'function') view('dashboard');
+        // Only leave the sign-in screen; do not pull the user back from a page they already opened.
+        if (typeof view === 'function' && !document.getElementById('login')?.hidden) view('dashboard');
       });
     }
   }

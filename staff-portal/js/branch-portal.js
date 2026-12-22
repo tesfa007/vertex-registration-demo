@@ -1,8 +1,8 @@
-    // Purge stale app caches on startup but KEEP the Supabase login session (sb-* keys)
+    // Purge stale app caches on startup but KEEP the Supabase login session (sb-* keys) and this browser's device id
     function vxClearStorage() {
       try {
         const keep = {};
-        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('sb-') === 0) keep[k] = localStorage.getItem(k); }
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.indexOf('sb-') === 0 || k === 'vx-device-id')) keep[k] = localStorage.getItem(k); }
         localStorage.clear(); sessionStorage.clear();
         Object.keys(keep).forEach(k => localStorage.setItem(k, keep[k]));
       } catch (e) { }

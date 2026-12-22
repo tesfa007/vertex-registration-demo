@@ -1,0 +1,674 @@
+// Admin section: users, user groups, business calendar, messages, audit log and device access.
+// Every action calls a database function; the database decides what is allowed, not this file.
+(function () {
+  'use strict';
+  const root = document.getElementById('adminSuite');
+  if (!root) return;
+
+  /* ---------- helpers ---------- */
+  const sb = () => window.vertexSupabase;
+  const me = () => window.vertexAuthProfile;
+  const access = () => window.vxAccess || { mode: 'normal', permissions: [], decisions: [] };
+  const isSuper = () => me()?.role === 'super_admin';
+  const can = p => isSuper() || access().permissions.includes(p);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const say = (m, bad) => { if (typeof window.showToast === 'function') window.showToast(m, !!bad); };
+  const when = d => d ? new Date(d).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'Never';
+  const etb = n => 'ETB ' + Number(n).toLocaleString();
+  const pill = (t, k) => `<span class="as-pill ${k || ''}">${esc(t)}</span>`;
+  const opts = (list, sel, first) => (first ? `<option value="">${esc(first)}</option>` : '') +
+    list.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(sel ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  const nice = r => String(r || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+
+  function unwrap(res) {
+    if (!res.error) return res;
+    const missing = ['PGRST202', 'PGRST205', '42P01', '42883'].includes(res.error.code);
+    throw new Error(missing ? 'The database update for this feature has not been applied yet.' : res.error.message);
+  }
+  const rpc = async (name, args) => unwrap(await sb().rpc(name, args)).data;
+  const rows = async q => unwrap(await q).data || [];
+  async function staffFn(action, payload) {
+    const res = await sb().functions.invoke('manage-staff-account', { body: { action, ...payload } });
+    let msg = res.data?.error;
+    if (!msg && res.error) {
+      try { msg = (await res.error.context.json()).error; } catch (_) { }
+      msg = msg || res.error.message;
+    }
+    if (msg === 'Unknown action') msg = 'The server function manage-staff-account must be redeployed before this works.';
+    if (msg) throw new Error(msg);
+    if (res.data?.warning) say(res.data.warning, true);
+    return res.data;
+  }
+
+  // A dialog with a form. onSave may throw; its message is shown inside the dialog.
+  function dialog(title, html, { save, onSave, onOpen, locked } = {}) {
+    const d = document.createElement('dialog');
+    d.className = 'as-dialog';
+    d.innerHTML = `<form><header><h2>${esc(title)}</h2>${locked ? '' : '<button type="button" class="x" aria-label="Close">&times;</button>'}</header>
+      <div class="body"><p class="as-err" role="alert" hidden></p>${html}</div>
+      ${save ? `<footer>${locked ? '' : '<button type="button" class="as-btn alt" data-x>Cancel</button>'}<button class="as-btn">${esc(save)}</button></footer>` : ''}</form>`;
+    document.body.appendChild(d);
+    const form = d.querySelector('form'), err = d.querySelector('.as-err');
+    const close = () => { d.close(); };
+    d.addEventListener('close', () => d.remove());
+    d.addEventListener('cancel', e => { if (locked) e.preventDefault(); });
+    d.querySelectorAll('.x, [data-x]').forEach(b => { b.onclick = close; });
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (!onSave) return;
+      const btn = d.querySelector('footer .as-btn:not(.alt)');
+      btn.disabled = true; err.hidden = true;
+      try { await onSave(form, new FormData(form)); close(); }
+      catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); }
+      finally { btn.disabled = false; }
+    };
+    if (onOpen) onOpen(form, close);
+    d.showModal();
+    return d;
+  }
+
+  function download(name, head, data) {
+    // A leading = + - @ would run as a formula in Excel.
+    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + [head, ...data].map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
+    a.download = name + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // Searchable, sortable, paged table. cols: [label, value(row), html(row)?]; filters: [label, value(row)]
+  function table(el, data, cols, { name, filters = [], actions, onAction, empty }) {
+    const st = { q: '', f: filters.map(() => ''), sort: -1, dir: 1, page: 0, size: 20 };
+    el.innerHTML = `<div class="as-tools"><input class="pay-input grow" type="search" placeholder="Search" aria-label="Search">
+      ${filters.map(([l, v], i) => `<select class="pay-input" data-f="${i}" aria-label="${esc(l)}">${opts([...new Set(data.map(v))].filter(Boolean).sort().map(x => [x, x]), '', 'All: ' + l)}</select>`).join('')}
+      <button type="button" class="as-btn alt" data-csv>Export CSV</button></div>
+      <div class="as-table-wrap"><table class="dash-table"><thead><tr>${cols.map((c, i) => `<th><button type="button" data-s="${i}">${esc(c[0])} <span></span></button></th>`).join('')}${actions ? '<th>Actions</th>' : ''}</tr></thead><tbody></tbody></table></div>
+      <div class="as-foot"><span data-count></span><span class="as-row"><button type="button" class="as-btn alt sm" data-p="-1">Previous</button><span data-page></span><button type="button" class="as-btn alt sm" data-p="1">Next</button></span></div>`;
+    let shown = [];
+    const draw = () => {
+      shown = data.filter(r => (!st.q || cols.some(c => String(c[1](r) ?? '').toLowerCase().includes(st.q))) && filters.every((f, i) => !st.f[i] || f[1](r) === st.f[i]));
+      if (st.sort >= 0) { const v = cols[st.sort][1]; shown = [...shown].sort((a, b) => st.dir * String(v(a) ?? '').localeCompare(String(v(b) ?? ''), undefined, { numeric: true })); }
+      const pages = Math.max(1, Math.ceil(shown.length / st.size));
+      st.page = Math.min(st.page, pages - 1);
+      const slice = shown.slice(st.page * st.size, (st.page + 1) * st.size);
+      el.querySelector('tbody').innerHTML = slice.map((r, i) => `<tr data-i="${st.page * st.size + i}">${cols.map(c => `<td>${c[2] ? c[2](r) : esc(c[1](r))}</td>`).join('')}${actions ? `<td><div class="as-row" style="flex-wrap:nowrap">${actions(r).map(([k, l, cls]) => `<button type="button" class="as-btn sm ${cls || 'alt'}" data-a="${k}">${esc(l)}</button>`).join('')}</div></td>` : ''}</tr>`).join('')
+        || `<tr><td colspan="${cols.length + 1}" class="as-empty">${esc(data.length ? 'Nothing matches your search.' : empty)}</td></tr>`;
+      el.querySelectorAll('[data-s] span').forEach((s, i) => { s.textContent = i === st.sort ? (st.dir > 0 ? '▲' : '▼') : ''; });
+      el.querySelector('[data-count]').textContent = shown.length + ' of ' + data.length;
+      el.querySelector('[data-page]').textContent = `Page ${st.page + 1} of ${pages}`;
+      el.querySelector('[data-p="-1"]').disabled = st.page === 0;
+      el.querySelector('[data-p="1"]').disabled = st.page >= pages - 1;
+    };
+    el.querySelector('[type=search]').oninput = e => { st.q = e.target.value.trim().toLowerCase(); st.page = 0; draw(); };
+    el.querySelectorAll('[data-f]').forEach(s => { s.onchange = () => { st.f[s.dataset.f] = s.value; st.page = 0; draw(); }; });
+    el.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.s !== undefined) { const i = +b.dataset.s; st.dir = st.sort === i ? -st.dir : 1; st.sort = i; draw(); }
+      else if (b.dataset.p) { st.page += +b.dataset.p; draw(); }
+      else if (b.dataset.csv !== undefined) download(name, cols.map(c => c[0]), shown.map(r => cols.map(c => c[1](r))));
+      else if (b.dataset.a) onAction(b.dataset.a, shown[+b.closest('tr').dataset.i], b);
+    };
+    draw();
+  }
+
+  const loadBranches = () => rows(sb().from('branches').select('id, name, code, is_active').order('name'));
+  const head = (title, sub, btn = '') => `<div class="as-head"><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div><div class="as-row">${btn}</div></div>`;
+  const act = async (fn, done) => { try { await fn(); if (done) say(done); return true; } catch (x) { say(x.message, true); return false; } };
+
+  /* ---------- users ---------- */
+  const ROLES = [['staff_officer', 'Staff Officer'], ['customer_service_officer', 'Customer Service'], ['finance_officer', 'Finance Officer'],
+    ['loan_officer', 'Loan Officer'], ['branch_manager', 'Branch Manager'], ['branch_admin', 'Branch Admin'], ['auditor', 'Auditor']];
+  const roleName = r => (ROLES.find(x => x[0] === r) || [0, nice(r)])[1];
+
+  async function usersTab(el) {
+    const [profiles, extra, settings, groups, limits, committee, branches, devices] = await Promise.all([
+      rows(sb().from('profiles').select('id, role, branch_id, staff_code, full_name, phone, account_status, created_at').neq('role', 'customer').order('created_at', { ascending: false })),
+      rows(sb().from('employee_roles').select('user_id, role')),
+      rows(sb().from('staff_settings').select('user_id, login, group_id, member_id, must_change_password')),
+      rows(sb().from('user_groups').select('id, name, status').order('name')),
+      rows(sb().from('employee_limits').select('user_id, tx_approval_limit, loan_approval_limit')),
+      rows(sb().from('committee_members').select('user_id, is_active')),
+      loadBranches(),
+      rows(sb().from('staff_devices').select('user_id, last_seen'))
+    ]);
+    const by = (list, id) => list.find(x => x.user_id === id) || {};
+    const users = profiles.map(p => {
+      const s = by(settings, p.id), seen = devices.filter(d => d.user_id === p.id).map(d => d.last_seen).sort().pop();
+      return { ...p, roles: [...new Set([p.role, ...extra.filter(x => x.user_id === p.id).map(x => x.role)])], login: s.login || '', group_id: s.group_id, member_id: s.member_id,
+        group: groups.find(g => g.id === s.group_id)?.name || '', branch: branches.find(b => b.id === p.branch_id)?.name || 'Head office',
+        limits: by(limits, p.id), committee: !!by(committee, p.id).is_active, seen };
+    });
+    const ctx = { groups: groups.filter(g => g.status === 'Active'), branches: branches.filter(b => b.is_active) };
+    el.innerHTML = head(`Users (${users.length})`, 'Staff who can sign in to this portal.', '<button type="button" class="as-btn" data-new>Register user</button>') + '<div class="as-card" data-t></div>';
+    el.querySelector('[data-new]').onclick = () => userDialog(null, ctx);
+    table(el.querySelector('[data-t]'), users, [
+      ['Name', u => u.full_name, u => `<b>${esc(u.full_name)}</b><div class="as-sub">${esc([u.staff_code, u.phone].filter(Boolean).join(', '))}</div>`],
+      ['Username', u => u.login || '—'], ['Branch', u => u.branch], ['Role', u => u.roles.map(roleName).join(', ')], ['Group', u => u.group || '—'],
+      ['Last active', u => u.seen || '', u => esc(when(u.seen))],
+      ['Status', u => nice(u.account_status), u => pill(nice(u.account_status), u.account_status === 'active' ? 'ok' : 'bad')]
+    ], {
+      name: 'users', filters: [['branches', u => u.branch], ['roles', u => roleName(u.role)], ['statuses', u => nice(u.account_status)]], empty: 'No users yet.',
+      actions: u => u.role === 'super_admin' ? [['log', 'Activity']] : [['edit', 'Edit'], ['pw', 'Password'], ['log', 'Activity'], ['lock', u.account_status === 'active' ? 'Lock' : 'Unlock', u.account_status === 'active' ? 'danger' : 'alt']],
+      onAction: async (a, u) => {
+        if (a === 'edit') return userDialog(u, ctx);
+        if (a === 'pw') return passwordDialog(u);
+        if (a === 'log') { auditStart = { actor: u.id, name: u.full_name }; return open('audit'); }
+        const lock = u.account_status === 'active';
+        if (lock && !confirm(`Lock ${u.full_name}? They will be signed out and cannot sign in.`)) return;
+        if (await act(() => staffFn('update_staff', { user_id: u.id, account_status: lock ? 'suspended' : 'active' }), lock ? 'User locked' : 'User unlocked')) open('users');
+      }
+    });
+  }
+
+  function userDialog(u, ctx) {
+    let member = null;
+    dialog(u ? 'Edit ' + u.full_name : 'Register new user', `<div class="as-form">
+      <label class="as-check full"><input type="checkbox" name="linked" ${u?.member_id ? 'checked' : ''}> <span>Link to an existing member (KYC)<small>Takes the name and phone from the member record, and stops this person approving their own transactions.</small></span></label>
+      <div class="full" data-link hidden><label>Member number or phone<div class="as-row" style="flex-wrap:nowrap;margin-top:4px"><input class="pay-input" name="memberq" placeholder="VTX0018100"><button type="button" class="as-btn alt" data-find>Find</button></div></label><div data-member style="margin-top:8px"></div></div>
+      ${u ? '' : `<label>Full name<input class="pay-input" name="full_name" required></label>
+      <label>Phone<input class="pay-input" name="phone" type="tel" placeholder="0911223344"></label>
+      <label>Username<input class="pay-input" name="username" required pattern="[A-Za-z0-9._\\-]{3,30}" title="3 to 30 letters, numbers, dots or dashes" autocomplete="off"><small>Saved as the staff ID.</small></label>
+      <label>Email (optional)<input class="pay-input" name="email" type="email" autocomplete="off"><small>If you add one, they sign in with the email.</small></label>
+      <label>Password<input class="pay-input" name="password" type="password" minlength="10" required autocomplete="new-password"><small>At least 10 characters. They must change it at first sign-in.</small></label>
+      <label>Confirm password<input class="pay-input" name="password2" type="password" minlength="10" required autocomplete="new-password"></label>`}
+      <label>Branch<select class="pay-input" name="branch_id" required>${opts(ctx.branches.map(b => [b.id, `${b.name} (${b.code})`]), u?.branch_id, 'Select branch')}</select></label>
+      <label>User group<select class="pay-input" name="group_id">${opts(ctx.groups.map(g => [g.id, g.name]), u?.group_id, 'No group: use role permissions')}</select></label>
+      <fieldset class="full"><legend>Roles</legend><div class="as-checks">${ROLES.map(([v, l]) => `<label class="as-check"><input type="checkbox" name="roles" value="${v}" ${u?.roles.includes(v) ? 'checked' : ''}> ${l}</label>`).join('')}</div></fieldset>
+      <label>Transaction approval limit (ETB)<input class="pay-input" name="tx" type="number" min="0" step="0.01" value="${Number(u?.limits.tx_approval_limit) || ''}"><small>Blank uses the group limit, or 50,000.</small></label>
+      <label>Loan approval limit (ETB)<input class="pay-input" name="loan" type="number" min="0" step="0.01" value="${Number(u?.limits.loan_approval_limit) || ''}"></label>
+      <label class="as-check full"><input type="checkbox" name="committee" ${u?.committee ? 'checked' : ''}> Loan approval committee member</label></div>`, {
+      save: u ? 'Save changes' : 'Create user',
+      onOpen: form => {
+        const box = form.querySelector('[data-link]'), out = form.querySelector('[data-member]');
+        const show = m => {
+          member = m;
+          out.innerHTML = m ? `<div class="as-kv"><div><span>Name</span>${esc(m.full_name)}</div><div><span>Member number</span>${esc(m.member_number)}</div><div><span>Phone</span>${esc(m.phone)}</div><div><span>KYC</span>${esc(nice(m.kyc_status))}</div></div>` : '<p class="as-sub">No member matches that number or phone.</p>';
+          if (m && !u) { form.full_name.value = m.full_name; form.phone.value = m.phone; }
+        };
+        const find = async (col, v) => (await rows(sb().from('members').select('id, full_name, member_number, phone, kyc_status').eq(col, v).limit(1)))[0];
+        const toggle = () => { box.hidden = !form.linked.checked; };
+        form.linked.onchange = toggle; toggle();
+        if (u?.member_id) act(async () => show(await find('id', u.member_id)));
+        form.querySelector('[data-find]').onclick = () => act(async () => { const q = form.memberq.value.trim(); if (q) show(await find('member_number', q.toUpperCase()) || await find('phone', q)); });
+      },
+      onSave: async (form, f) => {
+        const roles = f.getAll('roles'), linked = form.linked.checked;
+        if (!roles.length) throw new Error('Choose at least one role');
+        if (linked && !member) throw new Error('Find the member first, or untick the link');
+        const common = { roles, branch_id: f.get('branch_id'), committee_member: form.committee.checked, tx_approval_limit: Number(f.get('tx') || 0), loan_approval_limit: Number(f.get('loan') || 0) };
+        const settings = (id, login, must) => rpc('admin_save_staff_settings', { p_user_id: id, p_login: login, p_group_id: f.get('group_id') || null, p_member_id: linked ? member.id : null, p_must_change: must });
+        if (u) {
+          await staffFn('update_staff', { user_id: u.id, ...common });
+          await settings(u.id, null, null);
+          say('User updated');
+        } else {
+          if (f.get('password') !== f.get('password2')) throw new Error('The two passwords are different');
+          const username = f.get('username').trim().toLowerCase(), email = f.get('email').trim().toLowerCase();
+          const res = await staffFn('create_staff', { ...common, method: 'password', password: f.get('password'), email: email || username + '@staff.vertex.local', full_name: f.get('full_name').trim(), phone: f.get('phone').trim(), staff_code: username });
+          try { await settings(res.user_id, email || username, true); say(`User created. They sign in with ${email || username}`); }
+          catch (x) { alert(`The user was created, but the group, link and first-password rule were not saved: ${x.message}\nOpen Edit on the user to try again.`); }
+        }
+        open('users');
+      }
+    });
+  }
+
+  function passwordDialog(u) {
+    dialog('Set password for ' + u.full_name, `<div class="as-form"><label>New password<input class="pay-input" name="a" type="password" minlength="10" required autocomplete="new-password"></label>
+      <label>Confirm password<input class="pay-input" name="b" type="password" minlength="10" required autocomplete="new-password"></label><p class="as-sub full">Give it to them in person. They must choose their own at the next sign-in.</p></div>`, {
+      save: 'Set password', onSave: async (_, f) => {
+        if (f.get('a') !== f.get('b')) throw new Error('The two passwords are different');
+        await staffFn('set_password', { user_id: u.id, password: f.get('a') });
+        await rpc('admin_save_staff_settings', { p_user_id: u.id, p_login: null, p_group_id: u.group_id || null, p_member_id: u.member_id || null, p_must_change: true });
+        say('Password set');
+      }
+    });
+  }
+
+  /* ---------- user groups ---------- */
+  const loadGroups = () => rows(sb().from('user_groups').select('*').order('name'));
+  async function groupsTab(el) {
+    const [groups, perms, members] = await Promise.all([loadGroups(), rows(sb().from('user_group_permissions').select('group_id, permission')), rows(sb().from('staff_settings').select('group_id'))]);
+    el.innerHTML = head('User groups', 'A group sets exactly what its users can do. It replaces the permissions of their role.', '<button type="button" class="as-btn" data-new>Create group</button>') +
+      (groups.length ? `<div class="as-groups">${groups.map(g => {
+        const n = members.filter(m => m.group_id === g.id).length, p = perms.filter(x => x.group_id === g.id).length;
+        return `<div class="as-group" data-id="${g.id}"><div class="as-row" style="justify-content:space-between"><h3>${esc(g.name)}</h3>${pill(g.status, g.status === 'Active' ? 'ok' : 'bad')}</div>
+        <div class="as-sub">Code ${esc(g.code)}. ${n} user${n === 1 ? '' : 's'}, ${p} permission${p === 1 ? '' : 's'}.</div>${g.description ? `<div style="font-size:13px">${esc(g.description)}</div>` : ''}
+        <div class="as-row">${g.allowed_from ? pill(`${g.allowed_from.slice(0, 5)} to ${g.allowed_to.slice(0, 5)}`) : ''}${g.multiple_devices ? '' : pill('One device')}${g.multiple_users ? '' : pill('One user')}${g.tx_approval_limit ? pill('Approves up to ' + etb(g.tx_approval_limit)) : ''}</div>
+        <div class="as-row"><button type="button" class="as-btn sm" data-a="perm">Permissions</button><button type="button" class="as-btn alt sm" data-a="edit">Edit</button><button type="button" class="as-btn sm ${g.status === 'Active' ? 'danger' : 'alt'}" data-a="status">${g.status === 'Active' ? 'Switch off' : 'Switch on'}</button></div></div>`;
+      }).join('')}</div>` : '<div class="as-card as-empty">No groups yet. Create one to control exactly what a team can do.</div>');
+    el.querySelector('[data-new]').onclick = () => groupDialog(null, el);
+    el.onclick = async e => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      const g = groups.find(x => x.id === b.closest('[data-id]').dataset.id);
+      if (b.dataset.a === 'edit') groupDialog(g, el);
+      else if (b.dataset.a === 'perm') act(() => permissionPage(el, g));
+      else {
+        const off = g.status === 'Active';
+        if (off && !confirm(`Switch off ${g.name}? All its users lose access until it is switched on again.`)) return;
+        if (await act(() => rpc('admin_set_group_status', { p_id: g.id, p_status: off ? 'Inactive' : 'Active' }), off ? 'Group switched off' : 'Group switched on')) open('groups');
+      }
+    };
+  }
+
+  function groupDialog(g, el) {
+    const box = (n, on, l, s) => `<label class="as-check full"><input type="checkbox" name="${n}" ${on ? 'checked' : ''}> <span>${l}<small>${s}</small></span></label>`;
+    dialog(g ? 'Edit ' + g.name : 'New user group', `<div class="as-form">
+      <label>Group name<input class="pay-input" name="name" required maxlength="60" value="${esc(g?.name)}"></label>
+      <label>Group code<input class="pay-input" name="code" required maxlength="20" value="${esc(g?.code)}"></label>
+      <label class="full">Description<textarea class="pay-input" name="description" rows="2" maxlength="300">${esc(g?.description)}</textarea></label>
+      <label>Transaction approval limit (ETB)<input class="pay-input" name="tx_approval_limit" type="number" min="1" step="0.01" value="${esc(g?.tx_approval_limit)}"><small>A personal limit on the user wins over this.</small></label>
+      <label>Loan approval limit (ETB)<input class="pay-input" name="loan_approval_limit" type="number" min="1" step="0.01" value="${esc(g?.loan_approval_limit)}"></label>
+      <label>Can work from<input class="pay-input" name="allowed_from" type="time" value="${esc(g?.allowed_from?.slice(0, 5))}"><small>Ethiopian time (EAT), 24-hour. Blank means any time.</small></label>
+      <label>Can work until<input class="pay-input" name="allowed_to" type="time" value="${esc(g?.allowed_to?.slice(0, 5))}"></label>
+      <label>Sign out after (minutes idle)<input class="pay-input" name="idle_minutes" type="number" min="1" max="480" value="${esc(g?.idle_minutes)}"></label>
+      ${box('multiple_devices', g ? g.multiple_devices : true, 'Allow several devices', 'Off: each user works on one approved device only.')}
+      ${box('multiple_users', g ? g.multiple_users : true, 'Allow several users', 'Off: only one person can be in this group.')}</div>`, {
+      save: g ? 'Save changes' : 'Create and set permissions',
+      onSave: async (form, f) => {
+        const data = Object.fromEntries(f);
+        data.multiple_devices = form.multiple_devices.checked; data.multiple_users = form.multiple_users.checked;
+        if (!data.allowed_from !== !data.allowed_to) throw new Error('Fill in both working hours, or leave both blank');
+        const id = await rpc('admin_save_group', { p_id: g?.id || null, p_data: data });
+        say('Group saved');
+        if (g) return open('groups');
+        const fresh = (await loadGroups()).find(x => x.id === id);
+        await permissionPage(el, fresh);
+      }
+    });
+  }
+
+  async function permissionPage(el, g) {
+    const [catalog, have] = await Promise.all([rows(sb().from('permission_catalog').select('*').order('sort')), rows(sb().from('user_group_permissions').select('permission').eq('group_id', g.id))]);
+    const on = new Set(have.map(x => x.permission)), modules = [...new Set(catalog.map(c => c.module))];
+    el.onclick = null;
+    el.innerHTML = head(g.name, 'Permissions of this group', '<button type="button" class="as-btn alt" data-back>Back to groups</button><button type="button" class="as-btn" data-save>Save permissions</button>') +
+      `<div class="as-card"><div class="as-kv"><div><span>Code</span>${esc(g.code)}</div><div><span>Status</span>${esc(g.status)}</div><div><span>Several devices</span>${g.multiple_devices ? 'Yes' : 'No'}</div><div><span>Several users</span>${g.multiple_users ? 'Yes' : 'No'}</div><div><span>Working hours</span>${g.allowed_from ? esc(g.allowed_from.slice(0, 5) + ' to ' + g.allowed_to.slice(0, 5)) : 'Any time'}</div><div><span>Transaction limit</span>${g.tx_approval_limit ? etb(g.tx_approval_limit) : 'Default'}</div></div></div>
+      <div class="as-card">${modules.map(m => `<details class="as-acc" ${m === modules[0] ? 'open' : ''}><summary>${esc(m)} <em></em></summary><div><label class="as-check" style="color:var(--mut)"><input type="checkbox" data-all> Select all</label>${catalog.filter(c => c.module === m).map(c => `<label class="as-check"><input type="checkbox" value="${esc(c.permission)}" ${on.has(c.permission) ? 'checked' : ''}> ${esc(c.label)}</label>`).join('')}</div></details>`).join('')}</div>`;
+    const count = () => el.querySelectorAll('.as-acc').forEach(d => {
+      const all = [...d.querySelectorAll('input[value]')], n = all.filter(x => x.checked).length;
+      d.querySelector('em').textContent = `${n} of ${all.length}`; d.querySelector('[data-all]').checked = n === all.length;
+    });
+    el.querySelectorAll('.as-acc').forEach(d => { d.onchange = e => { if (e.target.dataset.all !== undefined) d.querySelectorAll('input[value]').forEach(x => { x.checked = e.target.checked; }); count(); }; });
+    count();
+    el.querySelector('[data-back]').onclick = () => open('groups');
+    el.querySelector('[data-save]').onclick = () => act(() => rpc('admin_set_group_permissions', { p_id: g.id, p_permissions: [...el.querySelectorAll('.as-acc input[value]:checked')].map(x => x.value) }), 'Permissions saved. They apply immediately.');
+  }
+
+  /* ---------- business calendar ---------- */
+  // Dates are plain YYYY-MM-DD strings handled in UTC, so no time zone can shift a day.
+  const D = s => new Date(s + 'T00:00:00Z'), iso = d => d.toISOString().slice(0, 10);
+  const plus = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+  const gap = (a, b) => Math.round((D(b) - D(a)) / 864e5);
+  const today = () => window.vxAccess?.today || new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa' }).format(new Date());
+  function occurs(r, d) {
+    if (d < r.start_date || (r.repeat_until && r.pattern !== 'once' && d > r.repeat_until)) return false;
+    const len = gap(r.start_date, r.end_date);
+    if (r.pattern === 'once') return d <= r.end_date;
+    if (r.pattern === 'weekly') return gap(r.start_date, d) % 7 <= len;
+    const n = +d.slice(0, 4) - +r.start_date.slice(0, 4);
+    for (let i = Math.max(n - 1, 0); i <= n; i++) {
+      const y = +r.start_date.slice(0, 4) + i; let s = y + r.start_date.slice(4);
+      if (s.endsWith('-02-29') && new Date(Date.UTC(y, 1, 29)).getUTCMonth() !== 1) s = y + '-02-28';
+      if (d >= s && d <= plus(s, len)) return true;
+    }
+    return false;
+  }
+  const evClass = r => r.status === 'Pending' ? 'wait' : r.status === 'Inactive' ? 'off' : (r.operating_state !== 'open' && r.access_mode !== 'normal') ? 'bad' : '';
+  const ACCESS = [['normal', 'Normal access', 'Shown on the calendar only'], ['suspend', 'Suspend access', 'Staff cannot work; Super Admin still can'], ['reports_only', 'Reports only', 'Staff can look but not change'], ['custom', 'Custom access', 'Choose what stays allowed']];
+
+  async function calendarTab(el) {
+    let [rules, branches, catalog, decisions] = await Promise.all([rows(sb().from('calendar_rules').select('*').order('start_date')), loadBranches(), rows(sb().from('permission_catalog').select('*').order('sort')), rows(sb().from('calendar_decisions').select('*'))]);
+    let month = today().slice(0, 7), workDate = today(), branch = me().branch_id || branches[0]?.id;
+    const editable = can('calendar.manage'), verifier = can('calendar.verify');
+    el.innerHTML = head('Business calendar', 'Plan holidays and closures, and control who can work on those days.', editable ? '<button type="button" class="as-btn" data-new>Add calendar rule</button>' : '') +
+      `<div class="as-card"><div class="as-head" style="margin:0"><h2>Branch opening</h2><div class="as-tools" style="margin:0">${isSuper() ? `<select class="pay-input" data-branch aria-label="Branch">${opts(branches.map(b => [b.id, b.name]), branch)}</select>` : ''}<input type="date" class="pay-input" data-date aria-label="Working date" value="${workDate}"></div></div><div data-decide></div></div>
+      <div class="as-cal"><div class="as-card"><div class="as-head"><div class="as-row"><button type="button" class="as-btn alt sm" data-m="-1" aria-label="Previous month">‹</button><h2 data-title style="margin:0;min-width:140px;text-align:center"></h2><button type="button" class="as-btn alt sm" data-m="1" aria-label="Next month">›</button><button type="button" class="as-btn alt sm" data-m="0">Today</button></div>
+      <div class="as-row">${pill('Active', 'ok')}${pill('Waiting', 'wait')}${pill('Restricts access', 'bad')}</div></div><div class="as-month" data-month></div></div><div class="as-card" data-edit></div></div>`;
+    const $ = s => el.querySelector(s);
+    const drawMonth = () => {
+      const first = month + '-01', start = plus(first, -D(first).getUTCDay());
+      $('[data-title]').textContent = D(first).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      let h = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(x => `<div class="as-dow">${x}</div>`).join('');
+      for (let i = 0; i < 42; i++) {
+        const d = plus(start, i);
+        if (i === 35 && d.slice(0, 7) !== month) break;
+        h += `<div class="as-cell ${d.slice(0, 7) === month ? '' : 'out'} ${d === today() ? 'today' : ''}"><button type="button" class="as-day" data-d="${d}" aria-label="${d}">${+d.slice(8)}</button>${rules.filter(r => occurs(r, d)).map(r => `<button type="button" class="as-ev ${evClass(r)}" data-r="${r.id}" title="${esc(r.name)} (${r.status})">${esc(r.name)}</button>`).join('')}</div>`;
+      }
+      $('[data-month]').innerHTML = h;
+    };
+    const drawDecide = () => {
+      const list = rules.filter(r => r.status !== 'Inactive' && occurs(r, workDate) && (!r.branch_ids || r.branch_ids.includes(branch)));
+      $('[data-decide]').innerHTML = list.map(r => {
+        const d = decisions.find(x => x.rule_id === r.id && x.branch_id === branch && x.work_date === workDate);
+        const ask = r.status === 'Active' && r.operating_state === 'manager_decision';
+        const text = r.status === 'Pending' ? 'Not active yet: another person must verify it.' : r.operating_state === 'open' ? 'The branch stays open.' : ask ? (d ? `Decision: ${d.decision === 'open' ? 'open' : 'stay closed'}.` : 'Waiting for the branch manager. Closed until they decide.') : 'The branch is closed.';
+        return `<div class="as-decide"><div><b>${esc(r.name)}</b><div class="as-sub">${text}</div></div>${ask && can('calendar.decide') && workDate >= today() ? `<div class="as-row"><button type="button" class="as-btn sm" data-open="open" data-r="${r.id}">Open branch</button><button type="button" class="as-btn alt sm" data-open="closed" data-r="${r.id}">Keep closed</button></div>` : ''}</div>`;
+      }).join('') || '<p class="as-sub">Normal working day. No rule applies.</p>';
+    };
+    const edit = (r, date) => {
+      const box = $('[data-edit]');
+      if (!r && !date) { box.innerHTML = `<h2>Calendar rules</h2>${rules.map(x => `<div class="as-decide"><button type="button" class="as-ev ${evClass(x)}" style="width:auto" data-r="${x.id}">${esc(x.name)}</button><span class="as-sub">${x.pattern === 'once' ? x.start_date : x.pattern === 'weekly' ? 'Every week' : 'Every year'}</span></div>`).join('') || `<p class="as-sub">No rules yet.${editable ? ' Click a day to add one.' : ''}</p>`}`; return; }
+      const v = r || { pattern: 'once', start_date: date, end_date: date, event_type: 'Public holiday', operating_state: 'closed', access_mode: 'normal', allowed_permissions: [], branch_ids: isSuper() ? null : [branch] };
+      const lock = editable && (isSuper() || !r || (r.branch_ids?.length === 1 && r.branch_ids[0] === branch)) ? '' : 'disabled';
+      box.innerHTML = `<form><div class="as-head"><div><h2 style="margin:0">${esc(r ? r.name : 'New rule')}</h2><p class="as-sub">${r ? `${pill(r.status, r.status === 'Active' ? 'ok' : r.status === 'Pending' ? 'wait' : '')}` : 'It has no effect until it is verified.'}</p></div><button type="button" class="as-btn alt sm" data-close>Close</button></div>
+        <p class="as-err" role="alert" hidden></p><fieldset ${lock} style="border:0;padding:0;margin:0"><div class="as-form">
+        <label class="full">Rule name<input class="pay-input" name="name" required maxlength="80" value="${esc(v.name)}" placeholder="Meskel holiday"></label>
+        <label class="full">Repeats<select class="pay-input" name="pattern">${opts([['once', 'One time'], ['weekly', 'Every week'], ['yearly', 'Every year, same date']], v.pattern)}</select></label>
+        <label>First day<input class="pay-input" type="date" name="start_date" required value="${v.start_date}"></label><label>Last day<input class="pay-input" type="date" name="end_date" required value="${v.end_date}"></label>
+        <label class="full" data-until>Stop repeating after<input class="pay-input" type="date" name="repeat_until" value="${v.repeat_until || ''}"><small>Blank means it never stops.</small></label>
+        <label class="full">Event type<select class="pay-input" name="event_type">${opts(['Public holiday', 'Weekly closure', 'Maintenance', 'Staff event', 'Other'].map(x => [x, x]), v.event_type)}</select></label>
+        <label class="full">Note for staff<textarea class="pay-input" name="note" rows="2">${esc(v.note)}</textarea></label>
+        <fieldset class="full"><legend>Branches</legend>${isSuper() ? `<label class="as-check"><input type="checkbox" name="all" ${v.branch_ids ? '' : 'checked'}> All branches</label><div data-bl>${branches.map(b => `<label class="as-check"><input type="checkbox" name="branch" value="${b.id}" ${v.branch_ids?.includes(b.id) ? 'checked' : ''}> ${esc(b.name)}</label>`).join('')}</div>` : `<span class="as-sub">${v.branch_ids ? 'Your branch' : 'All branches'}</span>`}</fieldset>
+        <label class="full">On these days<select class="pay-input" name="operating_state">${opts([['closed', 'Branches are closed'], ['manager_decision', 'Closed unless the branch manager opens'], ['open', 'Branches stay open']], v.operating_state)}</select></label>
+        <fieldset class="full" data-access><legend>System access while closed</legend>${ACCESS.map(([k, l, s]) => `<label class="as-check"><input type="radio" name="access_mode" value="${k}" ${v.access_mode === k ? 'checked' : ''}> <span>${l}<small>${s}</small></span></label>`).join('')}
+        <div data-custom style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px">${catalog.map(c => `<label class="as-check"><input type="checkbox" name="allowed" value="${esc(c.permission)}" ${v.allowed_permissions.includes(c.permission) ? 'checked' : ''}> ${esc(c.label)}</label>`).join('')}</div></fieldset></div></fieldset>
+        <div class="as-row" style="margin-top:14px">${lock ? '' : `<button class="as-btn">${r ? 'Save' : 'Create rule'}</button>`}${r && verifier && r.status !== 'Active' ? '<button type="button" class="as-btn alt" data-st="Active">Verify and activate</button>' : ''}${r && verifier && r.status === 'Active' ? '<button type="button" class="as-btn danger" data-st="Inactive">Switch off</button>' : ''}</div>${r?.status === 'Active' && !lock ? '<p class="as-sub">Saving a change makes the rule wait for verification again.</p>' : ''}</form>`;
+      const form = box.querySelector('form'), err = box.querySelector('.as-err');
+      const sync = () => {
+        form.querySelector('[data-until]').hidden = form.pattern.value === 'once';
+        form.querySelector('[data-access]').hidden = form.operating_state.value === 'open';
+        form.querySelector('[data-custom]').hidden = form.access_mode.value !== 'custom';
+        const bl = form.querySelector('[data-bl]'); if (bl) bl.hidden = form.all.checked;
+        if (form.end_date.value < form.start_date.value) form.end_date.value = form.start_date.value;
+      };
+      form.onchange = sync; sync();
+      box.querySelector('[data-close]').onclick = () => edit();
+      const run = async fn => { err.hidden = true; try { await fn(); await reload(); } catch (x) { err.textContent = x.message; err.hidden = false; } };
+      form.onsubmit = e => {
+        e.preventDefault(); const f = new FormData(form);
+        run(async () => {
+          const id = await rpc('save_calendar_rule', { p_id: r?.id || null, p_data: { name: f.get('name'), pattern: f.get('pattern'), start_date: f.get('start_date'), end_date: f.get('end_date'), repeat_until: f.get('pattern') === 'once' ? '' : f.get('repeat_until'), event_type: f.get('event_type'), note: f.get('note'), branch_ids: isSuper() ? (form.all.checked ? null : f.getAll('branch')) : [branch], operating_state: f.get('operating_state'), access_mode: f.get('operating_state') === 'open' ? 'normal' : f.get('access_mode'), allowed_permissions: f.getAll('allowed') } });
+          say('Rule saved. It waits for verification.'); selected = id;
+        });
+      };
+      box.querySelectorAll('[data-st]').forEach(b => { b.onclick = () => {
+        if (b.dataset.st === 'Active' && r.operating_state !== 'open' && r.access_mode !== 'normal' && occurs(r, today()) && !confirm('This rule applies today and will restrict staff immediately. Continue?')) return;
+        run(async () => { await rpc('set_calendar_rule_status', { p_id: r.id, p_status: b.dataset.st }); say(b.dataset.st === 'Active' ? 'Rule is active' : 'Rule switched off'); selected = r.id; });
+      }; });
+    };
+    let selected = null;
+    const reload = async () => {
+      [rules, decisions] = await Promise.all([rows(sb().from('calendar_rules').select('*').order('start_date')), rows(sb().from('calendar_decisions').select('*'))]);
+      drawMonth(); drawDecide(); edit(rules.find(r => r.id === selected));
+    };
+    el.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.new !== undefined) edit(null, today());
+      else if (b.dataset.m !== undefined) { if (b.dataset.m === '0') month = today().slice(0, 7); else { const d = D(month + '-01'); d.setUTCMonth(d.getUTCMonth() + +b.dataset.m); month = iso(d).slice(0, 7); } drawMonth(); }
+      else if (b.dataset.open) act(async () => { await rpc('decide_branch_opening', { p_rule_id: b.dataset.r, p_branch_id: branch, p_date: workDate, p_decision: b.dataset.open }); await reload(); }, 'Decision saved');
+      else if (b.dataset.r) edit(rules.find(r => r.id === b.dataset.r));
+      else if (b.dataset.d) { workDate = b.dataset.d; $('[data-date]').value = workDate; drawDecide(); if (editable) edit(null, workDate); }
+    };
+    $('[data-date]').onchange = e => { if (e.target.value) { workDate = e.target.value; drawDecide(); } };
+    if ($('[data-branch]')) $('[data-branch]').onchange = e => { branch = e.target.value; drawDecide(); };
+    drawMonth(); drawDecide(); edit();
+  }
+
+  /* ---------- messages ---------- */
+  let msgTab = 'notices';
+  const tabs = (list, cur) => `<div class="as-tabs" role="tablist">${list.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === cur}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>`;
+  async function messagesTab(el) {
+    el.innerHTML = head('Messages', 'Send notices to staff and prepare SMS for customers.') + tabs([['notices', 'Staff notices'], ['sms', 'Customer SMS'], ['queue', 'SMS queue'], ['templates', 'Templates']], msgTab) + '<div data-b></div>';
+    el.querySelector('.as-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { msgTab = b.dataset.tab; open('messages'); } };
+    const b = el.querySelector('[data-b]');
+    const branches = await loadBranches();
+    const mine = branches.filter(x => isSuper() || x.id === me().branch_id);
+    const templates = await rows(sb().from('message_templates').select('*').order('name'));
+    const waiting = '<p class="as-warn">No SMS provider is connected yet, so nothing is sent to phones. Messages wait in the queue.</p>';
+    if (msgTab === 'notices') {
+      const [sent, people, groups] = await Promise.all([rows(sb().from('staff_notices').select('*').order('created_at', { ascending: false }).limit(200)), rows(sb().from('profiles').select('id, full_name, branch_id').neq('role', 'customer').order('full_name')), isSuper() ? loadGroups() : []]);
+      const targets = { branch: mine.map(x => [x.id, x.name]), group: groups.map(g => [g.id, g.name]), user: people.map(p => [p.id, p.full_name]) };
+      const label = n => n.audience === 'all' ? 'All staff' : (targets[n.audience].find(t => t[0] === n.target_id) || [0, nice(n.audience)])[1];
+      b.innerHTML = `<form class="as-card"><h2>New notice</h2><div class="as-form"><label>Send to<select class="pay-input" name="audience">${opts([...(isSuper() ? [['all', 'All staff']] : []), ['branch', 'A branch'], ...(isSuper() ? [['group', 'A user group']] : []), ['user', 'One person']])}</select></label>
+        <label data-tg>Which one<select class="pay-input" name="target"></select></label><label class="full">Title<input class="pay-input" name="title" required maxlength="120"></label><label class="full">Message<textarea class="pay-input" name="body" rows="4" required maxlength="2000"></textarea></label>
+        <label class="as-check full"><input type="checkbox" name="urgent"> <span>Urgent<small>Opens by itself on their screen.</small></span></label></div><button class="as-btn" style="margin-top:12px">Send notice</button></form><div class="as-card" data-t></div>`;
+      const form = b.querySelector('form'), sync = () => { const l = targets[form.audience.value]; form.querySelector('[data-tg]').hidden = !l; form.target.innerHTML = l ? opts(l) : ''; };
+      form.audience.onchange = sync; sync();
+      form.onsubmit = async e => { e.preventDefault(); const f = new FormData(form); const n = form.querySelector('.as-btn'); n.disabled = true; if (await act(() => rpc('send_staff_notice', { p_audience: f.get('audience'), p_target: f.get('target') || null, p_title: f.get('title'), p_body: f.get('body'), p_urgent: form.urgent.checked }), 'Notice sent')) { open('messages'); inbox.check(); } else n.disabled = false; };
+      table(b.querySelector('[data-t]'), sent, [['Date', n => n.created_at, n => esc(when(n.created_at))], ['Title', n => n.title, n => `<b>${esc(n.title)}</b><div class="as-sub">${esc(n.body.slice(0, 90))}</div>`], ['To', label], ['From', n => n.sender_name], ['Type', n => n.urgent ? 'Urgent' : 'Normal', n => pill(n.urgent ? 'Urgent' : 'Normal', n.urgent ? 'bad' : '')]], { name: 'notices', empty: 'No notices yet.' });
+    } else if (msgTab === 'sms') {
+      b.innerHTML = waiting + `<form class="as-card"><h2>Message to customers</h2><div class="as-form"><label>Send to<select class="pay-input" name="audience">${opts([['member', 'One customer'], ['branch', 'All customers of a branch'], ...(isSuper() ? [['all', 'All customers']] : [])])}</select></label>
+        <label data-k="member">Member number<input class="pay-input" name="member" placeholder="VTX0018100"></label><label data-k="branch">Branch<select class="pay-input" name="branch">${opts(mine.map(x => [x.id, x.name]))}</select></label>
+        <label class="full">Start from a template<select class="pay-input" name="tpl">${opts(templates.map(t => [t.id, t.name]), '', 'None')}</select></label>
+        <label class="full">Message<textarea class="pay-input" name="body" rows="4" required maxlength="480"></textarea><small data-len></small></label></div><button class="as-btn" style="margin-top:12px">Add to queue</button></form>`;
+      const form = b.querySelector('form');
+      const sync = () => { form.querySelectorAll('[data-k]').forEach(x => { x.hidden = x.dataset.k !== form.audience.value; }); form.querySelector('[data-len]').textContent = `${form.body.value.length} of 480 characters. {name} and {member_number} are filled in for each customer.`; };
+      form.oninput = sync; sync();
+      form.tpl.onchange = () => { const t = templates.find(x => x.id === form.tpl.value); if (t) { form.body.value = t.body; sync(); } };
+      form.onsubmit = async e => {
+        e.preventDefault(); const a = form.audience.value;
+        if (a !== 'member' && !confirm('Add this message to the queue for every matching customer?')) return;
+        await act(async () => {
+          let target = a === 'branch' ? form.branch.value : null;
+          if (a === 'member') { const m = await rows(sb().from('members').select('id').eq('member_number', form.member.value.trim().toUpperCase()).limit(1)); if (!m[0]) throw new Error('No customer has that member number'); target = m[0].id; }
+          const n = await rpc('queue_customer_messages', { p_audience: a, p_target: target, p_body: form.body.value });
+          say(`${n} message${n === 1 ? '' : 's'} added to the queue`); msgTab = 'queue'; open('messages');
+        });
+      };
+    } else if (msgTab === 'queue') {
+      const kinds = ['Queued', 'Sent', 'Failed', 'Cancelled'];
+      const [list, ...counts] = await Promise.all([rows(sb().from('customer_messages').select('*').order('created_at', { ascending: false }).limit(500)), ...kinds.map(async k => unwrap(await sb().from('customer_messages').select('id', { count: 'exact', head: true }).eq('status', k)).count || 0)]);
+      b.innerHTML = waiting + `<div class="as-card"><div class="as-kv">${kinds.map((k, i) => `<div><span>${k}</span><b class="big">${counts[i]}</b></div>`).join('')}</div></div><div class="as-card" data-t></div>`;
+      table(b.querySelector('[data-t]'), list, [['Date', m => m.created_at, m => esc(when(m.created_at))], ['Phone', m => m.phone], ['Message', m => m.body], ['Status', m => m.status, m => pill(m.status, { Sent: 'ok', Queued: 'wait', Failed: 'bad' }[m.status])]], {
+        name: 'sms-queue', filters: [['statuses', m => m.status]], empty: 'The queue is empty.', actions: m => m.status === 'Queued' ? [['x', 'Cancel', 'danger']] : [],
+        onAction: async (_, m) => { if (await act(() => rpc('cancel_customer_message', { p_id: m.id }), 'Message cancelled')) open('messages'); }
+      });
+    } else {
+      b.innerHTML = `<div class="as-card">${isSuper() ? '<button type="button" class="as-btn" data-new style="margin-bottom:12px">New template</button>' : ''}${templates.map(t => `<div class="as-decide"><div style="flex:1"><b>${esc(t.name)}</b><div class="as-sub">${esc(t.body)}</div></div>${isSuper() ? `<button type="button" class="as-btn alt sm" data-id="${t.id}">Edit</button>` : ''}</div>`).join('')}</div>`;
+      b.onclick = e => {
+        const x = e.target.closest('button'); if (!x) return; const t = templates.find(y => y.id === x.dataset.id);
+        dialog(t ? 'Edit template' : 'New template', `<div class="as-form"><label class="full">Name<input class="pay-input" name="name" required maxlength="60" value="${esc(t?.name)}"></label><label class="full">Message<textarea class="pay-input" name="body" rows="4" required maxlength="480">${esc(t?.body)}</textarea><small>{name} and {member_number} are filled in for each customer.</small></label></div>`, { save: 'Save template', onSave: async (_, f) => { await rpc('save_message_template', { p_id: t?.id || null, p_name: f.get('name'), p_body: f.get('body') }); open('messages'); } });
+      };
+    }
+  }
+
+  /* ---------- audit log ---------- */
+  let auditTab = 'trail', auditStart = null;
+  const ENTITIES = ['Member', 'KYC document', 'Account', 'Share request', 'Transaction', 'Loan', 'Loan vote', 'Branch', 'User', 'User role', 'User limits', 'Committee membership', 'User settings', 'User group', 'Group permission', 'Calendar rule', 'Branch opening decision', 'Device', 'Security setting', 'Staff notice', 'Message template', 'Customer SMS'];
+  async function auditTabView(el) {
+    const start = auditStart; auditStart = null;
+    if (start) auditTab = 'trail';
+    if (!can('audit.read_only')) auditTab = 'mine';
+    const full = can('audit.read_only'), logins = auditTab === 'logins';
+    const branches = await loadBranches();
+    const st = { page: 0, size: 25, total: 0, rows: [] };
+    el.innerHTML = head('Audit log', 'Recorded by the database. Nobody can edit or delete it.') + tabs([...(full ? [['trail', 'Audit trail'], ['logins', 'Sign-ins']] : []), ['mine', 'My activity']], auditTab) +
+      `<div class="as-card"><form class="as-tools">${logins || auditTab === 'mine' ? '' : '<input class="pay-input grow" type="search" name="q" placeholder="Search person, action or reference" aria-label="Search">'}
+      ${auditTab !== 'mine' && isSuper() ? `<select class="pay-input" name="branch" aria-label="Branch">${opts(branches.map(b => [b.id, b.name]), '', 'All branches')}</select>` : ''}
+      ${logins ? `<select class="pay-input" name="event" aria-label="Event">${opts(['Signed in', 'Signed out', 'Blocked'].map(x => [x, x]), '', 'All events')}</select>` : `<select class="pay-input" name="entity" aria-label="Record type">${opts(ENTITIES.map(x => [x, x]), '', 'All records')}</select>`}
+      ${auditTab === 'trail' ? `<select class="pay-input" name="role" aria-label="Role">${opts([['super_admin', 'Super Admin'], ...ROLES], '', 'All roles')}</select>` : ''}
+      <label class="as-f">From<input class="pay-input" type="date" name="from"></label><label class="as-f">To<input class="pay-input" type="date" name="to"></label><button class="as-btn">Filter</button><button type="button" class="as-btn alt" data-csv>Export CSV</button></form>
+      ${start ? `<p class="as-row">${pill('Only ' + start.name)}<button type="button" class="as-btn alt sm" data-clear>Show everyone</button></p>` : ''}
+      <div class="as-table-wrap"><table class="dash-table"><thead><tr>${(logins ? ['Date', 'User', 'Event', 'Device', 'Detail'] : ['Date', 'User', 'Role', 'Action', 'Reference', '']).map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody></tbody></table></div>
+      <div class="as-foot"><span data-count></span><span class="as-row"><button type="button" class="as-btn alt sm" data-p="-1">Previous</button><button type="button" class="as-btn alt sm" data-p="1">Next</button></span></div></div>`;
+    const form = el.querySelector('form');
+    const query = (from, to) => {
+      const f = new FormData(form), v = n => f.get(n) || '';
+      let q = sb().from(logins ? 'login_events' : 'audit_logs').select('*', { count: 'exact' });
+      if (auditTab === 'mine') q = q.eq('actor_id', me().id);
+      if (start) q = q.eq('actor_id', start.actor);
+      if (v('q').trim()) q = q.ilike('search', '%' + v('q').trim().toLowerCase().replace(/[\\%_]/g, '\\$&') + '%');
+      if (v('branch')) q = q.eq('branch_id', v('branch'));
+      if (v('entity')) q = q.eq('entity', v('entity'));
+      if (v('event')) q = q.eq('event', v('event'));
+      if (v('role')) q = q.eq('actor_role', v('role'));
+      if (v('from')) q = q.gte('at', v('from') + 'T00:00:00+03:00');
+      if (v('to')) q = q.lt('at', plus(v('to'), 1) + 'T00:00:00+03:00');
+      return q.order('id', { ascending: false }).range(from, to);
+    };
+    const load = async () => {
+      const r = unwrap(await query(st.page * st.size, (st.page + 1) * st.size - 1));
+      st.rows = r.data; st.total = r.count || 0;
+      el.querySelector('tbody').innerHTML = st.rows.map((x, i) => logins
+        ? `<tr><td>${esc(when(x.at))}</td><td><b>${esc(x.user_name)}</b></td><td>${pill(x.event, { 'Signed in': 'ok', Blocked: 'bad' }[x.event])}</td><td>${esc(x.label)}<div class="as-sub">${esc(x.device_hint)}</div></td><td>${esc(x.detail)}</td></tr>`
+        : `<tr><td>${esc(when(x.at))}</td><td><b>${esc(x.actor_name)}</b></td><td>${esc(x.actor_role ? roleName(x.actor_role) : '')}</td><td>${esc(x.action)}</td><td>${esc(x.reference)}</td><td><button type="button" class="as-btn alt sm" data-i="${i}">Details</button></td></tr>`).join('') || '<tr><td colspan="6" class="as-empty">No records match.</td></tr>';
+      el.querySelector('[data-count]').textContent = st.total ? `${st.page * st.size + 1} to ${st.page * st.size + st.rows.length} of ${st.total}` : '0 records';
+      el.querySelector('[data-p="-1"]').disabled = !st.page; el.querySelector('[data-p="1"]').disabled = (st.page + 1) * st.size >= st.total;
+    };
+    form.onsubmit = e => { e.preventDefault(); st.page = 0; act(load); };
+    el.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.tab) { auditTab = b.dataset.tab; open('audit'); }
+      else if (b.dataset.p) { st.page += +b.dataset.p; act(load); }
+      else if (b.dataset.clear !== undefined) open('audit');
+      else if (b.dataset.i !== undefined) auditDetails(st.rows[+b.dataset.i], branches);
+      else if (b.dataset.csv !== undefined) act(async () => {
+        const all = await rows(query(0, 999));
+        if (logins) download('sign-ins', ['Date', 'User', 'Event', 'Device', 'Detail'], all.map(x => [x.at, x.user_name, x.event, x.label, x.detail]));
+        else download('audit-log', ['Date', 'User', 'Role', 'Action', 'Reference', 'Changes'], all.map(x => [x.at, x.actor_name, x.actor_role, x.action, x.reference, JSON.stringify(x.changes)]));
+        if (st.total > 1000) say('Exported the latest 1,000 records. Use the dates to export the rest.');
+      });
+    };
+    await load();
+  }
+  function auditDetails(x, branches) {
+    const show = v => v === null || v === undefined ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+    const ch = Object.entries(x.changes || {});
+    dialog(x.action, `<div class="as-kv"><div><span>Done by</span>${esc(x.actor_name)}</div><div><span>Role</span>${esc(x.actor_role ? roleName(x.actor_role) : 'Server')}</div><div><span>Date</span>${esc(when(x.at))}</div><div><span>Branch</span>${esc(branches.find(b => b.id === x.branch_id)?.name || 'Head office')}</div><div><span>Record</span>${esc(x.entity)} ${esc(x.reference)}</div><div><span>Audit number</span>${x.id}</div></div>
+      <h3 style="font-size:14px;margin:18px 0 8px">Changes</h3>${ch.length ? `<div class="as-table-wrap"><table class="dash-table"><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>${ch.map(([k, v]) => `<tr><td>${esc(nice(k))}</td><td style="overflow-wrap:anywhere">${esc(show(v.from))}</td><td style="overflow-wrap:anywhere"><b>${esc(show(v.to))}</b></td></tr>`).join('')}</tbody></table></div>` : '<p class="as-sub">No field values were recorded. Passwords are never stored here.</p>'}`);
+  }
+
+  /* ---------- devices ---------- */
+  async function devicesTab(el) {
+    const [devices, people, policy] = await Promise.all([rows(sb().from('staff_devices').select('id, user_id, device_hint, label, status, first_seen, last_seen').order('last_seen', { ascending: false })), rows(sb().from('profiles').select('id, full_name, role').neq('role', 'customer')), rows(sb().from('org_settings').select('device_approval'))]);
+    const required = !!policy[0]?.device_approval;
+    const list = devices.map(d => ({ ...d, person: people.find(p => p.id === d.user_id) || {} }));
+    el.innerHTML = head('Device access', 'Each browser a staff member uses appears here after they sign in.') + `<div class="as-card"><label class="as-check"><input type="checkbox" data-policy ${required ? 'checked' : ''}> <span>New devices need approval<small style="display:block;font-weight:400;color:var(--mut)">On: staff on a new device cannot see or change anything until you approve it. Devices already approved keep working. Super Admins are never locked out.</small></span></label>${required ? '' : '<p class="as-sub">While this is off, clearing the browser data gets around a block. Turn it on for blocks to hold.</p>'}</div><div class="as-card" data-t></div>`;
+    el.querySelector('[data-policy]').onchange = async e => { await act(() => rpc('admin_set_device_policy', { p_required: e.target.checked }), 'Setting saved'); open('devices'); };
+    table(el.querySelector('[data-t]'), list, [['User', d => d.person.full_name, d => `<b>${esc(d.person.full_name)}</b><div class="as-sub">${esc(roleName(d.person.role))}</div>`], ['Device', d => d.label], ['Device code', d => d.device_hint + (d.device_hint === access().device ? ' (this one)' : '')], ['First used', d => d.first_seen, d => esc(when(d.first_seen))], ['Last used', d => d.last_seen, d => esc(when(d.last_seen))], ['Status', d => d.status, d => pill(d.status, { Approved: 'ok', Pending: 'wait', Blocked: 'bad' }[d.status])]], {
+      name: 'devices', filters: [['statuses', d => d.status]], empty: 'No devices yet. They appear when staff sign in.',
+      actions: d => d.person.role === 'super_admin' ? [] : [...(d.status !== 'Approved' ? [['Approved', 'Approve']] : []), ...(d.status !== 'Blocked' ? [['Blocked', 'Block', 'danger']] : [])],
+      onAction: async (a, d) => { if (await act(() => rpc('admin_set_device_status', { p_id: d.id, p_status: a }), a === 'Approved' ? 'Device approved' : 'Device blocked')) open('devices'); }
+    });
+  }
+
+  /* ---------- shell ---------- */
+  const TABS = [
+    ['users', 'Users', () => isSuper(), usersTab], ['groups', 'User groups', () => isSuper(), groupsTab],
+    ['calendar', 'Calendar', () => can('calendar.manage') || can('calendar.verify') || can('calendar.decide'), calendarTab],
+    ['messages', 'Messages', () => can('messages.send'), messagesTab], ['audit', 'Audit log', () => true, auditTabView], ['devices', 'Device access', () => isSuper(), devicesTab]
+  ];
+  let current = null, turn = 0;
+  async function open(id) {
+    const list = TABS.filter(t => t[2]());
+    const t = list.find(x => x[0] === (id || current)) || list[0];
+    current = t[0];
+    const mine = ++turn;
+    root.innerHTML = `<nav class="as-nav" aria-label="Admin">${list.map(x => `<button type="button" data-go="${x[0]}" ${x === t ? 'aria-current="page"' : ''}>${x[1]}</button>`).join('')}</nav><div class="as-main"><div class="as-card as-empty">Loading</div></div>`;
+    root.querySelector('.as-nav').onclick = e => { const b = e.target.closest('[data-go]'); if (b) open(b.dataset.go); };
+    const page = document.createElement('div');
+    page.className = 'as-main';
+    try { await t[3](page); }
+    catch (x) { page.innerHTML = `<div class="as-card"><p class="as-err" style="margin:0">${esc(x.message)}</p></div>`; }
+    // Ignore a slow page if the user has already moved on.
+    if (mine === turn) root.querySelector('.as-main').replaceWith(page);
+  }
+  window.renderAdminStaff = () => {
+    if (me()) open(); else root.innerHTML = '<div class="as-card as-empty">Sign in to use the Admin section.</div>';
+  };
+
+  /* ---------- inbox ---------- */
+  const inbox = {
+    seen: new Set(),
+    btn: null,
+    async load() {
+      const [n, r] = await Promise.all([rows(sb().from('staff_notices').select('*').order('created_at', { ascending: false }).limit(50)), rows(sb().from('staff_notice_reads').select('notice_id').eq('user_id', me().id))]);
+      const read = new Set(r.map(x => x.notice_id));
+      const p = me();
+      // Super Admins can read every notice, but their inbox shows only the ones meant for them.
+      const forMe = x => x.audience === 'all' || (x.audience === 'user' && x.target_id === p.id) || (x.audience !== 'user' && p.role !== 'super_admin' && x.sender_id !== p.id) || (x.audience === 'branch' && x.target_id === p.branch_id);
+      return n.filter(forMe).map(x => ({ ...x, unread: !read.has(x.id) && x.sender_id !== p.id }));
+    },
+    async check() {
+      if (!me() || access().mode === 'blocked' || document.hidden) return;
+      try {
+        const unread = (await this.load()).filter(x => x.unread), badge = this.btn.querySelector('.cbs-nav-badge');
+        badge.textContent = unread.length; badge.hidden = !unread.length;
+        const urgent = unread.filter(x => x.urgent && !this.seen.has(x.id));
+        if (urgent.length && !document.querySelector('dialog[open]')) this.show();
+      } catch (_) { }
+    },
+    async show() {
+      try {
+        const list = await this.load();
+        dialog('Messages', list.map(x => `<div class="as-notice ${x.unread ? 'new' : ''}"><h3>${esc(x.title)} ${x.urgent ? pill('Urgent', 'bad') : ''}</h3><p>${esc(x.body)}</p><div class="as-sub">${esc(x.sender_name)}, ${esc(when(x.created_at))}</div></div>`).join('') || '<p class="as-empty">No messages.</p>');
+        const ids = list.filter(x => x.unread).map(x => x.id);
+        ids.forEach(i => this.seen.add(i));
+        if (ids.length) { await rpc('mark_notices_read', { p_ids: ids }); this.check(); }
+      } catch (x) { say(x.message, true); }
+    },
+    mount() {
+      const admin = document.getElementById('cbsNavAdmin');
+      if (this.btn || !admin) return;
+      this.btn = document.createElement('button');
+      this.btn.type = 'button'; this.btn.className = 'cbs-nav-item'; this.btn.id = 'cbsNavInbox';
+      this.btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>Messages</span><span class="cbs-nav-badge" hidden>0</span>';
+      this.btn.onclick = () => this.show();
+      admin.before(this.btn);
+      setInterval(() => this.check(), 60000);
+    }
+  };
+
+  /* ---------- access gate ---------- */
+  function gate(a) {
+    document.querySelector('.as-gate')?.remove(); document.querySelector('.as-limited')?.remove();
+    if (a.mode === 'custom' || a.mode === 'reports_only') { const n = document.createElement('div'); n.className = 'as-limited'; n.textContent = a.reason; document.body.appendChild(n); }
+    if (a.mode !== 'blocked') return;
+    const g = document.createElement('div');
+    g.className = 'as-gate';
+    g.innerHTML = `<div role="alertdialog" aria-labelledby="asGateT"><h1 id="asGateT">You cannot work right now</h1><p>${esc(a.reason)}.</p>${/device/i.test(a.reason) ? `<p class="as-sub">Give this device code to your administrator: <b>${esc(a.device || 'none')}</b></p>` : ''}
+      <div class="as-row">${a.decisions.map(d => `<button type="button" class="as-btn" data-rule="${d.rule_id}">Open my branch today (${esc(d.name)})</button>`).join('')}<button type="button" class="as-btn alt" data-retry>Try again</button><button type="button" class="as-btn alt" data-out>Sign out</button></div></div>`;
+    document.body.appendChild(g);
+    g.querySelector('[data-retry]').onclick = () => location.reload();
+    g.querySelector('[data-out]').onclick = () => window.signOut();
+    g.querySelectorAll('[data-rule]').forEach(b => { b.onclick = async () => { if (await act(() => rpc('decide_branch_opening', { p_rule_id: b.dataset.rule, p_branch_id: a.branch_id, p_date: a.today, p_decision: 'open' }))) location.reload(); }; });
+    g.querySelector('button').focus();
+  }
+
+  function applyMenu(a) {
+    const show = (id, on) => { const x = document.getElementById(id); if (x) x.hidden = !on; };
+    show('cbsNavAdmin', true);
+    if (isSuper() || (!a.group && a.mode === 'normal')) return;
+    const any = (...p) => p.some(can);
+    show('cbsNavSettingsConfig', false);
+    show('cbsNavFinance', any('branch.reports'));
+    show('cbsNavPayment', any('finance.deposit', 'finance.withdrawal', 'finance.transfer', 'finance.fee', 'branch.approve'));
+    show('cbsNavLoan', any('loans.process_branch', 'finance.disburse_loan') || !!me().committee_members?.is_active);
+    show('cbsNavAudit', any('audit.read_only'));
+    show('cbsNavReports', any('branch.reports'));
+  }
+
+  function firstPassword() {
+    dialog('Choose your own password', `<div class="as-form"><p class="full" style="margin:0">Your administrator set your current password. Choose a new one that only you know.</p><label>New password<input class="pay-input" name="a" type="password" minlength="10" required autocomplete="new-password"></label><label>Confirm password<input class="pay-input" name="b" type="password" minlength="10" required autocomplete="new-password"></label></div>`, {
+      save: 'Save password', locked: true, onSave: async (_, f) => {
+        if (f.get('a') !== f.get('b')) throw new Error('The two passwords are different');
+        const { error } = await sb().auth.updateUser({ password: f.get('a') });
+        if (error) throw new Error(error.message);
+        await rpc('password_changed'); say('Password changed');
+      }
+    });
+  }
+
+  let idleTimer = null;
+  function idle(minutes) {
+    if (!minutes || idleTimer) return;
+    let last = Date.now();
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => document.addEventListener(e, () => { last = Date.now(); }, { passive: true, capture: true }));
+    idleTimer = setInterval(() => { if (Date.now() - last > minutes * 60000) { clearInterval(idleTimer); window.signOut(); } }, 5000);
+  }
+
+  function onAccess() {
+    if (!me()) return;
+    const a = access();
+    // The sidebar shipped with a sample officer's name; show who is really signed in.
+    const nameEl = document.getElementById('cbsNavOfficerName');
+    if (nameEl) { nameEl.textContent = me().full_name; if (nameEl.nextElementSibling) nameEl.nextElementSibling.textContent = [roleName(me().role), me().branches?.name].filter(Boolean).join(', '); }
+    gate(a); applyMenu(a); inbox.mount(); idle(a.idle_minutes);
+    if (a.mode === 'blocked') return;
+    if (a.must_change_password) firstPassword(); else inbox.check();
+  }
+  document.addEventListener('vx:access', onAccess);
+  if (window.vxAccess !== undefined) onAccess();
+})();

@@ -16,6 +16,7 @@
     rel="stylesheet">
   <link rel="stylesheet" href="css/branch-portal.css">
   <link rel="stylesheet" href="css/branch-portal-addon.css">
+  <link rel="stylesheet" href="css/admin-suite.css">
 </head>
 
 <body class="auth-mode">
@@ -255,13 +256,13 @@
               <h2 style="margin:0 0 28px;font-size:26px;font-weight:700;color:var(--ink);letter-spacing:-0.5px">Sign In</h2>
 
               <div class="f" style="margin-bottom:18px">
-                <label for="lstaff">Staff ID or Phone</label>
-                <input id="lstaff" autocomplete="username" placeholder="VTX-104 or phone" value="VTX-104">
+                <label for="lstaff">Username or Email</label>
+                <input id="lstaff" autocomplete="username" placeholder="Username or email">
                 <div class="err"></div>
               </div>
               <div class="f" style="margin-bottom:24px">
                 <label for="lpw">Password</label>
-                <input id="lpw" type="password" autocomplete="current-password" placeholder="Password" value="staff123">
+                <input id="lpw" type="password" autocomplete="current-password" placeholder="Password">
                 <div class="err"></div>
               </div>
               <button type="button" class="btn p" id="lgo" style="width:100%;padding:14px 18px;font-size:14.5px;border-radius:12px">
@@ -3156,41 +3157,8 @@
 
         <!-- ADMIN & RBAC -->
         <section id="adminView" class="cbs-dashboard-view" hidden>
-          <div class="dash-hero-card" style="padding:22px 26px">
-            <div class="dash-hero-content">
-              <div class="dash-branch-badge"><span class="live-dot"></span><span>User Administration &amp; RBAC</span></div>
-              <h1 class="dash-title" style="font-size:24px">System Admin &amp; Access Control</h1>
-              <p class="dash-subtitle">Manage branch staff, role-based permissions, dual-control limits, and security policies.</p>
-            </div>
-            <div class="dash-hero-actions">
-              <button type="button" class="btn-dash-back" onclick="navTo('dashboard')">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
-                <span>Back to Dashboard</span>
-              </button>
-              <button type="button" class="btn-dash-primary" onclick="window.vxOpenStaffModal ? window.vxOpenStaffModal() : showToast('Sign in first', true)">+ New Staff User</button>
-            </div>
-          </div>
-
-          <div class="dash-card" style="margin-bottom:14px">
-            <div class="dash-card-header">
-              <div><h3 class="dash-card-title">Branch Staff &amp; Role Assignments</h3><p class="dash-card-sub">Maker-Checker separation enforced across all teller &amp; credit roles</p></div>
-            </div>
-            <div class="dash-table-responsive">
-              <table class="dash-table">
-                <thead><tr><th>Staff ID</th><th>Full Name</th><th>Role(s)</th><th>Branch</th><th>Committee</th><th>Status</th><th style="text-align:right">Action</th></tr></thead>
-                <tbody id="adminStaffTbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="dash-card">
-            <div class="dash-card-header"><div><h3 class="dash-card-title">Core Banking Security &amp; Dual-Control Policies</h3><p class="dash-card-sub">Active institutional governance thresholds</p></div></div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
-              <div style="padding:12px;border-radius:10px;background:#F6F9F8;border:1px solid rgba(21,79,75,0.1)"><div style="font-size:11px;font-weight:700;color:var(--mut)">DUAL-CONTROL THRESHOLD</div><div style="font-size:16px;font-weight:800;color:var(--pri);margin-top:4px">ETB 50,000+</div><div style="font-size:11px;color:var(--mut)">Requires Checker authorization</div></div>
-              <div style="padding:12px;border-radius:10px;background:#F6F9F8;border:1px solid rgba(21,79,75,0.1)"><div style="font-size:11px;font-weight:700;color:var(--mut)">IDLE SESSION TIMEOUT</div><div style="font-size:16px;font-weight:800;color:var(--ink);margin-top:4px">15 Minutes</div><div style="font-size:11px;color:var(--mut)">Auto-lock teller terminal</div></div>
-              <div style="padding:12px;border-radius:10px;background:#F6F9F8;border:1px solid rgba(21,79,75,0.1)"><div style="font-size:11px;font-weight:700;color:var(--mut)">PASSWORD &amp; 2FA POLICY</div><div style="font-size:16px;font-weight:800;color:#008744;margin-top:4px">Enforced (90d)</div><div style="font-size:11px;color:var(--mut)">Hardware / OTP for Branch Mgr</div></div>
-            </div>
-          </div>
+          <!-- Built by js/admin-suite.js -->
+          <div id="adminSuite"></div>
         </section>
 
         <!-- GLOBAL CORE BANKING SEARCH -->
@@ -4015,6 +3983,7 @@
 <script src="../modules/core-backend/js/financial-sync.js"></script>
 <script src="js/payments-live.js"></script>
 <script src="js/loans-live.js"></script>
+<script src="js/admin-suite.js"></script>
 
 </body>
 
