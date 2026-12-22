@@ -1756,7 +1756,7 @@
                   <div class="pay-field" style="margin-bottom:10px"><label for="depRef">Reference number</label><input class="pay-input"
                       id="depRef" maxlength="60" placeholder="Bank slip or receipt number"></div>
                   <div class="pay-field" style="margin-bottom:14px"><label>Description</label><input class="pay-input"
-                      id="depDesc" placeholder="Write description over here..."></div>
+                      id="depDesc" maxlength="200" placeholder="Write description over here..."></div>
                   <button type="button" class="btn p" style="width:100%"
                     onclick="submitPayAction('Deposit')">DEPOSIT</button>
                 </div>
@@ -1835,7 +1835,7 @@
                   <div class="pay-field" style="margin-bottom:10px"><label for="wdRef">Reference number</label><input class="pay-input"
                       id="wdRef" maxlength="60" placeholder="Bank slip or receipt number"></div>
                   <div class="pay-field" style="margin-bottom:12px"><label>Description</label><input class="pay-input"
-                      id="wdDesc" placeholder="Write description over here..."></div>
+                      id="wdDesc" maxlength="200" placeholder="Write description over here..."></div>
 
                   <button type="button" class="btn p" id="btnWdRequest" style="width:100%"
                     onclick="requestWithdrawApproval()">REQUEST AUTHORIZATION</button>
@@ -1965,7 +1965,7 @@
                   <div class="pay-field" style="margin-bottom:10px"><label>Amount (ETB)</label><input class="pay-input"
                       id="trAmt" type="number" value="1200"></div>
                   <div class="pay-field" style="margin-bottom:14px"><label>Description</label><input class="pay-input"
-                      id="trNote" value="Monthly cooperative contribution"></div>
+                      id="trNote" maxlength="200" placeholder="Write description over here..."></div>
                   <button type="button" class="btn p" style="width:100%"
                     onclick="submitPayAction('Transfer')">TRANSFER</button>
                 </div>

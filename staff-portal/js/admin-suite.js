@@ -413,20 +413,48 @@
       if (more) { const d = document.createElement('div'); d.dataset.more = ''; d.style.cssText = 'font-size:11px;color:var(--mut)'; d.textContent = more; box.append(d); }
       stamp.id = 'recStamp';
     }
+    ['depCh', 'wdCh'].forEach(id => { const x = document.getElementById(id), old = x?.value; if (!x) return; x.innerHTML = opts(CHANNELS.filter(c => o.channels.includes(c[0])), old); });
     ['depRef', 'wdRef'].forEach(id => { const x = document.getElementById(id); if (x) { x.required = o.reference_required; x.previousElementSibling.textContent = 'Reference number' + (o.reference_required ? ' *' : ''); } });
   }
   const plainReceipt = window.showPayReceipt;
   if (plainReceipt) window.showPayReceipt = function (r) {
     plainReceipt.apply(this, arguments);
     const put = (id, v) => { const x = document.getElementById(id); if (x) x.textContent = v; }, money = n => 'ETB ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const known = r.prevBal || r.newBal;
+    const known = (r.prevBal || r.newBal) && !isNaN(r.prevBal) && !isNaN(r.newBal);
     put('recPrevBal', known ? money(r.prevBal) : 'Not shown'); put('recNewBal', known ? money(r.newBal) : 'Not shown'); put('recTrxnAmt', money(r.amt));
     if (me()) put('recTeller', me().full_name);
-    document.getElementById('recGateRef')?.remove();
-    if (r.gref) { const d = document.createElement('div'); d.className = 'receipt-kv'; d.id = 'recGateRef'; d.innerHTML = `<span style="color:var(--mut)">Reference number</span><b>${esc(r.gref)}</b>`; document.getElementById('recTrxnChannel').parentNode.after(d); }
+    document.querySelectorAll('[data-extra]').forEach(x => x.remove());
+    [['Description', r.note], ['Reference number', r.gref]].forEach(([k, v]) => { if (!v) return; const d = document.createElement('div'); d.className = 'receipt-kv'; d.dataset.extra = ''; d.innerHTML = `<span style="color:var(--mut)">${k}</span><b style="text-align:right;overflow-wrap:anywhere">${esc(v)}</b>`; document.getElementById('recTrxnChannel').parentNode.after(d); });
     const stamp = document.getElementById('recStamp'), src = window.vxOrg?.images.stamp;
     if (stamp) stamp.innerHTML = r.status !== 'Completed' ? 'Not completed yet' : src ? `<img src="${esc(src)}" alt="Stamp" style="max-height:72px;max-width:110px">` : '';
   };
+
+  /* ---------- transaction settings ---------- */
+  const CHANNELS = [['Cash', 'Branch Cash Desk'], ['Telebirr SuperApp', 'Telebirr'], ['CBE Birr', 'CBE Birr'], ['AwashBirr', 'Awash Birr'], ['Dashen Amole', 'Dashen Amole'], ['Chapa Gateway', 'Chapa'], ['Bank Transfer', 'Bank transfer']];
+  async function txTab(el) {
+    const o = await rpc('org_profile'), R = o.tx_rules;
+    applyOrg(o);
+    const kinds = [['deposit', 'Deposits'], ['withdrawal', 'Withdrawals'], ['transfer', 'Transfers']], fields = [['min_amount', 'Smallest amount'], ['max_amount', 'Largest amount'], ['daily_limit', 'Daily limit per account']];
+    const flag = (n, l, hint) => `<label class="as-check"><input type="checkbox" name="${n}" ${o[n] ? 'checked' : ''}> <span>${l}<small>${hint}</small></span></label>`;
+    el.innerHTML = head('Transactions', 'Limits and rules for deposits, withdrawals and transfers. They apply to everyone, including Super Admins.') + `<form><p class="as-err" role="alert" hidden></p>
+      <section class="as-card"><h2>Limits (ETB)</h2><p class="as-sub" style="margin-bottom:12px">Leave a box empty for no limit. The daily limit starts again at midnight.</p>${kinds.map(([k, l]) => `<div class="as-limit" data-kind="${k}"><label class="as-check"><input type="checkbox" data-f="enabled" ${R[k].enabled ? 'checked' : ''}> <span>${l}<small>Allowed</small></span></label>${fields.map(([f, t]) => `<label>${t}<input class="pay-input" type="number" min="0.01" step="0.01" placeholder="No limit" data-f="${f}" value="${esc(R[k][f])}"></label>`).join('')}</div>`).join('')}</section>
+      <section class="as-card"><h2>Second person</h2><div class="as-form"><label>Deposits above this amount need a second person<input class="pay-input" name="deposit_approval_above" type="number" min="0" step="0.01" placeholder="Never" value="${esc(o.deposit_approval_above)}"><small>Such a deposit waits under Authorize. The balance changes after another person approves it. Withdrawals always need a second person.</small></label></div></section>
+      <section class="as-card"><h2>Payment channels</h2><div class="as-checks">${CHANNELS.map(([v, l]) => `<label class="as-check"><input type="checkbox" name="channels" value="${v}" ${o.channels.includes(v) ? 'checked' : ''}> ${l}</label>`).join('')}</div></section>
+      <section class="as-card"><h2>Descriptions and balances</h2><div class="as-rules">${flag('narration_customer', 'Add the customer name to descriptions', 'For new transactions. Example: Monthly saving - Abebe Kebede.')}${flag('hide_balances', 'Hide account balances', 'Only people with the permission "See account balances while balances are hidden" can see them. Set it in User groups. Without a group: Branch Manager, Branch Admin, Finance Officer and Auditor.')}</div></section>
+      <button class="as-btn">Save transaction settings</button></form>`;
+    const form = el.querySelector('form'), err = form.querySelector('.as-err'), btn = form.querySelector('.as-btn');
+    form.onsubmit = async e => {
+      e.preventDefault(); btn.disabled = true; err.hidden = true;
+      const rules = {};
+      form.querySelectorAll('[data-kind]').forEach(r => { const d = rules[r.dataset.kind] = {}; r.querySelectorAll('[data-f]').forEach(i => { d[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value; }); });
+      const f = new FormData(form);
+      try {
+        await rpc('save_transaction_settings', { p_data: { rules, channels: f.getAll('channels'), deposit_approval_above: f.get('deposit_approval_above'), narration_customer: form.narration_customer.checked, hide_balances: form.hide_balances.checked } });
+        applyOrg(await rpc('org_profile')); window.vertexSyncFinancialData?.(); say('Transaction settings saved');
+      } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
+      btn.disabled = false;
+    };
+  }
 
   /* ---------- branches ---------- */
   let branchTab = 'list', branchEdit = null;
@@ -748,7 +776,7 @@
 
   /* ---------- audit log ---------- */
   let auditTab = 'trail', auditStart = null;
-  const ENTITIES = ['Member', 'KYC document', 'Account', 'Share request', 'Transaction', 'Loan', 'Loan vote', 'Branch', 'User', 'User role', 'User limits', 'Committee membership', 'User settings', 'User group', 'Group permission', 'Calendar rule', 'Branch opening decision', 'Device', 'Organization setting', 'Security setting', 'Staff notice', 'Message template', 'Customer SMS'];
+  const ENTITIES = ['Member', 'KYC document', 'Account', 'Share request', 'Transaction', 'Loan', 'Loan vote', 'Branch', 'User', 'User role', 'User limits', 'Committee membership', 'User settings', 'User group', 'Group permission', 'Calendar rule', 'Branch opening decision', 'Device', 'Organization setting', 'Transaction rule', 'Security setting', 'Staff notice', 'Message template', 'Customer SMS'];
   async function auditTabView(el) {
     const start = auditStart; auditStart = null;
     if (start) auditTab = 'trail';
@@ -829,7 +857,7 @@
   /* ---------- shell ---------- */
   const TABS = [
     ['org', 'Organization', () => isSuper(), orgTab], ['users', 'Users', () => isSuper(), usersTab], ['groups', 'User groups', () => isSuper(), groupsTab],
-    ['branches', 'Branches', () => isSuper(), branchesTab],
+    ['branches', 'Branches', () => isSuper(), branchesTab], ['tx', 'Transactions', () => isSuper(), txTab],
     ['calendar', 'Calendar', () => can('calendar.manage') || can('calendar.verify') || can('calendar.decide'), calendarTab],
     ['messages', 'Messages', () => can('messages.send'), messagesTab], ['audit', 'Audit log', () => true, auditTabView], ['devices', 'Device access', () => isSuper(), devicesTab]
   ];

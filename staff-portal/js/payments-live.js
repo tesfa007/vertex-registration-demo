@@ -2,20 +2,30 @@
 // transfers go through server-side functions; the ledger list is loaded from the database.
 (function () {
   'use strict';
-  const GATEWAYS = ['Telebirr SuperApp', 'CBE Birr', 'AwashBirr', 'Dashen Amole', 'Chapa Gateway', 'Cash', 'Internal'];
+  const GATEWAYS = ['Telebirr SuperApp', 'CBE Birr', 'AwashBirr', 'Dashen Amole', 'Chapa Gateway', 'Cash', 'Internal', 'Bank Transfer'];
   const sbc = () => window.vertexSupabase;
   const live = () => !!(sbc() && window.vertexAuthProfile);
-  const gw = v => GATEWAYS.includes(v) ? v : (/internal/i.test(v || '') ? 'Internal' : 'Cash');
+  const gw = v => GATEWAYS.includes(v) ? v : ([[/internal/i, 'Internal'], [/telebirr/i, 'Telebirr SuperApp'], [/transfer/i, 'Bank Transfer'], [/awash/i, 'AwashBirr']].find(x => x[0].test(v || '')) || [0, 'Cash'])[1];
+  // Balances come from the server only for people who may see them. Everyone else sees "Hidden".
+  const HIDDEN = 'Hidden';
+  async function balanceOf(id) {
+    const { data } = await sbc().rpc('account_balances', { p_ids: [id] });
+    return data && data[id] ? Number(data[id].balance) : HIDDEN;
+  }
+  const text = id => (document.getElementById(id)?.value || '').trim() || null;
+  const post = args => sbc().rpc('record_transaction', args);
   const key = p => p + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
   const note = (m, bad) => { try { if (typeof showModuleNotice === 'function') return showModuleNotice(m); } catch (_) {} if (typeof showToast === 'function') showToast(m, !!bad); };
   const num = v => Number(String(v == null ? 0 : v).replace(/,/g, '')) || 0;
   const TYPE = { deposit: 'Deposit', withdrawal: 'Withdraw', transfer: 'Transfer', share_purchase: 'Share Purchase', fee: 'Fee', loan_disbursement: 'Loan Disbursement', loan_repayment: 'Loan Repayment' };
 
   async function loadAccountFor(cust) {
-    const { data, error } = await sbc().from('accounts').select('id, account_number, balance, status, category').eq('member_id', cust._dbId).order('created_at');
+    const { data, error } = await sbc().from('accounts').select('id, account_number, status, category').eq('member_id', cust._dbId).order('created_at');
     if (error) return null;
     const rows = data || [];
-    return rows.find(a => a.status === 'Verified') || null;
+    const acc = rows.find(a => a.status === 'Verified') || null;
+    if (acc) acc.balance = await balanceOf(acc.id);
+    return acc;
   }
 
   // ---- lookups: bind the selected customer to a real, active account and its real balance ----
@@ -31,7 +41,7 @@
       if (activeLookups[previewId] !== obj) return;
       obj._acc = acc;
       if (!acc) { note('This customer has no active (Verified) account yet. Create and approve one under Member Management.'); return; }
-      obj.bal = Number(acc.balance); obj.totalBalance = obj.bal;
+      obj.bal = acc.balance; obj.totalBalance = obj.bal;
       relooking = true; try { origLookup.call(window, inputId, previewId); } finally { relooking = false; }
       activeLookups[previewId] = obj;
     });
@@ -39,13 +49,8 @@
   };
 
   async function freshBalance(obj) {
-    const { data } = await sbc().from('accounts').select('balance').eq('id', obj._acc.id).maybeSingle();
-    if (data) { obj.bal = Number(data.balance); obj.totalBalance = obj.bal; }
+    obj.bal = await balanceOf(obj._acc.id); obj.totalBalance = obj.bal;
     return obj.bal;
-  }
-  async function txRef(id) {
-    const { data } = await sbc().from('transactions').select('tx_ref').eq('id', id).maybeSingle();
-    return (data && data.tx_ref) || ('TXN-' + String(id).slice(0, 8).toUpperCase());
   }
   const who = o => `${o.name} (${o.id})`;
   function needAccount(o) {
@@ -69,15 +74,16 @@
       const gref = document.getElementById('depRef')?.value.trim() || null;
       if (!gref && window.vxOrg?.reference_required) return note('Enter the reference number');
       const prev = await freshBalance(o);
-      const { data, error } = await sb.rpc('post_financial_transaction', { p_idempotency_key: key('dep'), p_account_id: o._acc.id, p_tx_type: 'deposit', p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref });
+      const { data, error } = await post({ p_type: 'deposit', p_key: key('dep'), p_account_id: o._acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref, p_note: text('depDesc') });
       if (error) return note('Deposit failed: ' + error.message, true);
-      const ref = await txRef(data);
+      const ref = data.tx_ref, waits = data.status === 'Pending', status = waits ? 'Needs Auth' : 'Completed', more = { gref, note: data.narration };
       const next = await freshBalance(o);
-      PAY_TRXNS.unshift({ ref, type: 'Deposit', member: who(o), ch: gw(ch), amt, status: 'Completed', _dbId: data });
+      PAY_TRXNS.unshift({ ref, type: 'Deposit', member: who(o), ch: gw(ch), amt, status, _dbId: data.id, ...more });
       renderPayTables(); lookupPayAccount('depMem', 'depAcctPreview');
       if (gref) document.getElementById('depRef').value = '';
-      note(`Deposit (${ref}): Completed`);
-      return showPayReceipt({ ref, type: 'Deposit', member: who(o), ch: gw(ch), amt, status: 'Completed', prevBal: prev, newBal: next, gref });
+      if (document.getElementById('depDesc')) document.getElementById('depDesc').value = '';
+      note(waits ? `Deposit ${ref} waits for a second person. The balance has not changed yet.` : `Deposit (${ref}): Completed`);
+      return showPayReceipt({ ref, type: 'Deposit', member: who(o), ch: gw(ch), amt, status, prevBal: prev, newBal: next, ...more });
     }
     if (type === 'Withdraw') {
       const o = activeLookups.wdAcctPreview;
@@ -89,9 +95,9 @@
       if (!gref && window.vxOrg?.reference_required) return note('Enter the reference number');
       const prev = await freshBalance(o);
       if (amt > prev) return note(`Insufficient balance (Available: ETB ${prev.toLocaleString()})`);
-      const { data, error } = await sb.rpc('request_withdrawal', { p_idempotency_key: key('wd'), p_account_id: o._acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref });
+      const { data, error } = await post({ p_type: 'withdrawal', p_key: key('wd'), p_account_id: o._acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref, p_note: text('wdDesc') });
       if (error) return note('Withdrawal request failed: ' + error.message, true);
-      const t = { ref: data.tx_ref, type: 'Withdraw', member: who(o), ch: gw(ch), amt, status: 'Needs Auth', _dbId: data.id };
+      const t = { ref: data.tx_ref, type: 'Withdraw', member: who(o), ch: gw(ch), amt, status: 'Needs Auth', _dbId: data.id, gref, note: data.narration };
       PAY_TRXNS.unshift(t);
       pendingWdTrxn = { ...t, prevBal: prev, newBal: prev };
       const btn = document.getElementById('btnWdRequest');
@@ -99,7 +105,7 @@
       renderPayTables();
       if (gref) document.getElementById('wdRef').value = '';
       note(`Withdrawal ${t.ref} sent for authorization`);
-      return showPayReceipt({ ...t, prevBal: prev, newBal: prev, gref });
+      return showPayReceipt({ ...t, prevBal: prev, newBal: prev });
     }
     // Transfer
     const s = activeLookups.trSenderPreview, r = activeLookups.trReceiverPreview;
@@ -109,15 +115,15 @@
     if (amt <= 0) return note('Enter a valid transfer amount');
     const prev = await freshBalance(s);
     if (amt > prev) return note('Insufficient sender balance');
-    const { data, error } = await sb.rpc('transfer_between_accounts', { p_idempotency_key: key('trf'), p_from_account_id: s._acc.id, p_to_account_id: r._acc.id, p_amount: amt });
+    const { data, error } = await post({ p_type: 'transfer', p_key: key('trf'), p_account_id: s._acc.id, p_to_account_id: r._acc.id, p_amount: amt, p_note: text('trNote') });
     if (error) return note('Transfer failed: ' + error.message, true);
-    const ref = await txRef(data);
+    const ref = data.tx_ref;
     const next = await freshBalance(s); await freshBalance(r);
     const member = `${who(s)} → ${who(r)}`;
-    PAY_TRXNS.unshift({ ref, type: 'Transfer', member, ch: 'Internal', amt, status: 'Completed', _dbId: data });
+    PAY_TRXNS.unshift({ ref, type: 'Transfer', member, ch: 'Internal', amt, status: 'Completed', _dbId: data.id, note: data.narration });
     renderPayTables(); lookupPayAccount('trFrom', 'trSenderPreview'); lookupPayAccount('trTo', 'trReceiverPreview');
     note(`Transfer (${ref}): Completed`);
-    showPayReceipt({ ref, type: 'Transfer', member, ch: 'Internal', amt, status: 'Completed', prevBal: prev, newBal: next });
+    showPayReceipt({ ref, type: 'Transfer', member, ch: 'Internal', amt, status: 'Completed', prevBal: prev, newBal: next, note: data.narration });
   };
 
   // ---- authorize / reject (checker) ----
@@ -140,15 +146,28 @@
         if (btn) { btn.disabled = false; btn.textContent = 'Authorized: Print Receipt'; btn.style.background = 'var(--acc)'; btn.style.color = '#fff'; btn.onclick = printAuthorizedWd; }
       } else resetWdBtn();
     }
-    if (approve) showPayReceipt({ ref: t.ref, type: t.type, member: t.member, ch: t.ch, amt: t.amt, status: 'Completed', prevBal: 0, newBal: 0 });
+    if (approve) showPayReceipt({ ref: t.ref, type: t.type, member: t.member, ch: t.ch, amt: t.amt, status: 'Completed', prevBal: 0, newBal: 0, gref: t.gref, note: t.note });
   };
 
   // Demo "Complete" button must not pretend to post database rows.
   const origComplete = window.completePendingTrxn;
   window.completePendingTrxn = function (ref) {
     const t = PAY_TRXNS.find(x => x.ref === ref);
-    if (live() && t && t._dbId) return note('Withdrawals are completed through Authorize by a second officer.');
+    if (live() && t && t._dbId) return note('This is completed through Authorize by a second officer.');
     return origComplete.apply(this, arguments);
+  };
+
+  // ---- show the description under the customer in the lists ----
+  const origTables = window.renderPayTables;
+  window.renderPayTables = function () {
+    const r = origTables.apply(this, arguments);
+    document.querySelectorAll('#payTrxnsTbody tr, #payAuthTbody tr').forEach(tr => {
+      const t = tr.cells[2] && PAY_TRXNS.find(x => x._dbId && x.note && x.ref === tr.cells[0].textContent.trim());
+      if (!t) return;
+      const d = document.createElement('div'); d.style.cssText = 'font-size:11.5px;color:var(--mut)'; d.textContent = t.note + (t.gref ? ', ref. ' + t.gref : '');
+      tr.cells[2].append(d);
+    });
+    return r;
   };
 
   // ---- ledger list from the database ----
@@ -158,7 +177,7 @@
     loading = true;
     try {
       const { data, error } = await sbc().from('transactions')
-        .select('id, tx_ref, tx_type, amount, payment_gateway, status, created_at, members(full_name, member_number), accounts(account_number)')
+        .select('id, tx_ref, tx_type, amount, payment_gateway, gateway_ref, narration, status, created_at, members(full_name, member_number), accounts(account_number)')
         .order('created_at', { ascending: false }).limit(200);
       if (error) return note('Could not load transactions: ' + error.message, true);
       for (let i = PAY_TRXNS.length - 1; i >= 0; i--) if (!PAY_TRXNS[i]._dbId) PAY_TRXNS.splice(i, 1);
@@ -166,8 +185,8 @@
         ref: r.tx_ref, type: TYPE[r.tx_type] || r.tx_type,
         member: `${r.members?.full_name || 'Member'} (${r.members?.member_number || r.accounts?.account_number || ''})`,
         ch: r.payment_gateway || 'Internal', amt: Number(r.amount),
-        status: r.status === 'Pending' ? (r.tx_type === 'withdrawal' ? 'Needs Auth' : 'Pending') : r.status,
-        _dbId: r.id
+        status: r.status === 'Pending' ? (['withdrawal', 'deposit'].includes(r.tx_type) ? 'Needs Auth' : 'Pending') : r.status,
+        _dbId: r.id, gref: r.gateway_ref, note: r.narration
       }));
       PAY_TRXNS.splice(0, PAY_TRXNS.length, ...rows);
       renderPayTables();

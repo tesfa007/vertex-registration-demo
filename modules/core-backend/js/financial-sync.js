@@ -10,14 +10,17 @@
     if (typeof CBS_ACCOUNTS_DATA !== 'undefined') {
       const { data: accs, error: accErr } = await sb
         .from('accounts')
-        .select('id, member_id, account_number, category, account_type, balance, reserved_fund, interest_rate, status, members(full_name, member_number, phone), branches(name)')
+        .select('id, member_id, account_number, category, account_type, interest_rate, status, members(full_name, member_number, phone), branches(name)')
         .order('created_at', { ascending: false });
       if (!accErr && Array.isArray(accs) && accs.length) {
+        // The server sends balances only to people who may see them.
+        const { data: money } = await sb.rpc('account_balances');
+        const show = (a, k) => money && money[a.id] ? Number(money[a.id][k] || 0).toLocaleString('en-US') : 'Hidden';
         accs.forEach(a => {
           const exA = CBS_ACCOUNTS_DATA.find(x => x._dbId === a.id);
           if (exA) {
-            exA.status = a.status; exA.balance = Number(a.balance || 0).toLocaleString('en-US');
-            exA.credits = exA.balance; exA.reserved = Number(a.reserved_fund || 0).toLocaleString('en-US');
+            exA.status = a.status; exA.balance = show(a, 'balance');
+            exA.credits = exA.balance; exA.reserved = show(a, 'reserved');
           } else {
             CBS_ACCOUNTS_DATA.unshift({
               _dbId: a.id,
@@ -27,10 +30,10 @@
               accNo: a.account_number,
               type: a.account_type,
               office: a.branches?.name || 'Bole Main',
-              credits: Number(a.balance || 0).toLocaleString('en-US'),
+              credits: show(a, 'balance'),
               debits: '0',
-              reserved: Number(a.reserved_fund || 0).toLocaleString('en-US'),
-              balance: Number(a.balance || 0).toLocaleString('en-US'),
+              reserved: show(a, 'reserved'),
+              balance: show(a, 'balance'),
               interest: (a.interest_rate || 8.5) + '%',
               status: a.status,
               phone: a.members?.phone || ''
@@ -95,7 +98,9 @@
     async loadDashboard() {
       const sb = window.vertexSupabase;
       if (!sb || typeof appState === 'undefined') return null;
-      const { data: accs } = await sb.from('accounts').select('id, balance, status').order('created_at', { ascending: false });
+      const { data: accs } = await sb.from('accounts').select('id, status').order('created_at', { ascending: false });
+      const { data: money } = await sb.rpc('account_balances');
+      (accs || []).forEach(a => { a.balance = money?.[a.id]?.balance || 0; });
       const { data: shrs } = await sb.from('shares').select('shares_count, status');
       const { data: txns } = await sb.from('transactions').select('tx_ref, tx_type, amount, payment_gateway, status, created_at').order('created_at', { ascending: false }).limit(20);
       const { data: loans } = await sb.from('loans').select('outstanding_balance, status');
