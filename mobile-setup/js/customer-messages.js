@@ -30,12 +30,8 @@
     try { const c = await rpc('inbox_counts'); dot.style.display = c.notifications || c.chats ? 'block' : 'none'; } catch (_) { }
   }
   function signIn() {
-    root.innerHTML = '<form><p>Sign in to see your notifications and write to your branch.</p><p class="e" role="alert" hidden></p><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="pw" type="password" required autocomplete="current-password"></label><button class="go">Sign in</button></form>';
-    root.querySelector('form').onsubmit = async e => {
-      e.preventDefault(); const f = e.target, err = f.querySelector('.e'), b = f.querySelector('.go'); b.disabled = true; err.hidden = true;
-      try { const r = await window.vertexCustomerAuth.signIn(f.email.value.trim(), f.pw.value); if (r.error) throw r.error; await show(); }
-      catch (x) { err.textContent = x.message; err.hidden = false; b.disabled = false; }
-    };
+    root.innerHTML = '<p>Sign in to see your notifications and write to your branch.</p><button type="button" class="go">Sign in</button>';
+    root.querySelector('.go').onclick = () => { closeNotifDrawer(); window.vxAccount.signIn(); };
   }
   const frame = () => { root.innerHTML = `<div class="t" role="tablist"><button type="button" role="tab" data-t="news" aria-selected="${tab === 'news'}">Notifications</button><button type="button" role="tab" data-t="chat" aria-selected="${tab === 'chat'}">My branch</button></div><div data-b><p class="x">Loading</p></div>`; root.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { tab = b.dataset.t; show(); }; }); return root.querySelector('[data-b]'); };
   async function show() {
@@ -57,7 +53,7 @@
     let last = null;
     const pull = async () => {
       const r = await rpc('my_branch_chat');
-      if (!r.linked) { b.innerHTML = '<p class="x">Your sign-in is not linked to a member record yet. Please contact your branch.</p>'; return; }
+      if (!r.linked) { b.innerHTML = '<p class="x">Connect or apply for your membership first.</p>'; return; }
       if (!b.querySelector('.l')) {
         b.innerHTML = `<p class="e" role="alert" hidden></p><div class="l" aria-live="polite"></div><textarea rows="2" maxlength="2000" aria-label="Message" placeholder="Write to ${esc(r.branch)}"></textarea><button type="button" class="go">Send</button>`;
         b.querySelector('.go').onclick = async e => {
@@ -83,8 +79,10 @@
     try { if (await role() !== 'customer') throw new Error('Sign in under Messages first'); await rpc('save_notification_settings', { p_muted: on ? [] : KINDS }); showToast(on ? 'Notifications on' : 'Notifications off'); }
     catch (x) { box.checked = !on; showToast(x.message); }
   };
-  (async () => {
+  // customer-account.js tells when somebody signed in.
+  document.addEventListener('vx:customer', async () => {
     try { who = await role(); if (who === 'customer') { check(); const r = await rpc('my_notifications', { p_limit: 1 }); document.getElementById('toggleNotifs').checked = !KINDS.every(k => r.muted.includes(k)); } } catch (_) { }
-    setInterval(check, 60000);
-  })();
+  });
+  window.vxOpenChat = () => { tab = 'chat'; openNotifDrawer(); };
+  setInterval(check, 60000);
 })();

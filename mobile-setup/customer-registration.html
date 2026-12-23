@@ -124,14 +124,14 @@
 
         <!-- THE TWO BUTTONS (Ultra-Minimalist, exactly like the reference video!) -->
         <div class="intro-buttons-group">
-          <button type="button" class="btn-video-primary" onclick="openStepSheet('stepChannel')">
+          <button type="button" class="btn-video-primary" onclick="vxAccount.start()">
             <span>Get Started</span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <polyline points="9 18 15 12 9 6" />
             </svg>
           </button>
 
-          <button type="button" class="btn-video-ghost" onclick="openMemberLoginScreen()">
+          <button type="button" class="btn-video-ghost" onclick="vxAccount.signIn()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
               <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
               <circle cx="12" cy="7" r="4" />
@@ -150,7 +150,7 @@
 
           <!-- TOP NAVIGATION IN SHEET -->
           <div class="sheet-nav-bar" id="sheetNavBar">
-            <button type="button" class="sheet-circle-btn" id="sheetBackBtn" onclick="navigateBackSheet()" title="Back">
+            <button type="button" class="sheet-circle-btn" id="sheetBackBtn" onclick="vxAccount.back()" title="Back">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <polyline points="15 18 9 12 15 6" />
               </svg>
@@ -164,543 +164,8 @@
             </button>
           </div>
 
-          <!-- STEP 1: IDENTITY CHANNEL -->
-          <div class="sheet-body-pane" id="paneStepChannel">
-            <p class="sheet-guide-text">Choose how you’d like to authenticate your identity.</p>
-
-            <div class="video-select-card active" id="optFayda" onclick="selectChannel('fayda')">
-              <div class="video-card-icon fayda">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  <polyline points="9 12 11 14 15 10" />
-                </svg>
-              </div>
-              <div style="flex:1">
-                <div style="font-size:14px;font-weight:800;color:var(--pri)">Fayda National ID</div>
-                <div style="font-size:11px;color:var(--ink-sub)">Instant verification with 16-digit FAN · በፋይዳ</div>
-              </div>
-            </div>
-
-            <div class="video-select-card" id="optManual" onclick="selectChannel('manual')">
-              <div class="video-card-icon sms">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-                  <line x1="12" y1="18" x2="12.01" y2="18" />
-                </svg>
-              </div>
-              <div style="flex:1">
-                <div style="font-size:14px;font-weight:800;color:var(--pri)">Manual Phone SMS</div>
-                <div style="font-size:11px;color:var(--ink-sub)">SMS verification code to mobile · በስልክ ቁጥር</div>
-              </div>
-            </div>
-
-            <button type="button" class="btn-sheet-submit" onclick="proceedToVerification()">
-              <span>Next</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- STEP 2: VERIFICATION OTP -->
-          <div class="sheet-body-pane" id="paneStepVerify" hidden>
-
-            <div id="subFaydaBox">
-              <p class="sheet-guide-text">Enter your 16-digit Fayda Alias Number.</p>
-              <div class="video-input-box">
-                <input class="video-input-field" id="fanInput" inputmode="numeric" placeholder="0000 0000 0000 0000"
-                  maxlength="19">
-                <div class="sheet-err-msg" id="fanErr">Please enter valid 16-digit FAN</div>
-              </div>
-
-              <div id="faydaSendAction">
-                <button type="button" class="btn-sheet-submit" onclick="sendFaydaOtp()">Send OTP</button>
-              </div>
-
-              <div id="faydaOtpFields" hidden>
-                <p class="sheet-guide-text" style="margin-bottom:4px">Enter 6-digit code <b style="color:#0D2E2B">(Demo:
-                    123456)</b></p>
-                <div class="video-otp-row">
-                  <input class="video-otp-digit" maxlength="1" id="f1" inputmode="numeric"
-                    oninput="focusNext(this, 'f2')" onkeydown="handleOtpKey(event, null)">
-                  <input class="video-otp-digit" maxlength="1" id="f2" inputmode="numeric"
-                    oninput="focusNext(this, 'f3')" onkeydown="handleOtpKey(event, 'f1')">
-                  <input class="video-otp-digit" maxlength="1" id="f3" inputmode="numeric"
-                    oninput="focusNext(this, 'f4')" onkeydown="handleOtpKey(event, 'f2')">
-                  <input class="video-otp-digit" maxlength="1" id="f4" inputmode="numeric"
-                    oninput="focusNext(this, 'f5')" onkeydown="handleOtpKey(event, 'f3')">
-                  <input class="video-otp-digit" maxlength="1" id="f5" inputmode="numeric"
-                    oninput="focusNext(this, 'f6')" onkeydown="handleOtpKey(event, 'f4')">
-                  <input class="video-otp-digit" maxlength="1" id="f6" inputmode="numeric"
-                    oninput="focusNext(this, null); verifyFaydaOtp()" onkeydown="handleOtpKey(event, 'f5')">
-                </div>
-                <div class="sheet-err-msg" id="faydaOtpErr">Invalid code (Demo: 123456)</div>
-                <button type="button" class="btn-sheet-submit" onclick="verifyFaydaOtp()">Verify &amp; Continue</button>
-              </div>
-            </div>
-
-            <div id="subPhoneBox" hidden>
-              <p class="sheet-guide-text">We'll send an SMS code to verify your phone number.</p>
-              <div class="video-phone-wrap">
-                <div class="video-phone-flag">🇪🇹 +251</div>
-                <input id="phoneInput" type="tel" placeholder="0911 22 33 44" maxlength="14">
-              </div>
-              <div class="sheet-err-msg" id="phoneErr">Enter a valid Ethiopian phone number</div>
-
-              <div id="phoneSendAction" style="margin-top:12px">
-                <button type="button" class="btn-sheet-submit" onclick="sendPhoneOtp()">Send SMS Code</button>
-              </div>
-
-              <div id="phoneOtpFields" hidden style="margin-top:12px">
-                <p class="sheet-guide-text" style="margin-bottom:4px">Enter 6-digit SMS code <b
-                    style="color:#0D2E2B">(Demo: 123456)</b></p>
-                <div class="video-otp-row">
-                  <input class="video-otp-digit" maxlength="1" id="p1" inputmode="numeric"
-                    oninput="focusNext(this, 'p2')" onkeydown="handleOtpKey(event, null)">
-                  <input class="video-otp-digit" maxlength="1" id="p2" inputmode="numeric"
-                    oninput="focusNext(this, 'p3')" onkeydown="handleOtpKey(event, 'p1')">
-                  <input class="video-otp-digit" maxlength="1" id="p3" inputmode="numeric"
-                    oninput="focusNext(this, 'p4')" onkeydown="handleOtpKey(event, 'p2')">
-                  <input class="video-otp-digit" maxlength="1" id="p4" inputmode="numeric"
-                    oninput="focusNext(this, 'p5')" onkeydown="handleOtpKey(event, 'p3')">
-                  <input class="video-otp-digit" maxlength="1" id="p5" inputmode="numeric"
-                    oninput="focusNext(this, 'p6')" onkeydown="handleOtpKey(event, 'p4')">
-                  <input class="video-otp-digit" maxlength="1" id="p6" inputmode="numeric"
-                    oninput="focusNext(this, null); verifyPhoneOtp()" onkeydown="handleOtpKey(event, 'p5')">
-                </div>
-                <div class="sheet-err-msg" id="phoneOtpErr">Invalid code (Demo: 123456)</div>
-                <button type="button" class="btn-sheet-submit" onclick="verifyPhoneOtp()">Verify Code</button>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- STEP 3: CREATE PASSWORD / PIN -->
-          <div class="sheet-body-pane" id="paneStepPassword" hidden>
-            <p class="sheet-guide-text">Set your account security password (min 6 characters).</p>
-
-            <div class="video-input-box">
-              <input class="video-input-field" id="pass1" type="password" placeholder="New Password">
-              <div class="sheet-err-msg" id="pass1Err">Minimum 6 characters required</div>
-            </div>
-
-            <div class="video-input-box">
-              <input class="video-input-field" id="pass2" type="password" placeholder="Confirm Password">
-              <div class="sheet-err-msg" id="pass2Err">Passwords do not match</div>
-            </div>
-
-            <button type="button" class="btn-sheet-submit" onclick="savePasswordStep()">Complete &amp; Activate
-              Account</button>
-          </div>
-
-          <!-- STEP 4: PERSONAL DETAILS -->
-          <div class="sheet-body-pane" id="paneStepPersonal" hidden>
-            <p class="sheet-guide-text">Your legal identification details.</p>
-
-            <div class="video-input-box">
-              <input class="video-input-field" id="regName" placeholder="Full Legal Name">
-              <div class="sheet-err-msg" id="regNameErr">Full name is required</div>
-            </div>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
-              <select class="video-input-field" id="regGender">
-                <option value="Male">Male · ወንድ</option>
-                <option value="Female">Female · ሴት</option>
-              </select>
-              <input class="video-input-field" id="regDob" type="date">
-            </div>
-
-            <div class="video-input-box">
-              <input class="video-input-field" id="regOcc" placeholder="Occupation (e.g. Business Trader)">
-            </div>
-
-            <button type="button" class="btn-sheet-submit" onclick="savePersonalStep()">Next: Address &amp;
-              Nominee</button>
-          </div>
-
-          <!-- STEP 5: ADDRESS & NOMINEE -->
-          <div class="sheet-body-pane" id="paneStepAddress" hidden>
-            <p class="sheet-guide-text">City, residential zone &amp; emergency contact.</p>
-
-            <div class="video-chip-grid" id="cityGrid">
-              <div class="video-chip active" onclick="pickCity('Addis Ababa', this)">Addis Ababa</div>
-              <div class="video-chip" onclick="pickCity('Hawassa', this)">Hawassa</div>
-              <div class="video-chip" onclick="pickCity('Adama', this)">Adama</div>
-              <div class="video-chip" onclick="pickCity('Dire Dawa', this)">Dire Dawa</div>
-              <div class="video-chip" onclick="pickCity('Bahir Dar', this)">Bahir Dar</div>
-              <div class="video-chip" onclick="pickCity('Other', this)">Other</div>
-            </div>
-
-            <div class="video-input-box">
-              <input class="video-input-field" id="regSubcity" placeholder="Sub-city / Zone (e.g. Bole)">
-              <div class="sheet-err-msg" id="regSubcityErr">Subcity is required</div>
-            </div>
-
-            <div style="font-size:11px;font-weight:800;color:var(--pri);margin-bottom:6px">EMERGENCY NOMINEE · ተጠሪ</div>
-
-            <div class="video-input-box">
-              <input class="video-input-field" id="nomName" placeholder="Beneficiary Full Name">
-              <div class="sheet-err-msg" id="nomNameErr">Nominee name is required</div>
-            </div>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
-              <select class="video-input-field" id="nomRel">
-                <option value="Spouse">Spouse · የትዳር አጋር</option>
-                <option value="Parent">Parent · ወላጅ</option>
-                <option value="Sibling">Sibling · ወንድም/እህት</option>
-                <option value="Child">Child · ልጅ</option>
-              </select>
-              <input class="video-input-field" id="nomPhone" type="tel" placeholder="09... / 07...">
-            </div>
-            <div class="sheet-err-msg" id="nomPhoneErr">Enter valid nominee phone</div>
-
-            <button type="button" class="btn-sheet-submit" onclick="saveAddressStep()">Next: Shares &amp;
-              Savings</button>
-          </div>
-
-          <!-- STEP 6: SHARES & SAVINGS -->
-          <div class="sheet-body-pane" id="paneStepShares" hidden>
-            <p class="sheet-guide-text">Select cooperative shares (1,000 ETB each) &amp; monthly savings goal.</p>
-
-            <div class="video-shares-stepper">
-              <button type="button" class="video-stepper-btn" onclick="alterShares(-1)">−</button>
-              <div style="text-align:center">
-                <span style="font-size:20px;font-weight:900;font-family:'Space Grotesk'" id="shareVal">1</span>
-                <span style="font-size:11px;color:var(--ink-sub);margin-left:3px">Share(s)</span>
-              </div>
-              <button type="button" class="video-stepper-btn" onclick="alterShares(1)">+</button>
-            </div>
-
-            <div class="video-input-box" style="margin-top:8px;margin-bottom:8px">
-              <input class="video-input-field" id="customSavingsInput" type="number" min="500" step="50" value="1000"
-                placeholder="Enter monthly savings (Min 500 ETB)" oninput="setCustomSavings(this.value)">
-              <div class="sheet-err-msg" id="customSavingsErr">Minimum monthly savings is 500 ETB</div>
-            </div>
-            <div class="video-chip-grid" style="grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px"
-              id="savingsGrid">
-              <div class="video-chip" style="padding:7px 4px;font-size:11px" onclick="pickSavings(500, this)">500</div>
-              <div class="video-chip active" style="padding:7px 4px;font-size:11px" onclick="pickSavings(1000, this)">
-                1,000</div>
-              <div class="video-chip" style="padding:7px 4px;font-size:11px" onclick="pickSavings(2000, this)">2,000
-              </div>
-              <div class="video-chip" style="padding:7px 4px;font-size:11px" onclick="pickSavings(5000, this)">5,000
-              </div>
-            </div>
-
-            <!-- CBS Summary -->
-            <div class="video-cbs-box">
-              <div class="cbs-row">
-                <span>Shares (<span id="cbsSharesCount">1</span>):</span>
-                <b id="cbsSharesAmount">1,000 ETB</b>
-              </div>
-              <div class="cbs-row">
-                <span>Registration Fee:</span>
-                <b>200 ETB</b>
-              </div>
-              <div class="cbs-row">
-                <span>First Month Savings:</span>
-                <b id="cbsSavingsAmount">1,000 ETB</b>
-              </div>
-              <div class="cbs-total">
-                <span>Total Initial Payable:</span>
-                <span class="cbs-total-val" id="cbsGrandTotal" style="color:#0D2E2B">2,200 ETB</span>
-              </div>
-            </div>
-
-            <button type="button" class="btn-sheet-submit" onclick="saveSharesStep()">Next: Authorize</button>
-          </div>
-
-          <!-- STEP 7: AUTHORIZE & DIGITAL SIGNATURE -->
-          <div class="sheet-body-pane" id="paneStepAuthorize" hidden>
-            <p class="sheet-guide-text">Review and sign with your legal signature to activate account.</p>
-
-            <div
-              style="background:#FFFFFF;border:1px solid rgba(21,79,75,0.1);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:12px">
-              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
-                <span style="color:var(--ink-sub)">Applicant:</span>
-                <b id="revName" style="color:var(--pri)">Selam Tesfaye</b>
-              </div>
-              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
-                <span style="color:var(--ink-sub)">Total Payable:</span>
-                <b id="revPayable" style="color:#0D2E2B;font-family:'Space Grotesk'">ETB 2,200</b>
-              </div>
-            </div>
-
-            <div class="video-input-box">
-              <input class="video-input-field" id="sigInput" placeholder="Type Full Name as Legal Signature">
-              <div class="sheet-err-msg" id="sigErr">Signature required</div>
-            </div>
-
-            <button type="button" class="btn-sheet-submit" onclick="goToRegistrationPayment()">
-              <span>Next: Payment Gateway</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- STEP 8: PAYMENT GATEWAY BEFORE ACTIVATION -->
-          <div class="sheet-body-pane" id="paneStepPayment" hidden>
-            <p class="sheet-guide-text">Complete your initial cooperative payment via a verified gateway to activate
-              your account.</p>
-
-            <div
-              style="background:#FFFFFF;border:1px solid rgba(21,79,75,0.12);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:12px">
-              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
-                <span style="color:var(--ink-sub)">Applicant:</span>
-                <b id="payRevName" style="color:var(--pri)">Selam Tesfaye</b>
-              </div>
-              <div style="display:flex;justify-content:space-between">
-                <span style="color:var(--ink-sub)">Total Payable Now:</span>
-                <b id="payRevTotal" style="color:#008744;font-family:'Space Grotesk';font-size:14px">ETB 2,200</b>
-              </div>
-            </div>
-
-            <div
-              style="font-size:10px;font-weight:700;color:var(--ink-sub);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px">
-              Payment Method</div>
-            <div class="gateway-grid" id="regGatewayGrid"
-              style="grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
-              <button type="button" class="gateway-opt active"
-                onclick="selectPaymentGateway('reg', 'Telebirr SuperApp', 'TB', this)"
-                style="flex-direction:column;justify-content:center;text-align:center;padding:10px 6px;gap:6px;border-radius:16px">
-                <div class="gateway-badge"
-                  style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.06);width:34px;height:34px;border-radius:10px">
-                  <img src="../assets/banks/telebirr.png" alt="Telebirr" style="width:100%;height:100%;object-fit:contain">
-                </div>
-                <div class="gateway-name" style="font-size:11px">Telebirr</div>
-              </button>
-              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'CBE Birr', 'CBE', this)"
-                style="flex-direction:column;justify-content:center;text-align:center;padding:10px 6px;gap:6px;border-radius:16px">
-                <div class="gateway-badge"
-                  style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.06);width:34px;height:34px;border-radius:10px">
-                  <img src="../assets/banks/cbe-birr.png" alt="CBE Birr" style="width:100%;height:100%;object-fit:contain">
-                </div>
-                <div class="gateway-name" style="font-size:11px">CBE Birr</div>
-              </button>
-              <button type="button" class="gateway-opt"
-                onclick="selectPaymentGateway('reg', 'CBE Bank Transfer', 'CB', this)"
-                style="flex-direction:column;justify-content:center;text-align:center;padding:10px 6px;gap:6px;border-radius:16px">
-                <div class="gateway-badge"
-                  style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.06);width:34px;height:34px;border-radius:10px">
-                  <img src="../assets/banks/cbe.png" alt="CBE Bank" style="width:100%;height:100%;object-fit:contain">
-                </div>
-                <div class="gateway-name" style="font-size:11px">CBE</div>
-              </button>
-              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Awash Birr', 'AW', this)"
-                style="flex-direction:column;justify-content:center;text-align:center;padding:10px 6px;gap:6px;border-radius:16px">
-                <div class="gateway-badge"
-                  style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.06);width:34px;height:34px;border-radius:10px">
-                  <img src="../assets/banks/awash.png" alt="Awash Bank" style="width:100%;height:100%;object-fit:contain">
-                </div>
-                <div class="gateway-name" style="font-size:11px">Awash</div>
-              </button>
-              <button type="button" class="gateway-opt"
-                onclick="selectPaymentGateway('reg', 'Dashen Amole', 'AM', this)"
-                style="flex-direction:column;justify-content:center;text-align:center;padding:10px 6px;gap:6px;border-radius:16px">
-                <div class="gateway-badge"
-                  style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.06);width:34px;height:34px;border-radius:10px">
-                  <img src="../assets/banks/dashen.png" alt="Dashen Bank"
-                    style="width:100%;height:100%;object-fit:contain">
-                </div>
-                <div class="gateway-name" style="font-size:11px">Dashen</div>
-              </button>
-              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Chapa', 'CH', this)"
-                style="flex-direction:column;justify-content:center;text-align:center;padding:10px 6px;gap:6px;border-radius:16px">
-                <div class="gateway-badge"
-                  style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.06);width:34px;height:34px;border-radius:10px">
-                  <img src="../assets/banks/chapa.png" alt="Chapa" style="width:100%;height:100%;object-fit:contain">
-                </div>
-                <div class="gateway-name" style="font-size:11px">Chapa</div>
-              </button>
-              <button type="button" class="gateway-opt"
-                onclick="selectPaymentGateway('reg', 'Bank of Abyssinia', 'BOA', this)"
-                style="flex-direction:column;justify-content:center;text-align:center;padding:10px 6px;gap:6px;border-radius:16px">
-                <div class="gateway-badge"
-                  style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.06);width:34px;height:34px;border-radius:10px">
-                  <img src="../assets/banks/abyssinia.png" alt="Bank of Abyssinia"
-                    style="width:100%;height:100%;object-fit:contain">
-                </div>
-                <div class="gateway-name" style="font-size:11px">Abyssinia</div>
-              </button>
-              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Hibret Bank', 'HB', this)"
-                style="flex-direction:column;justify-content:center;text-align:center;padding:10px 6px;gap:6px;border-radius:16px">
-                <div class="gateway-badge"
-                  style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.06);width:34px;height:34px;border-radius:10px">
-                  <img src="../assets/banks/hibret.png" alt="Hibret Bank"
-                    style="width:100%;height:100%;object-fit:contain">
-                </div>
-                <div class="gateway-name" style="font-size:11px">Hibret</div>
-              </button>
-              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Zemen Bank', 'ZB', this)"
-                style="flex-direction:column;justify-content:center;text-align:center;padding:10px 6px;gap:6px;border-radius:16px">
-                <div class="gateway-badge"
-                  style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.06);width:34px;height:34px;border-radius:10px">
-                  <img src="../assets/banks/zemen.png" alt="Zemen Bank" style="width:100%;height:100%;object-fit:contain">
-                </div>
-                <div class="gateway-name" style="font-size:11px">Zemen</div>
-              </button>
-            </div>
-
-            <div id="bankPayInfoCard"
-              style="background:#F7FAF9;border:1px solid rgba(21,79,75,0.12);border-radius:16px;padding:13px 14px;margin:10px 0 12px;font-size:12px">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                <span
-                  style="font-size:10px;font-weight:800;color:var(--pri);text-transform:uppercase;letter-spacing:0.05em">Transfer
-                  To Vertex Account</span>
-                <span id="bankPayAmountBadge"
-                  style="font-size:11px;font-weight:800;color:#059669;background:#ECFDF5;padding:2px 8px;border-radius:9999px">ETB
-                  1,700</span>
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-                <div>
-                  <div style="font-size:10px;color:var(--ink-sub)">Bank / Wallet</div>
-                  <div id="bankPayName" style="font-weight:700;color:#072320">Telebirr SuperApp</div>
-                </div>
-                <div>
-                  <div style="font-size:10px;color:var(--ink-sub)">Account Name</div>
-                  <div style="font-weight:700;color:#072320">Vertex SACCO Ltd</div>
-                </div>
-              </div>
-              <div
-                style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid rgba(21,79,75,0.1);border-radius:10px;padding:8px 10px">
-                <div>
-                  <div style="font-size:9.5px;color:var(--ink-sub)">Account / Merchant No.</div>
-                  <div id="bankPayAccNum"
-                    style="font-family:'Space Grotesk',monospace;font-weight:800;font-size:13.5px;color:#072320">0911 00
-                    44 88</div>
-                </div>
-                <button type="button" onclick="copyBankPayAcc()"
-                  style="background:#EFF7F5;color:#154F4B;border:1px solid rgba(21,79,75,0.14);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer"
-                  id="btnCopyBankAcc">Copy</button>
-              </div>
-            </div>
-
-            <div id="chapaProgressWrap" hidden
-              style="background:#F0FDF7;border:1px solid rgba(0,200,100,0.25);border-radius:16px;padding:14px;margin:10px 0 12px;text-align:center">
-              <div style="font-size:12.5px;font-weight:800;color:#064E3B;margin-bottom:4px" id="chapaStatusText">Chapa
-                Instant Checkout Ready</div>
-              <div style="font-size:11px;color:#047857;margin-bottom:10px">Cards, Telebirr &amp; Bank Apps supported
-              </div>
-              <div style="height:6px;background:rgba(0,200,100,0.16);border-radius:9999px;overflow:hidden">
-                <div id="chapaProgressBar"
-                  style="width:0%;height:100%;background:linear-gradient(90deg,#059669,#00C864);border-radius:9999px;transition:width 0.35s ease">
-                </div>
-              </div>
-            </div>
-
-            <div class="video-input-box" id="regFtInputBox">
-              <input class="video-input-field" id="regPayAccount" type="text"
-                placeholder="Enter FT / Transaction Ref No. (e.g. FT26334...)">
-              <div class="sheet-err-msg" id="regPayErr">Enter valid FT / Transaction Reference Number</div>
-            </div>
-
-            <button type="button" class="btn-sheet-submit" id="btnPayAndActivate"
-              onclick="processRegistrationPayment()">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <rect x="2" y="5" width="20" height="14" rx="2" />
-                <line x1="2" y1="10" x2="22" y2="10" />
-              </svg>
-              <span id="btnPayAndActivateText">Verify FT &amp; Continue</span>
-            </button>
-          </div>
-
-          <!-- SUCCESS: PASSBOOK CERTIFICATE -->
-          <div class="sheet-body-pane" id="paneStepPassbook" hidden>
-            <div style="text-align:center;margin-bottom:12px">
-              <div
-                style="width:44px;height:44px;border-radius:50%;background:#EBF4F2;color:#0D2E2B;display:inline-flex;align-items:center;justify-content:center;margin-bottom:6px">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              </div>
-              <div style="font-size:16px;font-weight:800;color:var(--pri)">Membership Activated!</div>
-              <div style="font-size:11.5px;color:var(--ink-sub)">እንኳን ወደ ቨርቴክስ በደህና መጡ!</div>
-            </div>
-
-            <div
-              style="background:#FFFFFF;border:1.5px solid rgba(21,79,75,0.15);border-radius:16px;padding:14px;margin-bottom:14px;font-size:12px">
-              <div
-                style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(21,79,75,0.08);padding-bottom:8px;margin-bottom:8px">
-                <span style="font-weight:800;color:var(--pri)">Vertex SACCO Passbook</span>
-                <span style="font-family:'Space Grotesk';font-weight:700" id="passCode">VTX-CBS-8841</span>
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-                <div>
-                  <span style="display:block;font-size:10px;color:var(--ink-sub)">Member Name</span>
-                  <b id="passName">Selam Tesfaye</b>
-                </div>
-                <div>
-                  <span style="display:block;font-size:10px;color:var(--ink-sub)">Account Number</span>
-                  <b id="passAccount" style="color:var(--pri);font-family:'Space Grotesk'">VTX0018841</b>
-                </div>
-              </div>
-            </div>
-
-            <button type="button" class="btn-sheet-submit" onclick="openDashboardSheet()">
-              <span>Go to Member Dashboard</span>
-            </button>
-          </div>
-
-          <!-- RETURNING MEMBER LOGIN SCREEN -->
-          <div class="sheet-body-pane" id="paneStepLogin" hidden>
-            <div class="returning-login-box">
-              <h2 style="font-size:24px;font-weight:800;color:var(--pri);letter-spacing:-0.02em" id="loginName">Selam
-                Tesfaye</h2>
-              <div class="member-tag" id="loginTag">Member # VTX0018841</div>
-
-              <div class="video-input-box" style="width:100%;max-width:320px;margin-bottom:18px">
-                <input class="video-input-field" id="loginPass" type="password" placeholder="Password"
-                  style="text-align:center;padding:16px 18px;font-size:16px" autofocus>
-                <div class="sheet-err-msg" id="loginErr" style="text-align:center">Incorrect password. (Demo: use any 3+
-                  chars)</div>
-              </div>
-
-              <button type="button" class="btn-sheet-submit" onclick="authReturningMember()"
-                style="max-width:320px;padding:15px">
-                <span>Sign In to CBS</span>
-              </button>
-
-              <!-- BIOMETRIC FINGERPRINT UNLOCK OPTION -->
-              <div class="biometric-login-section" style="margin-top:18px">
-                <div class="biometric-divider" style="margin-bottom:18px">
-                  <span class="biometric-divider-line"></span>
-                  <span class="biometric-divider-text"
-                    style="font-size:10px;letter-spacing:0.12em;color:#94A3B8">OR</span>
-                  <span class="biometric-divider-line"></span>
-                </div>
-
-                <button type="button" class="btn-fingerprint-sensor" id="btnFingerprintUnlock"
-                  onclick="triggerFingerprintAuth()" title="Touch ID"
-                  style="width:70px;height:70px;border-radius:22px;background:linear-gradient(145deg,#FFFFFF,#F0FDF7);border:1.5px solid rgba(0,200,100,0.32);box-shadow:0 8px 22px -6px rgba(0,200,100,0.20),inset 0 1px 1px #FFFFFF;overflow:hidden">
-                  <span class="bio-sensor-laser-line"></span>
-                  <svg class="fingerprint-sensor-svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                    stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
-                    <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
-                    <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
-                    <path d="M2 12a10 10 0 0 1 18-6" />
-                    <path d="M2 16h.01" />
-                    <path d="M21.8 16c.2-2 .131-5.354 0-6" />
-                    <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
-                    <path d="M8.65 22c.21-.66.45-1.32.57-2" />
-                    <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
-                  </svg>
-                </button>
-                <div class="biometric-sensor-label"
-                  style="margin-top:12px;font-size:12.5px;font-weight:700;color:#072320;letter-spacing:-0.01em">
-                  <span>Touch ID</span>
-                </div>
-              </div>
-
-              <div style="margin-top:20px">
-                <button type="button" onclick="demoResetFreshUser()"
-                  style="background:#F1F5F9;border:1px solid rgba(15,23,42,0.06);color:#64748B;font-size:11px;font-weight:600;padding:6px 14px;border-radius:9999px;cursor:pointer;transition:all 0.2s">
-                  Reset Demo
-                </button>
-              </div>
-            </div>
-          </div>
+          <!-- SIGN-UP, SIGN-IN AND MEMBERSHIP: filled by js/customer-account.js -->
+          <div class="sheet-body-pane" id="paneStepAccount" hidden></div>
 
           <!-- MEMBER DASHBOARD SHEET -->
           <div class="sheet-body-pane" id="paneStepDashboard" hidden style="height:100%;padding:0">
@@ -721,13 +186,13 @@
                 <div class="sacco-user-cluster" onclick="switchDashTab('profile')" style="cursor:pointer"
                   title="View Profile">
                   <div class="sacco-user-avatar">
-                    <span id="dashAvatarInitial">S</span>
+                    <span id="dashAvatarInitial"></span>
                     <span class="sacco-online-dot"></span>
                   </div>
                   <div class="sacco-greeting-wrap">
                     <span class="sacco-greeting-sub" id="dashGreetingTime">Good morning</span>
                     <div class="sacco-greeting-title">
-                      <span id="dashGreetingName">Selam</span>
+                      <span id="dashGreetingName"></span>
                       <span class="sacco-verified-glyph" title="KYC Verified">
                         <svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                           stroke-width="3.5">
@@ -747,7 +212,7 @@
                     </svg>
                     <span class="sacco-notif-dot" style="display:none"></span>
                   </button>
-                  <button type="button" class="sacco-icon-btn" onclick="lockSessionPrompt()" title="Lock Session">
+                  <button type="button" class="sacco-icon-btn" onclick="vxAccount.signOut()" title="Sign out">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                       stroke-width="2.2">
                       <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
@@ -796,24 +261,24 @@
                           </svg>
                         </button>
                       </div>
-                      <div class="sacco-balance-amt" id="dashHeroBalance">ETB 1,000.00</div>
+                      <div class="sacco-balance-amt" id="dashHeroBalance"></div>
                       <div class="sacco-balance-sub" id="dashHeroSub">
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                           stroke-width="2.5">
                           <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
                         </svg>
-                        <span id="dashHeroSubText">Next auto-deposit · Dec 5</span>
+                        <span id="dashHeroSubText"></span>
                       </div>
                     </div>
 
                     <!-- EXECUTIVE APPLE PASSBOOK FOOTER ROW (Clean & Pro) -->
                     <div class="sacco-card-bottom-row">
                       <div class="sacco-card-status-badge">
-                        <span id="dashHeroStatusPill">Active Member · 8.5% p.a.</span>
+                        <span id="dashHeroStatusPill"></span>
                       </div>
                       <div class="sacco-card-emv-meta">
                         <span class="sacco-card-chip-tag">CBS DIGITAL</span>
-                        <span class="sacco-card-masked-num" id="dashHeroMaskedNum">SAV •••• 8841</span>
+                        <span class="sacco-card-masked-num" id="dashHeroMaskedNum"></span>
                       </div>
                     </div>
                   </div>
@@ -1242,8 +707,7 @@
                   <!-- TOP SECTION HEADER -->
                   <div class="sacco-services-header">
                     <span class="sacco-section-title" id="profSectionTitle">Member Profile</span>
-                    <span id="profSectionBadge" style="font-size:10px;color:#007D3E;font-weight:700">Level 4 ·
-                      Emerald</span>
+                    <span id="profSectionBadge" style="font-size:10px;color:#007D3E;font-weight:700"></span>
                   </div>
 
                   <!-- CATEGORY SEGMENTED TABS (My Profile, Ranking, Setting, About) -->
@@ -1302,16 +766,15 @@
                       style="background:#FFFFFF;border:0.5px solid rgba(21,79,75,0.14);border-radius:20px;padding:16px;text-align:center;box-shadow:0 4px 14px -3px rgba(10,38,36,0.05)">
                       <div
                         style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg, #072320, #154F4B);color:#53FE7A;font-size:22px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-bottom:6px;box-shadow:0 6px 16px rgba(7,35,32,0.25);border:1.5px solid rgba(83,254,122,0.4)">
-                        <span id="profAvatarInitial">S</span>
+                        <span id="profAvatarInitial"></span>
                       </div>
-                      <div style="font-size:16px;font-weight:800;color:#072320" id="profName" class="prof-meta-text">
-                        Selam Tesfaye Kebede</div>
+                      <div style="font-size:16px;font-weight:800;color:#072320" id="profName" class="prof-meta-text"></div>
                       <div
                         style="font-size:11px;color:#154F4B;font-family:ui-monospace,Menlo,monospace;font-weight:700;margin-top:2px"
-                        id="profMemberId">VTX0018841</div>
+                        id="profMemberId"></div>
                       <div
                         style="display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 10px;background:rgba(0,200,100,0.12);color:#007D3E;border:0.5px solid rgba(0,200,100,0.25);border-radius:9999px;font-size:9.5px;font-weight:700">
-                        <span>✓ Fayda Verified Identity</span>
+                        <span id="profKyc"></span>
                       </div>
                     </div>
 
@@ -1321,21 +784,21 @@
                       <div
                         style="display:flex;justify-content:space-between;padding-bottom:5px;border-bottom:0.5px solid rgba(0,0,0,0.05)">
                         <span style="color:#7A918E">Phone:</span>
-                        <b id="profPhone" style="color:#072320" class="prof-meta-text">+251 91 122 3344</b>
+                        <b id="profPhone" style="color:#072320" class="prof-meta-text"></b>
                       </div>
                       <div
                         style="display:flex;justify-content:space-between;padding-bottom:5px;border-bottom:0.5px solid rgba(0,0,0,0.05)">
                         <span style="color:#7A918E">Nominee:</span>
-                        <b id="profNominee" style="color:#072320" class="prof-meta-text">Dawit Tesfaye (Spouse)</b>
+                        <b id="profNominee" style="color:#072320" class="prof-meta-text"></b>
                       </div>
                       <div
                         style="display:flex;justify-content:space-between;padding-bottom:5px;border-bottom:0.5px solid rgba(0,0,0,0.05)">
                         <span style="color:#7A918E">Assigned Branch:</span>
-                        <b style="color:#072320" class="prof-meta-text">Bole Main Desk #04</b>
+                        <b style="color:#072320" class="prof-meta-text" id="profBranch"></b>
                       </div>
                       <div style="display:flex;justify-content:space-between">
-                        <span style="color:#7A918E">Core Banking:</span>
-                        <b style="color:#007D3E">CBS V2 Connected</b>
+                        <span style="color:#7A918E">Email:</span>
+                        <b style="color:#072320;overflow-wrap:anywhere;text-align:right" id="profEmail" class="prof-meta-text"></b>
                       </div>
                     </div>
 
@@ -1351,18 +814,11 @@
                         <span>View Official E-Passbook</span>
                       </button>
 
-                      <button type="button" onclick="lockSessionPrompt()"
+                      <button type="button" onclick="vxAccount.signOut()"
                         style="background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.12);padding:10px;border-radius:9999px;color:#072320;font-size:12px;font-weight:700;cursor:pointer"
                         class="prof-card-glass">
-                        Lock Session
+                        Sign out
                       </button>
-
-                      <div style="text-align:center;margin-top:4px">
-                        <button type="button" onclick="demoResetFreshUser()"
-                          style="background:none;border:none;color:#7A918E;font-size:10px;font-weight:600;text-decoration:underline;cursor:pointer">
-                          Reset Demo Data
-                        </button>
-                      </div>
                     </div>
 
                   </div>
@@ -1543,19 +999,6 @@
                             <span class="lang-opt-sub">Afaan</span>
                           </button>
                         </div>
-                      </div>
-
-                      <!-- BIOMETRIC TOGGLE -->
-                      <div class="setting-row-item">
-                        <div class="setting-label-wrap">
-                          <span class="setting-title">Touch ID / Biometrics</span>
-                          <span class="setting-desc">Quick biometric login on opening</span>
-                        </div>
-                        <label class="apple-toggle-switch">
-                          <input type="checkbox" id="toggleBiometrics" checked
-                            onchange="toggleBiometricSetting(this.checked)">
-                          <span class="apple-toggle-slider"></span>
-                        </label>
                       </div>
 
                       <!-- BALANCE PRIVACY TOGGLE -->
@@ -3322,34 +2765,33 @@
                           Passbook</span>
                       </div>
                       <span style="font-family:'Space Grotesk';font-size:9.5px;font-weight:700;color:#0D2E2B"
-                        id="pbCertNum">VTX-CBS-8841</span>
+                        id="pbCertNum"></span>
                     </div>
 
                     <div style="margin-bottom:10px">
                       <div style="font-size:9px;color:rgba(255,255,255,0.6)">MEMBER</div>
-                      <div style="font-size:15px;font-weight:800" id="pbName">Selam Tesfaye Kebede</div>
+                      <div style="font-size:15px;font-weight:800" id="pbName"></div>
                     </div>
 
                     <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:10px">
                       <div>
                         <div style="color:rgba(255,255,255,0.6);font-size:9px">MEMBER ID</div>
-                        <b style="font-family:'Space Grotesk'" id="pbNum">VTX0018841</b>
+                        <b style="font-family:'Space Grotesk'" id="pbNum"></b>
                       </div>
                       <div style="text-align:right">
                         <div style="color:rgba(255,255,255,0.6);font-size:9px">BRANCH</div>
-                        <b>Bole Main #04</b>
+                        <b id="pbBranch"></b>
                       </div>
                     </div>
 
                     <div
                       style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.3);border-radius:8px;padding:5px 8px;font-size:9px">
-                      <span>✓ CBS Verified</span>
-                      <span style="color:#0D2E2B;font-weight:700">Active</span>
+                      <span id="pbKyc"></span>
                     </div>
                   </div>
 
                   <button type="button" class="btn-sheet-submit"
-                    onclick="showToast('Passbook downloaded as PDF!');closePassbookModal()"
+                    onclick="vxAccount.statement()"
                     style="border-radius:9999px;padding:12px;font-size:12.5px">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                       stroke-width="2.5">
@@ -3357,7 +2799,7 @@
                       <polyline points="7 10 12 15 17 10" />
                       <line x1="12" y1="15" x2="12" y2="3" />
                     </svg>
-                    <span>Download PDF Passbook</span>
+                    <span>Download statement (Excel, CSV)</span>
                   </button>
                 </div>
               </div>
@@ -3527,7 +2969,7 @@
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
                     </div>
-                    <div style="font-size:12px;font-weight:700;color:var(--ink-sub)">Transaction Successful</div>
+                    <div style="font-size:12px;font-weight:700;color:var(--ink-sub)" id="recHead"></div>
                     <div
                       style="font-family:'Space Grotesk';font-size:22px;font-weight:800;color:var(--pri);margin-top:2px"
                       id="recAmt">+ ETB 1,000.00</div>
@@ -3536,10 +2978,6 @@
                   </div>
 
                   <div style="display:flex;flex-direction:column;gap:8px;font-size:11px;margin-bottom:14px">
-                    <div style="display:flex;justify-content:space-between">
-                      <span style="color:var(--ink-sub)">Transaction ID:</span>
-                      <b style="font-family:'Space Grotesk'" id="recId">TXN-8841-01</b>
-                    </div>
                     <div style="display:flex;justify-content:space-between">
                       <span style="color:var(--ink-sub)">Channel / Provider:</span>
                       <b id="recMethod">Telebirr SuperApp</b>
@@ -3553,14 +2991,14 @@
                       <b id="recTime">Today, 10:45 AM</b>
                     </div>
                     <div style="display:flex;justify-content:space-between">
-                      <span style="color:var(--ink-sub)">Core Banking Ledger:</span>
+                      <span style="color:var(--ink-sub)">Account:</span>
                       <b style="color:#0D2E2B" id="recAccount">Compulsory Savings</b>
                     </div>
                   </div>
 
                   <button type="button" class="btn-sheet-submit"
-                    onclick="showToast('Receipt saved to device!');closeTxReceipt()" style="padding:11px">
-                    <span>Share / Download Receipt</span>
+                    onclick="vxAccount.receipt()" style="padding:11px">
+                    <span>Save receipt</span>
                   </button>
                 </div>
               </div>
@@ -3737,46 +3175,11 @@
 
   <script src="js/customer-portal.js"></script>
 
-  <!-- BIOMETRIC VERIFICATION DIALOG MODAL (Apple Touch ID Style) -->
-  <div class="modal-biometric-backdrop" id="modalBiometricPrompt"
-    onclick="if(event.target===this)closeFingerprintAuth()">
-    <div class="biometric-prompt-card">
-      <h3 class="bio-card-title">Touch ID for Vertex SACCO</h3>
-      <p class="bio-card-sub">Verify fingerprint for <b id="bioUserName">Selam Tesfaye</b></p>
-
-      <div class="bio-scanner-stage scanning" id="bioScannerStage">
-        <div class="bio-scan-laser"></div>
-        <svg class="bio-scanner-svg" id="bioFpIcon" width="46" height="46" viewBox="0 0 24 24" fill="none"
-          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
-          <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
-          <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
-          <path d="M2 12a10 10 0 0 1 18-6" />
-          <path d="M2 16h.01" />
-          <path d="M21.8 16c.2-2 .131-5.354 0-6" />
-          <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
-          <path d="M8.65 22c.21-.66.45-1.32.57-2" />
-          <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
-        </svg>
-        <svg id="bioSuccessCheck" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#00C864"
-          stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:none">
-          <circle cx="12" cy="12" r="10" stroke="#53FE7A" fill="rgba(83,254,122,0.15)" />
-          <polyline points="8 12 11 15 16 9" />
-        </svg>
-      </div>
-
-      <div class="bio-status-msg" id="bioStatusMsg">Rest finger on sensor...</div>
-
-      <button type="button" class="btn-bio-cancel" onclick="closeFingerprintAuth()">Cancel &amp; Use Password</button>
-    </div>
-  </div>
-
-  
-  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../modules/core-backend/js/supabase-client.js"></script>
 <script src="../modules/core-backend/js/auth-rbac.js"></script>
 <script src="../modules/core-backend/js/financial-sync.js"></script>
+<script src="js/customer-account.js"></script>
 <script src="js/customer-messages.js"></script>
 </body>
 

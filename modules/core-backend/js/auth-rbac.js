@@ -207,7 +207,7 @@
         return;
       }
       if (profile.role === 'customer') {
-        await sb.auth.signOut();
+        await sb.auth.signOut({ scope: 'local' });
         lgo.disabled = false;
         if (typeof showToast === 'function') showToast('Unauthorized: Staff account required.', true);
         return;
@@ -251,7 +251,7 @@
           return;
         }
         if (!profile || profile.account_status !== 'active' || profile.role === 'customer') {
-          await window.vertexSupabase.auth.signOut();
+          await window.vertexSupabase.auth.signOut({ scope: 'local' });
           return;
         }
         applyStaffRoleUI(profile);
@@ -263,38 +263,25 @@
     }
   }
 
-  // Customer Portal Auth Helper (customer-registration.html)
+  // Customer Portal Auth Helper (customer-registration.html). 'local' ends only this sign-in, not other devices.
   window.vertexCustomerAuth = {
     async signUp(email, password, fullName) {
-      const sb = window.vertexSupabase;
-      if (!sb) throw new Error('Supabase client not initialized');
-      return sb.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+      return window.vertexSupabase.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: location.origin + location.pathname } });
     },
     async signIn(email, password) {
       const sb = window.vertexSupabase;
-      if (!sb) throw new Error('Supabase client not initialized');
       const res = await sb.auth.signInWithPassword({ email, password });
       if (res.error || !res.data?.user) return res;
       const { profile, error: profErr } = await fetchTrustedProfile(res.data.user.id);
-      if (profErr || !profile) {
-        await sb.auth.signOut();
-        return { data: null, error: profErr || new Error('Profile not found.') };
-      }
-      if (profile.account_status !== 'active') {
-        await sb.auth.signOut();
-        return { data: null, error: new Error('Account is suspended or disabled.') };
-      }
+      const refuse = profErr || (profile.account_status !== 'active' ? new Error('This sign-in is switched off. Please contact your branch.')
+        : profile.role !== 'customer' ? new Error('This is a staff account. Please use the staff portal.') : null);
+      if (refuse) { await sb.auth.signOut({ scope: 'local' }); return { data: null, error: refuse }; }
       window.vertexAuthProfile = profile;
-      const { data: memberRow } = await sb
-        .from('members')
-        .select('*')
-        .eq('user_id', res.data.user.id)
-        .maybeSingle();
-      return { data: { user: res.data.user, profile, member: memberRow || null }, error: null };
+      return { data: { user: res.data.user, profile }, error: null };
     },
     async signOut() {
       window.vertexAuthProfile = null;
-      if (window.vertexSupabase) return window.vertexSupabase.auth.signOut();
+      return window.vertexSupabase.auth.signOut({ scope: 'local' });
     }
   };
 
@@ -337,42 +324,5 @@
     window.vxRefreshBadges?.();
     return data;
   };
-
-  // Persist Customer Self-Registration to Supabase public.members
-  const origFinalReg = window.submitFinalRegistration;
-  if (typeof origFinalReg === 'function') {
-    window.submitFinalRegistration = async function () {
-      const res = origFinalReg.apply(this, arguments);
-      const sb = window.vertexSupabase;
-      if (sb && typeof appState !== 'undefined' && appState.member) {
-        const m = appState.member;
-        const { data: sess } = await sb.auth.getSession();
-        const userId = sess?.session?.user?.id || null;
-        if (userId) {
-          const { data: branch } = await sb.from('branches').select('id').eq('is_active', true).limit(1).single();
-          if (branch?.id) {
-            await sb.from('members').insert({
-              user_id: userId,
-              branch_id: branch.id,
-              channel: m.channel === 'fayda' ? 'fayda' : 'phone',
-              fan: m.fan || null,
-              full_name: m.fullName || 'Member',
-              gender: m.gender || 'Female',
-              date_of_birth: m.dob || null,
-              occupation: m.occupation || null,
-              phone: m.phone || '0911000000',
-              city: m.city || 'Addis Ababa',
-              subcity: m.subcity || 'Bole',
-              nominee_name: m.nomineeName || 'Not Specified',
-              nominee_relationship: m.nomineeRel || 'Spouse',
-              nominee_phone: m.nomineePhone || m.phone || '0911000000',
-              kyc_status: 'pending'
-            });
-          }
-        }
-      }
-      return res;
-    };
-  }
 })();
 
