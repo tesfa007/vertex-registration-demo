@@ -1418,7 +1418,7 @@
         profile: { title: 'Member Profile', badge: '' },
         ranking: { title: 'Cooperative Prestige', badge: '' },
         settings: { title: 'Settings & Language', badge: 'Preferences' },
-        about: { title: 'About Vertex & Branches', badge: '5 GPS Locations' }
+        about: { title: 'About Vertex & Branches', badge: '' }
       };
       const titleEl = document.getElementById('profSectionTitle');
       const badgeEl = document.getElementById('profSectionBadge');
@@ -1426,48 +1426,6 @@
       if (badgeEl && headerTitles[tabName]) badgeEl.textContent = headerTitles[tabName].badge;
     }
 
-    // GPS & GOOGLE MAPS NAVIGATION DISPATCHER
-    const VERTEX_BRANCH_COORDINATES = {
-      bole: { lat: 8.9983, lng: 38.7876, name: 'Vertex SACCO Bole Medhanialem Flagship HQ, Edna Mall Plaza, Addis Ababa' },
-      kazanchis: { lat: 9.0175, lng: 38.7675, name: 'Vertex SACCO Kazanchis Financial District, Niger St, Addis Ababa' },
-      piassa: { lat: 9.0345, lng: 38.7523, name: 'Vertex SACCO Piassa Heritage Branch, Churchill Ave, Addis Ababa' },
-      mexico: { lat: 9.0108, lng: 38.7454, name: 'Vertex SACCO Mexico Square Hub, Genete Plaza, Addis Ababa' },
-      megenagna: { lat: 9.0221, lng: 38.8024, name: 'Vertex SACCO Megenagna Express Center, Marathon Motor Complex, Addis Ababa' }
-    };
-
-    function highlightBranchGps(branchKey) {
-      try {
-        const pins = document.querySelectorAll('.gps-branch-pin');
-        pins.forEach(p => p.classList.remove('active'));
-        const activePin = document.querySelector('.gps-branch-pin.p-' + branchKey);
-        if (activePin) activePin.classList.add('active');
-
-        const pills = document.querySelectorAll('.gps-dock-pill');
-        pills.forEach(btn => {
-          btn.classList.remove('active');
-          const txt = (btn.textContent || '').toLowerCase();
-          if (txt.includes(branchKey.toLowerCase())) {
-            btn.classList.add('active');
-          }
-        });
-      } catch (e) {
-        console.error('highlightBranchGps error:', e);
-      }
-    }
-
-    function openBranchGps(branchKey) {
-      highlightBranchGps(branchKey);
-      const b = VERTEX_BRANCH_COORDINATES[branchKey] || VERTEX_BRANCH_COORDINATES.bole;
-      showToast(`Opening Google Maps navigation for ${b.name.split(',')[0]}...`);
-      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}+(${encodeURIComponent(b.name)})`;
-      window.open(mapsUrl, '_blank');
-    }
-
-    function openAllBranchesGoogleMaps() {
-      showToast('Opening Vertex SACCO Branch Network on Google Maps...');
-      const allMapsUrl = 'https://www.google.com/maps/search/Vertex+SACCO+Addis+Ababa';
-      window.open(allMapsUrl, '_blank');
-    }
 
     let currentAppLanguage = 'en';
 
