@@ -44,6 +44,8 @@
       <details class="ld-data"><summary>Show as table</summary>${table([['Period'], ...series.map(s => [s.name, 1])], points.map(p => [esc(p.label), ...series.map(s => fmt(p[s.key]))]), '')}</details>`;
   }
 
+  Object.assign(K, { bars, tiles, card });
+
   /* ---------- data ---------- */
   let cache = {}, branches = [];
   const summary = branch => {

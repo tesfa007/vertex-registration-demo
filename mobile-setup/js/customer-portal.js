@@ -416,12 +416,6 @@
       }
     }
 
-    function toggleNotifSetting(enabled) {
-      if (typeof showToast === 'function') {
-        showToast(enabled ? 'Notifications enabled' : 'Notifications muted');
-      }
-    }
-
     // Auto init theme on ready
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', initTheme);
@@ -1070,9 +1064,6 @@
           });
           if (typeof refreshDashboardBalances === 'function') refreshDashboardBalances();
         }
-        if (typeof pushMobileNotification === 'function') {
-          pushMobileNotification('Loan Request Sent', `Your ${activeSelectedLoan.title} request (ETB ${activeLoanSelectedAmount.toLocaleString()}) was sent and will be reviewed.`);
-        }
       } catch (e) {}
 
       showLoanCatalogView('success');
@@ -1302,7 +1293,7 @@
       const scrollContainer = document.getElementById('dashMainScroll');
       if (scrollContainer) scrollContainer.scrollTop = 0;
       const appEl = document.querySelector('.sacco-dashboard-app');
-      if (appEl) appEl.classList.toggle('non-home', tabId !== 'home');
+      if (appEl) appEl.classList.remove('non-home');
     }
 
     function refreshDashboardBalances() {
@@ -1878,9 +1869,6 @@
             status: 'Active'
           });
           if (typeof renderMobileLoansList === 'function') renderMobileLoansList();
-          if (typeof pushMobileNotification === 'function') {
-            pushMobileNotification('Loan Request Sent', `Your loan request (ETB ${amt.toLocaleString()}) has been sent and will be reviewed.`);
-          }
         }
         const activeTitle = document.getElementById('activeLoanStatusTitle');
         const activeSub = document.getElementById('activeLoanStatusSub');
@@ -2277,101 +2265,6 @@
     startClock();
 
     // Start
-
-    // NOTIFICATION & ANNOUNCEMENT HANDLERS
-    const NOTIF_DATA = {
-      dividend: {
-        tag: 'Cooperative Payout',
-        time: 'Today · 10:45 AM',
-        title: '12.0% Annual Dividend Declared for 2026',
-        body: 'The Vertex SACCO General Assembly has officially ratified an extraordinary 12.0% annual dividend payout for all registered share capital holders. Payouts are guaranteed and credited directly to member savings accounts.',
-        label1: 'Dividend Rate',
-        val1: '12.0% p.a.',
-        label2: 'Authorized By',
-        val2: 'SACCO Board',
-        actionText: 'View Share Capital & Payout',
-        action: function () {
-          closeNotifPopout();
-          closeNotifDrawer();
-          openDividendModal();
-        }
-      },
-      credit: {
-        tag: 'Credit Facility',
-        time: 'Today · 09:15 AM',
-        title: '3.0x Borrowing Multiplier Pre-Approved',
-        body: 'Based on your timely savings contribution track record, your institutional credit ceiling has been unlocked at 3x your total savings pledge with zero collateral required.',
-        label1: 'Available Limit',
-        val1: 'ETB 3,000.00',
-        label2: 'Interest Rate',
-        val2: '9.5% Fixed',
-        actionText: 'Calculate Instant Credit',
-        action: function () {
-          closeNotifPopout();
-          closeNotifDrawer();
-          openLoanModal();
-        }
-      },
-      welcome: {
-        tag: 'Member Rights',
-        time: 'Yesterday · 04:30 PM',
-        title: 'Welcome to Vertex SACCO Cooperative',
-        body: 'Your institutional member account has been registered on the Core Banking System (CBS V2). You now enjoy democratic voting rights (1 Member = 1 Vote) and guaranteed savings growth.',
-        label1: 'Member Tier',
-        val1: 'Active Class A',
-        label2: 'Branch Desk',
-        val2: 'Bole Main #04',
-        actionText: 'Open Digital Passbook',
-        action: function () {
-          closeNotifPopout();
-          closeNotifDrawer();
-          openPassbookModal();
-        }
-      }
-    };
-
-    let currentNotifKey = 'dividend';
-
-    function openNotifDrawer() {
-      const modal = document.getElementById('modalNotif');
-      if (modal) modal.classList.add('active');
-    }
-
-    function closeNotifDrawer() {
-      const modal = document.getElementById('modalNotif');
-      if (modal) modal.classList.remove('active');
-    }
-
-    function openNotifPopout(key) {
-      const data = NOTIF_DATA[key];
-      if (!data) return;
-      currentNotifKey = key;
-
-      document.getElementById('popoutTag').textContent = data.tag;
-      document.getElementById('popoutTime').textContent = data.time;
-      document.getElementById('popoutTitle').textContent = data.title;
-      document.getElementById('popoutBody').textContent = data.body;
-      document.getElementById('popoutMetaLabel1').textContent = data.label1;
-      document.getElementById('popoutMetaVal1').textContent = data.val1;
-      document.getElementById('popoutMetaLabel2').textContent = data.label2;
-      document.getElementById('popoutMetaVal2').textContent = data.val2;
-      document.getElementById('popoutActionText').textContent = data.actionText;
-
-      const popout = document.getElementById('modalNotifDetail');
-      if (popout) popout.classList.add('active');
-    }
-
-    function closeNotifPopout() {
-      const popout = document.getElementById('modalNotifDetail');
-      if (popout) popout.classList.remove('active');
-    }
-
-    function executeNotifAction() {
-      const data = NOTIF_DATA[currentNotifKey];
-      if (data && typeof data.action === 'function') {
-        data.action();
-      }
-    }
 
     initLifecycle();
     document.addEventListener("DOMContentLoaded", () => { setTimeout(initAdCarousel, 500); });
@@ -2938,29 +2831,6 @@ function confirmMobileLoanPay(idx) {
   }
   renderMobileLoansList();
   if (typeof showToast === 'function') showToast(`Paid ETB ${payAmt.toLocaleString()} (Ref: ${ft})`);
-}
-
-function pushMobileNotification(title, body) {
-  const dot = document.querySelector('.sacco-notif-dot');
-  if (dot) dot.style.display = 'block';
-  const list = document.querySelector('#modalNotif .sacco-notif-list-clean') || document.querySelector('#modalNotif .sacco-modal-body');
-  if (list) {
-    const item = document.createElement('div');
-    item.className = 'sacco-notif-row unread';
-    item.innerHTML = `<div class="sacco-notif-row-left">
-      <div class="sacco-notif-icon-box">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#154F4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span class="sacco-notif-dot-pulse"></span>
-      </div>
-      <div class="sacco-notif-row-info">
-        <div class="sacco-notif-row-top"><span class="sacco-notif-tag">LOAN REQUEST</span><span class="sacco-notif-time">Just now</span></div>
-        <div class="sacco-notif-title">${title}</div>
-        <div style="font-size:11px;color:#64748B;margin-top:2px">${body}</div>
-      </div>
-    </div>
-    <span class="sacco-notif-chev">&rsaquo;</span>`;
-    list.prepend(item);
-  }
 }
 
 function renderMobileLoansList() {

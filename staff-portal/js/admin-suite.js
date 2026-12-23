@@ -116,6 +116,8 @@
   const head = (title, sub, btn = '') => `<div class="as-head"><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div><div class="as-row">${btn}</div></div>`;
   const act = async (fn, done) => { try { await fn(); if (done) say(done); return true; } catch (x) { say(x.message, true); return false; } };
 
+  const tabs = (list, cur) => `<div class="as-tabs" role="tablist">${list.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === cur}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>`;
+
   /* ---------- users ---------- */
   const ROLES = [['staff_officer', 'Staff Officer'], ['customer_service_officer', 'Customer Service'], ['finance_officer', 'Finance Officer'],
     ['loan_officer', 'Loan Officer'], ['branch_manager', 'Branch Manager'], ['branch_admin', 'Branch Admin'], ['auditor', 'Auditor']];
@@ -716,67 +718,9 @@
     drawMonth(); drawDecide(); edit();
   }
 
-  /* ---------- messages ---------- */
-  let msgTab = 'notices';
-  const tabs = (list, cur) => `<div class="as-tabs" role="tablist">${list.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === cur}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>`;
-  async function messagesTab(el) {
-    el.innerHTML = head('Messages', 'Send notices to staff and prepare SMS for customers.') + tabs([['notices', 'Staff notices'], ['sms', 'Customer SMS'], ['queue', 'SMS queue'], ['templates', 'Templates']], msgTab) + '<div data-b></div>';
-    el.querySelector('.as-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { msgTab = b.dataset.tab; open('messages'); } };
-    const b = el.querySelector('[data-b]');
-    const branches = await loadBranches();
-    const mine = branches.filter(x => isSuper() || x.id === me().branch_id);
-    const templates = await rows(sb().from('message_templates').select('*').order('name'));
-    const waiting = '<p class="as-warn">No SMS provider is connected yet, so nothing is sent to phones. Messages wait in the queue.</p>';
-    if (msgTab === 'notices') {
-      const [sent, people, groups] = await Promise.all([rows(sb().from('staff_notices').select('*').order('created_at', { ascending: false }).limit(200)), rows(sb().from('profiles').select('id, full_name, branch_id').neq('role', 'customer').order('full_name')), isSuper() ? loadGroups() : []]);
-      const targets = { branch: mine.map(x => [x.id, x.name]), group: groups.map(g => [g.id, g.name]), user: people.map(p => [p.id, p.full_name]) };
-      const label = n => n.audience === 'all' ? 'All staff' : (targets[n.audience].find(t => t[0] === n.target_id) || [0, nice(n.audience)])[1];
-      b.innerHTML = `<form class="as-card"><h2>New notice</h2><div class="as-form"><label>Send to<select class="pay-input" name="audience">${opts([...(isSuper() ? [['all', 'All staff']] : []), ['branch', 'A branch'], ...(isSuper() ? [['group', 'A user group']] : []), ['user', 'One person']])}</select></label>
-        <label data-tg>Which one<select class="pay-input" name="target"></select></label><label class="full">Title<input class="pay-input" name="title" required maxlength="120"></label><label class="full">Message<textarea class="pay-input" name="body" rows="4" required maxlength="2000"></textarea></label>
-        <label class="as-check full"><input type="checkbox" name="urgent"> <span>Urgent<small>Opens by itself on their screen.</small></span></label></div><button class="as-btn" style="margin-top:12px">Send notice</button></form><div class="as-card" data-t></div>`;
-      const form = b.querySelector('form'), sync = () => { const l = targets[form.audience.value]; form.querySelector('[data-tg]').hidden = !l; form.target.innerHTML = l ? opts(l) : ''; };
-      form.audience.onchange = sync; sync();
-      form.onsubmit = async e => { e.preventDefault(); const f = new FormData(form); const n = form.querySelector('.as-btn'); n.disabled = true; if (await act(() => rpc('send_staff_notice', { p_audience: f.get('audience'), p_target: f.get('target') || null, p_title: f.get('title'), p_body: f.get('body'), p_urgent: form.urgent.checked }), 'Notice sent')) { open('messages'); inbox.check(); } else n.disabled = false; };
-      table(b.querySelector('[data-t]'), sent, [['Date', n => n.created_at, n => esc(when(n.created_at))], ['Title', n => n.title, n => `<b>${esc(n.title)}</b><div class="as-sub">${esc(n.body.slice(0, 90))}</div>`], ['To', label], ['From', n => n.sender_name], ['Type', n => n.urgent ? 'Urgent' : 'Normal', n => pill(n.urgent ? 'Urgent' : 'Normal', n.urgent ? 'bad' : '')]], { name: 'notices', empty: 'No notices yet.' });
-    } else if (msgTab === 'sms') {
-      b.innerHTML = waiting + `<form class="as-card"><h2>Message to customers</h2><div class="as-form"><label>Send to<select class="pay-input" name="audience">${opts([['member', 'One customer'], ['branch', 'All customers of a branch'], ...(isSuper() ? [['all', 'All customers']] : [])])}</select></label>
-        <label data-k="member">Member number<input class="pay-input" name="member" placeholder="VTX0018100"></label><label data-k="branch">Branch<select class="pay-input" name="branch">${opts(mine.map(x => [x.id, x.name]))}</select></label>
-        <label class="full">Start from a template<select class="pay-input" name="tpl">${opts(templates.map(t => [t.id, t.name]), '', 'None')}</select></label>
-        <label class="full">Message<textarea class="pay-input" name="body" rows="4" required maxlength="480"></textarea><small data-len></small></label></div><button class="as-btn" style="margin-top:12px">Add to queue</button></form>`;
-      const form = b.querySelector('form');
-      const sync = () => { form.querySelectorAll('[data-k]').forEach(x => { x.hidden = x.dataset.k !== form.audience.value; }); form.querySelector('[data-len]').textContent = `${form.body.value.length} of 480 characters. {name} and {member_number} are filled in for each customer.`; };
-      form.oninput = sync; sync();
-      form.tpl.onchange = () => { const t = templates.find(x => x.id === form.tpl.value); if (t) { form.body.value = t.body; sync(); } };
-      form.onsubmit = async e => {
-        e.preventDefault(); const a = form.audience.value;
-        if (a !== 'member' && !confirm('Add this message to the queue for every matching customer?')) return;
-        await act(async () => {
-          let target = a === 'branch' ? form.branch.value : null;
-          if (a === 'member') { const m = await rows(sb().from('members').select('id').eq('member_number', form.member.value.trim().toUpperCase()).limit(1)); if (!m[0]) throw new Error('No customer has that member number'); target = m[0].id; }
-          const n = await rpc('queue_customer_messages', { p_audience: a, p_target: target, p_body: form.body.value });
-          say(`${n} message${n === 1 ? '' : 's'} added to the queue`); msgTab = 'queue'; open('messages');
-        });
-      };
-    } else if (msgTab === 'queue') {
-      const kinds = ['Queued', 'Sent', 'Failed', 'Cancelled'];
-      const [list, ...counts] = await Promise.all([rows(sb().from('customer_messages').select('*').order('created_at', { ascending: false }).limit(500)), ...kinds.map(async k => unwrap(await sb().from('customer_messages').select('id', { count: 'exact', head: true }).eq('status', k)).count || 0)]);
-      b.innerHTML = waiting + `<div class="as-card"><div class="as-kv">${kinds.map((k, i) => `<div><span>${k}</span><b class="big">${counts[i]}</b></div>`).join('')}</div></div><div class="as-card" data-t></div>`;
-      table(b.querySelector('[data-t]'), list, [['Date', m => m.created_at, m => esc(when(m.created_at))], ['Phone', m => m.phone], ['Message', m => m.body], ['Status', m => m.status, m => pill(m.status, { Sent: 'ok', Queued: 'wait', Failed: 'bad' }[m.status])]], {
-        name: 'sms-queue', filters: [['statuses', m => m.status]], empty: 'The queue is empty.', actions: m => m.status === 'Queued' ? [['x', 'Cancel', 'danger']] : [],
-        onAction: async (_, m) => { if (await act(() => rpc('cancel_customer_message', { p_id: m.id }), 'Message cancelled')) open('messages'); }
-      });
-    } else {
-      b.innerHTML = `<div class="as-card">${isSuper() ? '<button type="button" class="as-btn" data-new style="margin-bottom:12px">New template</button>' : ''}${templates.map(t => `<div class="as-decide"><div style="flex:1"><b>${esc(t.name)}</b><div class="as-sub">${esc(t.body)}</div></div>${isSuper() ? `<button type="button" class="as-btn alt sm" data-id="${t.id}">Edit</button>` : ''}</div>`).join('')}</div>`;
-      b.onclick = e => {
-        const x = e.target.closest('button'); if (!x) return; const t = templates.find(y => y.id === x.dataset.id);
-        dialog(t ? 'Edit template' : 'New template', `<div class="as-form"><label class="full">Name<input class="pay-input" name="name" required maxlength="60" value="${esc(t?.name)}"></label><label class="full">Message<textarea class="pay-input" name="body" rows="4" required maxlength="480">${esc(t?.body)}</textarea><small>{name} and {member_number} are filled in for each customer.</small></label></div>`, { save: 'Save template', onSave: async (_, f) => { await rpc('save_message_template', { p_id: t?.id || null, p_name: f.get('name'), p_body: f.get('body') }); open('messages'); } });
-      };
-    }
-  }
-
   /* ---------- audit log ---------- */
   let auditTab = 'trail', auditStart = null;
-  const ENTITIES = ['Member', 'KYC document', 'Account', 'Share request', 'Transaction', 'Loan', 'Loan vote', 'Branch', 'User', 'User role', 'User limits', 'Committee membership', 'User settings', 'User group', 'Group permission', 'Calendar rule', 'Branch opening decision', 'Device', 'Organization setting', 'Transaction rule', 'Security setting', 'Staff notice', 'Message template', 'Customer SMS'];
+  const ENTITIES = ['Member', 'KYC document', 'Account', 'Share request', 'Transaction', 'Loan', 'Loan vote', 'Branch', 'User', 'User role', 'User limits', 'Committee membership', 'User settings', 'User group', 'Group permission', 'Calendar rule', 'Branch opening decision', 'Device', 'Organization setting', 'Transaction rule', 'Security setting', 'Staff notice', 'Message template', 'Customer SMS', 'Automatic SMS', 'SMS provider'];
   async function auditTabView(el) {
     const start = auditStart; auditStart = null;
     if (start) auditTab = 'trail';
@@ -859,7 +803,7 @@
     ['org', 'Organization', () => isSuper(), orgTab], ['users', 'Users', () => isSuper(), usersTab], ['groups', 'User groups', () => isSuper(), groupsTab],
     ['branches', 'Branches', () => isSuper(), branchesTab], ['tx', 'Transactions', () => isSuper(), txTab],
     ['calendar', 'Calendar', () => can('calendar.manage') || can('calendar.verify') || can('calendar.decide'), calendarTab],
-    ['messages', 'Messages', () => can('messages.send'), messagesTab], ['audit', 'Audit log', () => true, auditTabView], ['devices', 'Device access', () => isSuper(), devicesTab]
+    ['messages', 'Messages', () => can('messages.send'), el => window.vxMessagesPage(el)], ['audit', 'Audit log', () => true, auditTabView], ['devices', 'Device access', () => isSuper(), devicesTab]
   ];
   let current = null, turn = 0;
   async function open(id) {
@@ -880,49 +824,7 @@
     if (me()) open(); else root.innerHTML = '<div class="as-card as-empty">Sign in to use the Admin section.</div>';
   };
 
-  /* ---------- inbox ---------- */
-  const inbox = {
-    seen: new Set(),
-    btn: null,
-    async load() {
-      const [n, r] = await Promise.all([rows(sb().from('staff_notices').select('*').order('created_at', { ascending: false }).limit(50)), rows(sb().from('staff_notice_reads').select('notice_id').eq('user_id', me().id))]);
-      const read = new Set(r.map(x => x.notice_id));
-      const p = me();
-      // Super Admins can read every notice, but their inbox shows only the ones meant for them.
-      const forMe = x => x.audience === 'all' || (x.audience === 'user' && x.target_id === p.id) || (x.audience !== 'user' && p.role !== 'super_admin' && x.sender_id !== p.id) || (x.audience === 'branch' && x.target_id === p.branch_id);
-      return n.filter(forMe).map(x => ({ ...x, unread: !read.has(x.id) && x.sender_id !== p.id }));
-    },
-    async check() {
-      if (!me() || access().mode === 'blocked' || document.hidden) return;
-      try {
-        const unread = (await this.load()).filter(x => x.unread), badge = this.btn.querySelector('.cbs-nav-badge');
-        badge.textContent = unread.length; badge.hidden = !unread.length;
-        const urgent = unread.filter(x => x.urgent && !this.seen.has(x.id));
-        if (urgent.length && !document.querySelector('dialog[open]')) this.show();
-      } catch (_) { }
-    },
-    async show() {
-      try {
-        const list = await this.load();
-        dialog('Messages', list.map(x => `<div class="as-notice ${x.unread ? 'new' : ''}"><h3>${esc(x.title)} ${x.urgent ? pill('Urgent', 'bad') : ''}</h3><p>${esc(x.body)}</p><div class="as-sub">${esc(x.sender_name)}, ${esc(when(x.created_at))}</div></div>`).join('') || '<p class="as-empty">No messages.</p>');
-        const ids = list.filter(x => x.unread).map(x => x.id);
-        ids.forEach(i => this.seen.add(i));
-        if (ids.length) { await rpc('mark_notices_read', { p_ids: ids }); this.check(); }
-      } catch (x) { say(x.message, true); }
-    },
-    mount() {
-      const admin = document.getElementById('cbsNavAdmin');
-      if (this.btn || !admin) return;
-      this.btn = document.createElement('button');
-      this.btn.type = 'button'; this.btn.className = 'cbs-nav-item'; this.btn.id = 'cbsNavInbox';
-      this.btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>Messages</span><span class="cbs-nav-badge" hidden>0</span>';
-      this.btn.onclick = () => this.show();
-      admin.before(this.btn);
-      setInterval(() => this.check(), 60000);
-    }
-  };
-
-  window.vxKit = { esc, say, rpc, rows, dialog, download, opts, pill, nice, when, etb, isSuper, can, me };
+  window.vxKit = { esc, say, rpc, rows, dialog, download, opts, pill, nice, when, etb, isSuper, can, me, head, tabs, table, act, unwrap, loadBranches, loadGroups, roleName, openAdmin: id => open(id) };
 
   /* ---------- access gate ---------- */
   function gate(a) {
@@ -978,10 +880,10 @@
     // The sidebar shipped with a sample officer's name; show who is really signed in.
     const nameEl = document.getElementById('cbsNavOfficerName');
     if (nameEl) { nameEl.textContent = me().full_name; if (nameEl.nextElementSibling) nameEl.nextElementSibling.textContent = [roleName(me().role), me().branches?.name].filter(Boolean).join(', '); }
-    gate(a); applyMenu(a); inbox.mount();
+    gate(a); applyMenu(a);
     if (a.mode === 'blocked') return idle(a.idle_minutes);
     rpc('org_profile').then(applyOrg).catch(() => { }).finally(() => idle(a.idle_minutes || window.vxOrg?.idle_minutes));
-    if (a.must_change_password) firstPassword(); else inbox.check();
+    if (a.must_change_password) firstPassword();
   }
   document.addEventListener('vx:access', onAccess);
   if (window.vxAccess !== undefined) onAccess();

@@ -739,13 +739,13 @@
                 </div>
                 <div class="sacco-top-actions">
                   <button type="button" class="sacco-icon-btn" onclick="openNotifDrawer()"
-                    title="SACCO Announcements & Alerts">
+                    title="Messages and notifications">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                       stroke-width="2.2">
                       <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                       <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                     </svg>
-                    <span class="sacco-notif-dot"></span>
+                    <span class="sacco-notif-dot" style="display:none"></span>
                   </button>
                   <button type="button" class="sacco-icon-btn" onclick="lockSessionPrompt()" title="Lock Session">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1573,8 +1573,8 @@
                       <!-- NOTIFICATIONS TOGGLE -->
                       <div class="setting-row-item">
                         <div class="setting-label-wrap">
-                          <span class="setting-title">Dividend &amp; Loan Alerts</span>
-                          <span class="setting-desc">SMS &amp; in-app transaction notices</span>
+                          <span class="setting-title">Notifications</span>
+                          <span class="setting-desc">Money, loan and account notices in this app</span>
                         </div>
                         <label class="apple-toggle-switch">
                           <input type="checkbox" id="toggleNotifs" checked onchange="toggleNotifSetting(this.checked)">
@@ -3362,147 +3362,20 @@
                 </div>
               </div>
 
-              <!-- MODAL 4: SACCO ANNOUNCEMENTS (Minimal Low-Text Notification List) -->
+              <!-- MODAL 4: MESSAGES AND NOTIFICATIONS, filled by js/customer-messages.js -->
               <div class="sacco-drawer-backdrop" id="modalNotif" onclick="if(event.target===this)closeNotifDrawer()">
                 <div class="sacco-drawer-sheet">
                   <div class="sacco-drawer-handle"></div>
                   <div class="sacco-drawer-title-row">
-                    <span class="sacco-drawer-title">Announcements</span>
+                    <span class="sacco-drawer-title">Messages</span>
                     <button type="button" class="sheet-circle-btn" onclick="closeNotifDrawer()" title="Close">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.5">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <line x1="18" y1="6" x2="6" y2="18" />
                         <line x1="6" y1="6" x2="18" y2="18" />
                       </svg>
                     </button>
                   </div>
-
-                  <!-- CLEAN LOW-TEXT NOTIFICATION LIST -->
-                  <div class="sacco-notif-list-clean">
-                    <!-- Notification 1: Dividends -->
-                    <div class="sacco-notif-row unread" onclick="openNotifPopout('dividend')">
-                      <div class="sacco-notif-row-left">
-                        <div class="sacco-notif-icon-box">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#154F4B"
-                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="18" y1="20" x2="18" y2="10" />
-                            <line x1="12" y1="20" x2="12" y2="4" />
-                            <line x1="6" y1="20" x2="6" y2="14" />
-                          </svg>
-                          <span class="sacco-notif-dot-pulse"></span>
-                        </div>
-                        <div class="sacco-notif-row-info">
-                          <div class="sacco-notif-row-top">
-                            <span class="sacco-notif-category">Dividends</span>
-                            <span class="sacco-notif-time">Just now</span>
-                          </div>
-                          <div class="sacco-notif-row-title">12.0% Annual Dividend Declared</div>
-                        </div>
-                      </div>
-                      <svg class="sacco-notif-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
-                        stroke="#7A8E8B" stroke-width="2.5">
-                        <polyline points="9 18 15 12 9 6" />
-                      </svg>
-                    </div>
-
-                    <!-- Notification 2: Credit Facility -->
-                    <div class="sacco-notif-row unread" onclick="openNotifPopout('credit')">
-                      <div class="sacco-notif-row-left">
-                        <div class="sacco-notif-icon-box">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#154F4B"
-                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                          </svg>
-                          <span class="sacco-notif-dot-pulse"></span>
-                        </div>
-                        <div class="sacco-notif-row-info">
-                          <div class="sacco-notif-row-top">
-                            <span class="sacco-notif-category">Credit Power</span>
-                            <span class="sacco-notif-time">Today</span>
-                          </div>
-                          <div class="sacco-notif-row-title">3x Borrowing Multiplier Active</div>
-                        </div>
-                      </div>
-                      <svg class="sacco-notif-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
-                        stroke="#7A8E8B" stroke-width="2.5">
-                        <polyline points="9 18 15 12 9 6" />
-                      </svg>
-                    </div>
-
-                    <!-- Notification 3: Welcome -->
-                    <div class="sacco-notif-row" onclick="openNotifPopout('welcome')">
-                      <div class="sacco-notif-row-left">
-                        <div class="sacco-notif-icon-box">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#154F4B"
-                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 21h18" />
-                            <path d="M3 10h18" />
-                            <path d="M5 6l7-3 7 3" />
-                            <path d="M4 10v11" />
-                            <path d="M20 10v11" />
-                          </svg>
-                        </div>
-                        <div class="sacco-notif-row-info">
-                          <div class="sacco-notif-row-top">
-                            <span class="sacco-notif-category">Membership</span>
-                            <span class="sacco-notif-time">Yesterday</span>
-                          </div>
-                          <div class="sacco-notif-row-title">Welcome to Vertex SACCO</div>
-                        </div>
-                      </div>
-                      <svg class="sacco-notif-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
-                        stroke="#7A8E8B" stroke-width="2.5">
-                        <polyline points="9 18 15 12 9 6" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- NOTIFICATION DETAIL POPOUT SHEET (When Touching a Message) -->
-              <div class="sacco-drawer-backdrop" id="modalNotifDetail"
-                onclick="if(event.target===this)closeNotifPopout()">
-                <div class="sacco-drawer-sheet">
-                  <div class="sacco-drawer-handle"></div>
-                  <div class="sacco-drawer-title-row">
-                    <span class="sacco-drawer-title" id="popoutHeader">Message Detail</span>
-                    <button type="button" class="sheet-circle-btn" onclick="closeNotifPopout()" title="Close">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.5">
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                      </svg>
-                    </button>
-                  </div>
-
-                  <div class="notif-popout-card">
-                    <div class="notif-popout-badge-row">
-                      <span class="notif-popout-tag" id="popoutTag">Official Disclosure</span>
-                      <span class="notif-popout-time" id="popoutTime">Just now</span>
-                    </div>
-
-                    <div class="notif-popout-title" id="popoutTitle">Title goes here</div>
-                    <div class="notif-popout-body" id="popoutBody">Body text goes here</div>
-
-                    <div class="notif-popout-meta-box">
-                      <div class="notif-meta-col">
-                        <span id="popoutMetaLabel1">Status</span>
-                        <b id="popoutMetaVal1">Active</b>
-                      </div>
-                      <div class="notif-meta-col">
-                        <span id="popoutMetaLabel2">Reference</span>
-                        <b id="popoutMetaVal2">VTX-2026</b>
-                      </div>
-                    </div>
-
-                    <button type="button" class="btn-notif-action" id="popoutActionBtn" onclick="executeNotifAction()">
-                      <span id="popoutActionText">View Details</span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.5">
-                        <polyline points="9 18 15 12 9 6" />
-                      </svg>
-                    </button>
-                  </div>
+                  <div id="cmRoot"></div>
                 </div>
               </div>
 
@@ -3904,6 +3777,7 @@
 <script src="../modules/core-backend/js/supabase-client.js"></script>
 <script src="../modules/core-backend/js/auth-rbac.js"></script>
 <script src="../modules/core-backend/js/financial-sync.js"></script>
+<script src="js/customer-messages.js"></script>
 </body>
 
 </html>
