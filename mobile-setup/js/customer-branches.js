@@ -1,4 +1,4 @@
-// Profile > About: the active branches from the database. Load after customer-messages.js.
+// Profile > About: contact details from Organization settings and the active branches. Load after customer-messages.js.
 (function () {
   'use strict';
   const root = document.getElementById('vxBranches');
@@ -37,6 +37,20 @@
       root.querySelector('a').onclick = e => { e.preventDefault(); root.innerHTML = ''; show(); };
     }
   }
+  // Shown, marked as a sample and without a link, until Organization settings has the real ones.
+  const SAMPLE = { phone: '8841', email: 'support@vertexsacco.et' };
+  const ICON = { Phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    Email: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>', Address: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>' };
+  async function contacts() {
+    const box = document.getElementById('aboutContacts'), r = await window.vertexSupabase.rpc('org_contact');
+    if (r.error || !r.data) return;
+    const o = r.data, slogan = document.getElementById('aboutSlogan');
+    document.getElementById('aboutName').textContent = o.name; slogan.textContent = o.slogan || ''; slogan.hidden = !o.slogan;
+    const row = (label, v, href) => `<${href ? `a href="${esc(href)}"` : 'div'} class="about-contact-row"><div class="about-contact-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">${ICON[label.split(' ')[0]]}</svg></div><div class="about-contact-info"><span class="about-contact-label">${label}</span><span class="about-contact-val" style="overflow-wrap:anywhere">${esc(v)}</span></div>${href ? '<span class="about-contact-arrow">↗</span>' : ''}</${href ? 'a' : 'div'}>`;
+    const place = [o.subtown, o.city, o.region, o.pobox && 'P.O. Box ' + o.pobox].filter((x, i, l) => x && l.indexOf(x) === i).join(', ');
+    box.innerHTML = (o.phones?.length ? o.phones.map(p => row('Phone', p, 'tel:' + tel(p))).join('') : row('Phone (sample)', SAMPLE.phone))
+      + (o.email ? row('Email', o.email, 'mailto:' + o.email) : row('Email (sample)', SAMPLE.email)) + (place ? row('Address', place) : '');
+  }
   const base = window.switchProfileTab;
-  window.switchProfileTab = t => { base(t); if (t === 'about') show(); };
+  window.switchProfileTab = t => { base(t); if (t === 'about') { contacts(); show(); } };
 })();
