@@ -81,7 +81,7 @@
     const cut = visible.length > 300;
     el('regHubTbody').innerHTML = (visible.slice(0, 300).map(c => {
       const next = !c.hasPhoto ? button('photo', c, 'Add Photo') : !c.hasSig ? button('sign', c, 'Capture Sign')
-        : c.status !== 'verified' ? button('verify', c, 'Verify KYC') : !accountsOf(c).length ? button('account', c, 'Create Account') : '';
+        : c.status !== 'verified' ? button('verify', c, 'Check ID') : !accountsOf(c).length ? button('account', c, 'Create Account') : '';
       return `<tr><td><b>${esc(c.name)}</b></td><td><span class="cbs-code-chip">${esc(c.id)}</span></td>
         <td><b>${esc(c.phone)}</b><div class="vx-sub">${esc(c.fan)}</div></td>
         <td>${pill(c.hasPhoto, 'Uploaded', 'Missing')}</td><td>${pill(c.hasSig, 'Signed', 'Missing')}</td><td>${pill(c.status === 'verified', esc(c.kyc), esc(c.kyc))}</td>
@@ -120,11 +120,8 @@
   function act(name, c) {
     if (name === 'photo') pickImage(async (url, file) => { const r = await window.vertexMemberDocs.upload(c, 'photo', file); if (r.error) return; c.photo = url; c.hasPhoto = true; refresh(); });
     else if (name === 'sign') pickImage(async (url, file) => { const r = await window.vertexMemberDocs.upload(c, 'signature', file); if (r.error) return; c.signature = url; c.hasSig = true; refresh(); });
-    else if (name === 'verify') {
-      if (!confirm(`Confirm that you checked the ID documents of ${c.name}?`)) return;
-      const done = () => { c.status = 'verified'; c.kyc = 'Verified'; toast(`${c.name} is verified and ready for account creation`); refresh(); };
-      window.vertexMemberDocs.verify(c).then(r => { if (!r.error) { done(); window.vxRefreshBadges?.(); } });
-    } else if (name === 'account') openAccountForm(c);
+    else if (name === 'verify') window.vxMemberCheck(c._dbId);
+    else if (name === 'account') openAccountForm(c);
     else inspect(c);
   }
   if (el('regHubTbody')) {
@@ -290,11 +287,13 @@
       if (!c) return;
       if (!/^(\+251|0)?[79]\d{8}$/.test(phone)) return toast('Enter a valid Ethiopian phone number', true);
       if (find(phone) && find(phone) !== c) return toast('That number belongs to another customer', true);
-      const { data, error } = await window.vertexSupabase.from('members').update({ phone }).eq('id', c._dbId).select('id');
+      const { data, error } = await window.vertexSupabase.from('members').update({ phone }).eq('id', c._dbId).select('id, kyc_status');
       if (error || !data?.length) return toast('Phone not changed: ' + (error?.message || 'you are not allowed to update this member'), true);
       c.phone = phone;
       accountsOf(c).forEach(a => a.phone = phone);
-      toast(`Phone updated for ${c.name}`); refresh();
+      const recheck = c.status === 'verified' && data[0].kyc_status !== 'verified';
+      await window.vertexHydrateMembers();
+      toast(`Phone updated for ${c.name}.${recheck ? ' Another officer must check the member again before money can move.' : ''}`); refresh();
     });
     opButton(1, async () => {
       const c = lookup('opStatusId');

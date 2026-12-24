@@ -1,0 +1,80 @@
+// Registration > Check ID: shows the documents, what is missing and possible duplicates before a member is verified. Load after app-access.js.
+(function () {
+  'use strict';
+  const K = window.vxKit;
+  if (!K) return;
+  const { esc, say, rpc, rows, dialog, pill, opts } = K;
+  const sb = () => window.vertexSupabase;
+  const TYPES = ['Fayda NID', 'Kebele ID', 'Passport', 'Driver’s licence', 'Other'];
+  const scanType = t => /fayda|national/i.test(t) ? 'national_id' : /kebele/i.test(t) ? 'kebele_id' : /passport/i.test(t) ? 'passport' : 'other_id';
+
+  window.vxMemberCheck = async id => {
+    let s; const url = {};
+    try { s = await rpc('member_check', { p_member: id }); } catch (x) { return say(x.message, true); }
+    const paths = Object.values(s.docs);
+    if (paths.length) {
+      const { data } = await sb().storage.from('member-docs').createSignedUrls(paths, 600);
+      (data || []).forEach(x => { if (x?.signedUrl) url[x.path] = x.signedUrl; });
+    }
+    const verified = s.status === 'verified', edit = s.can_edit && !verified, ready = !verified && s.can_verify && !s.blocked && !s.missing.length;
+    const doc = (k, label) => {
+      const p = s.docs[k], u = url[p];
+      return `<div><span>${label}</span>${!p ? pill('Missing', 'wait') : u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${label}" style="display:block;max-width:100%;max-height:150px;border-radius:8px;border:1px solid rgba(21,79,75,.2)"></a>` : 'On file, but the picture could not be opened'}</div>`;
+    };
+    const kv = (l, v) => `<div><span>${l}</span>${esc(v || 'Not recorded')}</div>`;
+    const type = TYPES.includes(s.id_type) ? s.id_type : '';
+    const notes = [
+      s.missing.length && !verified ? `Still missing: ${s.missing.join(', ')}.` : '',
+      !verified && s.blocked ? s.blocked + '.' : '',
+      s.changed_by ? `Details were last changed by ${s.changed_by}.` : ''
+    ].filter(Boolean);
+
+    dialog(verified ? 'Member details' : 'Check ID', `
+      <div class="as-kv">${kv('Name', s.name)}${kv('Member number', s.number)}${kv('Phone', s.phone)}${kv('Date of birth', s.born)}${kv('ID type', s.id_type)}${kv('ID number', s.fan || s.fin || s.id_number)}${kv('Registered by', s.registered_by || 'The customer, or not recorded')}</div>
+      <div class="as-kv" style="margin-top:12px">${doc('photo', 'Photo')}${doc('signature', 'Signature')}${doc('scan', 'ID scan')}</div>
+      ${s.matches.length ? `<div class="as-notice" data-matches style="margin-top:12px"><b>Possible duplicate</b>${s.matches.map(m => `<div class="as-sub">Same ${esc(m.same.join(', '))}: ${esc(m.name || 'member')} ${esc(m.number || '')}, ${esc(m.branch)}</div>`).join('')}</div>` : ''}
+      ${notes.map(n => `<p class="as-sub" data-note>${esc(n)}</p>`).join('')}
+      ${edit ? `<div class="as-form" style="margin-top:12px">
+        <label>ID type<select class="pay-input" name="id_type"><option value="">Choose</option>${opts(TYPES.map(t => [t, t]), type)}</select></label>
+        <label>ID number<input class="pay-input" name="id_number" maxlength="40" value="${esc(s.fan || s.id_number || '')}"></label>
+        <div class="full as-row"><button type="button" class="as-btn alt" data-id>Save ID number</button><button type="button" class="as-btn alt" data-scan>${s.docs.scan ? 'Add a new ID scan' : 'Add ID scan'}</button></div></div>` : ''}
+      ${ready ? '<label class="as-check"><input type="checkbox" name="seen" required> <span>I compared the ID, photo and signature with the customer.</span></label>' : ''}`,
+    {
+      save: ready ? 'Verify member' : undefined,
+      onSave: async () => {
+        await rows(sb().from('members').update({ kyc_status: 'verified' }).eq('id', id).select('id')).then(r => { if (!r.length) throw new Error('You are not allowed to update this member'); });
+        say(`${s.name} is verified and ready for account creation`); done();
+      },
+      onOpen: (form, close) => {
+        const err = form.querySelector('.as-err'), show = m => { err.textContent = m; err.hidden = false; };
+        const again = () => { close(); done(); window.vxMemberCheck(id); };
+        const idBtn = form.querySelector('[data-id]'), scanBtn = form.querySelector('[data-scan]');
+        if (idBtn) idBtn.onclick = async () => {
+          const t = form.id_type.value, n = form.id_number.value.trim(), fayda = t === 'Fayda NID', plain = n.replace(/[\s-]/g, '');
+          if (!t) return show('Choose the ID type');
+          if (fayda ? !/^\d{16}$/.test(plain) : n.length < 3) return show(fayda ? 'The Fayda number (FAN) has 16 digits' : 'Enter the ID number');
+          idBtn.disabled = true;
+          try {
+            const r = await rows(sb().from('members').update(fayda ? { id_type: t, fan: plain, id_number: null } : { id_type: t, id_number: n, fan: null, fin: null }).eq('id', id).select('id'));
+            if (!r.length) throw new Error('You are not allowed to update this member');
+            say('ID number saved'); again();
+          } catch (x) { show(x.message); idBtn.disabled = false; }
+        };
+        if (scanBtn) scanBtn.onclick = () => {
+          const t = form.id_type.value;
+          if (!t) return show('Choose the ID type first');
+          const f = document.createElement('input');
+          f.type = 'file'; f.accept = 'image/jpeg,image/png,image/webp';
+          f.onchange = async () => {
+            if (!f.files[0]) return;
+            scanBtn.disabled = true;
+            const r = await window.vertexMemberDocs.upload({ _dbId: id }, scanType(t), f.files[0]);
+            if (r.error) { show(r.error.message); scanBtn.disabled = false; } else again();
+          };
+          f.click();
+        };
+      }
+    });
+  };
+  const done = () => { window.vertexHydrateMembers?.(); window.vxRefreshBadges?.(); };
+})();

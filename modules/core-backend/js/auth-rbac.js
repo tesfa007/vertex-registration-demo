@@ -150,17 +150,8 @@
       if (up.error) { if (typeof showToast === 'function') showToast('Upload failed: ' + up.error.message, true); return { error: up.error }; }
       const ins = await sb.from('kyc_documents').insert({ member_id: c._dbId, doc_type: docType, storage_path: path, status: 'pending' });
       if (ins.error) { if (typeof showToast === 'function') showToast('Could not record document: ' + ins.error.message, true); return { error: ins.error }; }
-      if (typeof showToast === 'function') showToast(`${docType === 'photo' ? 'Photo' : 'Signature'} saved to database`);
+      if (typeof showToast === 'function') showToast(`${{ photo: 'Photo', signature: 'Signature' }[docType] || 'ID scan'} saved to database`);
       return { path };
-    },
-    async verify(c) {
-      const sb = window.vertexSupabase, prof = window.vertexAuthProfile;
-      if (!sb || !prof || !c || !c._dbId) return { error: new Error('not saved') };
-      const r = await sb.from('members').update({ kyc_status: 'verified', verified_by: prof.id, verified_at: new Date().toISOString() }).eq('id', c._dbId).select('id');
-      // A row hidden by the access rules comes back as "no rows", not as an error.
-      const error = r.error || (r.data && r.data.length ? null : new Error('You are not allowed to update this member'));
-      if (error && typeof showToast === 'function') showToast('KYC not verified: ' + error.message, true);
-      return { data: r.data, error };
     }
   };
 
@@ -305,6 +296,7 @@
       fan: d.fan || null,
       fin: d.fin || null,
       id_type: d.idtype || (fayda ? 'Fayda NID' : 'Manual'),
+      id_number: (!fayda && d.idno) || null,
       full_name: [d.fn, d.fa, d.gf].filter(Boolean).join(' '),
       gender: /female/i.test(d.sex || '') ? 'Female' : /male/i.test(d.sex || '') ? 'Male' : null,
       date_of_birth: /^\d{4}-\d{2}-\d{2}$/.test(dob) ? dob : null,
