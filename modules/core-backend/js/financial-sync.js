@@ -88,46 +88,6 @@
     });
   }
 
-  // Customer Portal Financial Loader
-  window.vertexCustomerFinance = {
-    async loadDashboard() {
-      const sb = window.vertexSupabase;
-      if (!sb || typeof appState === 'undefined') return null;
-      const { data: accs } = await sb.from('accounts').select('id, status').order('created_at', { ascending: false });
-      const { data: money } = await sb.rpc('account_balances');
-      (accs || []).forEach(a => { a.balance = money?.[a.id]?.balance || 0; });
-      const { data: shrs } = await sb.from('shares').select('shares_count, status');
-      const { data: txns } = await sb.from('transactions').select('tx_ref, tx_type, amount, payment_gateway, status, created_at').order('created_at', { ascending: false }).limit(20);
-      const { data: loans } = await sb.from('loans').select('outstanding_balance, status');
-
-      if (Array.isArray(accs) && accs.length) {
-        appState.dashboard.savingsBalance = accs.reduce((sum, a) => sum + Number(a.balance || 0), 0);
-      }
-      if (Array.isArray(shrs) && shrs.length) {
-        appState.dashboard.sharesCount = shrs.reduce((sum, s) => sum + Number(s.shares_count || 0), 0);
-      }
-      if (Array.isArray(loans) && loans.length) {
-        appState.dashboard.activeLoan = loans.filter(l => l.status === 'Active').reduce((sum, l) => sum + Number(l.outstanding_balance || 0), 0);
-      }
-      if (Array.isArray(txns) && txns.length) {
-        appState.dashboard.transactions = txns.map(t => ({
-          id: t.tx_ref,
-          title: t.tx_type.replace('_', ' ').toUpperCase(),
-          category: t.tx_type === 'share_purchase' ? 'shares' : (t.tx_type.includes('loan') ? 'loans' : 'savings'),
-          account: 'Member Account',
-          amount: Number(t.amount || 0),
-          time: new Date(t.created_at).toLocaleDateString(),
-          method: t.payment_gateway || 'Internal',
-          ref: t.tx_ref,
-          status: t.status,
-          positive: t.tx_type === 'deposit' || t.tx_type === 'loan_disbursement'
-        }));
-      }
-      if (typeof refreshDashboardBalances === 'function') refreshDashboardBalances();
-      return { accs, shrs, txns, loans };
-    }
-  };
-
   // Super Admin Employee Management (backed by profiles + manage-staff-account Edge Function)
   window.vertexStaffAdmin = {
     async listStaff() {

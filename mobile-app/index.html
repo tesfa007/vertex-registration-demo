@@ -1,0 +1,2674 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <!-- Opened as /mobile-app without a slash, the files below would not be found. -->
+  <script>if (!/(\/|\.html)$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+  <title>Vertex SACCO · Smart Cooperative Mobile</title>
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <link rel="icon" type="image/png" href="assets/logo-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/customer-portal.css">
+</head>
+
+<body>
+
+  <!-- TOP BAR -->
+  <aside class="desktop-top-bar">
+    <div class="desktop-top-badge">
+      <span class="dot"></span>
+      <span>Vertex SACCO Mobile</span>
+    </div>
+  </aside>
+
+  <!-- THE IPHONE PHONE DEVICE (Matching user reference video) -->
+  <main class="phone-device">
+    <div class="phone-stage" id="phoneStage">
+
+      <!-- FULL-BLEED BRAND GRADIENT BACKGROUND -->
+      <div class="stage-ambient-art">
+        <div class="gradient-sky"></div>
+        <div class="art-elements"></div>
+      </div>
+
+      <!-- STATUS BAR & DYNAMIC ISLAND -->
+      <div class="status-bar-top">
+        <span class="status-time" id="clockDisplay">11:44</span>
+        <div class="dynamic-island-notch">
+          <span class="island-dot"></span>
+          <span style="width:5px;height:5px;border-radius:50%;background:#0E1317"></span>
+        </div>
+        <div class="status-icons">
+          <span>5G</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19H19.65l-.62-1.39C20.26 16.07 21 14.12 21 12c0-4.97-4.03-9-9-9z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- SEGMENTED STORY BARS (Active during onboarding steps!) -->
+      <div class="segmented-story-bar" id="storyProgress">
+        <div class="story-segment active" id="seg1">
+          <div class="story-segment-fill"></div>
+        </div>
+        <div class="story-segment" id="seg2">
+          <div class="story-segment-fill"></div>
+        </div>
+        <div class="story-segment" id="seg3">
+          <div class="story-segment-fill"></div>
+        </div>
+        <div class="story-segment" id="seg4">
+          <div class="story-segment-fill"></div>
+        </div>
+        <div class="story-segment" id="seg5">
+          <div class="story-segment-fill"></div>
+        </div>
+      </div>
+
+      <!-- ========================================================
+           SCREEN 0: CINEMATIC HERO (Video Intro Style)
+           ======================================================== -->
+      <section class="intro-view-hero" id="introView">
+
+        <div class="hero-glass-pill">
+          <img src="assets/logo-icon.png" alt="Icon">
+          <span>Smart Cooperative</span>
+        </div>
+
+        <div class="hero-cinematic-title-box">
+          <div class="hero-coin-container" title="Vertex SACCO 3D Coin · Tap to flip!" onclick="flipCoin()">
+            <div class="coin-ambient-glow"></div>
+
+            <!-- TRUE 3D PHYSICAL COIN (Extruded Cylindrical Depth) -->
+            <div class="vertex-coin-stage">
+              <div class="vertex-coin-disc" id="vertexCoin">
+                <!-- Front Face (+5px Z) -->
+                <div class="coin-face coin-face-front">
+                  <img src="assets/vertex-coin.png" alt="Vertex SACCO Coin Front" class="coin-img">
+                  <div class="coin-rim-bevel"></div>
+                </div>
+
+                <!-- 3D Cylindrical Edge Extrusion Slices (Giving Physical 10px Metal Rim Thickness) -->
+                <div class="coin-edge-slice s1"></div>
+                <div class="coin-edge-slice s2"></div>
+                <div class="coin-edge-slice s3"></div>
+                <div class="coin-edge-slice s4"></div>
+                <div class="coin-edge-slice s5"></div>
+
+                <!-- Back Face (-5px Z) -->
+                <div class="coin-face coin-face-back">
+                  <img src="assets/vertex-coin.png" alt="Vertex SACCO Coin Back" class="coin-img">
+                  <div class="coin-rim-bevel"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Soft Levitating Floor Shadow -->
+            <div class="coin-floor-shadow"></div>
+          </div>
+          <h1 class="hero-big-title">Vertex SACCO</h1>
+          <p class="hero-sub-amharic">አብረን እንድግ!</p>
+        </div>
+
+        <!-- THE TWO BUTTONS (Ultra-Minimalist, exactly like the reference video!) -->
+        <div class="intro-buttons-group">
+          <button type="button" class="btn-video-primary" onclick="vxAccount.start()">
+            <span>Get Started</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+
+          <button type="button" class="btn-video-ghost" onclick="vxAccount.signIn()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span>Log In</span>
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ========================================================
+           STEP SHEET MODAL (Slides up over blurred cinematic art)
+           ======================================================== -->
+      <div class="step-sheet-backdrop" id="sheetBackdrop">
+        <div class="step-sheet-card" id="sheetCard">
+
+          <!-- TOP NAVIGATION IN SHEET -->
+          <div class="sheet-nav-bar" id="sheetNavBar">
+            <button type="button" class="sheet-circle-btn" id="sheetBackBtn" onclick="vxAccount.back()" title="Back">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <span class="sheet-title-text" id="sheetTitle">Identity Channel</span>
+            <button type="button" class="sheet-circle-btn" id="sheetCloseBtn" onclick="closeStepSheet()" title="Close">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- SIGN-UP, SIGN-IN AND MEMBERSHIP: filled by js/customer-account.js -->
+          <div class="sheet-body-pane" id="paneStepAccount" hidden></div>
+
+          <!-- MEMBER DASHBOARD SHEET -->
+          <div class="sheet-body-pane" id="paneStepDashboard" hidden style="height:100%;padding:0">
+            <div class="sacco-dashboard-app">
+
+              <!-- FLOATING TOAST NOTIFICATION -->
+              <div class="sacco-floating-toast" id="saccoToast">
+                <div class="sacco-toast-icon">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+                <div class="sacco-toast-msg" id="saccoToastMsg">Deposit confirmed via Telebirr!</div>
+              </div>
+
+              <!-- TOP APP BAR -->
+              <header class="sacco-top-appbar">
+                <div class="sacco-user-cluster" onclick="switchDashTab('profile')" style="cursor:pointer"
+                  title="View Profile">
+                  <div class="sacco-user-avatar">
+                    <span id="dashAvatarInitial"></span>
+                    <span class="sacco-online-dot"></span>
+                  </div>
+                  <div class="sacco-greeting-wrap">
+                    <span class="sacco-greeting-sub" id="dashGreetingTime">Good morning</span>
+                    <div class="sacco-greeting-title">
+                      <span id="dashGreetingName"></span>
+                      <span class="sacco-verified-glyph" title="KYC Verified">
+                        <svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="3.5">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="sacco-top-actions">
+                  <button type="button" class="sacco-icon-btn" onclick="openNotifDrawer()"
+                    title="Messages and notifications">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2.2">
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span class="sacco-notif-dot" style="display:none"></span>
+                  </button>
+                  <button type="button" class="sacco-icon-btn" onclick="vxAccount.signOut()" title="Sign out">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2.2">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                  </button>
+                </div>
+              </header>
+
+              <!-- SCROLLABLE MAIN CONTENT AREA -->
+              <main class="sacco-main-scroll" id="dashMainScroll">
+
+                <!-- TAB 1: HOME DASHBOARD VIEW -->
+                <div class="dash-view-pane" id="dashTabHome">
+
+                  <!-- APPLE CARD LUXURY HERO -->
+                  <div class="sacco-hero-card">
+                    <div class="sacco-card-top">
+                      <div class="sacco-card-brand">
+                        <img src="assets/logo-icon.png" alt="Vertex SACCO" class="sacco-card-logo">
+                        <span class="sacco-card-name">Vertex SACCO</span>
+                      </div>
+                      <div class="sacco-card-switcher">
+                        <button type="button" class="sacco-tab-pill active" id="heroTabSavings"
+                          onclick="switchHeroCard('savings')">Savings</button>
+                        <button type="button" class="sacco-tab-pill" id="heroTabShares"
+                          onclick="switchHeroCard('shares')">Shares</button>
+                      </div>
+                    </div>
+
+                    <div class="sacco-card-balance-box">
+                      <div class="sacco-balance-meta">
+                        <span class="sacco-balance-label" id="dashHeroLabel">Savings Balance</span>
+                        <button type="button" class="sacco-privacy-btn" onclick="toggleBalancePrivacy()"
+                          title="Show/Hide Amount">
+                          <svg id="eyeIconOpen" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                          <svg id="eyeIconClosed" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" style="display:none">
+                            <path
+                              d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                          </svg>
+                        </button>
+                      </div>
+                      <div class="sacco-balance-amt" id="dashHeroBalance"></div>
+                      <div class="sacco-balance-sub" id="dashHeroSub">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.5">
+                          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                        </svg>
+                        <span id="dashHeroSubText"></span>
+                      </div>
+                    </div>
+
+                    <!-- EXECUTIVE APPLE PASSBOOK FOOTER ROW (Clean & Pro) -->
+                    <div class="sacco-card-bottom-row">
+                      <div class="sacco-card-status-badge">
+                        <span id="dashHeroStatusPill"></span>
+                      </div>
+                      <div class="sacco-card-emv-meta">
+                        <span class="sacco-card-chip-tag">CBS DIGITAL</span>
+                        <span class="sacco-card-masked-num" id="dashHeroMaskedNum"></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- SACCO ADVERTISING & CAMPAIGNS IMAGE SLIDER CAROUSEL -->
+                  <div class="sacco-ad-carousel-wrap" id="saccoAdCarousel">
+                    <div class="sacco-ad-track" id="saccoAdTrack">
+
+                      <!-- Slide 1: 0.5% Daily Yield (Dark Edition) -->
+                      <div class="sacco-ad-image-slide" onclick="openDepositModal('savings')"
+                        title="Daily Yields · Deposit & Earn">
+                        <img src="assets/promo-yield-dark.jpg" alt="Daily yields of 0.5%" class="sacco-ad-banner-img">
+                      </div>
+
+                      <!-- Slide 2: ETB 500 Bonus Milestone -->
+                      <div class="sacco-ad-image-slide" onclick="openDepositModal('shares')"
+                        title="ETB 500 Bonus Milestone">
+                        <img src="assets/promo-500-bonus.jpg" alt="ETB 500 Member Bonus" class="sacco-ad-banner-img">
+                      </div>
+
+                      <!-- Slide 3: 0.5% Daily Yield (White Edition) -->
+                      <div class="sacco-ad-image-slide" onclick="openLoanModal()" title="Instant Credit 3X Multiplier">
+                        <img src="assets/promo-yield-white.jpg" alt="Instant Credit Power" class="sacco-ad-banner-img">
+                      </div>
+
+                    </div>
+
+                    <!-- MINIMAL FLOATING DOTS (NO BOX) -->
+                    <div class="sacco-ad-pagination" id="saccoAdPagination">
+                      <button type="button" class="ad-page-dot active" onclick="goToAdSlide(0)"
+                        title="Slide 1"></button>
+                      <button type="button" class="ad-page-dot" onclick="goToAdSlide(1)" title="Slide 2"></button>
+                      <button type="button" class="ad-page-dot" onclick="goToAdSlide(2)" title="Slide 3"></button>
+                    </div>
+                  </div>
+
+                  <!-- COOPERATIVE QUICK SERVICES (Vibrant, Tactile & Distinct) -->
+                  <div>
+                    <div class="sacco-services-header">
+                      <span class="sacco-section-title">Services</span>
+                      <span
+                        style="font-size:10px;font-weight:700;color:#154F4B;background:rgba(83,254,122,0.12);padding:2px 8px;border-radius:9999px;border:0.5px solid rgba(83,254,122,0.25)">6
+                        Core Facilities</span>
+                    </div>
+                    <div class="sacco-services-grid">
+
+                      <!-- 1. DEPOSIT -->
+                      <div class="sacco-service-item" onclick="openDepositModal()">
+                        <div class="sacco-service-icon">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                          </svg>
+                        </div>
+                        <span class="sacco-service-label">Deposit</span>
+                        <span class="sacco-service-badge">0% Fee</span>
+                      </div>
+
+                      <!-- 2. INSTANT CREDIT -->
+                      <div class="sacco-service-item" onclick="openLoanModal()">
+                        <div class="sacco-service-icon">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                          </svg>
+                        </div>
+                        <span class="sacco-service-label">Instant Credit</span>
+                        <span class="sacco-service-badge">30 Sec</span>
+                      </div>
+
+                      <!-- 3. LOAN PRODUCTS -->
+                      <div class="sacco-service-item" onclick="openLoanCatalogModal()">
+                        <div class="sacco-service-icon">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="5" width="20" height="14" rx="3" />
+                            <line x1="2" y1="10" x2="22" y2="10" />
+                            <circle cx="7" cy="15" r="1.3" fill="currentColor" />
+                            <line x1="16" y1="15" x2="19" y2="15" />
+                          </svg>
+                        </div>
+                        <span class="sacco-service-label">Loans</span>
+                        <span class="sacco-service-badge">8 Types</span>
+                      </div>
+
+                      <!-- 4. WIN & EARN (AFFILIATE REWARDS) -->
+                      <div class="sacco-service-item" onclick="openWinAndEarnModal()">
+                        <div class="sacco-service-icon">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="8" width="18" height="13" rx="2" />
+                            <path d="M12 8v13" />
+                            <path d="M19 8a3 3 0 0 0-3-3c-3 0-4 3-4 3s-1-3-4-3a3 3 0 0 0-3 3" />
+                            <path d="M3 12h18" />
+                          </svg>
+                        </div>
+                        <span class="sacco-service-label">Win &amp; Earn</span>
+                        <span class="sacco-service-badge">ETB 500+</span>
+                      </div>
+
+                      <!-- 5. MINI APPS -->
+                      <div class="sacco-service-item" onclick="openAppsModal()">
+                        <div class="sacco-service-icon">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1.8" />
+                            <rect x="14" y="3" width="7" height="7" rx="1.8" />
+                            <rect x="3" y="14" width="7" height="7" rx="1.8" />
+                            <rect x="14" y="14" width="7" height="7" rx="1.8" />
+                          </svg>
+                        </div>
+                        <span class="sacco-service-label">Apps</span>
+                        <span class="sacco-service-badge">6 Apps</span>
+                      </div>
+
+                      <!-- 6. SAVING ACCOUNTS -->
+                      <div class="sacco-service-item" onclick="openSavingsAccountsModal()">
+                        <div class="sacco-service-icon">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="4" />
+                            <circle cx="12" cy="12" r="3.5" />
+                            <line x1="12" y1="9" x2="12" y2="12" />
+                            <line x1="12" y1="12" x2="14" y2="13.5" />
+                          </svg>
+                        </div>
+                        <span class="sacco-service-label">Savings</span>
+                        <span class="sacco-service-badge">3 Plans</span>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  <!-- SACCO CREDIT CAPACITY WIDGET (Vibrant & Full of Life) -->
+                  <div class="sacco-loan-card" onclick="openLoanModal()" style="cursor:pointer"
+                    title="Tap to Open Credit Calculator">
+                    <div class="sacco-loan-main-row">
+                      <div class="sacco-loan-info">
+                        <div class="sacco-loan-top-row">
+                          <span class="sacco-loan-tag">
+                            <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor">
+                              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                            </svg>
+                            <span>Pre-Approved 3x Credit</span>
+                          </span>
+                        </div>
+                        <div class="sacco-loan-val" id="dashLoanLimit">ETB 3,000.00</div>
+                        <div class="sacco-loan-sub">Guaranteed co-op rate · 9.5% p.a. fixed</div>
+                      </div>
+                      <button type="button" class="sacco-btn-apply-loan"
+                        onclick="event.stopPropagation();openLoanModal()">
+                        <span>Apply</span>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="3">
+                          <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                      </button>
+                    </div>
+
+                    <!-- INTERACTIVE CAPACITY PROGRESS GAUGE -->
+                    <div class="sacco-loan-gauge-bar">
+                      <div class="sacco-loan-gauge-track">
+                        <div class="sacco-loan-gauge-fill" id="dashLoanGaugeFill" style="width: 60%"></div>
+                      </div>
+                      <span class="sacco-loan-gauge-label">60% Available</span>
+                    </div>
+                  </div>
+
+
+                  <!-- RECENT ACTIVITY FEED (Apple Wallet Clean Inset) -->
+                  <div class="sacco-tx-feed">
+                    <div class="sacco-tx-header">
+                      <span class="sacco-section-title">Recent Activity</span>
+                      <button type="button" class="sacco-tx-see-all" onclick="openPassbookModal()">See All</button>
+                    </div>
+
+                    <!-- FULL-WIDTH TOUCH-FRIENDLY APPLE SEGMENTED BAR -->
+                    <div class="sacco-filter-bar">
+                      <button type="button" class="sacco-filter-chip active" id="filterAll"
+                        onclick="filterTransactions('all')">All</button>
+                      <button type="button" class="sacco-filter-chip" id="filterSavings"
+                        onclick="filterTransactions('savings')">Savings</button>
+                      <button type="button" class="sacco-filter-chip" id="filterShares"
+                        onclick="filterTransactions('shares')">Shares</button>
+                      <button type="button" class="sacco-filter-chip" id="filterLoans"
+                        onclick="filterTransactions('loans')">Loans</button>
+                    </div>
+
+                    <div class="sacco-tx-list" id="dashTxList">
+                      <!-- Rendered dynamically -->
+                    </div>
+                  </div>
+
+                </div>
+
+                <!-- TAB 2: ACCOUNTS DETAIL VIEW -->
+                <div class="dash-view-pane" id="dashTabAccounts" hidden>
+                  <div class="sacco-services-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <span class="sacco-section-title">Member Accounts</span>
+                    <button type="button" id="accEyeBtn" onclick="toggleAccAmounts()" title="Hide/Show Balances" style="width:32px;height:32px;border-radius:50%;border:1px solid rgba(21,79,75,0.14);background:#fff;color:#0D2E2B;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                  <div id="customSavingsCards" style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px"></div>
+
+                  <!-- COMPULSORY SAVINGS CARD -->
+                  <div
+                    style="background:linear-gradient(180deg, #FFFFFF 68%, rgba(83, 254, 122, 0.05) 100%);border:0.5px solid rgba(83, 254, 122, 0.18);border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(10,38,36,0.03)">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+                      <div>
+                        <div style="font-size:13px;font-weight:700;color:#0A1C1A">Monthly Savings</div>
+                        <div style="font-size:10px;color:#0D2E2B;font-weight:600">8.5% p.a. Guaranteed</div>
+                      </div>
+                      <span
+                        style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:9999px;background:#EBF4F2;color:#0D2E2B">Active</span>
+                    </div>
+                    <div
+                      style="font-family:'Space Grotesk';font-size:22px;font-weight:800;color:#0A1C1A;margin-bottom:8px"
+                      id="accSavingsVal">ETB 1,000.00</div>
+                    <div
+                      style="display:flex;justify-content:space-between;font-size:10.5px;color:#7A8E8B;border-top:0.5px solid rgba(0,0,0,0.05);padding-top:8px;margin-bottom:10px">
+                      <span>Monthly Pledge:</span>
+                      <b id="accMonthlyPledge" style="color:#0A1C1A">ETB 1,000 / mo</b>
+                    </div>
+                    <button type="button" class="btn-sheet-submit" onclick="openDepositModal('savings')"
+                      style="padding:9px;font-size:11.5px;border-radius:9999px">
+                      <span>+ Deposit to Savings</span>
+                    </button>
+                  </div>
+
+                  <!-- SHARE CAPITAL CARD -->
+                  <div
+                    style="background:linear-gradient(180deg, #FFFFFF 68%, rgba(83, 254, 122, 0.05) 100%);border:0.5px solid rgba(83, 254, 122, 0.18);border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(10,38,36,0.03)">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+                      <div>
+                        <div style="font-size:13px;font-weight:700;color:#0A1C1A">Share Capital (Equity)</div>
+                        <div style="font-size:10px;color:#0284C7;font-weight:600">12% Annual Dividend</div>
+                      </div>
+                      <span
+                        style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:9999px;background:#E0F2FE;color:#0284C7">1
+                        Share</span>
+                    </div>
+                    <div
+                      style="font-family:'Space Grotesk';font-size:22px;font-weight:800;color:#0A1C1A;margin-bottom:8px"
+                      id="accSharesVal">1 Share · ETB 1,000.00</div>
+                    <div
+                      style="display:flex;justify-content:space-between;font-size:10.5px;color:#7A8E8B;border-top:0.5px solid rgba(0,0,0,0.05);padding-top:8px;margin-bottom:10px">
+                      <span>Est. 2026 Dividend:</span>
+                      <b style="color:#0D2E2B">ETB 120 / year</b>
+                    </div>
+                    <button type="button" class="btn-sheet-submit" onclick="openDepositModal('shares')"
+                      style="padding:9px;font-size:11.5px;border-radius:9999px">
+                      <span>+ Buy Additional Shares</span>
+                    </button>
+                  </div>
+
+                  <!-- EMERGENCY FUND -->
+                  <div
+                    style="background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.06);border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,0.02)">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+                      <div>
+                        <div style="font-size:13px;font-weight:700;color:#0A1C1A">Emergency Fund</div>
+                        <div style="font-size:10px;color:#7A8E8B">Instant withdrawable</div>
+                      </div>
+                      <span
+                        style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:9999px;background:#FEF5E7;color:#D97706">Voluntary</span>
+                    </div>
+                    <div
+                      style="font-family:'Space Grotesk';font-size:22px;font-weight:800;color:#0A1C1A;margin-bottom:4px">
+                      ETB 0.00</div>
+                    <div style="font-size:10.5px;color:#7A8E8B">Ready for flexible reserve building.</div>
+                  </div>
+                </div>
+
+                <!-- TAB 3: LOANS & CREDIT HUB -->
+                <div class="dash-view-pane" id="dashTabLoans" hidden>
+                  <div class="sacco-services-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <span class="sacco-section-title">Credit &amp; Loans</span>
+                    <button type="button" id="loanEyeBtn" onclick="toggleLoanAmounts()" title="Hide/Show Loan Amounts" style="width:32px;height:32px;border-radius:50%;border:1px solid rgba(21,79,75,0.14);background:#fff;color:#0D2E2B;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+
+                  <!-- CREDIT LIMIT CARD -->
+                  <div
+                    style="background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.06);border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,0.02)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                      <span style="font-size:11px;font-weight:600;color:#7A8E8B">Borrowing Limit</span>
+                      <span
+                        style="font-size:9.5px;font-weight:600;color:#0D2E2B;background:#EBF4F2;padding:2px 7px;border-radius:9999px">Pre-Approved</span>
+                    </div>
+                    <div
+                      style="font-family:'Space Grotesk';font-size:26px;font-weight:800;color:#0A1C1A;margin-bottom:10px"
+                      id="loanTabLimit">ETB 3,000.00</div>
+
+                    <div
+                      style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#F4F6F5;padding:8px 10px;border-radius:12px;font-size:10px;margin-bottom:12px">
+                      <div>
+                        <span style="color:#7A8E8B;display:block">Multiplier:</span>
+                        <b style="color:#0A1C1A">3.0x Savings</b>
+                      </div>
+                      <div>
+                        <span style="color:#7A8E8B;display:block">Co-op Rate:</span>
+                        <b style="color:#0D2E2B">9.5% p.a. Fixed</b>
+                      </div>
+                    </div>
+
+                    <button type="button" class="btn-sheet-submit" onclick="openLoanModal()"
+                      style="padding:10px;font-size:12px;border-radius:9999px">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                      </svg>
+                      <span>Apply for Instant Loan</span>
+                    </button>
+                  </div>
+
+                  <!-- ACTIVE LOAN CARD -->
+                  <div style="background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.06);border-radius:18px;padding:14px"
+                    id="activeLoanContainer">
+                    <div style="font-size:12px;font-weight:700;color:#0A1C1A;margin-bottom:6px">Active Loans</div>
+                    <div
+                      style="display:flex;align-items:center;gap:10px;padding:10px;background:#F9FBFA;border-radius:12px">
+                      <div
+                        style="width:32px;height:32px;border-radius:50%;background:#EBF4F2;color:#0D2E2B;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.5">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      </div>
+                      <div style="flex:1">
+                        <div style="font-size:11px;font-weight:700;color:#0A1C1A" id="activeLoanStatusTitle">No Active
+                          Loans</div>
+                        <div style="font-size:9.5px;color:#7A8E8B" id="activeLoanStatusSub">Pristine rating · 0
+                          outstanding dues</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- PROFESSIONAL LOAN CATALOG -->
+                  <div class="sacco-loan-catalog-box">
+                    <div class="sacco-loan-catalog-head">
+                      <span class="sacco-section-title">Cooperative Loan Catalog</span>
+                      <span class="sacco-catalog-badge">3 Pre-Approved</span>
+                    </div>
+
+                    <div class="sacco-loan-items-list">
+                      <!-- 1. Emergency Rapid Loan -->
+                      <div class="sacco-loan-row" onclick="openLoanModal()">
+                        <div class="sacco-loan-row-left">
+                          <div class="sacco-loan-badge-icon">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0D2E2B"
+                              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                            </svg>
+                          </div>
+                          <div class="sacco-loan-row-info">
+                            <span class="sacco-loan-row-name">Emergency Rapid Loan</span>
+                            <span class="sacco-loan-row-sub">Up to 3 Months · Instant Disburse to Telebirr</span>
+                          </div>
+                        </div>
+                        <div class="sacco-loan-row-right">
+                          <span class="sacco-loan-row-rate">9.5%</span>
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#7A8E8B"
+                            stroke-width="2.5">
+                            <polyline points="9 18 15 12 9 6" />
+                          </svg>
+                        </div>
+                      </div>
+
+                      <!-- 2. Personal Development Loan -->
+                      <div class="sacco-loan-row" onclick="openLoanModal()">
+                        <div class="sacco-loan-row-left">
+                          <div class="sacco-loan-badge-icon">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0D2E2B"
+                              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                              <polyline points="17 6 23 6 23 12" />
+                            </svg>
+                          </div>
+                          <div class="sacco-loan-row-info">
+                            <span class="sacco-loan-row-name">Personal Development</span>
+                            <span class="sacco-loan-row-sub">6 to 24 Months · Up to 3x Savings</span>
+                          </div>
+                        </div>
+                        <div class="sacco-loan-row-right">
+                          <span class="sacco-loan-row-rate">10.5%</span>
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#7A8E8B"
+                            stroke-width="2.5">
+                            <polyline points="9 18 15 12 9 6" />
+                          </svg>
+                        </div>
+                      </div>
+
+                      <!-- 3. School Advance / Education -->
+                      <div class="sacco-loan-row" onclick="openLoanModal()">
+                        <div class="sacco-loan-row-left">
+                          <div class="sacco-loan-badge-icon">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0D2E2B"
+                              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                            </svg>
+                          </div>
+                          <div class="sacco-loan-row-info">
+                            <span class="sacco-loan-row-name">Education Advance</span>
+                            <span class="sacco-loan-row-sub">3 to 12 Months · Zero Processing Fee</span>
+                          </div>
+                        </div>
+                        <div class="sacco-loan-row-right">
+                          <span class="sacco-loan-row-rate">9.0%</span>
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#7A8E8B"
+                            stroke-width="2.5">
+                            <polyline points="9 18 15 12 9 6" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB 4: MEMBER PROFILE & SETTINGS -->
+                <div class="dash-view-pane" id="dashTabProfile" hidden>
+
+                  <!-- TOP SECTION HEADER -->
+                  <div class="sacco-services-header">
+                    <span class="sacco-section-title" id="profSectionTitle">Member Profile</span>
+                    <span id="profSectionBadge" style="font-size:10px;color:#007D3E;font-weight:700"></span>
+                  </div>
+
+                  <!-- CATEGORY SEGMENTED TABS (My Profile, Ranking, Setting, About) -->
+                  <div class="profile-segment-nav">
+                    <button type="button" class="profile-segment-btn active" id="profTabBtn_profile"
+                      onclick="switchProfileTab('profile')">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.3">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                      <span>Profile</span>
+                    </button>
+                    <button type="button" class="profile-segment-btn" id="profTabBtn_ranking"
+                      onclick="switchProfileTab('ranking')">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.3">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                        <path d="M4 22h16" />
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
+                      </svg>
+                      <span>Ranking</span>
+                    </button>
+                    <button type="button" class="profile-segment-btn" id="profTabBtn_settings"
+                      onclick="switchProfileTab('settings')">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.3">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                      </svg>
+                      <span>Settings</span>
+                    </button>
+                    <button type="button" class="profile-segment-btn" id="profTabBtn_about"
+                      onclick="switchProfileTab('about')">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.3">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="16" x2="12" y2="12" />
+                        <line x1="12" y1="8" x2="12.01" y2="8" />
+                      </svg>
+                      <span>About</span>
+                    </button>
+                  </div>
+
+                  <!-- ==============================================
+                       SUB-TAB 1: MY PROFILE
+                       ============================================== -->
+                  <div id="profTabContent_profile" class="prof-subtab-pane">
+
+                    <!-- 1. PROFILE IDENTITY CARD -->
+                    <div class="prof-card-glass"
+                      style="background:#FFFFFF;border:0.5px solid rgba(21,79,75,0.14);border-radius:20px;padding:16px;text-align:center;box-shadow:0 4px 14px -3px rgba(10,38,36,0.05)">
+                      <div
+                        style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg, #072320, #154F4B);color:#53FE7A;font-size:22px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-bottom:6px;box-shadow:0 6px 16px rgba(7,35,32,0.25);border:1.5px solid rgba(83,254,122,0.4)">
+                        <span id="profAvatarInitial"></span>
+                      </div>
+                      <div style="font-size:16px;font-weight:800;color:#072320" id="profName" class="prof-meta-text"></div>
+                      <div
+                        style="font-size:11px;color:#154F4B;font-family:ui-monospace,Menlo,monospace;font-weight:700;margin-top:2px"
+                        id="profMemberId"></div>
+                      <div
+                        style="display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 10px;background:rgba(0,200,100,0.12);color:#007D3E;border:0.5px solid rgba(0,200,100,0.25);border-radius:9999px;font-size:9.5px;font-weight:700">
+                        <span id="profKyc"></span>
+                      </div>
+                    </div>
+
+                    <!-- 2. MEMBER ACCOUNT DETAILS ACCORDION -->
+                    <div class="prof-card-glass"
+                      style="background:#FFFFFF;border:0.5px solid rgba(21,79,75,0.12);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:11px">
+                      <div
+                        style="display:flex;justify-content:space-between;padding-bottom:5px;border-bottom:0.5px solid rgba(0,0,0,0.05)">
+                        <span style="color:#7A918E">Phone:</span>
+                        <b id="profPhone" style="color:#072320" class="prof-meta-text"></b>
+                      </div>
+                      <div
+                        style="display:flex;justify-content:space-between;padding-bottom:5px;border-bottom:0.5px solid rgba(0,0,0,0.05)">
+                        <span style="color:#7A918E">Nominee:</span>
+                        <b id="profNominee" style="color:#072320" class="prof-meta-text"></b>
+                      </div>
+                      <div
+                        style="display:flex;justify-content:space-between;padding-bottom:5px;border-bottom:0.5px solid rgba(0,0,0,0.05)">
+                        <span style="color:#7A918E">Assigned Branch:</span>
+                        <b style="color:#072320" class="prof-meta-text" id="profBranch"></b>
+                      </div>
+                      <div style="display:flex;justify-content:space-between">
+                        <span style="color:#7A918E">Email:</span>
+                        <b style="color:#072320;overflow-wrap:anywhere;text-align:right" id="profEmail" class="prof-meta-text"></b>
+                      </div>
+                    </div>
+
+                    <!-- 3. ACTIONS & SESSION -->
+                    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:8px">
+                      <button type="button" class="btn-sheet-submit" onclick="openPassbookModal()"
+                        style="padding:11px;font-size:12px;border-radius:9999px">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.5">
+                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        </svg>
+                        <span>View Official E-Passbook</span>
+                      </button>
+
+                      <button type="button" onclick="vxAccount.signOut()"
+                        style="background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.12);padding:10px;border-radius:9999px;color:#072320;font-size:12px;font-weight:700;cursor:pointer"
+                        class="prof-card-glass">
+                        Sign out
+                      </button>
+                    </div>
+
+                  </div>
+
+                  <!-- ==============================================
+                       SUB-TAB 2: RANKING & PRESTIGE
+                       ============================================== -->
+                  <div id="profTabContent_ranking" class="prof-subtab-pane" style="display:none">
+
+                    <!-- PRESTIGE LEVEL & XP PROGRESSION CARD (WITH RADIAL GAUGE & STREAK CHART) -->
+                    <div class="prestige-level-card">
+                      <div class="level-top-row">
+                        <span class="affiliate-hero-title">COOPERATIVE PRESTIGE</span>
+                        <span class="level-badge-pill">Level 4 · Emerald</span>
+                      </div>
+
+                      <div class="level-main-flex">
+                        <!-- CIRCULAR RADIAL SVG PROGRESS GAUGE -->
+                        <div class="level-radial-chart">
+                          <svg viewBox="0 0 36 36">
+                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                              fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="3.2" />
+                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                              fill="none" stroke="#53FE7A" stroke-dasharray="81, 100" stroke-linecap="round"
+                              stroke-width="3.2" />
+                          </svg>
+                          <div class="level-radial-center">
+                            <span class="lvl-num">81%</span>
+                            <span class="lvl-sub">XP Goal</span>
+                          </div>
+                        </div>
+
+                        <div class="level-info-wrap">
+                          <span class="level-title">Emerald Cooperative Tier</span>
+                          <span class="level-xp-text">2,850 / 3,500 XP to Diamond</span>
+                          <div class="level-progress-track">
+                            <div class="level-progress-fill" style="width: 81%"></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- 6-MONTH SAVINGS STREAK MINI BAR CHART -->
+                      <div class="streak-chart-box">
+                        <div class="streak-header">
+                          <span>SAVINGS CONSISTENCY (LAST 6 MO)</span>
+                          <span style="color:#53FE7A">100% Streak</span>
+                        </div>
+                        <div class="streak-bars-row">
+                          <div class="streak-bar-col">
+                            <div class="streak-bar-fill" style="height: 80%"></div>
+                            <span class="streak-bar-lbl">Jun</span>
+                          </div>
+                          <div class="streak-bar-col">
+                            <div class="streak-bar-fill" style="height: 90%"></div>
+                            <span class="streak-bar-lbl">Jul</span>
+                          </div>
+                          <div class="streak-bar-col">
+                            <div class="streak-bar-fill" style="height: 95%"></div>
+                            <span class="streak-bar-lbl">Aug</span>
+                          </div>
+                          <div class="streak-bar-col">
+                            <div class="streak-bar-fill" style="height: 100%"></div>
+                            <span class="streak-bar-lbl">Sep</span>
+                          </div>
+                          <div class="streak-bar-col">
+                            <div class="streak-bar-fill" style="height: 100%"></div>
+                            <span class="streak-bar-lbl">Oct</span>
+                          </div>
+                          <div class="streak-bar-col">
+                            <div class="streak-bar-fill highlight" style="height: 100%"></div>
+                            <span class="streak-bar-lbl" style="color:#53FE7A;font-weight:700">Nov</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- COOPERATIVE RANKING & UNLOCKED PRIVILEGES -->
+                    <div class="ranking-perks-card">
+                      <div class="ranking-stats-grid">
+                        <div class="rank-stat-box">
+                          <span class="rank-stat-val">#142</span>
+                          <span class="rank-stat-lbl">Member Rank</span>
+                        </div>
+                        <div class="rank-stat-box">
+                          <span class="rank-stat-val">Top 2%</span>
+                          <span class="rank-stat-lbl">Standing</span>
+                        </div>
+                        <div class="rank-stat-box">
+                          <span class="rank-stat-val">98/100</span>
+                          <span class="rank-stat-lbl">Credit Score</span>
+                        </div>
+                      </div>
+
+                      <div class="perks-list">
+                        <div class="perk-item">
+                          <span class="perk-item-check">✓</span>
+                          <span>3.0x Max Borrowing Multiplier Pre-Approved</span>
+                        </div>
+                        <div class="perk-item">
+                          <span class="perk-item-check">✓</span>
+                          <span>+0.50% Annual Dividend Payout Booster</span>
+                        </div>
+                        <div class="perk-item">
+                          <span class="perk-item-check">✓</span>
+                          <span>Instant 30-Second Priority Loan Processing</span>
+                        </div>
+                        <div class="perk-item">
+                          <span class="perk-item-check">✓</span>
+                          <span>Zero CBS Withdrawal &amp; Transfer Fees</span>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <!-- ==============================================
+                       SUB-TAB 3: SETTINGS & PREFERENCES
+                       ============================================== -->
+                  <div id="profTabContent_settings" class="prof-subtab-pane" style="display:none">
+
+                    <div class="settings-group-card">
+                      <span style="font-size:12px;font-weight:800;color:#072320" class="prof-meta-text">Application
+                        Settings</span>
+
+                      <!-- THEME SELECTOR -->
+                      <div style="display:flex;flex-direction:column;gap:6px">
+                        <span class="setting-title">Appearance &amp; Theme</span>
+                        <div class="theme-selector-wrap">
+                          <button type="button" class="theme-btn-option active" id="btnThemeLight"
+                            onclick="setAppTheme('light')">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="2.3">
+                              <circle cx="12" cy="12" r="5" />
+                              <line x1="12" y1="1" x2="12" y2="3" />
+                              <line x1="12" y1="21" x2="12" y2="23" />
+                              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                              <line x1="1" y1="12" x2="3" y2="12" />
+                              <line x1="21" y1="12" x2="23" y2="12" />
+                              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                            </svg>
+                            <span>Light Mode</span>
+                          </button>
+                          <button type="button" class="theme-btn-option" id="btnThemeDark"
+                            onclick="setAppTheme('dark')">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="2.3">
+                              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                            </svg>
+                            <span>Vertex Dark</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- LANGUAGE SELECTION (English, Amharic, Oromiffa) -->
+                      <div style="display:flex;flex-direction:column;gap:6px">
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                          <span class="setting-title">Display Language · ቋንቋ</span>
+                          <span id="activeLangBadge"
+                            style="font-size:9px;font-weight:700;color:#007D3E;background:rgba(0,200,100,0.12);padding:1.5px 7px;border-radius:9999px;border:0.5px solid rgba(0,200,100,0.22)">English</span>
+                        </div>
+                        <div class="lang-selector-wrap">
+                          <button type="button" class="lang-opt-btn active" id="btnLangEn"
+                            onclick="setAppLanguage('en')">
+                            <span class="lang-opt-flag">🇬🇧</span>
+                            <span class="lang-opt-title">English</span>
+                            <span class="lang-opt-sub">Default</span>
+                          </button>
+                          <button type="button" class="lang-opt-btn" id="btnLangAm" onclick="setAppLanguage('am')">
+                            <span class="lang-opt-flag">🇪🇹</span>
+                            <span class="lang-opt-title">አማርኛ</span>
+                            <span class="lang-opt-sub">Amharic</span>
+                          </button>
+                          <button type="button" class="lang-opt-btn" id="btnLangOm" onclick="setAppLanguage('om')">
+                            <span class="lang-opt-flag">🇪🇹</span>
+                            <span class="lang-opt-title">Oromoo</span>
+                            <span class="lang-opt-sub">Afaan</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- BALANCE PRIVACY TOGGLE -->
+                      <div class="setting-row-item">
+                        <div class="setting-label-wrap">
+                          <span class="setting-title">Mask Balance on Launch</span>
+                          <span class="setting-desc">Keep amounts masked until tapped</span>
+                        </div>
+                        <label class="apple-toggle-switch">
+                          <input type="checkbox" id="togglePrivacyMask" onchange="togglePrivacySetting(this.checked)">
+                          <span class="apple-toggle-slider"></span>
+                        </label>
+                      </div>
+
+                      <!-- NOTIFICATIONS TOGGLE -->
+                      <div class="setting-row-item">
+                        <div class="setting-label-wrap">
+                          <span class="setting-title">Notifications</span>
+                          <span class="setting-desc">Money, loan and account notices in this app</span>
+                        </div>
+                        <label class="apple-toggle-switch">
+                          <input type="checkbox" id="toggleNotifs" checked onchange="toggleNotifSetting(this.checked)">
+                          <span class="apple-toggle-slider"></span>
+                        </label>
+                      </div>
+
+                      <div style="font-size:9.5px;color:#7A918E;text-align:center;padding-top:4px">
+                        Vertex SACCO Mobile v2.4.0 · Licensed by Federal Co-op Agency
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <!-- ==============================================
+                       SUB-TAB 4: ABOUT VERTEX & GPS BRANCH LOCATIONS
+                       ============================================== -->
+                  <div id="profTabContent_about" class="prof-subtab-pane" style="display:none">
+
+                    <!-- ABOUT VERTEX COOPERATIVE OVERVIEW CARD -->
+                    <div class="about-vertex-hero-card">
+                      <div class="about-hero-top">
+                        <div class="about-brand-cluster">
+                          <div class="about-logo-badge">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#53FE7A"
+                              stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                            </svg>
+                          </div>
+                          <div>
+                            <div class="about-brand-title" id="aboutName">Vertex SACCO</div>
+                            <div class="about-brand-license">Licence FCA/AA/8841 (sample)</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <p class="about-mission-text" id="aboutSlogan" hidden></p>
+
+                      <!-- KEY CO-OP METRICS GRID -->
+                      <div class="about-metrics-grid">
+                        <div class="about-metric-cell">
+                          <span class="about-metric-num">20+</span>
+                          <span class="about-metric-lbl">Active Members</span>
+                        </div>
+                        <div class="about-metric-cell">
+                          <span class="about-metric-num">ETB 70M</span>
+                          <span class="about-metric-lbl">Reserve Capital</span>
+                        </div>
+                        <div class="about-metric-cell">
+                          <span class="about-metric-num">12.0%</span>
+                          <span class="about-metric-lbl">Annual Dividend (sample)</span>
+                        </div>
+                        <div class="about-metric-cell">
+                          <span class="about-metric-num">30 Sec</span>
+                          <span class="about-metric-lbl">Instant Credit (sample)</span>
+                        </div>
+                      </div>
+
+                      <!-- CONTACTS: from Organization settings, filled by js/customer-branches.js -->
+                      <div class="about-contact-list" id="aboutContacts"></div>
+                    </div>
+
+                    <!-- BRANCHES: filled by js/customer-branches.js -->
+                    <div class="branch-section-wrap" id="vxBranches"></div>
+
+                  </div>
+
+                </div>
+
+              </main>
+
+              <!-- FIXED BOTTOM APP DOCK (Matching SACCO Core Services) -->
+
+              <!-- FLOATING POPPING AI ASSISTANT PILL -->
+              <div class="sacco-floating-ai-btn" id="saccoFloatingAiBtn" style="touch-action:none;cursor:grab"
+                title="AI Assistant (Drag to move)">
+                <span class="ai-btn-pulse"></span>
+                <div class="ai-btn-avatar">
+                  <!-- EXACT REFERENCE AI CHAT MASCOT (Clean Emerald/Teal Gradient + Two White Capsule Eyes) -->
+                  <svg class="ai-mascot-logo-svg" width="31" height="31" viewBox="0 0 100 100" fill="none"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="vtxAiMascotGrad" x1="15" y1="12" x2="85" y2="88"
+                        gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#00E575" />
+                        <stop offset="50%" stop-color="#00A854" />
+                        <stop offset="100%" stop-color="#154F4B" />
+                      </linearGradient>
+                      <filter id="vtxMascotShadow" x="-10%" y="-10%" width="125%" height="125%">
+                        <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#072320" flood-opacity="0.22" />
+                      </filter>
+                    </defs>
+                    <!-- Exact Chat Mascot Body -->
+                    <path
+                      d="M 28 16 C 16 16, 12 26, 12 44 C 12 62, 16 72, 30 73 C 36 73.5, 54 73.5, 60 73.5 L 86 87 L 86 63 C 88 56, 88 48, 88 44 C 88 26, 84 16, 72 16 C 60 14, 40 14, 28 16 Z"
+                      fill="url(#vtxAiMascotGrad)" filter="url(#vtxMascotShadow)" />
+                    <!-- Two Vertical Capsule Eyes -->
+                    <rect x="33" y="34" width="13" height="30" rx="6.5" fill="#FFFFFF" />
+                    <rect x="54" y="34" width="13" height="30" rx="6.5" fill="#FFFFFF" />
+                  </svg>
+                </div>
+                <span class="ai-btn-text">AI Assistant</span>
+                <span class="ai-btn-sparkle">✦</span>
+              </div>
+
+              <nav class="sacco-bottom-dock">
+                <!-- TAB 1: HOME -->
+                <button type="button" class="sacco-dock-tab active" id="dockBtnHome" onclick="switchDashTab('home')">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z" />
+                  </svg>
+                  <span>Home</span>
+                </button>
+
+                <!-- TAB 2: ACCOUNTS (Savings & Shares Ledger) -->
+                <button type="button" class="sacco-dock-tab" id="dockBtnAccounts" onclick="switchDashTab('accounts')">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="3" />
+                    <line x1="2" y1="10" x2="22" y2="10" />
+                    <circle cx="6.5" cy="14.5" r="1.2" fill="currentColor" />
+                  </svg>
+                  <span>Accounts</span>
+                </button>
+
+                <!-- CENTER SCAN & PAY (QR Scanner Trigger) -->
+                <button type="button" class="sacco-dock-scan-btn" onclick="openScanModal()" title="Scan QR Code to Pay">
+                  <div class="scan-btn-glass-circle">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                      <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                      <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                      <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                      <rect x="8" y="8" width="8" height="8" rx="1.5" />
+                    </svg>
+                  </div>
+                  <span>Scan</span>
+                </button>
+
+                <!-- TAB 3: LOANS (Credit & Instant Loans) -->
+                <button type="button" class="sacco-dock-tab" id="dockBtnLoans" onclick="switchDashTab('loans')">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
+                  <span>Loans</span>
+                </button>
+
+                <!-- TAB 4: PROFILE (Member KYC & Settings) -->
+                <button type="button" class="sacco-dock-tab" id="dockBtnProfile" onclick="switchDashTab('profile')">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span>Profile</span>
+                </button>
+              </nav>
+
+              <!-- ========================================================
+                   INTERACTIVE MODALS & DRAWERS (NESTED IN DEVICE)
+                   ======================================================== -->
+
+              <!-- MODAL 9: QR SCANNER & INSTANT PAY -->
+              <div class="sacco-drawer-backdrop" id="modalScan" onclick="if(event.target===this)closeScanModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <span class="sacco-drawer-title">Scan QR Code</span>
+                    <button type="button" class="sheet-circle-btn" onclick="closeScanModal()" title="Close">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- CAMERA VIEWFINDER WITH LIVE SCANNING LASER -->
+                  <div class="sacco-scanner-box">
+                    <div class="sacco-scanner-reticle">
+                      <div class="reticle-tr"></div>
+                      <div class="reticle-bl"></div>
+                      <div class="scanner-laser-line"></div>
+                      <div
+                        style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0.25">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5">
+                          <rect x="3" y="3" width="7" height="7" />
+                          <rect x="14" y="3" width="7" height="7" />
+                          <rect x="3" y="14" width="7" height="7" />
+                          <rect x="14" y="14" width="7" height="7" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p style="text-align:center;font-size:11px;color:#7A8E8B;margin-bottom:12px">
+                    Align Telebirr merchant, CBE, or Member QR within the frame
+                  </p>
+
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+                    <button type="button" onclick="showToast('Flashlight toggled');"
+                      style="background:#F4F6F5;border:0.5px solid rgba(0,0,0,0.08);border-radius:12px;padding:9px;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                      </svg>
+                      <span>Flashlight</span>
+                    </button>
+                    <button type="button" onclick="showToast('Upload QR image from device');"
+                      style="background:#F4F6F5;border:0.5px solid rgba(0,0,0,0.08);border-radius:12px;padding:9px;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21 15 16 10 5 21" />
+                      </svg>
+                      <span>Upload QR</span>
+                    </button>
+                  </div>
+
+                  <button type="button" class="btn-sheet-submit" onclick="simulateQRScan()"
+                    style="border-radius:9999px;padding:12px;font-size:12.5px">
+                    <span>Simulate Scan Payment (Telebirr)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- MODAL 1: DEPOSIT / SAVE -->
+              <div class="sacco-drawer-backdrop" id="modalDeposit" onclick="if(event.target===this)closeDepositModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <span class="sacco-drawer-title">Cooperative Deposit</span>
+                    <button type="button" class="sheet-circle-btn" onclick="closeDepositModal()" title="Close">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <p style="font-size:11px;color:var(--ink-sub);margin-bottom:10px">Choose destination wallet &amp;
+                    contribution amount:</p>
+
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+                    <div class="video-select-card active" id="depTargetSavings" onclick="selectDepositTarget('savings')"
+                      style="padding:10px">
+                      <div style="font-size:11.5px;font-weight:800;color:var(--pri)">Monthly Savings</div>
+                      <div style="font-size:9px;color:var(--ink-sub)">Compulsory · 8.5% p.a.</div>
+                    </div>
+                    <div class="video-select-card" id="depTargetShares" onclick="selectDepositTarget('shares')"
+                      style="padding:10px">
+                      <div style="font-size:11.5px;font-weight:800;color:var(--pri)">Share Capital</div>
+                      <div style="font-size:9px;color:var(--ink-sub)">Equity · 12% Dividend</div>
+                    </div>
+                  </div>
+
+                  <div style="font-size:11px;font-weight:700;color:var(--pri);margin-bottom:6px">Select Quick Amount
+                    (ETB):</div>
+                  <div class="sacco-chip-grid">
+                    <div class="sacco-amt-chip" onclick="setDepositChip(500, this)">500</div>
+                    <div class="sacco-amt-chip active" onclick="setDepositChip(1000, this)">1,000</div>
+                    <div class="sacco-amt-chip" onclick="setDepositChip(2500, this)">2,500</div>
+                    <div class="sacco-amt-chip" onclick="setDepositChip(5000, this)">5,000</div>
+                  </div>
+
+                  <div class="video-input-box" style="margin-bottom:12px">
+                    <input class="video-input-field" type="number" id="customDepositAmt" value="1000"
+                      style="padding:12px 14px;font-size:15px;font-weight:800;font-family:'Space Grotesk'">
+                  </div>
+
+                  <div
+                    style="font-size:10px;font-weight:700;color:var(--ink-sub);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px">
+                    Payment Method</div>
+                  <div class="gateway-grid" id="depositGatewayGrid"
+                    style="grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">
+                    <button type="button" class="gateway-opt active"
+                      onclick="selectPaymentGateway('deposit', 'Telebirr SuperApp', 'TB', this)"
+                      style="flex-direction:column;justify-content:center;text-align:center;padding:8px 4px;gap:5px;border-radius:14px">
+                      <div class="gateway-badge"
+                        style="background:#fff;padding:3px;border:1px solid rgba(0,0,0,0.06);width:30px;height:30px;border-radius:9px">
+                        <img src="assets/banks/telebirr.png" alt="Telebirr"
+                          style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">Telebirr</div>
+                    </button>
+                    <button type="button" class="gateway-opt"
+                      onclick="selectPaymentGateway('deposit', 'CBE Birr', 'CBE', this)"
+                      style="flex-direction:column;justify-content:center;text-align:center;padding:8px 4px;gap:5px;border-radius:14px">
+                      <div class="gateway-badge"
+                        style="background:#fff;padding:3px;border:1px solid rgba(0,0,0,0.06);width:30px;height:30px;border-radius:9px">
+                        <img src="assets/banks/cbe-birr.png" alt="CBE Birr"
+                          style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">CBE Birr</div>
+                    </button>
+                    <button type="button" class="gateway-opt"
+                      onclick="selectPaymentGateway('deposit', 'CBE Bank Transfer', 'CB', this)"
+                      style="flex-direction:column;justify-content:center;text-align:center;padding:8px 4px;gap:5px;border-radius:14px">
+                      <div class="gateway-badge"
+                        style="background:#fff;padding:3px;border:1px solid rgba(0,0,0,0.06);width:30px;height:30px;border-radius:9px">
+                        <img src="assets/banks/cbe.png" alt="CBE Bank"
+                          style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">CBE</div>
+                    </button>
+                    <button type="button" class="gateway-opt"
+                      onclick="selectPaymentGateway('deposit', 'Awash Birr', 'AW', this)"
+                      style="flex-direction:column;justify-content:center;text-align:center;padding:8px 4px;gap:5px;border-radius:14px">
+                      <div class="gateway-badge"
+                        style="background:#fff;padding:3px;border:1px solid rgba(0,0,0,0.06);width:30px;height:30px;border-radius:9px">
+                        <img src="assets/banks/awash.png" alt="Awash Bank"
+                          style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">Awash</div>
+                    </button>
+                    <button type="button" class="gateway-opt"
+                      onclick="selectPaymentGateway('deposit', 'Dashen Amole', 'AM', this)"
+                      style="flex-direction:column;justify-content:center;text-align:center;padding:8px 4px;gap:5px;border-radius:14px">
+                      <div class="gateway-badge"
+                        style="background:#fff;padding:3px;border:1px solid rgba(0,0,0,0.06);width:30px;height:30px;border-radius:9px">
+                        <img src="assets/banks/dashen.png" alt="Dashen Bank"
+                          style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">Dashen</div>
+                    </button>
+                    <button type="button" class="gateway-opt"
+                      onclick="selectPaymentGateway('deposit', 'Chapa', 'CH', this)"
+                      style="flex-direction:column;justify-content:center;text-align:center;padding:8px 4px;gap:5px;border-radius:14px">
+                      <div class="gateway-badge"
+                        style="background:#fff;padding:3px;border:1px solid rgba(0,0,0,0.06);width:30px;height:30px;border-radius:9px">
+                        <img src="assets/banks/chapa.png" alt="Chapa" style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">Chapa</div>
+                    </button>
+                  </div>
+
+                  <div id="depBankInfoCard"
+                    style="background:#F7FAF9;border:1px solid rgba(21,79,75,0.12);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:11.5px">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                      <span style="font-size:9.5px;font-weight:800;color:var(--pri);text-transform:uppercase">Transfer
+                        To Vertex SACCO</span>
+                      <span id="depBankName" style="font-weight:700;color:#072320;font-size:11px">Telebirr
+                        SuperApp</span>
+                    </div>
+                    <div
+                      style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid rgba(21,79,75,0.1);border-radius:9px;padding:6px 10px">
+                      <span id="depBankAccNum"
+                        style="font-family:'Space Grotesk',monospace;font-weight:800;font-size:12.5px;color:#072320">0911
+                        00 44 88</span>
+                      <button type="button" onclick="copyDepBankAcc()" id="btnCopyDepAcc"
+                        style="background:#EFF7F5;color:#154F4B;border:1px solid rgba(21,79,75,0.14);border-radius:7px;padding:4px 9px;font-size:10.5px;font-weight:700;cursor:pointer">Copy</button>
+                    </div>
+                  </div>
+
+                  <div id="depChapaWrap" hidden
+                    style="background:#F0FDF7;border:1px solid rgba(0,200,100,0.25);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:center">
+                    <div style="font-size:11.5px;font-weight:800;color:#064E3B;margin-bottom:6px" id="depChapaStatus">
+                      Chapa Instant Checkout Ready</div>
+                    <div style="height:5px;background:rgba(0,200,100,0.16);border-radius:9999px;overflow:hidden">
+                      <div id="depChapaBar"
+                        style="width:0%;height:100%;background:linear-gradient(90deg,#059669,#00C864);border-radius:9999px;transition:width 0.35s ease">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="video-input-box" id="depFtBox" style="margin-bottom:10px">
+                    <input class="video-input-field" id="depFtInput" type="text"
+                      placeholder="Enter FT / Transaction Ref No." style="padding:10px 14px;font-size:12.5px">
+                    <div class="sheet-err-msg" id="depFtErr">Enter valid FT / Transaction Reference Number</div>
+                  </div>
+
+                  <button type="button" class="btn-sheet-submit" id="btnDoDeposit" onclick="executeDeposit()">
+                    <span id="btnDepositText">Confirm &amp; Deposit ETB 1,000</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- MODAL: MINI APPS HUB -->
+              <div class="sacco-drawer-backdrop" id="modalApps" onclick="if(event.target===this)closeAppsModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <span class="sacco-drawer-title">Vertex Apps</span>
+                      <span class="loan-hero-meta">6 Mini Apps</span>
+                    </div>
+                    <button type="button" class="sheet-circle-btn" onclick="closeAppsModal()" title="Close">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:8px">
+                    <button type="button" onclick="closeAppsModal();openDividendModal()"
+                      style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:14px 6px 12px;border-radius:18px;border:1px solid rgba(21,79,75,0.08);background:#fff;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(10,38,36,0.04)">
+                      <div
+                        style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#00C864,#059669);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px -3px rgba(0,200,100,0.32)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.2">
+                          <line x1="18" y1="20" x2="18" y2="10" />
+                          <line x1="12" y1="20" x2="12" y2="4" />
+                          <line x1="6" y1="20" x2="6" y2="14" />
+                        </svg>
+                      </div>
+                      <div style="font-size:11.5px;font-weight:700;color:#072320;white-space:nowrap">Dividends</div>
+                      <div style="font-size:9px;font-weight:600;color:#64748B;white-space:nowrap">12% Yield</div>
+                    </button>
+                    <button type="button" onclick="closeAppsModal();openDepositModal()"
+                      style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:14px 6px 12px;border-radius:18px;border:1px solid rgba(21,79,75,0.08);background:#fff;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(10,38,36,0.04)">
+                      <div
+                        style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#0EA5E9,#0284C7);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px -3px rgba(14,165,233,0.32)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.2">
+                          <path
+                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                      </div>
+                      <div style="font-size:11.5px;font-weight:700;color:#072320;white-space:nowrap">Airtime</div>
+                      <div style="font-size:9px;font-weight:600;color:#64748B;white-space:nowrap">Ethio &amp; Data</div>
+                    </button>
+                    <button type="button" onclick="closeAppsModal();openDepositModal()"
+                      style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:14px 6px 12px;border-radius:18px;border:1px solid rgba(21,79,75,0.08);background:#fff;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(10,38,36,0.04)">
+                      <div
+                        style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px -3px rgba(245,158,11,0.32)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.2">
+                          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                        </svg>
+                      </div>
+                      <div style="font-size:11.5px;font-weight:700;color:#072320;white-space:nowrap">Utilities</div>
+                      <div style="font-size:9px;font-weight:600;color:#64748B;white-space:nowrap">EEU &amp; Water</div>
+                    </button>
+                    <button type="button" onclick="closeAppsModal();openLoanCatalogModal()"
+                      style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:14px 6px 12px;border-radius:18px;border:1px solid rgba(21,79,75,0.08);background:#fff;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(10,38,36,0.04)">
+                      <div
+                        style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#8B5CF6,#6D28D9);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px -3px rgba(139,92,246,0.32)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.2">
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                      </div>
+                      <div style="font-size:11.5px;font-weight:700;color:#072320;white-space:nowrap">Insurance</div>
+                      <div style="font-size:9px;font-weight:600;color:#64748B;white-space:nowrap">Health &amp; Loan
+                      </div>
+                    </button>
+                    <button type="button" onclick="closeAppsModal();openWinAndEarnModal()"
+                      style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:14px 6px 12px;border-radius:18px;border:1px solid rgba(21,79,75,0.08);background:#fff;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(10,38,36,0.04)">
+                      <div
+                        style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#EC4899,#DB2777);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px -3px rgba(236,72,153,0.32)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.2">
+                          <rect x="3" y="8" width="18" height="13" rx="2" />
+                          <path d="M12 8v13" />
+                          <path d="M19 8a3 3 0 0 0-3-3c-3 0-4 3-4 3s-1-3-4-3a3 3 0 0 0-3 3" />
+                        </svg>
+                      </div>
+                      <div style="font-size:11.5px;font-weight:700;color:#072320;white-space:nowrap">Rewards</div>
+                      <div style="font-size:9px;font-weight:600;color:#64748B;white-space:nowrap">Cashback</div>
+                    </button>
+                    <button type="button" onclick="closeAppsModal();openSavingsAccountsModal()"
+                      style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:14px 6px 12px;border-radius:18px;border:1px solid rgba(21,79,75,0.08);background:#fff;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(10,38,36,0.04)">
+                      <div
+                        style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#154F4B,#0D9488);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px -3px rgba(21,79,75,0.32)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.2">
+                          <circle cx="12" cy="12" r="10" />
+                          <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                      </div>
+                      <div style="font-size:11.5px;font-weight:700;color:#072320;white-space:nowrap">Auto-Save</div>
+                      <div style="font-size:9px;font-weight:600;color:#64748B;white-space:nowrap">Goal Plans</div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MODAL 2: QUICK LOAN CALCULATOR & APPLICATION (Ultra Apple Minimalist & Animated) -->
+              <div class="sacco-drawer-backdrop" id="modalLoan" onclick="if(event.target===this)closeLoanModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+
+                  <div class="sacco-drawer-title-row">
+                    <div style="display:flex;align-items:center;gap:6px">
+                      <span class="sacco-drawer-title">Instant Credit</span>
+                      <span class="loan-hero-meta">9.5% Fixed</span>
+                    </div>
+                    <button type="button" class="sheet-circle-btn" onclick="closeLoanModal()" title="Close">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- HERO AMOUNT DISPLAY WITH LIVE ANIMATION -->
+                  <div class="loan-hero-display">
+                    <div class="loan-hero-amt" id="calcAmtLabel">ETB 1,500</div>
+                    <div class="loan-hero-sub" id="calcLoanHeadline">Pre-approved · Disbursed in 30 seconds</div>
+                  </div>
+
+                  <!-- CUSTOM APPLE LIQUID SLIDER -->
+                  <div class="apple-slider-wrap">
+                    <input type="range" class="apple-range-input" id="loanRangeAmt" min="500" max="3000" step="100"
+                      value="1500" oninput="updateLoanCalc()">
+                    <div class="apple-slider-labels">
+                      <span>ETB 500</span>
+                      <span id="calcMaxLimit">Limit: ETB 3,000</span>
+                    </div>
+                  </div>
+
+                  <!-- INTERACTIVE DURATION SEGMENTED CONTROL -->
+                  <div class="apple-duration-section">
+                    <div class="apple-section-mini-head">
+                      <span>Repayment Term</span>
+                      <b id="calcMonthsLabel">3 Months</b>
+                    </div>
+                    <div class="apple-segmented-bar">
+                      <button type="button" class="apple-seg-btn" id="dur1" onclick="setLoanDuration(1)">1 Mo</button>
+                      <button type="button" class="apple-seg-btn active" id="dur3" onclick="setLoanDuration(3)">3
+                        Mo</button>
+                      <button type="button" class="apple-seg-btn" id="dur6" onclick="setLoanDuration(6)">6 Mo</button>
+                      <button type="button" class="apple-seg-btn" id="dur12" onclick="setLoanDuration(12)">12
+                        Mo</button>
+                    </div>
+                    <input type="range" id="loanRangeMonths" min="1" max="12" step="1" value="3" style="display:none">
+                  </div>
+
+                  <!-- CLEAN METRIC CARD WITH CAPACITY FILL -->
+                  <div class="apple-credit-stats">
+                    <div class="apple-stats-row">
+                      <div class="apple-stat-col">
+                        <span class="apple-stat-label">Monthly</span>
+                        <div class="apple-stat-value" id="calcMonthlyInst">ETB 512</div>
+                      </div>
+                      <div class="apple-stat-col">
+                        <span class="apple-stat-label">Total Due</span>
+                        <div class="apple-stat-value" id="calcTotalRepay">ETB 1,536</div>
+                      </div>
+                    </div>
+                    <div class="apple-capacity-track">
+                      <div class="apple-capacity-fill" id="calcCapFill" style="width: 50%;"></div>
+                    </div>
+                    <div class="apple-capacity-label">
+                      <span>Borrowing capacity</span>
+                      <span id="calcCapPct">50% used</span>
+                    </div>
+                  </div>
+
+                  <div style="font-size:10.5px;font-weight:700;color:var(--pri);margin:10px 0 6px">Disbursement Gateway:
+                  </div>
+                  <div class="gateway-grid" id="loanGatewayGrid"
+                    style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
+                    <button type="button" class="gateway-opt active"
+                      onclick="selectPaymentGateway('loan', 'Telebirr SuperApp', 'TB', this)" style="padding:7px 8px">
+                      <div class="gateway-badge"
+                        style="background:#fff;width:24px;height:24px;padding:3px;border:1px solid rgba(0,0,0,0.07)">
+                        <img src="assets/banks/telebirr.png" alt="Telebirr"
+                          style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">Telebirr</div>
+                    </button>
+                    <button type="button" class="gateway-opt"
+                      onclick="selectPaymentGateway('loan', 'CBE Birr', 'CBE', this)" style="padding:7px 8px">
+                      <div class="gateway-badge"
+                        style="background:#fff;width:24px;height:24px;padding:3px;border:1px solid rgba(0,0,0,0.07)">
+                        <img src="assets/banks/cbe-birr.png" alt="CBE Birr"
+                          style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">CBE Birr</div>
+                    </button>
+                    <button type="button" class="gateway-opt"
+                      onclick="selectPaymentGateway('loan', 'CBE Bank', 'CB', this)" style="padding:7px 8px">
+                      <div class="gateway-badge"
+                        style="background:#fff;width:24px;height:24px;padding:3px;border:1px solid rgba(0,0,0,0.07)">
+                        <img src="assets/banks/cbe.png" alt="CBE Bank"
+                          style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">CBE Bank</div>
+                    </button>
+                  </div>
+
+                  <!-- SHIMMERING EXECUTIVE CTA BUTTON -->
+                  <button type="button" class="btn-apple-disburse" id="btnDisburseLoan"
+                    onclick="executeLoanDisbursement()">
+                    <span id="btnDisburseLoanText">Disburse to Telebirr SuperApp</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2.5">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+
+
+
+              <!-- MODAL 4B: VERTEX WIN & EARN (AFFILIATE REWARDS & COUPONS) -->
+              <div class="sacco-drawer-backdrop" id="modalWinAndEarn"
+                onclick="if(event.target===this)closeWinAndEarnModal()">
+                <div class="sacco-drawer-sheet" style="max-height:88vh;display:flex;flex-direction:column">
+                  <div class="sacco-drawer-handle"></div>
+
+                  <!-- HEADER ROW -->
+                  <div class="sacco-drawer-title-row">
+                    <div>
+                      <span class="sacco-drawer-title">Win &amp; Earn · Affiliate Hub</span>
+                      <div style="font-size:10.5px;color:#7A918E;font-weight:600">Refer Members &amp; Earn ETB 500 Per
+                        Invite</div>
+                    </div>
+                    <button type="button" class="sheet-circle-btn" onclick="closeWinAndEarnModal()" title="Close">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- SCROLLABLE DRAWER BODY -->
+                  <div style="overflow-y:auto;padding-bottom:18px;-webkit-overflow-scrolling:touch;flex:1">
+
+                    <!-- EARNINGS HERO STATS -->
+                    <div class="affiliate-hero-card">
+                      <div class="affiliate-hero-top">
+                        <span class="affiliate-hero-title">Total Affiliate Balance</span>
+                        <span class="affiliate-tier-badge">Tier 2 Gold Partner</span>
+                      </div>
+                      <div class="affiliate-earning-val" id="affiliateTotalEarnings">ETB 2,500.00</div>
+                      <div class="affiliate-metrics-grid">
+                        <div class="affiliate-metric-col">
+                          <span class="num" id="affiliateInviteCount">5</span>
+                          <span class="lbl">Invited</span>
+                        </div>
+                        <div class="affiliate-metric-col">
+                          <span class="num">ETB 500</span>
+                          <span class="lbl">Per Member</span>
+                        </div>
+                        <div class="affiliate-metric-col">
+                          <span class="num" style="color:#53FE7A">Ready</span>
+                          <span class="lbl">Instant Payout</span>
+                        </div>
+                      </div>
+                      <button type="button" class="btn-sheet-submit" onclick="withdrawAffiliateCommissions()"
+                        style="padding:11px;font-size:12.5px;margin-top:2px">
+                        <span>Transfer ETB 2,500 to My Savings</span>
+                      </button>
+                    </div>
+
+                    <!-- PERSONAL COUPON CODE & SHARE LINK -->
+                    <div class="affiliate-coupon-box">
+                      <div class="affiliate-coupon-header">
+                        <span class="affiliate-coupon-lbl">Your Personal Promo Coupon</span>
+                        <span class="affiliate-coupon-reward-pill">Friend Gets ETB 100</span>
+                      </div>
+
+                      <div class="affiliate-code-display-row">
+                        <span class="affiliate-code-text" id="myCouponCode">VTX-SELAM26</span>
+                        <button type="button" class="btn-coupon-copy" id="btnCopyCoupon"
+                          onclick="copyAffiliateCoupon()">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                          </svg>
+                          <span>Copy</span>
+                        </button>
+                      </div>
+
+                      <p style="font-size:11px;color:#556B68;margin:0;line-height:1.4">
+                        Share your unique coupon with colleagues and friends. When they enter it during sign-up or
+                        service application, they get a <b>welcome bonus of ETB 100</b>, and you automatically receive
+                        <b>ETB 500</b> cash!
+                      </p>
+
+                      <div class="affiliate-share-actions">
+                        <button type="button" class="btn-affiliate-share" onclick="shareAffiliateLink('whatsapp')">
+                          <span>Share to WhatsApp / Telegram</span>
+                        </button>
+                        <button type="button" class="btn-affiliate-share" onclick="copyInviteLink()">
+                          <span>Copy Invite Link</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- REDEEM A COUPON -->
+                    <div class="affiliate-redeem-box">
+                      <div class="affiliate-redeem-title">
+                        <span>Have a Referral or Promo Coupon?</span>
+                        <span style="font-size:10px;color:#00A854;font-weight:700">Get ETB 100 Bonus</span>
+                      </div>
+                      <div class="affiliate-redeem-input-row">
+                        <input type="text" class="savings-text-input" id="redeemCouponInput"
+                          placeholder="Enter coupon (e.g. VTX-BONUS100)"
+                          style="padding:10px 12px;font-size:12.5px;text-transform:uppercase">
+                        <button type="button" class="sacco-btn-apply-loan" onclick="redeemPromoCoupon()"
+                          style="white-space:nowrap;padding:8px 16px">
+                          <span>Apply</span>
+                        </button>
+                      </div>
+                      <div id="couponRedeemMsg" style="font-size:11px;font-weight:600;display:none;padding-top:2px">
+                      </div>
+                    </div>
+
+                    <!-- HOW IT WORKS SECTION -->
+                    <div
+                      style="background:#FFFFFF;border:0.5px solid rgba(21,79,75,0.12);border-radius:16px;padding:14px;margin-bottom:14px">
+                      <span
+                        style="font-size:11.5px;font-weight:700;color:#072320;display:block;margin-bottom:8px">Affiliate
+                        Rules &amp; Tier Progression</span>
+                      <div
+                        style="display:flex;flex-direction:column;gap:6px;font-size:11px;color:#556B68;line-height:1.35">
+                        <div style="display:flex;align-items:center;gap:6px">
+                          <span style="color:#00C864;font-weight:800">1.</span>
+                          <span><b>Invite Member:</b> Friend registers using your coupon code or referral link.</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px">
+                          <span style="color:#00C864;font-weight:800">2.</span>
+                          <span><b>Service Activation:</b> Friend completes identity check and deposits into savings or
+                            applies for a loan.</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px">
+                          <span style="color:#00C864;font-weight:800">3.</span>
+                          <span><b>Instant Cash Commission:</b> ETB 500 is immediately credited to your affiliate
+                            wallet.</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- RECENT AFFILIATE REWARDS FEED -->
+                    <div
+                      style="background:#FFFFFF;border:0.5px solid rgba(21,79,75,0.12);border-radius:16px;padding:14px">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                        <span style="font-size:11.5px;font-weight:700;color:#072320">Recent Referral Rewards</span>
+                        <span style="font-size:10px;color:#007D3E;font-weight:700">5 Payouts</span>
+                      </div>
+                      <div class="affiliate-feed">
+                        <div class="affiliate-feed-item">
+                          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                            <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:#E3F5EC;color:#154F4B;font-size:12px;font-weight:800">AK</span>
+                            <div style="min-width:0">
+                              <div class="affiliate-friend-name">Abel K.</div>
+                              <div class="affiliate-friend-sub">Joined with coupon · First Deposit</div>
+                            </div>
+                          </div>
+                          <span class="affiliate-reward-badge">+ETB 500.00</span>
+                        </div>
+                        <div class="affiliate-feed-item">
+                          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                            <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:#E3F5EC;color:#154F4B;font-size:12px;font-weight:800">BM</span>
+                            <div style="min-width:0">
+                              <div class="affiliate-friend-name">Blen M.</div>
+                              <div class="affiliate-friend-sub">Applied for Vehicle Loan Program</div>
+                            </div>
+                          </div>
+                          <span class="affiliate-reward-badge">+ETB 500.00</span>
+                        </div>
+                        <div class="affiliate-feed-item">
+                          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                            <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:#E3F5EC;color:#154F4B;font-size:12px;font-weight:800">KT</span>
+                            <div style="min-width:0">
+                              <div class="affiliate-friend-name">Kidus T.</div>
+                              <div class="affiliate-friend-sub">Active Monthly Regular Saver</div>
+                            </div>
+                          </div>
+                          <span class="affiliate-reward-badge">+ETB 500.00</span>
+                        </div>
+                        <div class="affiliate-feed-item">
+                          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                            <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:#E3F5EC;color:#154F4B;font-size:12px;font-weight:800">EA</span>
+                            <div style="min-width:0">
+                              <div class="affiliate-friend-name">Ephrem A.</div>
+                              <div class="affiliate-friend-sub">Completed Fayda KYC Registration</div>
+                            </div>
+                          </div>
+                          <span class="affiliate-reward-badge">+ETB 500.00</span>
+                        </div>
+                        <div class="affiliate-feed-item">
+                          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                            <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:#E3F5EC;color:#154F4B;font-size:12px;font-weight:800">YD</span>
+                            <div style="min-width:0">
+                              <div class="affiliate-friend-name">Yared D.</div>
+                              <div class="affiliate-friend-sub">Opened Kids Future Savings Account</div>
+                            </div>
+                          </div>
+                          <span class="affiliate-reward-badge">+ETB 500.00</span>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <!-- MODAL 6B: VERTEX SAVINGS ACCOUNTS DIRECTORY & APPLICATION SYSTEM -->
+              <div class="sacco-drawer-backdrop" id="modalSavingsAccounts"
+                onclick="if(event.target===this)closeSavingsAccountsModal()">
+                <div class="sacco-drawer-sheet" style="max-height:88vh;display:flex;flex-direction:column">
+                  <div class="sacco-drawer-handle"></div>
+
+                  <!-- HEADER ROW -->
+                  <div class="sacco-drawer-title-row">
+                    <div>
+                      <span class="sacco-drawer-title" id="savingsModalMainTitle">SACCO Savings Accounts</span>
+                      <div style="font-size:10.5px;color:#7A918E;font-weight:600" id="savingsModalSubTitle">3 Official
+                        High-Yield Plans</div>
+                    </div>
+                    <button type="button" class="sheet-circle-btn" onclick="closeSavingsAccountsModal()" title="Close">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- SCROLLABLE DRAWER BODY -->
+                  <div style="overflow-y:auto;padding-bottom:18px;-webkit-overflow-scrolling:touch;flex:1"
+                    id="savingsModalScrollBody">
+
+                    <!-- VIEW 1: THE 3 SAVINGS PLANS LIST -->
+                    <div id="savingsListView">
+                      <div class="savings-card-list">
+
+                        <!-- 1. MEMBER REGULAR SAVINGS -->
+                        <div class="savings-card-item" onclick="selectSavingsProduct('member')">
+                          <div class="savings-card-top">
+                            <div class="savings-card-title-group">
+                              <span class="savings-card-title">Member Regular Savings</span>
+                              <span class="savings-card-sub">Core cooperative equity &amp; 3x borrowing power</span>
+                            </div>
+                            <span class="savings-yield-badge">8.5% APY</span>
+                          </div>
+                          <div class="savings-card-pills-row">
+                            <span class="savings-feature-pill">3x Credit Multiplier</span>
+                            <span class="savings-feature-pill">Annual Dividends</span>
+                            <span class="savings-feature-pill">Auto-Debit Ready</span>
+                          </div>
+                          <div class="savings-card-bottom-row">
+                            <span class="savings-card-terms">From ETB 1,000 / mo</span>
+                            <span class="savings-card-cta">
+                              <span>Open / Manage Plan</span>
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.8">
+                                <polyline points="9 18 15 12 9 6" />
+                              </svg>
+                            </span>
+                          </div>
+                        </div>
+
+                        <!-- 2. KIDS FUTURE SAVINGS -->
+                        <div class="savings-card-item" onclick="selectSavingsProduct('kids')">
+                          <div class="savings-card-top">
+                            <div class="savings-card-title-group">
+                              <span class="savings-card-title">Kids Future Savings</span>
+                              <span class="savings-card-sub">Dedicated wealth fund for children under 18</span>
+                            </div>
+                            <span class="savings-yield-badge gold">9.5% APY</span>
+                          </div>
+                          <div class="savings-card-pills-row">
+                            <span class="savings-feature-pill">Highest Yield (9.5%)</span>
+                            <span class="savings-feature-pill">Education Bonus</span>
+                            <span class="savings-feature-pill">No Account Fees</span>
+                          </div>
+                          <div class="savings-card-bottom-row">
+                            <span class="savings-card-terms">Min Opening: ETB 500</span>
+                            <span class="savings-card-cta">
+                              <span>Open Kids Account</span>
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.8">
+                                <polyline points="9 18 15 12 9 6" />
+                              </svg>
+                            </span>
+                          </div>
+                        </div>
+
+                        <!-- 3. VOLUNTARY FLEXIBLE SAVINGS -->
+                        <div class="savings-card-item" onclick="selectSavingsProduct('voluntary')">
+                          <div class="savings-card-top">
+                            <div class="savings-card-title-group">
+                              <span class="savings-card-title">Voluntary Flexible Savings</span>
+                              <span class="savings-card-sub">Instant liquidity vault with daily interest accrual</span>
+                            </div>
+                            <span class="savings-yield-badge">7.5% APY</span>
+                          </div>
+                          <div class="savings-card-pills-row">
+                            <span class="savings-feature-pill">24/7 Free Withdrawals</span>
+                            <span class="savings-feature-pill">Daily Interest</span>
+                            <span class="savings-feature-pill">Custom Goal Vaults</span>
+                          </div>
+                          <div class="savings-card-bottom-row">
+                            <span class="savings-card-terms">Min Opening: ETB 200</span>
+                            <span class="savings-card-cta">
+                              <span>Open Voluntary Vault</span>
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.8">
+                                <polyline points="9 18 15 12 9 6" />
+                              </svg>
+                            </span>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+
+                    <!-- VIEW 2: APPLICATION & CUSTOMIZATION SCREEN -->
+                    <div id="savingsApplyView" style="display:none">
+                      <div class="loan-process-header">
+                        <button type="button" class="btn-loan-back" onclick="backToSavingsList()">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.6">
+                            <polyline points="15 18 9 12 15 6" />
+                          </svg>
+                          <span>All Plans</span>
+                        </button>
+                        <span class="savings-yield-badge" id="applyPlanApyBadge">8.5% APY</span>
+                      </div>
+
+                      <!-- DYNAMIC APPLICATION FIELDS -->
+                      <div class="savings-app-form">
+
+                        <!-- FIELDS SPECIFIC TO KIDS SAVINGS -->
+                        <div id="fieldsKids" style="display:none;flex-direction:column;gap:10px">
+                          <div class="savings-field-group">
+                            <label class="savings-field-label">Child's Full Name</label>
+                            <input type="text" class="savings-text-input" id="kidFullName"
+                              placeholder="e.g. Nahom Selam Tesfaye">
+                          </div>
+                          <div class="savings-field-group">
+                            <label class="savings-field-label">Child's Date of Birth (Age &lt; 18)</label>
+                            <input type="date" class="savings-text-input" id="kidDob" value="2018-05-14">
+                          </div>
+                          <div class="savings-field-group">
+                            <label class="savings-field-label">Your Relationship</label>
+                            <div class="savings-goal-tags">
+                              <button type="button" class="savings-goal-tag active"
+                                onclick="setKidRel(this, 'Parent')">Parent</button>
+                              <button type="button" class="savings-goal-tag"
+                                onclick="setKidRel(this, 'Legal Guardian')">Legal Guardian</button>
+                              <button type="button" class="savings-goal-tag"
+                                onclick="setKidRel(this, 'Grandparent')">Grandparent</button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- FIELDS SPECIFIC TO VOLUNTARY SAVINGS -->
+                        <div id="fieldsVoluntary" style="display:none;flex-direction:column;gap:10px">
+                          <div class="savings-field-group">
+                            <label class="savings-field-label">Vault Goal / Purpose</label>
+                            <input type="text" class="savings-text-input" id="voluntaryGoalName"
+                              placeholder="e.g. Emergency Rainy Day Fund">
+                            <div class="savings-goal-tags">
+                              <button type="button" class="savings-goal-tag active"
+                                onclick="setGoalTag('Emergency Reserve')">Emergency</button>
+                              <button type="button" class="savings-goal-tag"
+                                onclick="setGoalTag('Vacation &amp; Travel')">Vacation</button>
+                              <button type="button" class="savings-goal-tag"
+                                onclick="setGoalTag('Asset Purchase')">Asset</button>
+                              <button type="button" class="savings-goal-tag"
+                                onclick="setGoalTag('Higher Education')">Education</button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- COMMON DEPOSIT / PLEDGE SELECTOR -->
+                        <div class="savings-field-group">
+                          <label class="savings-field-label" id="savingsDepositLabel">Initial Deposit Amount
+                            (ETB)</label>
+                          <input type="number" class="savings-text-input" id="savingsInitialDeposit" value="1000"
+                            min="200" step="100" oninput="updateSavingsProjection()">
+                        </div>
+
+                        <!-- COMPOUND GROWTH ESTIMATOR -->
+                        <div class="savings-growth-box">
+                          <div class="savings-growth-header">
+                            <span class="savings-growth-title">Projected Growth with Compound Yield</span>
+                            <span style="font-size:10px;color:#53FE7A;font-weight:700" id="growthPlanApy">8.5%
+                              p.a.</span>
+                          </div>
+                          <div class="savings-growth-grid">
+                            <div class="savings-growth-col">
+                              <span class="yr">In 1 Year</span>
+                              <span class="amt" id="proj1Yr">ETB 1,085</span>
+                              <span class="earn" id="projEarn1Yr">+ETB 85 earn</span>
+                            </div>
+                            <div class="savings-growth-col">
+                              <span class="yr">In 3 Years</span>
+                              <span class="amt" id="proj3Yr">ETB 1,277</span>
+                              <span class="earn" id="projEarn3Yr">+ETB 277 earn</span>
+                            </div>
+                            <div class="savings-growth-col">
+                              <span class="yr">In 5 Years</span>
+                              <span class="amt" id="proj5Yr">ETB 1,503</span>
+                              <span class="earn" id="projEarn5Yr">+ETB 503 earn</span>
+                            </div>
+                          </div>
+                        </div>
+
+                      </div>
+
+                      <button type="button" class="btn-sheet-submit" onclick="submitSavingsApplication()"
+                        style="padding:15px">
+                        <span id="btnSubmitSavingsText">Activate Savings Account</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.6">
+                          <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                      </button>
+                    </div>
+
+                    <!-- VIEW 3: ACTIVATION SUCCESS CONFIRMATION -->
+                    <div id="savingsSuccessView" style="display:none">
+                      <div class="loan-success-wrap">
+                        <div class="loan-success-badge">
+                          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.8">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        </div>
+                        <h3 style="font-size:18px;font-weight:800;color:#072320;margin:0 0 4px">Account Activated!</h3>
+                        <p style="font-size:12px;color:#556B68;margin:0 0 16px">Your new cooperative savings ledger is
+                          now live</p>
+
+                        <div
+                          style="background:#F4F8F7;border:0.5px solid rgba(21,79,75,0.16);border-radius:14px;padding:14px;width:100%;text-align:left;display:flex;flex-direction:column;gap:8px;font-size:11.5px;margin-bottom:18px">
+                          <div style="display:flex;justify-content:space-between">
+                            <span style="color:#7A918E">Account Number</span>
+                            <span style="font-weight:800;color:#154F4B" id="succSavAccNum">SAV-KID-2026-9182</span>
+                          </div>
+                          <div style="display:flex;justify-content:space-between">
+                            <span style="color:#7A918E">Account Plan</span>
+                            <span style="font-weight:700;color:#072320" id="succSavPlanName">Kids Future Savings</span>
+                          </div>
+                          <div style="display:flex;justify-content:space-between">
+                            <span style="color:#7A918E">Account Holder</span>
+                            <span style="font-weight:700;color:#072320" id="succSavBeneficiary">Nahom Selam
+                              Tesfaye</span>
+                          </div>
+                          <div style="display:flex;justify-content:space-between">
+                            <span style="color:#7A918E">Annual Yield (APY)</span>
+                            <span style="font-weight:800;color:#00A854" id="succSavApy">9.50% Compound p.a.</span>
+                          </div>
+                          <div style="display:flex;justify-content:space-between">
+                            <span style="color:#7A918E">Opening Balance</span>
+                            <span style="font-weight:800;color:#154F4B" id="succSavInitialBal">ETB 1,000.00</span>
+                          </div>
+                        </div>
+
+                        <p style="font-size:11px;color:#7A918E;margin:0 0 20px;line-height:1.4">
+                          Interest accrues automatically and is credited monthly to your digital passbook.
+                        </p>
+
+                        <button type="button" class="btn-sheet-submit" onclick="closeSavingsAccountsModal()"
+                          style="padding:14px;width:100%">
+                          <span>Return to Dashboard</span>
+                        </button>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <!-- MODAL 3B: VERTEX OFFICIAL LOAN FACILITIES DIRECTORY & CALCULATOR -->
+              <div class="sacco-drawer-backdrop" id="modalLoanProducts"
+                onclick="if(event.target===this)closeLoanCatalogModal()">
+                <div class="sacco-drawer-sheet" style="max-height:88vh;display:flex;flex-direction:column">
+                  <div class="sacco-drawer-handle"></div>
+
+                  <!-- HEADER ROW -->
+                  <div class="sacco-drawer-title-row">
+                    <div>
+                      <span class="sacco-drawer-title" id="loanModalMainTitle">Loans</span>
+                      <div style="font-size:11px;color:#7A918E;font-weight:600" id="loanModalSubTitle">Select a loan to
+                        estimate &amp; apply</div>
+                    </div>
+                    <button type="button" class="sheet-circle-btn" onclick="closeLoanCatalogModal()" title="Close">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- SCROLLABLE DRAWER BODY -->
+                  <div style="overflow-y:auto;padding-bottom:18px;-webkit-overflow-scrolling:touch;flex:1"
+                    id="loanModalScrollBody">
+
+                    <!-- VIEW 1: CLEAN 2-COLUMN GRID OF LOAN OPTIONS -->
+                    <div id="loanCatalogListView">
+                      <div class="apple-loan-grid" id="loanCatalogCardsContainer">
+                        <!-- Populated by JS -->
+                      </div>
+                    </div>
+
+                    <!-- VIEW 2: APPLE MINIMALIST INSTALLMENT CALCULATOR -->
+                    <div id="loanProcessView" style="display:none">
+                      <div class="apple-calc-header">
+                        <button type="button" class="apple-back-btn" onclick="backToLoanCatalog()">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.6">
+                            <polyline points="15 18 9 12 15 6" />
+                          </svg>
+                          <span>All Loans</span>
+                        </button>
+                        <span style="font-size:11px;font-weight:700;color:#154F4B"
+                          id="activeLoanCategory">Personal</span>
+                      </div>
+
+                      <!-- HERO AMOUNT DISPLAY WITH STEPPERS -->
+                      <div class="apple-amount-hero">
+                        <div class="apple-amount-label">Borrow Amount</div>
+                        <div class="apple-amount-num-row">
+                          <button type="button" class="apple-stepper-btn" onclick="stepLoanAmount(-50000)">−</button>
+                          <span class="apple-amount-num" id="loanAmtDisplay">ETB 500,000</span>
+                          <button type="button" class="apple-stepper-btn" onclick="stepLoanAmount(50000)">+</button>
+                        </div>
+                        <div class="apple-slider-wrap">
+                          <input type="range" class="loan-range-input" id="loanAmtSlider" min="50000" max="2000000"
+                            step="25000" value="500000" oninput="onLoanSliderChange(this.value)">
+                        </div>
+                      </div>
+
+                      <!-- SEGMENTED TERM SELECTOR -->
+                      <div
+                        style="font-size:11px;font-weight:700;color:#7A918E;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px">
+                        Repayment Term</div>
+                      <div class="apple-term-bar" id="loanTenurePillsContainer">
+                        <!-- Tenure pills populated by JS -->
+                      </div>
+
+                      <!-- APPLE PAYMENT HERO CARD -->
+                      <div class="apple-payment-card">
+                        <div class="apple-payment-top">
+                          <span class="apple-payment-lbl">Monthly Payment</span>
+                          <span class="apple-payment-rate-badge" id="calcRateLabel">13.5% Fixed</span>
+                        </div>
+                        <div class="apple-payment-val" id="calcEmiVal">ETB 23,890 / mo</div>
+                        <div class="apple-payment-meta-row">
+                          <span>Total with Interest</span>
+                          <b id="calcTotalPayment" style="color:#FFFFFF">ETB 573,360</b>
+                        </div>
+                      </div>
+
+                      <!-- MINIMAL SECURITY & BENEFIT CHIP -->
+                      <div class="apple-security-chip">
+                        <span class="apple-security-icon">✓</span>
+                        <span id="docCollateralText">Guaranteed with Member Savings or Verified Income</span>
+                      </div>
+
+                      <!-- ACTION BUTTON -->
+                      <button type="button" class="btn-sheet-submit" onclick="submitOfficialLoanApp()"
+                        style="padding:15px;font-size:14px">
+                        <span>Apply with Touch ID</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.6">
+                          <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                      </button>
+                    </div>
+
+                    <!-- VIEW 3: SUCCESS CONFIRMATION -->
+                    <div id="loanSuccessView" style="display:none">
+                      <div class="loan-success-wrap">
+                        <div class="loan-success-badge">
+                          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.8">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        </div>
+                        <h3 style="font-size:18px;font-weight:800;color:#072320;margin:0 0 4px">Application Submitted
+                        </h3>
+                        <p style="font-size:12px;color:#556B68;margin:0 0 16px">Your loan request has been logged</p>
+
+                        <div
+                          style="background:#F4F8F7;border:0.5px solid rgba(21,79,75,0.16);border-radius:14px;padding:14px;width:100%;text-align:left;display:flex;flex-direction:column;gap:8px;font-size:11.5px;margin-bottom:18px">
+                          <div style="display:flex;justify-content:space-between">
+                            <span style="color:#7A918E">Reference</span>
+                            <span style="font-weight:800;color:#154F4B" id="succLoanRef">VTX-LN-2026-8819</span>
+                          </div>
+                          <div style="display:flex;justify-content:space-between">
+                            <span style="color:#7A918E">Loan Type</span>
+                            <span style="font-weight:700;color:#072320" id="succLoanName">Consumer Loan</span>
+                          </div>
+                          <div style="display:flex;justify-content:space-between">
+                            <span style="color:#7A918E">Amount</span>
+                            <span style="font-weight:800;color:#00A854" id="succLoanAmt">ETB 500,000</span>
+                          </div>
+                          <div style="display:flex;justify-content:space-between">
+                            <span style="color:#7A918E">Monthly</span>
+                            <span style="font-weight:700;color:#072320" id="succLoanEmi">ETB 23,890 / mo</span>
+                          </div>
+                        </div>
+
+                        <button type="button" class="btn-sheet-submit" onclick="closeLoanCatalogModal()"
+                          style="padding:14px;width:100%">
+                          <span>Done</span>
+                        </button>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <!-- MODAL 3: DIGITAL PASSBOOK CERTIFICATE -->
+              <div class="sacco-drawer-backdrop" id="modalPassbook"
+                onclick="if(event.target===this)closePassbookModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <span class="sacco-drawer-title">Official E-Passbook</span>
+                    <button type="button" class="sheet-circle-btn" onclick="closePassbookModal()" title="Close">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- MINIMAL PASSBOOK PASS -->
+                  <div
+                    style="background:linear-gradient(145deg,#071E1C,#0E3B36);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(7,30,28,0.3)">
+                    <div
+                      style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:8px;margin-bottom:10px">
+                      <div style="display:flex;align-items:center;gap:6px">
+                        <img src="assets/logo-icon.png" style="height:14px;filter:brightness(0) invert(1)">
+                        <span
+                          style="font-size:9.5px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.9)">Vertex
+                          Passbook</span>
+                      </div>
+                      <span style="font-family:'Space Grotesk';font-size:9.5px;font-weight:700;color:#0D2E2B"
+                        id="pbCertNum"></span>
+                    </div>
+
+                    <div style="margin-bottom:10px">
+                      <div style="font-size:9px;color:rgba(255,255,255,0.6)">MEMBER</div>
+                      <div style="font-size:15px;font-weight:800" id="pbName"></div>
+                    </div>
+
+                    <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:10px">
+                      <div>
+                        <div style="color:rgba(255,255,255,0.6);font-size:9px">MEMBER ID</div>
+                        <b style="font-family:'Space Grotesk'" id="pbNum"></b>
+                      </div>
+                      <div style="text-align:right">
+                        <div style="color:rgba(255,255,255,0.6);font-size:9px">BRANCH</div>
+                        <b id="pbBranch"></b>
+                      </div>
+                    </div>
+
+                    <div
+                      style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.3);border-radius:8px;padding:5px 8px;font-size:9px">
+                      <span id="pbKyc"></span>
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn-sheet-submit"
+                    onclick="vxAccount.statement()"
+                    style="border-radius:9999px;padding:12px;font-size:12.5px">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2.5">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>Download statement (Excel, CSV)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- MODAL 4: MESSAGES AND NOTIFICATIONS, filled by js/customer-messages.js -->
+              <div class="sacco-drawer-backdrop" id="modalNotif" onclick="if(event.target===this)closeNotifDrawer()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <span class="sacco-drawer-title">Messages</span>
+                    <button type="button" class="sheet-circle-btn" onclick="closeNotifDrawer()" title="Close">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div id="cmRoot"></div>
+                </div>
+              </div>
+
+              <!-- MODAL 5: PEER GUARANTORS -->
+              <div class="sacco-drawer-backdrop" id="modalGuarantor"
+                onclick="if(event.target===this)closeGuarantorModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <span class="sacco-drawer-title">Cooperative Peer Guarantors</span>
+                    <button type="button" class="sheet-circle-btn" onclick="closeGuarantorModal()" title="Close">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+                  <p style="font-size:11px;color:var(--ink-sub);margin-bottom:12px">In Vertex SACCO, members can
+                    guarantee peer development loans through collective trust.</p>
+
+                  <div style="background:#F4F8F7;border-radius:14px;padding:12px;margin-bottom:12px">
+                    <div style="font-size:11px;font-weight:800;color:var(--pri);margin-bottom:6px">Your Guarantor
+                      Capacity</div>
+                    <div style="display:flex;justify-content:space-between;font-size:10.5px">
+                      <span style="color:var(--ink-sub)">Available Guarantee Limit:</span>
+                      <b style="color:#0D2E2B" id="guarLimit">ETB 1,000.00</b>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-top:4px">
+                      <span style="color:var(--ink-sub)">Active Guarantees:</span>
+                      <b>0 Members</b>
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn-sheet-submit"
+                    onclick="showToast('Guarantor invite code copied to clipboard!');closeGuarantorModal()"
+                    style="padding:11px">
+                    <span>Invite / Request Peer Guarantor</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- MODAL 6: BOLE BRANCH DESK -->
+              <div class="sacco-drawer-backdrop" id="modalDesk" onclick="if(event.target===this)closeDeskModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <span class="sacco-drawer-title">Assigned Branch Liaison</span>
+                    <button type="button" class="sheet-circle-btn" onclick="closeDeskModal()" title="Close">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div
+                    style="background:#F9FBFA;border:1px solid rgba(21,79,75,0.08);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:11px;margin-bottom:14px">
+                    <div>
+                      <span style="color:var(--ink-sub);display:block;font-size:9.5px">BRANCH LOCATION</span>
+                      <b style="color:var(--pri);font-size:13px">Bole Main Branch · Desk #04</b>
+                    </div>
+                    <div>
+                      <span style="color:var(--ink-sub);display:block;font-size:9.5px">BRANCH OFFICER</span>
+                      <b>Marta Haile (Senior Member Relationship Officer)</b>
+                    </div>
+                    <div>
+                      <span style="color:var(--ink-sub);display:block;font-size:9.5px">DIRECT HELPLINE</span>
+                      <b>+251 11 662 9000 · 8820 (Toll-Free)</b>
+                    </div>
+                    <div>
+                      <span style="color:var(--ink-sub);display:block;font-size:9.5px">OFFICE HOURS</span>
+                      <b>Mon – Sat: 8:00 AM – 5:30 PM EAT</b>
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn-sheet-submit"
+                    onclick="showToast('Connecting to Bole Branch Liaison...');closeDeskModal()" style="padding:11px">
+                    <span>Call Branch Officer</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- MODAL 7: DIVIDEND YIELD CALCULATOR -->
+              <div class="sacco-drawer-backdrop" id="modalDividend"
+                onclick="if(event.target===this)closeDividendModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <span class="sacco-drawer-title">Share Capital Dividend Projection</span>
+                    <button type="button" class="sheet-circle-btn" onclick="closeDividendModal()" title="Close">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div
+                    style="background:linear-gradient(135deg, #0D2E2B, #154F4B);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px;text-align:center">
+                    <span
+                      style="font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:rgba(255,255,255,0.75)">Current
+                      Projected Dividend</span>
+                    <div style="font-family:'Space Grotesk';font-size:28px;font-weight:900">12.0% p.a.</div>
+                    <span style="font-size:10px;color:var(--mint)">Cooperative Profit Sharing 2026</span>
+                  </div>
+
+                  <div style="background:#F4F8F7;border-radius:12px;padding:12px;font-size:11px;margin-bottom:12px">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                      <span style="color:var(--ink-sub)">Your Owned Shares:</span>
+                      <b id="divSharesCount">1 Share (ETB 1,000)</b>
+                    </div>
+                    <div style="display:flex;justify-content:space-between">
+                      <span style="color:var(--ink-sub)">Estimated Annual Payout:</span>
+                      <b style="color:#0D2E2B" id="divPayoutAmt">ETB 120.00 / year</b>
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn-sheet-submit"
+                    onclick="closeDividendModal();openDepositModal('shares')" style="padding:11px">
+                    <span>Buy More Shares to Increase Dividend</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- MODAL 8: TRANSACTION RECEIPT -->
+              <div class="sacco-drawer-backdrop" id="modalReceipt" onclick="if(event.target===this)closeTxReceipt()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <span class="sacco-drawer-title">Transaction Receipt</span>
+                    <button type="button" class="sheet-circle-btn" onclick="closeTxReceipt()" title="Close">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div
+                    style="text-align:center;padding:12px 0 16px;border-bottom:1px dashed rgba(21,79,75,0.15);margin-bottom:12px">
+                    <div
+                      style="width:40px;height:40px;border-radius:50%;background:#EBF4F2;color:#0D2E2B;display:inline-flex;align-items:center;justify-content:center;margin-bottom:6px">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="3">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </div>
+                    <div style="font-size:12px;font-weight:700;color:var(--ink-sub)" id="recHead"></div>
+                    <div
+                      style="font-family:'Space Grotesk';font-size:22px;font-weight:800;color:var(--pri);margin-top:2px"
+                      id="recAmt">+ ETB 1,000.00</div>
+                    <div style="font-size:11px;font-weight:800;color:#0D2E2B" id="recTitle">Initial Savings Deposit
+                    </div>
+                  </div>
+
+                  <div style="display:flex;flex-direction:column;gap:8px;font-size:11px;margin-bottom:14px">
+                    <div style="display:flex;justify-content:space-between">
+                      <span style="color:var(--ink-sub)">Channel / Provider:</span>
+                      <b id="recMethod">Telebirr SuperApp</b>
+                    </div>
+                    <div style="display:flex;justify-content:space-between">
+                      <span style="color:var(--ink-sub)">Reference Code:</span>
+                      <b style="font-family:'Space Grotesk'" id="recRef">TB-99281744</b>
+                    </div>
+                    <div style="display:flex;justify-content:space-between">
+                      <span style="color:var(--ink-sub)">Timestamp:</span>
+                      <b id="recTime">Today, 10:45 AM</b>
+                    </div>
+                    <div style="display:flex;justify-content:space-between">
+                      <span style="color:var(--ink-sub)">Account:</span>
+                      <b style="color:#0D2E2B" id="recAccount">Compulsory Savings</b>
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn-sheet-submit"
+                    onclick="vxAccount.receipt()" style="padding:11px">
+                    <span>Save receipt</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- MODAL: VERTEX AI ASSISTANT (APPLE SIRI PRO EXPERIENCE) -->
+              <div class="sacco-drawer-backdrop" id="modalAiAssistant"
+                onclick="if(event.target===this)closeAiAssistantModal()">
+                <div class="sacco-drawer-sheet sacco-ai-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+
+                  <!-- Title Row (Apple Intelligence Header) -->
+                  <div class="sacco-drawer-title-row">
+                    <div class="ai-header-brand-cluster">
+                      <div class="ai-header-aura-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6L12 2z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <div class="ai-header-title-text">
+                          <span>Vertex Intelligence</span>
+                          <span class="ai-header-pro-tag">PRO</span>
+                        </div>
+                        <div class="ai-header-status-text">
+                          <span class="ai-status-live-dot"></span>
+                          <span>Smart Financial Concierge · Online</span>
+                        </div>
+                      </div>
+                    </div>
+                    <button type="button" class="sheet-circle-btn" onclick="closeAiAssistantModal()" title="Close">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- Animated Character Stage (Retaining exact bot animation with minimal Apple layout) -->
+                  <div class="ai-character-stage">
+                    <div class="ai-mascot-card">
+                      <div class="ai-bot-avatar-container">
+                        <div class="ai-bot-aura"></div>
+                        <!-- EXACT SVG ANIMATED CHARACTER KEPT UNTOUCHED -->
+                        <svg class="ai-bot-svg" width="58" height="58" viewBox="0 0 100 100">
+                          <line x1="50" y1="18" x2="50" y2="8" stroke="#53FE7A" stroke-width="3"
+                            stroke-linecap="round" />
+                          <circle class="antenna-jewel" cx="50" cy="7" r="4.5" fill="#53FE7A" />
+                          <rect x="18" y="18" width="64" height="56" rx="22" fill="url(#botHeadGrad)" stroke="#53FE7A"
+                            stroke-width="2.2" />
+                          <rect x="26" y="28" width="48" height="34" rx="14" fill="#072320" />
+                          <g class="bot-eyes">
+                            <ellipse class="bot-eye" cx="39" cy="42" rx="4.5" ry="6" fill="#53FE7A" />
+                            <ellipse class="bot-eye" cx="61" cy="42" rx="4.5" ry="6" fill="#53FE7A" />
+                            <circle cx="41" cy="40.5" r="1.5" fill="#FFFFFF" />
+                            <circle cx="63" cy="40.5" r="1.5" fill="#FFFFFF" />
+                          </g>
+                          <path class="bot-mouth" d="M43 51 Q50 56 57 51" fill="none" stroke="#53FE7A"
+                            stroke-width="2.2" stroke-linecap="round" />
+                          <rect x="12" y="38" width="6" height="14" rx="3" fill="#154F4B" stroke="#53FE7A"
+                            stroke-width="1.5" />
+                          <rect x="82" y="38" width="6" height="14" rx="3" fill="#154F4B" stroke="#53FE7A"
+                            stroke-width="1.5" />
+                          <defs>
+                            <linearGradient id="botHeadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stop-color="#FFFFFF" />
+                              <stop offset="65%" stop-color="#E8F9F3" />
+                              <stop offset="100%" stop-color="#C5EFE3" />
+                            </linearGradient>
+                          </defs>
+                        </svg>
+                      </div>
+                      <div class="ai-mascot-greeting">
+                        <div class="ai-greeting-title">Hi Selam <span class="ai-sparkle-glyph">✦</span></div>
+                        <div class="ai-greeting-sub">How can I assist your finances today?</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Quick Prompt Chips with Vertex-Branded Icons -->
+                  <div class="ai-chips-scroll">
+                    <button type="button" class="ai-chip-pill"
+                      onclick="sendAiQuickPrompt('Check my pre-approved loan limit')">
+                      <span class="ai-chip-glyph">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.6">
+                          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                        </svg>
+                      </span>
+                      <span>Loan Limit</span>
+                    </button>
+                    <button type="button" class="ai-chip-pill"
+                      onclick="sendAiQuickPrompt('Explain my 8.5% savings return')">
+                      <span class="ai-chip-glyph">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.6">
+                          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                          <polyline points="17 6 23 6 23 12" />
+                        </svg>
+                      </span>
+                      <span>Savings 8.5%</span>
+                    </button>
+                    <button type="button" class="ai-chip-pill"
+                      onclick="sendAiQuickPrompt('How do I win ETB 500 affiliate bonus?')">
+                      <span class="ai-chip-glyph">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.6">
+                          <polyline points="20 12 20 22 4 22 4 12" />
+                          <rect x="2" y="7" width="20" height="5" rx="1" />
+                          <line x1="12" y1="22" x2="12" y2="7" />
+                        </svg>
+                      </span>
+                      <span>Win ETB 500</span>
+                    </button>
+                    <button type="button" class="ai-chip-pill"
+                      onclick="sendAiQuickPrompt('When are annual dividends paid?')">
+                      <span class="ai-chip-glyph">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.6">
+                          <polygon points="12 2 2 8.5 12 15 22 8.5 12 2" />
+                          <polyline points="2 15.5 12 22 22 15.5" />
+                        </svg>
+                      </span>
+                      <span>Dividends 12%</span>
+                    </button>
+                  </div>
+
+                  <!-- Chat Message Thread -->
+                  <div class="ai-chat-thread" id="aiChatThread">
+                    <div class="ai-msg bot">
+                      <div class="ai-msg-bubble">
+                        You have <b>ETB 1,000.00</b> active savings.
+                        <div class="ai-stat-pill">⚡ Pre-Approved Limit: <b>ETB 3,000.00</b></div>
+                      </div>
+                      <span class="ai-msg-time">Just now</span>
+                    </div>
+                  </div>
+
+                  <!-- Apple Siri Pro Command Input Bar -->
+                  <form class="ai-chat-input-bar" onsubmit="event.preventDefault();submitAiChat();">
+                    <div class="ai-input-sparkle" title="Vertex Intelligence Active">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="url(#siriSparkleGrad)">
+                        <defs>
+                          <linearGradient id="siriSparkleGrad" x1="0" y1="0" x2="24" y2="24"
+                            gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#00C864" />
+                            <stop offset="100%" stop-color="#53FE7A" />
+                          </linearGradient>
+                        </defs>
+                        <path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6L12 2z" />
+                      </svg>
+                    </div>
+                    <input type="text" id="aiChatInput" class="ai-input-field" placeholder="Ask Vertex AI anything..."
+                      autocomplete="off">
+                    <button type="submit" class="ai-send-btn" id="btnAiSend" title="Send message">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="js/customer-portal.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/customer-client.js"></script>
+<script src="js/customer-account.js"></script>
+<script src="js/customer-messages.js"></script>
+<script src="js/customer-branches.js"></script>
+</body>
+
+</html>

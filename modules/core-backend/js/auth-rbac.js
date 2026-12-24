@@ -254,28 +254,6 @@
     }
   }
 
-  // Customer Portal Auth Helper (customer-registration.html). 'local' ends only this sign-in, not other devices.
-  window.vertexCustomerAuth = {
-    async signUp(email, password, fullName) {
-      return window.vertexSupabase.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: location.origin + location.pathname } });
-    },
-    async signIn(email, password) {
-      const sb = window.vertexSupabase;
-      const res = await sb.auth.signInWithPassword({ email, password });
-      if (res.error || !res.data?.user) return res;
-      const { profile, error: profErr } = await fetchTrustedProfile(res.data.user.id);
-      const refuse = profErr || (profile.account_status !== 'active' ? new Error('This sign-in is switched off. Please contact your branch.')
-        : profile.role !== 'customer' ? new Error('This is a staff account. Please use the staff portal.') : null);
-      if (refuse) { await sb.auth.signOut({ scope: 'local' }); return { data: null, error: refuse }; }
-      window.vertexAuthProfile = profile;
-      return { data: { user: res.data.user, profile }, error: null };
-    },
-    async signOut() {
-      window.vertexAuthProfile = null;
-      return window.vertexSupabase.auth.signOut({ scope: 'local' });
-    }
-  };
-
   // Persist Staff New Member Registration to Supabase public.members (hooked after branch-portal-addon.js)
   // The success page is shown only after the database accepted the member.
   if (document.getElementById('lstaff')) window.submitApplication = async function (d) {

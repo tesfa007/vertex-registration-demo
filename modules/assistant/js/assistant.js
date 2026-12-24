@@ -44,7 +44,7 @@ let currentRole = 'customer';
       let html = '';
 
       if (lq.includes('work') || lq.includes('overview') || lq.includes('system')) {
-        html = `<b>How Vertex SACCO Works:</b><br>1. <b>Customer Mobile App</b> (<code>customer-registration.html</code>): Members self-register using Fayda ID or Phone OTP, choose Shares &amp; Savings, pay via Telebirr/CBE Birr/Chapa, sign, and receive a Digital Passbook.<br>2. <b>Branch Staff CBS</b> (<code>member-registration.html</code>): Desk Officers sign in to view visual analytics, onboard walk-in members, and manage Finance, Loans, Auditing, and Settings.`;
+        html = `<b>How Vertex SACCO Works:</b><br>1. <b>Customer Mobile App</b> (<code>mobile-app</code>): Members self-register using Fayda ID or Phone OTP, choose Shares &amp; Savings, pay via Telebirr/CBE Birr/Chapa, sign, and receive a Digital Passbook.<br>2. <b>Branch Staff CBS</b> (<code>member-registration.html</code>): Desk Officers sign in to view visual analytics, onboard walk-in members, and manage Finance, Loans, Auditing, and Settings.`;
       } else if (lq.includes('register') || lq.includes('onboard') || lq.includes('sign up')) {
         if (currentRole === 'officer') {
           html = `<b>Desk Officer Member Registration:</b><br>Open the Staff CBS Portal, sign in, and click <b>Registration</b> in the left sidebar (or <b>+ New Member Registration</b> on the Dashboard).<div class="loc-tag">Location: member-registration.html → Sidebar → Registration</div><br><a class="go-link" href="member-registration.html">Open Staff CBS →</a>`;
