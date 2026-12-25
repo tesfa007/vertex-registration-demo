@@ -124,21 +124,23 @@
   const roleName = r => (ROLES.find(x => x[0] === r) || [0, nice(r)])[1];
 
   async function usersTab(el) {
-    const [profiles, extra, settings, groups, limits, committee, branches, devices] = await Promise.all([
+    const [profiles, extra, settings, groups, limits, committee, branches, devices, policy] = await Promise.all([
       rows(sb().from('profiles').select('id, role, branch_id, staff_code, full_name, phone, account_status, created_at').neq('role', 'customer').order('created_at', { ascending: false })),
       rows(sb().from('employee_roles').select('user_id, role')),
-      rows(sb().from('staff_settings').select('user_id, login, group_id, member_id, must_change_password')),
+      rows(sb().from('staff_settings').select('user_id, login, group_id, member_id, must_change_password, email_confirmed_at')),
       rows(sb().from('user_groups').select('id, name, status').order('name')),
       rows(sb().from('employee_limits').select('user_id, tx_approval_limit, loan_approval_limit')),
       rows(sb().from('committee_members').select('user_id, is_active')),
       loadBranches(),
-      rows(sb().from('staff_devices').select('user_id, last_seen'))
+      rows(sb().from('staff_devices').select('user_id, last_seen')),
+      rows(sb().from('org_settings').select('staff_email_check'))
     ]);
     const by = (list, id) => list.find(x => x.user_id === id) || {};
     const users = profiles.map(p => {
       const s = by(settings, p.id), seen = devices.filter(d => d.user_id === p.id).map(d => d.last_seen).sort().pop();
       return { ...p, roles: [...new Set([p.role, ...extra.filter(x => x.user_id === p.id).map(x => x.role)])], login: s.login || '', group_id: s.group_id, member_id: s.member_id,
         group: groups.find(g => g.id === s.group_id)?.name || '', branch: branches.find(b => b.id === p.branch_id)?.name || 'Head office',
+        unconfirmed: !!policy[0]?.staff_email_check && p.role !== 'super_admin' && (s.login || '').includes('@') && !s.email_confirmed_at,
         limits: by(limits, p.id), committee: !!by(committee, p.id).is_active, seen };
     });
     const ctx = { groups: groups.filter(g => g.status === 'Active'), branches: branches.filter(b => b.is_active) };
@@ -148,7 +150,7 @@
       ['Name', u => u.full_name, u => `<b>${esc(u.full_name)}</b><div class="as-sub">${esc([u.staff_code, u.phone].filter(Boolean).join(', '))}</div>`],
       ['Username', u => u.login || '—'], ['Branch', u => u.branch], ['Role', u => u.roles.map(roleName).join(', ')], ['Group', u => u.group || '—'],
       ['Last active', u => u.seen || '', u => esc(when(u.seen))],
-      ['Status', u => nice(u.account_status), u => pill(nice(u.account_status), u.account_status === 'active' ? 'ok' : 'bad')]
+      ['Status', u => nice(u.account_status), u => pill(nice(u.account_status), u.account_status === 'active' ? 'ok' : 'bad') + (u.unconfirmed ? '<div class="as-sub">Email not confirmed yet</div>' : '')]
     ], {
       name: 'users', filters: [['branches', u => u.branch], ['roles', u => roleName(u.role)], ['statuses', u => nice(u.account_status)]], empty: 'No users yet.',
       actions: u => u.role === 'super_admin' ? [['log', 'Activity']] : [['edit', 'Edit'], ['pw', 'Password'], ['log', 'Activity'], ['lock', u.account_status === 'active' ? 'Lock' : 'Unlock', u.account_status === 'active' ? 'danger' : 'alt']],
@@ -786,10 +788,16 @@
 
   /* ---------- devices ---------- */
   async function devicesTab(el) {
-    const [devices, people, policy] = await Promise.all([rows(sb().from('staff_devices').select('id, user_id, device_hint, label, status, first_seen, last_seen').order('last_seen', { ascending: false })), rows(sb().from('profiles').select('id, full_name, role').neq('role', 'customer')), rows(sb().from('org_settings').select('device_approval'))]);
+    const [devices, people, policy] = await Promise.all([rows(sb().from('staff_devices').select('id, user_id, device_hint, label, status, first_seen, last_seen').order('last_seen', { ascending: false })), rows(sb().from('profiles').select('id, full_name, role').neq('role', 'customer')), rows(sb().from('org_settings').select('device_approval, staff_email_check'))]);
     const required = !!policy[0]?.device_approval;
     const list = devices.map(d => ({ ...d, person: people.find(p => p.id === d.user_id) || {} }));
-    el.innerHTML = head('Device access', 'Each browser a staff member uses appears here after they sign in.') + `<div class="as-card"><label class="as-check"><input type="checkbox" data-policy ${required ? 'checked' : ''}> <span>New devices need approval<small style="display:block;font-weight:400;color:var(--mut)">On: staff on a new device cannot see or change anything until you approve it. Devices already approved keep working. Super Admins are never locked out.</small></span></label>${required ? '' : '<p class="as-sub">While this is off, clearing the browser data gets around a block. Turn it on for blocks to hold.</p>'}</div><div class="as-card" data-t></div>`;
+    el.innerHTML = head('Device access', 'Each browser a staff member uses appears here after they sign in.') + `<div class="as-card"><label class="as-check"><input type="checkbox" data-policy ${required ? 'checked' : ''}> <span>New devices need approval<small style="display:block;font-weight:400;color:var(--mut)">On: staff on a new device cannot see or change anything until you approve it. Devices already approved keep working. Super Admins are never locked out.</small></span></label>${required ? '' : '<p class="as-sub">While this is off, clearing the browser data gets around a block. Turn it on for blocks to hold.</p>'}</div><div class="as-card"><label class="as-check"><input type="checkbox" data-mailcheck ${policy[0]?.staff_email_check ? 'checked' : ''}> <span>New staff must confirm their email<small style="display:block;font-weight:400;color:var(--mut)">On: at the first sign-in we email a code, and the person cannot see or change anything until they enter it. Staff who already signed in before carry on. Super Admins, and staff registered without an email, are not asked.</small></span></label><p class="as-sub">Test the email first. If it does not arrive, new staff cannot get in.</p><button type="button" class="as-btn alt" data-mailtest>Send me a test email</button></div><div class="as-card" data-t></div>`;
+    el.querySelector('[data-mailtest]').onclick = async e => { const b = e.target; b.disabled = true; await act(sendCode, 'Sent. Check your inbox and spam folder'); b.disabled = false; };
+    el.querySelector('[data-mailcheck]').onchange = async e => {
+      const on = e.target.checked;
+      if (on && !confirm('Did the test email arrive in your inbox, with a code in it? If not, new staff cannot sign in.')) { e.target.checked = false; return; }
+      await act(() => rpc('admin_set_email_policy', { p_required: on }), 'Setting saved'); open('devices');
+    };
     el.querySelector('[data-policy]').onchange = async e => { await act(() => rpc('admin_set_device_policy', { p_required: e.target.checked }), 'Setting saved'); open('devices'); };
     table(el.querySelector('[data-t]'), list, [['User', d => d.person.full_name, d => `<b>${esc(d.person.full_name)}</b><div class="as-sub">${esc(roleName(d.person.role))}</div>`], ['Device', d => d.label], ['Device code', d => d.device_hint + (d.device_hint === access().device ? ' (this one)' : '')], ['First used', d => d.first_seen, d => esc(when(d.first_seen))], ['Last used', d => d.last_seen, d => esc(when(d.last_seen))], ['Status', d => d.status, d => pill(d.status, { Approved: 'ok', Pending: 'wait', Blocked: 'bad' }[d.status])]], {
       name: 'devices', filters: [['statuses', d => d.status]], empty: 'No devices yet. They appear when staff sign in.',
@@ -827,10 +835,50 @@
   window.vxKit = { esc, say, rpc, rows, dialog, download, opts, pill, nice, when, etb, isSuper, can, me, head, tabs, table, act, unwrap, loadBranches, loadGroups, roleName, openAdmin: id => open(id) };
 
   /* ---------- access gate ---------- */
+  const MAIL_ERRORS = {
+    email_address_not_authorized: 'The email could not be sent, because the email service is not set up yet. Tell your administrator.',
+    over_email_send_rate_limit: 'An email was sent just now. Wait a minute, then try again.', over_request_rate_limit: 'Too many tries. Wait a few minutes.',
+    otp_expired: 'This code is not correct, or it has expired. Send a new one.'
+  };
+  const mailed = r => { if (r.error) throw new Error(MAIL_ERRORS[r.error.code] || r.error.message); };
+  const myEmail = async () => (await sb().auth.getSession()).data.session?.user.email;
+  async function sendCode() {
+    mailed(await sb().auth.signInWithOtp({ email: await myEmail(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } }));
+  }
+
+  // First sign-in of a new staff member. The database confirms the address when a session starts from the code.
+  async function emailGate() {
+    const email = await myEmail();
+    document.querySelector('.as-gate')?.remove();
+    const g = document.createElement('div');
+    g.className = 'as-gate';
+    g.innerHTML = `<form role="dialog" aria-modal="true" aria-labelledby="asGateT"><h1 id="asGateT">Confirm your email</h1><p>This is your first sign-in. We send a code to <b>${esc(email)}</b> to check that it is yours.</p>
+      <div data-code hidden><label>Code from the email<input class="pay-input" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></label><p class="as-sub">Nothing there? Look in your spam folder.</p></div><p class="as-err" role="alert"></p>
+      <div class="as-row"><button type="submit" class="as-btn">Send the code</button><button type="button" class="as-btn alt" data-again hidden>Send a new code</button><button type="button" class="as-btn alt" data-out>Sign out</button></div></form>`;
+    document.body.appendChild(g);
+    const f = g.firstElementChild, err = g.querySelector('.as-err'), main = g.querySelector('[type=submit]'), again = g.querySelector('[data-again]'), box = g.querySelector('[data-code]');
+    const run = async fn => { err.textContent = ''; main.disabled = again.disabled = true; try { await fn(); } catch (x) { err.textContent = x.message; } main.disabled = again.disabled = false; };
+    const send = () => run(async () => { await sendCode(); box.hidden = again.hidden = false; main.textContent = 'Confirm'; f.code.value = ''; f.code.focus(); say('Code sent'); });
+    again.onclick = send;
+    g.querySelector('[data-out]').onclick = () => window.signOut();
+    f.onsubmit = e => {
+      e.preventDefault();
+      if (box.hidden) return send();
+      run(async () => {
+        const token = f.code.value.replace(/\s/g, '');
+        if (!token) throw new Error('Enter the code from the email');
+        mailed(await sb().auth.verifyOtp({ email, token, type: 'email' }));
+        location.reload();
+      });
+    };
+    main.focus();
+  }
+
   function gate(a) {
     document.querySelector('.as-gate')?.remove(); document.querySelector('.as-limited')?.remove();
     if (a.mode === 'custom' || a.mode === 'reports_only') { const n = document.createElement('div'); n.className = 'as-limited'; n.textContent = a.reason; document.body.appendChild(n); }
     if (a.mode !== 'blocked') return;
+    if (a.email_check) return emailGate();
     const g = document.createElement('div');
     g.className = 'as-gate';
     g.innerHTML = `<div role="alertdialog" aria-labelledby="asGateT"><h1 id="asGateT">You cannot work right now</h1><p>${esc(a.reason)}.</p>${/device/i.test(a.reason) ? `<p class="as-sub">Give this device code to your administrator: <b>${esc(a.device || 'none')}</b></p>` : ''}
