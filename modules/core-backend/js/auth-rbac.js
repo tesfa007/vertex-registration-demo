@@ -99,7 +99,7 @@
         let data, kd, inst;
         try {
           [data, kd, inst] = await Promise.all([
-            all(() => sb.from('members').select('id, member_number, channel, fan, fin, id_type, full_name, gender, date_of_birth, phone, kyc_status, city, subcity, woreda, occupation, nominee_name, nominee_phone, created_at, kind, employer_id, branches(name)').order('created_at', { ascending: false }).order('id')),
+            all(() => sb.from('members').select('id, member_number, channel, fan, fin, id_type, full_name, gender, date_of_birth, phone, kyc_status, city, subcity, woreda, occupation, nominee_name, nominee_phone, created_at, kind, employer_id, user_id, branches(name)').order('created_at', { ascending: false }).order('id')),
             all(() => sb.from('kyc_documents').select('member_id, doc_type, storage_path, created_at').in('doc_type', ['photo', 'signature']).order('created_at', { ascending: false }).order('id')),
             sb.rpc('institution_names').then(r => r.data || [])
           ]);
@@ -123,7 +123,7 @@
           const c = known.get(m.id) || { accounts: [], totalBalance: 0, bal: 0, activeLoan: 0, loanBalance: 0, shares: 0 };
           const cid = m.member_number || m.id.slice(0, 8).toUpperCase(), photo = docs[m.id + ':photo'], sig = docs[m.id + ':signature'];
           return Object.assign(c, {
-            _dbId: m.id, id: cid, memberNumber: cid, name: m.full_name, phone: m.phone, channel: m.channel,
+            _dbId: m.id, id: cid, memberNumber: cid, name: m.full_name, phone: m.phone, channel: m.channel, usesApp: !!m.user_id,
             fan: m.fan || '', fin: m.fin || '', idType: m.id_type || m.channel, gender: m.gender || '', dob: m.date_of_birth || '', age: age(m.date_of_birth),
             createdAt: m.created_at, joinDate: fmtDate(m.created_at), branch: m.branches?.name || '',
             region: m.city, woreda: m.woreda || '', address: [m.subcity, m.woreda, m.city].filter(given).join(', '), occupation: m.occupation || '',
