@@ -63,13 +63,13 @@
             <span class="cbs-nav-badge" data-ld-badge="members" hidden></span><span id="mmChevron" class="ld-chev" aria-hidden="true">▾</span>
           </button>
           <div id="memberMgmtDropdown" hidden style="display:flex;flex-direction:column;gap:3px;padding:4px 0 6px 22px">
-            <button type="button" class="cbs-nav-item" style="padding:7px 10px;font-size:12.5px" onclick="navTo('regHub')">
+            <button type="button" id="cbsNavRegHub" class="cbs-nav-item" style="padding:7px 10px;font-size:12.5px" onclick="navTo('regHub')">
               <span>Registration</span><span class="cbs-nav-badge" data-ld-badge="kyc" hidden></span>
             </button>
-            <button type="button" class="cbs-nav-item" style="padding:7px 10px;font-size:12.5px" onclick="openAccountsModule()">
+            <button type="button" id="cbsNavAccounts" class="cbs-nav-item" style="padding:7px 10px;font-size:12.5px" onclick="openAccountsModule()">
               <span>Account</span><span class="cbs-nav-badge" data-ld-badge="accounts" hidden></span>
             </button>
-            <button type="button" class="cbs-nav-item" style="padding:7px 10px;font-size:12.5px" onclick="openSharesModule()">
+            <button type="button" id="cbsNavShares" class="cbs-nav-item" style="padding:7px 10px;font-size:12.5px" onclick="openSharesModule()">
               <span>Share</span><span class="cbs-nav-badge" data-ld-badge="shares" hidden></span>
             </button>
           </div>
@@ -1867,9 +1867,7 @@
   const capped = (rows, cols) => rows.length > 300 ? `<tr><td colspan="${cols}" style="text-align:center;color:var(--mut)">Showing the first 300 of ${rows.length.toLocaleString()}. Use the filters or Export for the rest.</td></tr>` : '';
 
   function openAccountsModule() {
-    document.querySelectorAll('.cbs-dashboard-view, #pick, #main, #rev').forEach(el => { if (el) el.hidden = true; });
-    const sec = document.getElementById('mod-accounts');
-    if (sec) sec.hidden = false;
+    view('mod-accounts');
     const crumb = document.getElementById('topbarStepTitle');
     if (crumb) crumb.textContent = 'Member Management · Accounts';
     const firstBtn = document.querySelector('#accSubBar .pay-sub-btn');
@@ -1940,9 +1938,7 @@
   let shareTabFilter = 'all';
 
   function openSharesModule() {
-    document.querySelectorAll('.cbs-dashboard-view, #pick, #main, #rev').forEach(el => { if (el) el.hidden = true; });
-    const sec = document.getElementById('mod-shares');
-    if (sec) sec.hidden = false;
+    view('mod-shares');
     const crumb = document.getElementById('topbarStepTitle');
     if (crumb) crumb.textContent = 'Member Management · Shares';
     renderSharesTable();

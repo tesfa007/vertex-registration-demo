@@ -24,10 +24,16 @@
     const os = (ua.match(/Windows|Android|iPhone|iPad|Mac OS|Linux/) || [])[0] || 'Unknown system';
     return ({ Edg: 'Edge', OPR: 'Opera' }[browser] || browser) + ' on ' + os;
   };
+  // Approximate place of this connection for the sign-in log, asked early so signing in does not wait for it.
+  const place = !document.getElementById('lstaff') ? Promise.resolve(null)
+    : fetch(new URL('/api/where', location.origin), { signal: AbortSignal.timeout?.(4000) }).then(r => r.ok ? r.json() : null).then(w => w && [w.city, w.country].filter(Boolean).join(', ') || null).catch(() => null);
   let sessionStart = null;
   function startStaffSession(isNewLogin) {
     if (!sessionStart) sessionStart = (async () => {
-      const { data, error } = await window.vertexSupabase.rpc('start_staff_session', { p_label: deviceLabel(), p_new_login: isNewLogin });
+      const args = { p_label: deviceLabel(), p_new_login: isNewLogin };
+      const where = isNewLogin ? await Promise.race([place, new Promise(r => setTimeout(r, 800, null))]) : null;
+      let { data, error } = await window.vertexSupabase.rpc('start_staff_session', where ? { ...args, p_place: where } : args);
+      if (error && where && error.code === 'PGRST202') ({ data, error } = await window.vertexSupabase.rpc('start_staff_session', args));
       if (error) console.warn('[Vertex-CBS] Access check unavailable:', error.message);
       window.vxAccess = error ? null : data;
       document.dispatchEvent(new Event('vx:access'));

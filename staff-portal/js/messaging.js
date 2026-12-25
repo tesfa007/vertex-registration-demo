@@ -62,15 +62,27 @@
     } catch (_) { }
   }
 
+  // Messages and Notifications open over the page: their menu item is lit while they are open, then the page's own again.
+  function light(id) {
+    document.querySelectorAll('#cbsGlobalNav .cbs-nav-item.active').forEach(b => b.classList.remove('active'));
+    document.getElementById(id)?.classList.add('active');
+  }
+  function lightUntilClosed(box, id) {
+    box.dataset.nav = id; light(id);
+    box.addEventListener('close', () => { if (!document.querySelector('dialog[open][data-nav]')) window.markNav(); });
+  }
+
   async function openBell() {
     let d;
-    try { d = await rpc('my_notifications'); } catch (x) { return say(x.message, true); }
+    light('cbsNavBell');
+    try { d = await rpc('my_notifications'); } catch (x) { window.markNav(); return say(x.message, true); }
     const kinds = KINDS.filter(k => k[2]());
     const box = dialog('Notifications', `<div data-list>${d.list.map(n => {
       const go = GO[n.kind], open = go && !document.getElementById(go[0])?.hidden;
       return `<div class="as-notice ${n.read_at ? '' : 'new'}"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><div class="ms-line"><span class="as-sub">${esc(when(n.created_at))}</span>${open ? `<button type="button" class="as-btn alt sm" data-go="${n.kind}">Open</button>` : ''}</div></div>`;
     }).join('') || '<p class="as-empty">No notifications yet. You are told here when work waits for you or a request of yours is answered.</p>'}</div>
       <details class="as-acc"><summary>Choose what you are told about</summary><div>${kinds.map(k => `<label class="as-check"><input type="checkbox" data-kind="${k[0]}" ${d.muted.includes(k[0]) ? '' : 'checked'}> <span>${esc(k[1])}</span></label>`).join('')}</div></details>`);
+    lightUntilClosed(box, 'cbsNavBell');
     box.onclick = e => { const b = e.target.closest('[data-go]'); if (b) { box.close(); GO[b.dataset.go][1](); } };
     box.onchange = e => {
       if (!e.target.dataset.kind) return;
@@ -86,6 +98,7 @@
     msgBox?.close();
     const box = msgBox = dialog('Messages', '<div data-m></div>');
     box.classList.add('ms-dialog');
+    lightUntilClosed(box, 'cbsNavInbox');
     const root = box.querySelector('[data-m]'), desk = can('messages.customers');
     let list = [], current = openId, timer = null, turn = 0;
     box.addEventListener('close', () => { clearInterval(timer); if (msgBox === box) msgBox = null; check(); });

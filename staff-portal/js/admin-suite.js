@@ -829,7 +829,7 @@
       ${auditTab === 'trail' ? `<select class="pay-input" name="role" aria-label="Role">${opts([['super_admin', 'Super Admin'], ...ROLES], '', 'All roles')}</select>` : ''}
       <label class="as-f">From<input class="pay-input" type="date" name="from"></label><label class="as-f">To<input class="pay-input" type="date" name="to"></label><button class="as-btn">Filter</button><button type="button" class="as-btn alt" data-csv>Export CSV</button></form>
       ${start ? `<p class="as-row">${pill('Only ' + start.name)}<button type="button" class="as-btn alt sm" data-clear>Show everyone</button></p>` : ''}
-      <div class="as-table-wrap"><table class="dash-table"><thead><tr>${(logins ? ['Date', 'User', 'Event', 'Device', 'Detail'] : ['Date', 'User', 'Role', 'Action', 'Reference', '']).map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody></tbody></table></div>
+      <div class="as-table-wrap"><table class="dash-table"><thead><tr>${(logins ? ['Date', 'User', 'Event', 'Device', 'Address and place', ''] : ['Date', 'User', 'Role', 'Action', 'Reference', '']).map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody></tbody></table></div>
       <div class="as-foot"><span data-count></span><span class="as-row"><button type="button" class="as-btn alt sm" data-p="-1">Previous</button><button type="button" class="as-btn alt sm" data-p="1">Next</button></span></div></div>`;
     const form = el.querySelector('form');
     const query = (from, to) => {
@@ -850,7 +850,7 @@
       const r = unwrap(await query(st.page * st.size, (st.page + 1) * st.size - 1));
       st.rows = r.data; st.total = r.count || 0;
       el.querySelector('tbody').innerHTML = st.rows.map((x, i) => logins
-        ? `<tr><td>${esc(when(x.at))}</td><td><b>${esc(x.user_name)}</b></td><td>${pill(x.event, { 'Signed in': 'ok', Blocked: 'bad' }[x.event])}</td><td>${esc(x.label)}<div class="as-sub">${esc(x.device_hint)}</div></td><td>${esc(x.detail)}</td></tr>`
+        ? `<tr><td>${esc(when(x.at))}</td><td><b>${esc(x.user_name)}</b></td><td>${pill(x.event, { 'Signed in': 'ok', Blocked: 'bad' }[x.event])}${x.detail ? `<div class="as-sub">${esc(x.detail)}</div>` : ''}</td><td>${esc(x.label)}<div class="as-sub">${esc(x.device_hint)}</div></td><td>${x.ip || x.place ? `${esc(x.ip || '')}<div class="as-sub">${esc(placeName(x.place))}</div>` : '<span class="as-sub">Not recorded</span>'}</td><td><button type="button" class="as-btn alt sm" data-login="${x.id}">Details</button></td></tr>`
         : `<tr><td>${esc(when(x.at))}</td><td><b>${esc(x.actor_name)}</b></td><td>${esc(x.actor_role ? roleName(x.actor_role) : '')}</td><td>${esc(x.action)}</td><td>${esc(x.reference)}</td><td><button type="button" class="as-btn alt sm" data-i="${i}">Details</button></td></tr>`).join('') || '<tr><td colspan="6" class="as-empty">No records match.</td></tr>';
       el.querySelector('[data-count]').textContent = st.total ? `${st.page * st.size + 1} to ${st.page * st.size + st.rows.length} of ${st.total}` : '0 records';
       el.querySelector('[data-p="-1"]').disabled = !st.page; el.querySelector('[data-p="1"]').disabled = (st.page + 1) * st.size >= st.total;
@@ -861,15 +861,34 @@
       if (b.dataset.tab) { auditTab = b.dataset.tab; open('audit'); }
       else if (b.dataset.p) { st.page += +b.dataset.p; act(load); }
       else if (b.dataset.clear !== undefined) open('audit');
+      else if (b.dataset.login) act(() => signInDetails(b.dataset.login));
       else if (b.dataset.i !== undefined) auditDetails(st.rows[+b.dataset.i], branches);
       else if (b.dataset.csv !== undefined) act(async () => {
         const all = await rows(query(0, 999));
-        if (logins) download('sign-ins', ['Date', 'User', 'Event', 'Device', 'Detail'], all.map(x => [x.at, x.user_name, x.event, x.label, x.detail]));
+        if (logins) download('sign-ins', ['Date', 'User', 'Event', 'Device', 'Device code', 'Internet address', 'Place', 'Browser', 'Detail'], all.map(x => [x.at, x.user_name, x.event, x.label, x.device_hint, x.ip, placeName(x.place), x.agent, x.detail]));
         else download('audit-log', ['Date', 'User', 'Role', 'Action', 'Reference', 'Changes'], all.map(x => [x.at, x.actor_name, x.actor_role, x.action, x.reference, JSON.stringify(x.changes)]));
         if (st.total > 1000) say('Exported the latest 1,000 records. Use the dates to export the rest.');
       });
     };
     await load();
+  }
+  // "Addis Ababa, ET" is shown as "Addis Ababa, Ethiopia".
+  function placeName(p) {
+    return String(p || '').replace(/(^|, )([A-Z]{2})$/, (all, before, code) => { try { return before + new Intl.DisplayNames(['en'], { type: 'region' }).of(code); } catch (_) { return all; } });
+  }
+  const browserOf = ua => { const m = String(ua || '').match(/(Edg|OPR|Firefox|Chrome|Version)\/(\d+)/g)?.at(-1)?.split('/'); return m ? `${{ Edg: 'Edge', OPR: 'Opera', Version: 'Safari' }[m[0]] || m[0]} ${m[1]}` : ''; };
+  function lasted(a, b) { const m = Math.round((new Date(b) - new Date(a)) / 6e4); return m < 1 ? 'Less than a minute' : m < 60 ? `${m} minute${m === 1 ? '' : 's'}` : `${Math.floor(m / 60)} h ${m % 60} min`; }
+  async function signInDetails(id) {
+    const d = await rpc('sign_in_detail', { p_id: Number(id) }), e = d.event, p = d.person || {}, kv = l => `<div class="as-kv">${l.filter(Boolean).map(([k, v]) => `<div><span>${k}</span>${v || 'Not recorded'}</div>`).join('')}</div>`;
+    const end = e.event === 'Blocked' || !d.started ? null : d.ended ? ['Signed out', esc(when(d.ended))] : d.replaced ? ['Signed out', 'Not recorded. Signed in again later on this device'] : ['Signed out', 'Not yet, or the browser was closed'];
+    const h = t => `<h3 style="font-size:14px;margin:18px 0 8px">${t}</h3>`;
+    const w = dialog(`${e.event}: ${e.user_name || ''}`, `${d.new_device || d.new_ip ? `<p>${d.new_device ? pill('First time on this device', 'wait') : ''} ${d.new_ip ? pill('New internet address', 'wait') : ''}</p>` : ''}
+      ${kv([['User', esc(e.user_name)], ['Role', esc(p.role ? roleName(p.role) : '')], ['Branch', esc(p.branch || 'Head office')], ['Signed in', esc(d.started ? when(d.started) : '')], end, d.started && d.ended && ['Time in the system', lasted(d.started, d.ended)], d.last_action && ['Last action', esc(when(d.last_action))], e.detail && ['Note', esc(e.detail)]])}
+      ${h('Device and place')}${kv([['Device', esc(e.label)], ['Browser version', esc(browserOf(d.agent))], ['Device code', esc(e.device_hint)], ['Internet address', esc(d.ip)], ['Place', esc(placeName(d.place))]])}
+      <p class="as-sub" style="margin-top:8px">The place is worked out from the internet address. It is approximate, and can be another city or, with a VPN, another country.</p>
+      ${e.event === 'Blocked' ? '' : h(`What was done (${d.count})`) + (d.actions.length ? `<div class="as-table-wrap" style="max-height:260px;overflow:auto"><table class="dash-table"><thead><tr><th>Time</th><th>Action</th><th>Reference</th></tr></thead><tbody>${d.actions.map(a => `<tr><td>${esc(when(a.at))}</td><td>${esc(a.action)}</td><td>${esc(a.reference)}</td></tr>`).join('')}</tbody></table></div>${d.count > d.actions.length ? '<p class="as-sub">The latest 200 are shown. The Audit trail has all of them.</p>' : ''}` : '<p class="as-sub">Nothing was changed in this session. Opening and reading pages is not recorded.</p>')}
+      ${d.recent.length ? h('Other sign-ins of this person') + `<div class="as-table-wrap"><table class="dash-table"><tbody>${d.recent.map(r => `<tr><td>${esc(when(r.at))}</td><td>${pill(r.event, { 'Signed in': 'ok', Blocked: 'bad' }[r.event])}</td><td>${esc(r.label)}<div class="as-sub">${esc([r.ip, placeName(r.place)].filter(Boolean).join(', '))}</div></td><td><button type="button" class="as-btn alt sm" data-login="${r.id}">Open</button></td></tr>`).join('')}</tbody></table></div>` : ''}`);
+    w.addEventListener('click', ev => { const b = ev.target.closest('[data-login]'); if (b) { w.close(); act(() => signInDetails(b.dataset.login)); } });
   }
   function auditDetails(x, branches) {
     const show = v => v === null || v === undefined ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v);
