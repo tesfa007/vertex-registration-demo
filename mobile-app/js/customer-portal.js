@@ -1324,16 +1324,8 @@
     }
 
 
-    // Utility function for safe HTML rendering in AI Chat
-    function escapeHtml(text) {
-      if (!text) return '';
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
     /* ====================================================================
-       VERTEX AI ASSISTANT CHAT & INTELLIGENCE LOGIC
+       ASSISTANT WINDOW (the answers are in customer-account.js)
        ==================================================================== */
     function openAiAssistantModal() {
       const modal = document.getElementById('modalAiAssistant');
@@ -1351,84 +1343,6 @@
       const fab = document.getElementById('saccoFloatingAiBtn');
       if (fab) fab.classList.remove('ai-modal-hidden');
     }
-
-    function sendAiQuickPrompt(promptText) {
-      const input = document.getElementById('aiChatInput');
-      if (input) {
-        input.value = promptText;
-        submitAiChat();
-      }
-    }
-
-    function submitAiChat() {
-      const input = document.getElementById('aiChatInput');
-      if (!input) return;
-      const q = input.value.trim();
-      if (!q) return;
-
-      const thread = document.getElementById('aiChatThread');
-      if (!thread) return;
-
-      // Add user bubble
-      const userMsg = document.createElement('div');
-      userMsg.className = 'ai-msg user';
-      userMsg.innerHTML = `<div class="ai-msg-bubble">${escapeHtml(q)}</div><span class="ai-msg-time">Just now</span>`;
-      thread.appendChild(userMsg);
-      input.value = '';
-      thread.scrollTop = thread.scrollHeight;
-
-      // Add animated typing indicator
-      const typingMsg = document.createElement('div');
-      typingMsg.className = 'ai-msg bot';
-      typingMsg.id = 'aiTypingIndicator';
-      typingMsg.innerHTML = `<div class="ai-msg-bubble ai-typing-bubble"><span class="ai-typing-dot"></span><span class="ai-typing-dot"></span><span class="ai-typing-dot"></span></div>`;
-      thread.appendChild(typingMsg);
-      thread.scrollTop = thread.scrollHeight;
-
-      // Bot response generator
-      setTimeout(() => {
-        const indicator = document.getElementById('aiTypingIndicator');
-        if (indicator) indicator.remove();
-
-        const lowerQ = q.toLowerCase();
-        let replyText = '';
-        let actionBtnHtml = '';
-
-        if (lowerQ.includes('work') || lowerQ.includes('how') || lowerQ.includes('system')) {
-          replyText = `<b>How Vertex SACCO Works:</b><br>1. <b>Customer Mobile App:</b> Self-register via Fayda ID or Phone OTP, pick Shares &amp; Savings, pay via Telebirr/CBE Birr/Chapa, and get your Digital Passbook.<br>2. <b>Branch Staff CBS:</b> Desk officers manage onboarding, Finance, Loans, and Settings.`;
-        } else if (lowerQ.includes('where') || lowerQ.includes('officer') || lowerQ.includes('staff') || lowerQ.includes('desk') || lowerQ.includes('coa') || lowerQ.includes('finance')) {
-          replyText = `<b>Where Functions Are Located:</b><br>• <b>Customer App:</b> Tap <i>Deposit</i>, <i>Instant Credit</i>, <i>Loans</i>, or <i>Savings</i> on your Dashboard.<br>• <b>Desk Officer CBS:</b> Open <code>member-registration.html</code> and use the left sidebar (Dashboard, Registration, Setting &amp; Configuration, Finance, Loan, Reports).`;
-        } else if (lowerQ.includes('payment') || lowerQ.includes('telebirr') || lowerQ.includes('cbe') || lowerQ.includes('chapa') || lowerQ.includes('gateway')) {
-          replyText = `<b>Payment Gateways:</b> We support <b>Telebirr</b>, <b>CBE Birr</b>, <b>AwashBirr</b>, <b>Amole</b>, and <b>Chapa</b>. You'll see the gateway selector right before account activation and inside Deposit, Instant Credit, and Savings Plans.`;
-          actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openDepositModal('savings')" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Open Deposit &amp; Gateways →</button>`;
-        } else if (lowerQ.includes('loan') || lowerQ.includes('credit') || lowerQ.includes('borrow')) {
-          replyText = `Send your loan request from the app. The credit committee checks your savings, your income and the purpose, and then decides. When a loan is paid out, you see what is still to pay on your account page.`;
-          actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openLoanCatalogModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">See our loans →</button>`;
-        } else if (lowerQ.includes('saving') || lowerQ.includes('yield') || lowerQ.includes('interest')) {
-          replyText = `You can hold <b>Compulsory, Voluntary, Regular and Kids Saving</b> and a <b>Time Deposit</b>. The yearly interest rate is set by Vertex SACCO. Your branch tells you the current rate.`;
-          actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openSavingsAccountsModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">View Savings Plans →</button>`;
-        } else if (lowerQ.includes('dividend') || lowerQ.includes('share')) {
-          replyText = `Each share costs <b>ETB 500</b>, and a member holds at least 10 shares. Vertex SACCO decides the dividend each year, and it is paid into your savings account.`;
-          actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openDividendModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Manage Shares &amp; Yield →</button>`;
-        } else if (lowerQ.includes('win') || lowerQ.includes('earn') || lowerQ.includes('bonus') || lowerQ.includes('affiliate')) {
-          replyText = `Invite colleagues with your promo coupon <b>VTX-WIN8841</b>! You earn <b>ETB 100</b> upon registration and <b>ETB 500+</b> when they fund their savings.`;
-          actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openWinAndEarnModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Open Win &amp; Earn Hub →</button>`;
-        } else if (lowerQ.includes('rank') || lowerQ.includes('level') || lowerQ.includes('prestige') || lowerQ.includes('diamond')) {
-          replyText = `Your ranking grows when you save regularly and repay on time. Open the ranking page to see the levels.`;
-          actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();switchDashTab('profile');switchProfileTab('ranking');" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">View Prestige Ranking →</button>`;
-        } else {
-          replyText = `I can help with deposits, loans, savings, shares and dividends. What would you like to know?`;
-        }
-
-        const botMsg = document.createElement('div');
-        botMsg.className = 'ai-msg bot';
-        botMsg.innerHTML = `<div class="ai-msg-bubble">${replyText}${actionBtnHtml}</div><span class="ai-msg-time">Just now</span>`;
-        thread.appendChild(botMsg);
-        thread.scrollTop = thread.scrollHeight;
-      }, 450);
-    }
-
-  
 
     (function initDraggableAiBtn() {
       const btn = document.getElementById('saccoFloatingAiBtn');

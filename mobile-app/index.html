@@ -940,7 +940,7 @@
 
               <!-- FLOATING POPPING AI ASSISTANT PILL -->
               <div class="sacco-floating-ai-btn" id="saccoFloatingAiBtn" style="touch-action:none;cursor:grab"
-                title="AI Assistant (Drag to move)">
+                title="Assistant (drag to move)" role="button" tabindex="0">
                 <span class="ai-btn-pulse"></span>
                 <div class="ai-btn-avatar">
                   <!-- EXACT REFERENCE AI CHAT MASCOT (Clean Emerald/Teal Gradient + Two White Capsule Eyes) -->
@@ -966,7 +966,7 @@
                     <rect x="54" y="34" width="13" height="30" rx="6.5" fill="#FFFFFF" />
                   </svg>
                 </div>
-                <span class="ai-btn-text">AI Assistant</span>
+                <span class="ai-btn-text">Assistant</span>
                 <span class="ai-btn-sparkle">✦</span>
               </div>
 
@@ -2286,7 +2286,7 @@
                 <div class="sacco-drawer-sheet">
                   <div class="sacco-drawer-handle"></div>
                   <div class="sacco-drawer-title-row">
-                    <span class="sacco-drawer-title">Transaction Receipt</span>
+                    <span class="sacco-drawer-title">Payment</span>
                     <button type="button" class="sheet-circle-btn" onclick="closeTxReceipt()" title="Close">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2.5">
@@ -2308,33 +2308,33 @@
                     <div style="font-size:12px;font-weight:700;color:var(--ink-sub)" id="recHead"></div>
                     <div
                       style="font-family:'Space Grotesk';font-size:22px;font-weight:800;color:var(--pri);margin-top:2px"
-                      id="recAmt">+ ETB 1,000.00</div>
-                    <div style="font-size:11px;font-weight:800;color:#0D2E2B" id="recTitle">Initial Savings Deposit
+                      id="recAmt"></div>
+                    <div style="font-size:11px;font-weight:800;color:#0D2E2B" id="recTitle">
                     </div>
                   </div>
 
                   <div style="display:flex;flex-direction:column;gap:8px;font-size:11px;margin-bottom:14px">
                     <div style="display:flex;justify-content:space-between">
                       <span style="color:var(--ink-sub)">Channel / Provider:</span>
-                      <b id="recMethod">Telebirr SuperApp</b>
+                      <b id="recMethod"></b>
                     </div>
                     <div style="display:flex;justify-content:space-between">
                       <span style="color:var(--ink-sub)">Reference Code:</span>
-                      <b style="font-family:'Space Grotesk'" id="recRef">TB-99281744</b>
+                      <b style="font-family:'Space Grotesk'" id="recRef"></b>
                     </div>
                     <div style="display:flex;justify-content:space-between">
                       <span style="color:var(--ink-sub)">Timestamp:</span>
-                      <b id="recTime">Today, 10:45 AM</b>
+                      <b id="recTime"></b>
                     </div>
                     <div style="display:flex;justify-content:space-between">
                       <span style="color:var(--ink-sub)">Account:</span>
-                      <b style="color:#0D2E2B" id="recAccount">Compulsory Savings</b>
+                      <b style="color:#0D2E2B" id="recAccount"></b>
                     </div>
                   </div>
 
                   <button type="button" class="btn-sheet-submit"
-                    onclick="vxAccount.receipt()" style="padding:11px">
-                    <span>Save receipt</span>
+                    id="recOpen" onclick="vxAccount.receipt()" style="padding:11px">
+                    <span>Open receipt</span>
                   </button>
                 </div>
               </div>
@@ -2355,12 +2355,11 @@
                       </div>
                       <div>
                         <div class="ai-header-title-text">
-                          <span>Vertex Intelligence</span>
-                          <span class="ai-header-pro-tag">PRO</span>
+                          <span>Vertex Assistant</span>
                         </div>
                         <div class="ai-header-status-text">
                           <span class="ai-status-live-dot"></span>
-                          <span>Smart Financial Concierge · Online</span>
+                          <span>Help with the app and our products</span>
                         </div>
                       </div>
                     </div>
@@ -2408,74 +2407,20 @@
                         </svg>
                       </div>
                       <div class="ai-mascot-greeting">
-                        <div class="ai-greeting-title">Hi Selam <span class="ai-sparkle-glyph">✦</span></div>
-                        <div class="ai-greeting-sub">How can I assist your finances today?</div>
+                        <div class="ai-greeting-title">How can I help?</div>
+                        <div class="ai-greeting-sub">Ask about the app and the products of Vertex</div>
                       </div>
                     </div>
                   </div>
 
-                  <!-- Quick Prompt Chips with Vertex-Branded Icons -->
-                  <div class="ai-chips-scroll">
-                    <button type="button" class="ai-chip-pill"
-                      onclick="sendAiQuickPrompt('Check my pre-approved loan limit')">
-                      <span class="ai-chip-glyph">
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="2.6">
-                          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                        </svg>
-                      </span>
-                      <span>Loan Limit</span>
-                    </button>
-                    <button type="button" class="ai-chip-pill"
-                      onclick="sendAiQuickPrompt('Explain my 8% savings return')">
-                      <span class="ai-chip-glyph">
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="2.6">
-                          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-                          <polyline points="17 6 23 6 23 12" />
-                        </svg>
-                      </span>
-                      <span>Savings 8%</span>
-                    </button>
-                    <button type="button" class="ai-chip-pill"
-                      onclick="sendAiQuickPrompt('How do I win ETB 500 affiliate bonus?')">
-                      <span class="ai-chip-glyph">
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="2.6">
-                          <polyline points="20 12 20 22 4 22 4 12" />
-                          <rect x="2" y="7" width="20" height="5" rx="1" />
-                          <line x1="12" y1="22" x2="12" y2="7" />
-                        </svg>
-                      </span>
-                      <span>Win ETB 500</span>
-                    </button>
-                    <button type="button" class="ai-chip-pill"
-                      onclick="sendAiQuickPrompt('When are annual dividends paid?')">
-                      <span class="ai-chip-glyph">
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="2.6">
-                          <polygon points="12 2 2 8.5 12 15 22 8.5 12 2" />
-                          <polyline points="2 15.5 12 22 22 15.5" />
-                        </svg>
-                      </span>
-                      <span>Dividends 12%</span>
-                    </button>
-                  </div>
+                  <div class="ai-chips-scroll" id="aiChips"></div>
 
                   <!-- Chat Message Thread -->
-                  <div class="ai-chat-thread" id="aiChatThread">
-                    <div class="ai-msg bot">
-                      <div class="ai-msg-bubble">
-                        You have <b>ETB 1,000.00</b> active savings.
-                        <div class="ai-stat-pill">⚡ Pre-Approved Limit: <b>ETB 3,000.00</b></div>
-                      </div>
-                      <span class="ai-msg-time">Just now</span>
-                    </div>
-                  </div>
+                  <div class="ai-chat-thread" id="aiChatThread" aria-live="polite"></div>
 
                   <!-- Apple Siri Pro Command Input Bar -->
                   <form class="ai-chat-input-bar" onsubmit="event.preventDefault();submitAiChat();">
-                    <div class="ai-input-sparkle" title="Vertex Intelligence Active">
+                    <div class="ai-input-sparkle" aria-hidden="true">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="url(#siriSparkleGrad)">
                         <defs>
                           <linearGradient id="siriSparkleGrad" x1="0" y1="0" x2="24" y2="24"
@@ -2487,7 +2432,7 @@
                         <path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6L12 2z" />
                       </svg>
                     </div>
-                    <input type="text" id="aiChatInput" class="ai-input-field" placeholder="Ask Vertex AI anything..."
+                    <input type="text" id="aiChatInput" class="ai-input-field" placeholder="Type your question" aria-label="Your question" maxlength="300"
                       autocomplete="off">
                     <button type="submit" class="ai-send-btn" id="btnAiSend" title="Send message">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -2513,6 +2458,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="js/customer-client.js"></script>
+<script src="../modules/shared/js/receipt.js"></script>
+<script src="../modules/shared/js/assistant.js"></script>
 <script src="js/customer-account.js"></script>
 <script src="js/customer-messages.js"></script>
 <script src="js/customer-branches.js"></script>

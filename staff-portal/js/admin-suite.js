@@ -411,7 +411,7 @@
       const img = slip.querySelector('img'), box = img.nextElementSibling, stamp = document.getElementById('recTeller').parentNode.nextElementSibling;
       pic(img, o.images.slip_logo || o.images.logo); img.classList.remove('org-pic');
       box.children[0].textContent = o.name;
-      box.children[1].textContent = ['Official receipt', me()?.branches?.name].filter(Boolean).join(', ');
+      box.children[1].textContent = ['Payment request, not a receipt', me()?.branches?.name].filter(Boolean).join(', ');
       box.querySelector('[data-more]')?.remove();
       const more = [[o.city, o.subtown].filter(Boolean).join(', '), o.phones.join(', '), o.tin && 'TIN ' + o.tin].filter(Boolean).join(' | ');
       if (more) { const d = document.createElement('div'); d.dataset.more = ''; d.style.cssText = 'font-size:11px;color:var(--mut)'; d.textContent = more; box.append(d); }
@@ -422,6 +422,8 @@
   }
   const plainReceipt = window.showPayReceipt;
   if (plainReceipt) window.showPayReceipt = function (r) {
+    // A finished payment gets the real receipt. The small window only says that a payment still waits.
+    if (r.status === 'Completed') return window.vxShowReceipt(r.ref);
     plainReceipt.apply(this, arguments);
     const put = (id, v) => { const x = document.getElementById(id); if (x) x.textContent = v; }, money = n => 'ETB ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const known = (r.prevBal || r.newBal) && !isNaN(r.prevBal) && !isNaN(r.newBal);
@@ -429,8 +431,8 @@
     if (me()) put('recTeller', me().full_name);
     document.querySelectorAll('[data-extra]').forEach(x => x.remove());
     [['Description', r.note], ['Reference number', r.gref]].forEach(([k, v]) => { if (!v) return; const d = document.createElement('div'); d.className = 'receipt-kv'; d.dataset.extra = ''; d.innerHTML = `<span style="color:var(--mut)">${k}</span><b style="text-align:right;overflow-wrap:anywhere">${esc(v)}</b>`; document.getElementById('recTrxnChannel').parentNode.after(d); });
-    const stamp = document.getElementById('recStamp'), src = window.vxOrg?.images.stamp;
-    if (stamp) stamp.innerHTML = r.status !== 'Completed' ? 'Not completed yet' : src ? `<img src="${esc(src)}" alt="Stamp" style="max-height:72px;max-width:110px">` : '';
+    const stamp = document.getElementById('recStamp');
+    if (stamp) stamp.textContent = 'The receipt comes after approval';
   };
 
   /* ---------- transaction settings ---------- */

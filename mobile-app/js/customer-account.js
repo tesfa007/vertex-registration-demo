@@ -19,7 +19,7 @@
 .vx-card{background:#fff;border:.5px solid rgba(21,79,75,.14);border-radius:18px;padding:14px;margin-bottom:10px;color:#0A1C1A;font-size:12px}.vx-card h4{margin:0;font-size:13px}
 .vx-more{display:block;width:100%;margin-top:10px;padding:13px;border:1px solid rgba(21,79,75,.25);border-radius:9999px;background:#fff;color:#154F4B;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.vx-card .r{display:flex;justify-content:space-between;gap:10px;align-items:center}.vx-card .m{color:#5F7A77;font-size:11.5px;margin-top:4px}.vx-card .a{font:800 22px 'Space Grotesk',sans-serif;margin:6px 0}
 .vx-tag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:#EDF1F0;color:#3E5956;white-space:nowrap}.vx-tag.ok{background:#E3F6EC;color:#0B6B3A}.vx-note{background:#FFF6E0;border:1px solid #F1D48A;color:#6B4A00;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.45;margin-bottom:12px}
-.vx-hide{display:none!important}`;
+.vx-hide,body:has(.sacco-drawer-backdrop.active) .sacco-floating-ai-btn{display:none!important}`;
   document.head.appendChild(css);
 
   /* ---------- small helpers ---------- */
@@ -185,7 +185,7 @@
   const sign = t => t.status !== 'Completed' ? '' : t.into ? '+ ' : '- ';
   window.openTxReceipt = ref => {
     const t = appState.dashboard.transactions.find(x => x.ref === ref); if (!t) return;
-    text('recAmt', sign(t) + etb(t.amount)); text('recTitle', t.title); text('recHead', t.status === 'Completed' ? 'Completed' : t.status === 'Pending' ? 'Waiting for approval' : t.status); text('recMethod', t.channel || 'Internal'); text('recRef', t.ref); text('recTime', day(t.at, true)); text('recAccount', t.account);
+    text('recAmt', sign(t) + etb(t.amount)); text('recTitle', t.title); text('recHead', t.status === 'Completed' ? 'Completed' : t.status === 'Pending' ? 'Waiting for approval' : t.status); text('recMethod', t.channel || 'Internal'); text('recRef', t.ref); text('recTime', day(t.at, true)); text('recAccount', t.account); $('recOpen').hidden = t.status !== 'Completed'; $('recOpen').style.display = t.status === 'Completed' ? '' : 'none';
     $('modalReceipt').classList.add('active');
   };
   window.openDashboardSheet = () => { if (!data?.member) return enter().catch(e => { show('retry'); problem(words(e)); }); paint(); appState.progress = 0; switchDashTab('home'); openStepSheet('stepDashboard'); setTimeout(initAdCarousel, 300); };
@@ -195,12 +195,12 @@
     const lines = [['Date', 'Type', 'Account', 'Reference', 'Status', 'In (ETB)', 'Out (ETB)'], ...appState.dashboard.transactions.map(t => [day(t.at, true), t.title, t.account, t.ref, t.status, t.into ? t.amount : '', t.into ? '' : t.amount])];
     save(lines.map(l => l.map(cell).join(',')).join('\r\n'), 'text/csv', `vertex-statement-${data.member.number}.csv`);
   }
-  const receipt = () => save(['Vertex SACCO', $('recTitle').textContent, $('recAmt').textContent, $('recHead').textContent, 'Reference: ' + $('recRef').textContent, 'Channel: ' + $('recMethod').textContent, 'Account: ' + $('recAccount').textContent, 'Date: ' + $('recTime').textContent].join('\r\n'), 'text/plain', `vertex-receipt-${$('recRef').textContent}.txt`);
+  const receipt = async () => { try { await window.vxReceipt.open($('recRef').textContent); closeTxReceipt(); } catch (e) { showToast('The receipt could not be opened. ' + words(e)); } };
   function save(body, type, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + body], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 
   /* ---------- services that only pretended to work ----------
      Take a name out of this list when the real service is connected. */
-  const NOT_YET = { openDepositModal: 'Paying in with the app', openScanModal: 'Scan and pay', openLoanModal: 'Applying for a loan in the app', submitOfficialLoanApp: 'Applying for a loan in the app', openSavingsAccountsModal: 'Opening an account in the app', openNewSavingSheet: 'Opening an account in the app', openWinAndEarnModal: 'Win & Earn', openAppsModal: 'Mini apps', openAiAssistantModal: 'The assistant' };
+  const NOT_YET = { openDepositModal: 'Paying in with the app', openScanModal: 'Scan and pay', openLoanModal: 'Applying for a loan in the app', submitOfficialLoanApp: 'Applying for a loan in the app', openSavingsAccountsModal: 'Opening an account in the app', openNewSavingSheet: 'Opening an account in the app', openWinAndEarnModal: 'Win & Earn', openAppsModal: 'Mini apps' };
   Object.entries(NOT_YET).forEach(([fn, what]) => { window[fn] = () => {
     $('vxLater')?.remove(); const s = document.createElement('div'); s.id = 'vxLater'; s.className = 'sacco-drawer-backdrop active'; s.onclick = e => { if (e.target === s) s.remove(); };
     s.innerHTML = `<div class="sacco-drawer-sheet"><div class="sacco-drawer-handle"></div><div class="sacco-drawer-title-row"><span class="sacco-drawer-title">${esc(what)}</span></div><p style="font-size:13px;line-height:1.5;margin:0 0 14px;color:#3E5956">This is not open yet. Your branch can do it for you.</p><button type="button" class="btn-sheet-submit" data-w><span>Write to my branch</span></button><button type="button" data-c style="width:100%;border:0;background:none;padding:13px;font:600 13px inherit;font-family:inherit;color:#154F4B">Close</button></div>`;
@@ -215,7 +215,24 @@
   const tiles = [...document.querySelectorAll('.sacco-service-item')], tile = (label, act, badge) => { const t = tiles.find(x => x.querySelector('.sacco-service-label').textContent.trim() === label); if (!t) return; if (act) t.onclick = act; const b = t.querySelector('.sacco-service-badge'); b.textContent = badge; b.classList.toggle('vx-hide', !badge); };
   ['Deposit', 'Instant Credit', 'Win & Earn', 'Apps'].forEach(l => tile(l, null, 'Soon')); tile('Loans', () => switchDashTab('loans'), ''); tile('Savings', () => switchDashTab('accounts'), '');
   // Invented approvals, levels and answers.
-  [document.querySelector('.sacco-loan-card'), $('profTabBtn_ranking'), $('saccoFloatingAiBtn'), $('loanEyeBtn')].forEach(e => e?.classList.add('vx-hide'));
+  [document.querySelector('.sacco-loan-card'), $('profTabBtn_ranking'), $('loanEyeBtn')].forEach(e => e?.classList.add('vx-hide'));
+
+  /* ---------- assistant: help about the app and the products, only after sign-in ---------- */
+  const bot = window.vxAssistant?.create('customer'), fab = $('saccoFloatingAiBtn'), openChatWindow = window.openAiAssistantModal;
+  fab?.classList.add('vx-hide');
+  document.addEventListener('vx:customer', () => fab?.classList.toggle('vx-hide', !bot || !data?.member));
+  const bubble = (who, t) => { const d = document.createElement('div'); d.className = 'ai-msg ' + who; d.innerHTML = '<div class="ai-msg-bubble" style="white-space:pre-line"></div>'; d.firstChild.textContent = t; $('aiChatThread').append(d); $('aiChatThread').scrollTop = 1e6; };
+  const chips = l => { $('aiChips').replaceChildren(...l.map(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ai-chip-pill'; b.textContent = t; b.onclick = () => askBot(t); return b; })); $('aiChatThread').scrollTop = 1e6; };
+  let asking = false;
+  async function askBot(q) {
+    if (!q || asking) return;
+    asking = true; bubble('user', q);
+    try { if (!data?.member) throw new Error('Log in first. The assistant works only after you log in.'); const r = await bot.ask(q); bubble('bot', r.text); chips(r.more.length ? r.more : bot.starters); }
+    catch (e) { bubble('bot', words(e)); } finally { asking = false; }
+  }
+  window.submitAiChat = () => { const i = $('aiChatInput'), q = i.value.trim(); i.value = ''; askBot(q); };
+  window.openAiAssistantModal = () => { if (!bot || !data?.member) return show('signin'); openChatWindow(); if (!$('aiChatThread').children.length) { bubble('bot', bot.hello); chips(bot.starters); } };
+  fab?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.openAiAssistantModal(); } });
 
   /* ---------- start ---------- */
   window.vxAccount = { start: () => data ? enter() : show('signup'), signIn: () => data ? enter() : show('signin'), signOut, statement, receipt, back: () => { const b = VIEWS[now]?.back; b ? show(b) : closeStepSheet(); } };
