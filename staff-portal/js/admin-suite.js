@@ -460,6 +460,8 @@
     };
     moneyRules(el, o);
     lateRules(el, o);
+    const saving = document.createElement('div'); el.appendChild(saving);
+    await savingRules(saving);
   }
 
   // Share price, interest and time deposits: numbers that management decides.
@@ -481,6 +483,27 @@
         await rpc('save_money_rules', { p: { share_price: f.get('share_price'), min_shares: f.get('min_shares'), time_deposit_months: f.get('time_deposit_months'), loan_interest: box.elements.loan_interest.checked, loan_policy_strict: box.elements.loan_policy_strict.checked, savings_rates: rates } });
         applyOrg(await rpc('org_profile')); say('Shares and interest saved');
       } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
+      btn.disabled = false;
+    };
+  }
+
+  // Monthly saving: smallest amount, first month and the accounts that count.
+  async function savingRules(el) {
+    const r = await rpc('saving_rules'), box = document.createElement('form');
+    box.style.marginTop = '14px';
+    box.innerHTML = `<p class="as-err" role="alert" hidden></p><section class="as-card"><h2>Monthly saving</h2><div class="as-form">
+      <label>Smallest monthly saving (ETB)<input class="pay-input" name="minimum" type="number" min="0" step="0.01" required value="${esc(Number(r.minimum))}"><small>A change counts from this month. A member can have another amount.</small></label>
+      <label>First month that counts<input class="pay-input" name="from" type="month" required value="${esc(r.from.slice(0, 7))}"><small>Earlier months are never counted as missed.</small></label>
+      <label>Extra days after the month<input class="pay-input" name="grace" type="number" min="0" max="28" required value="${esc(r.grace)}"><small>0 means a month is missed on the first day of the next one.</small></label></div>
+      <p class="as-sub" style="margin:14px 0 8px">Deposits into these accounts count.</p><div class="as-checks">${['Compulsory Saving', 'Regular Saving', 'Voluntary Saving', 'Kids Saving'].map(c => `<label class="as-check"><input type="checkbox" name="cat" value="${c}" ${r.categories.includes(c) ? 'checked' : ''}> ${c}</label>`).join('')}</div></section>
+      <button class="as-btn">Save monthly saving rules</button>`;
+    el.appendChild(box);
+    const err = box.querySelector('.as-err'), btn = box.querySelector('.as-btn');
+    box.onsubmit = async e => {
+      e.preventDefault(); btn.disabled = true; err.hidden = true;
+      const f = new FormData(box);
+      try { await rpc('save_saving_rules', { p: { minimum: f.get('minimum'), from: f.get('from'), grace: f.get('grace'), categories: f.getAll('cat') } }); say('Monthly saving rules saved'); }
+      catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
       btn.disabled = false;
     };
   }

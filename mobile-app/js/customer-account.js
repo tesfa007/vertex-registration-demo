@@ -139,7 +139,7 @@
   const KIND = { deposit: ['Deposit', 'savings'], withdrawal: ['Withdrawal', 'savings'], transfer: ['Transfer', 'savings'], fee: ['Fee', 'savings'], reversal: ['Correction', 'savings'], loan_interest: ['Loan interest', 'loans'], savings_interest: ['Savings interest', 'savings'], dividend: ['Dividend', 'shares'], share_purchase: ['Shares bought', 'shares'], loan_disbursement: ['Loan received', 'loans'], loan_repayment: ['Loan repayment', 'loans'] };
   const ICON = { savings: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', shares: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', loans: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>' };
   const text = (id, v) => { const e = $(id); if (e) e.textContent = v ?? ''; };
-  const tag = s => `<span class="vx-tag ${/^(Verified|Active|Completed)$/.test(s) ? 'ok' : ''}">${esc(s === 'Verified' ? 'Active' : s)}</span>`;
+  const tag = s => `<span class="vx-tag ${/^(Verified|Active|Completed|Up to date)$/.test(s) ? 'ok' : ''}">${esc(s === 'Verified' ? 'Active' : s)}</span>`;
   const box = (tab, id) => { let b = $(id); if (!b) { const t = $(tab); [...t.children].slice(1).forEach(c => c.classList.add('vx-hide')); b = document.createElement('div'); b.id = id; t.appendChild(b); } return b; };
 
   function paint() {
@@ -158,7 +158,8 @@
     note.hidden = m.kyc === 'verified';
     note.textContent = m.kyc === 'rejected' ? `${m.branch} did not accept your ID check. Please contact the branch.` : `${m.branch} still has to check your ID. Bring it to the branch if you did not do that yet.`;
 
-    box('dashTabAccounts', 'vxAccounts').innerHTML = (data.accounts.map(a => `<div class="vx-card"><div class="r"><h4>${esc(a.category)}</h4>${tag(a.status)}</div><div class="a acc-bal-mask">${etb(a.balance)}</div><div class="r m"><span>${esc(a.number)}</span><span>${Number(a.rate)}% per year</span></div>${a.matures ? `<div class="m">Locked until ${day(a.matures + 'T00:00:00+03:00')}</div>` : ''}${Number(a.reserved) ? `<div class="m">Reserved: ${etb(a.reserved)}</div>` : ''}</div>`).join('')
+    const sv = data.saving;
+    box('dashTabAccounts', 'vxAccounts').innerHTML = (sv ? `<div class="vx-card"><div class="r"><h4>Monthly saving</h4>${tag(Number(sv.behind) ? 'Behind' : 'Up to date')}</div><div class="m">${etb(sv.monthly)} each month.${Number(sv.behind) ? ` Still to pay: ${etb(sv.behind)}.` : ''}</div></div>` : '') + (data.accounts.map(a => `<div class="vx-card"><div class="r"><h4>${esc(a.category)}</h4>${tag(a.status)}</div><div class="a acc-bal-mask">${etb(a.balance)}</div><div class="r m"><span>${esc(a.number)}</span><span>${Number(a.rate)}% per year</span></div>${a.matures ? `<div class="m">Locked until ${day(a.matures + 'T00:00:00+03:00')}</div>` : ''}${Number(a.reserved) ? `<div class="m">Reserved: ${etb(a.reserved)}</div>` : ''}</div>`).join('')
       || '<div class="vx-card">You have no savings account yet. Your branch opens it for you.</div>')
       + data.shares.map(s => `<div class="vx-card"><div class="r"><h4>${s.count} ${s.count === 1 ? 'share' : 'shares'}</h4>${tag(s.status)}</div><div class="a acc-bal-mask">${etb(s.total)}</div><div class="m">${day(s.at)}</div></div>`).join('');
     accAmountsHidden = false; $('accEyeBtn').style.opacity = 1;
