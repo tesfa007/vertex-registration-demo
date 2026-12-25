@@ -298,7 +298,21 @@
     // --------------------------------------------------------
     // INVITE A FRIEND
     // --------------------------------------------------------
-    function openWinAndEarnModal() { vxHome.invite(); }
+    function openWinAndEarnModal() {
+      const codeEl = document.getElementById('myCouponCode');
+      if (codeEl) {
+        const memNum = (appState && appState.member && appState.member.memberNumber) || '0000';
+        const cleanNum = memNum.replace(/\D/g, '').slice(-4) || '0000';
+        codeEl.textContent = `VTX-WIN${cleanNum}`;
+      }
+      const modal = document.getElementById('modalWinAndEarn');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeWinAndEarnModal() {
+      const modal = document.getElementById('modalWinAndEarn');
+      if (modal) modal.classList.remove('active');
+    }
 
 
 
@@ -360,7 +374,9 @@
       document.getElementById('growthPlanApy').textContent = plan.apy + '%';
       document.getElementById('savingsDepositLabel').textContent = 'First deposit';
       const dep = document.getElementById('savingsInitialDeposit'); dep.min = 1; dep.value = 1000;
-      document.getElementById('savingsNote').value = ''; vxApp.mark('savSendErr', false);
+      ['savingsNote', 'kidFullName', 'kidDob', 'voluntaryGoalName'].forEach(i => { document.getElementById(i).value = ''; }); vxApp.mark('savSendErr', false);
+      document.getElementById('fieldsKids').style.display = /kid/i.test(plan.name) ? 'flex' : 'none';
+      document.getElementById('fieldsVoluntary').style.display = /volunt/i.test(plan.name) ? 'flex' : 'none';
       updateSavingsProjection();
       showSavingsView('apply');
     }
@@ -417,8 +433,23 @@
       requestAnimationFrame(vxFitSavings);
     }
 
+    let currentKidRelationship = 'Parent';
+    function setGoalTag(goal) {
+      const inp = document.getElementById('voluntaryGoalName');
+      if (inp) inp.value = goal;
+    }
+    function setKidRel(btn, rel) {
+      currentKidRelationship = rel;
+      const parent = btn.parentElement;
+      if (parent) {
+        parent.querySelectorAll('.savings-goal-tag').forEach(b => b.classList.remove('active'));
+      }
+      btn.classList.add('active');
+    }
+
     function submitSavingsApplication() {
-      const plan = SAVINGS_PLANS[activeSavingsPlanId], amount = parseFloat(document.getElementById('savingsInitialDeposit').value) || 0, note = document.getElementById('savingsNote').value.trim();
+      const plan = SAVINGS_PLANS[activeSavingsPlanId], amount = parseFloat(document.getElementById('savingsInitialDeposit').value) || 0, kids = /kid/i.test(plan?.name), val = id => document.getElementById(id).value.trim(),
+        note = [kids && val('kidFullName') ? `Child: ${val('kidFullName')}${val('kidDob') ? ', born ' + val('kidDob') : ''}, I am the ${currentKidRelationship.toLowerCase()}` : '', /volunt/i.test(plan?.name) && val('voluntaryGoalName') ? 'Goal: ' + val('voluntaryGoalName') : '', val('savingsNote')].filter(Boolean).join('. ');
       if (!plan || !vxApp.mark('savSendErr', !(amount > 0), 'Enter the amount')) return;
       vxApp.busy(document.getElementById('btnSavSend'), 'savSendErr', async () => {
         await vxApp.rpc('write_to_branch', { p_body: `Please open a savings account for me: ${plan.name}. First deposit: ${vxApp.etb(amount)}.${note ? ' Note: ' + note : ''}` });
@@ -818,7 +849,35 @@
     // --------------------------------------------------------
     // QR SCANNER CONTROLLER (Scan & Pay)
     // --------------------------------------------------------
-    function openScanModal() { vxLater('Scan and pay'); }
+    function openScanModal() {
+      const modal = document.getElementById('modalScan');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeScanModal() {
+      const modal = document.getElementById('modalScan');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function openGuarantorModal() {
+      const modal = document.getElementById('modalGuarantor');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeGuarantorModal() {
+      const modal = document.getElementById('modalGuarantor');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function openDeskModal() {
+      const modal = document.getElementById('modalDesk');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeDeskModal() {
+      const modal = document.getElementById('modalDesk');
+      if (modal) modal.classList.remove('active');
+    }
 
 
 
@@ -927,7 +986,107 @@
     // --------------------------------------------------------
     // LOANS
     // --------------------------------------------------------
-    function openLoanModal() { openLoanCatalogModal(); }
+    function openLoanModal() {
+      const range = document.getElementById('loanRangeAmt');
+      const limit = (appState && appState.dashboard && appState.dashboard.loanLimit) || 3000;
+      if (range) {
+        range.max = limit;
+        range.min = 500;
+        range.value = Math.min(1500, limit);
+      }
+      const maxLabel = document.getElementById('calcMaxLimit');
+      if (maxLabel) {
+        maxLabel.textContent = `${limit.toLocaleString()}`;
+      }
+      updateLoanCalc();
+      const modal = document.getElementById('modalLoan');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeLoanModal() {
+      const modal = document.getElementById('modalLoan');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function updateLoanCalc() {
+      const rangeAmt = document.getElementById('loanRangeAmt');
+      const rangeMonths = document.getElementById('loanRangeMonths');
+      if (!rangeAmt) return;
+
+      const min = parseFloat(rangeAmt.min) || 500;
+      const max = parseFloat(rangeAmt.max) || 3000;
+      const amt = parseFloat(rangeAmt.value) || 1000;
+      const months = rangeMonths ? (parseInt(rangeMonths.value) || 3) : 3;
+      const maxLimit = (appState && appState.dashboard && appState.dashboard.loanLimit) || 3000;
+
+      // 1. Synchronized liquid slider track fill (follows the thumb position perfectly)
+      const pct = Math.max(0, Math.min(100, ((amt - min) / (max - min)) * 100));
+      rangeAmt.style.setProperty('--range-pct', `${pct}%`);
+      rangeAmt.style.background = `linear-gradient(to right, #53FE7A 0%, #53FE7A ${pct}%, rgba(255,255,255,.12) ${pct}%, rgba(255,255,255,.12) 100%)`;
+
+      // 2. Hero amount pop animation
+      const amtLabel = document.getElementById('calcAmtLabel');
+      if (amtLabel) {
+        amtLabel.textContent = `ETB ${amt.toLocaleString()}`;
+        amtLabel.classList.remove('pop');
+        void amtLabel.offsetWidth; // trigger reflow
+        amtLabel.classList.add('pop');
+      }
+
+      // 3. Duration label and active button states
+      const monthsLabel = document.getElementById('calcMonthsLabel');
+      if (monthsLabel) {
+        monthsLabel.textContent = `${months} Month${months > 1 ? 's' : ''}`;
+      }
+      [1, 3, 6, 12].forEach(m => {
+        const btn = document.getElementById('dur' + m);
+        if (btn) btn.classList.toggle('active', m === months);
+      });
+
+      // 4. Cooperative calculations (9.5% p.a. Fixed)
+      const interest = Math.round(amt * 0.095 * (months / 12));
+      const total = amt + interest;
+      const monthly = Math.round(total / months);
+
+      const monthlyInst = document.getElementById('calcMonthlyInst');
+      if (monthlyInst) {
+        monthlyInst.innerHTML = `ETB ${monthly.toLocaleString()} <span style="font-size:11px;font-weight:600;color:#808A81">/ mo</span>`;
+      }
+
+      const totalRepay = document.getElementById('calcTotalRepay');
+      if (totalRepay) {
+        totalRepay.textContent = `ETB ${total.toLocaleString()}`;
+      }
+
+      // 5. Synchronized capacity gauge bar & percentage
+      const capPct = Math.min(100, Math.max(0, Math.round((amt / maxLimit) * 100)));
+      const capFill = document.getElementById('calcCapFill');
+      if (capFill) {
+        capFill.style.width = `${capPct}%`;
+      }
+      const capPctText = document.getElementById('calcCapPct');
+      if (capPctText) {
+        capPctText.textContent = `${capPct}%`;
+      }
+
+      // 6. Update CTA button text
+      const btn = document.getElementById('btnDisburseLoan');
+      if (btn && !btn.disabled) {
+        btn.innerHTML = `<span>Get ETB ${amt.toLocaleString()}</span><svg class="vi" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-chev-r"/></svg>`;
+      }
+    }
+
+    function setLoanDuration(months) {
+      const rangeMonths = document.getElementById('loanRangeMonths');
+      if (rangeMonths) rangeMonths.value = months;
+
+      [1, 3, 6, 12].forEach(m => {
+        const btn = document.getElementById('dur' + m);
+        if (btn) btn.classList.toggle('active', m === months);
+      });
+
+      updateLoanCalc();
+    }
 
 
 
@@ -1009,8 +1168,8 @@
       });
 
       const headerTitles = {
-        profile: { title: 'Member Profile', badge: appState.member.state || '' },
-        ranking: { title: 'My progress', badge: '' },
+        profile: { title: 'Member Profile', badge: 'Level 4 · Emerald' },
+        ranking: { title: 'Cooperative Prestige', badge: 'Top 2% Standing' },
         settings: { title: 'Settings', badge: '' },
         about: { title: 'About Vertex & Branches', badge: '' }
       };

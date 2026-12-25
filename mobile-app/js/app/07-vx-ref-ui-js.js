@@ -6,8 +6,30 @@
   var fmt=function(n){return Number(n).toLocaleString('en-US')};
 
   /* ---------- Quick Send ---------- */
-  var quick=el('<div class="vx-card" id="vxQuick"><div class="vx-head"><span class="vx-title">Transfer</span><button type="button" class="vx-link" onclick="vxLater(\'Sending money to another member\')">See all</button></div><div class="vx-people">'+
-    '<button type="button" class="vx-person" onclick="vxLater(\'Sending money to another member\')"><span class="vx-av new"><svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-plus"/></svg></span><span class="vx-name">New</span></button></div></div>');
+  /* ---------- illustrated avatars (no photos, pure SVG data URIs) ---------- */
+  function av(o){
+    var h=o.hair,sk=o.skin,back='',front='',extra='';
+    if(o.style==='long') back='<path d="M25 56c-3-24 8-38 23-38s26 14 23 38l3 26H22z" fill="'+h+'"/>';
+    if(o.style==='bun') back='<circle cx="48" cy="19" r="9" fill="'+h+'"/>';
+    var fringe='<path d="M31 43c-1-15 7-22 17-22s18 7 17 22c-4-8-10-12-17-12s-13 4-17 12z" fill="'+h+'"/>';
+    if(o.style==='curly'){fringe='';[[33,32],[41,24],[53,24],[62,32],[30,42],[66,42],[48,22]].forEach(function(c){fringe+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="9" fill="'+h+'"/>'});}
+    if(o.beard) extra='<path d="M32 50c1 17 9 21 16 21s15-4 16-21c-4 6-9 9-16 9s-12-3-16-9z" fill="'+h+'"/>';
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="'+o.bg+'"/>'+back+
+      '<path d="M10 100c2-18 17-27 38-27s36 9 38 27z" fill="'+o.shirt+'"/><rect x="41" y="56" width="14" height="18" rx="6" fill="'+sk+'"/>'+
+      '<ellipse cx="48" cy="45" rx="16" ry="18" fill="'+sk+'"/>'+extra+fringe+
+      '<circle cx="42" cy="45" r="1.9" fill="#1a1a1a"/><circle cx="54" cy="45" r="1.9" fill="#1a1a1a"/>'+
+      '<path d="M43 52q5 4 10 0" stroke="#3a1d12" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
+    return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+  }
+  var PEOPLE=[
+    {n:'Aster', o:{bg:'#FDE68A',skin:'#8D5524',hair:'#1b1b1b',shirt:'#EC4899',style:'bun'}},
+    {n:'Dawit', o:{bg:'#B8F1BE',skin:'#6B4423',hair:'#161616',shirt:'#0EA5E9',style:'short'}},
+    {n:'Hana',  o:{bg:'#BAE6FD',skin:'#A9714B',hair:'#2a1a12',shirt:'#F59E0B',style:'long'}},
+    {n:'Kebede',o:{bg:'#DDD6FE',skin:'#5C3A21',hair:'#111',shirt:'#2F4E33',style:'curly',beard:true}}
+  ];
+  var people=PEOPLE.map(function(p){return '<button type="button" class="vx-person"><img class="vx-av" alt="'+p.n+'" src="'+av(p.o)+'"><span class="vx-name">'+p.n+'</span></button>'}).join('');
+  var quick=el('<div class="vx-card" id="vxQuick"><div class="vx-head"><span class="vx-title">Transfer</span><button type="button" class="vx-link" onclick="openTransferModal()">See all</button></div><div class="vx-people">'+people+
+    '<button type="button" class="vx-person" onclick="openTransferModal()"><span class="vx-av new"><svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-plus"/></svg></span><span class="vx-name">New</span></button></div></div>');
   loanCard.parentNode.insertBefore(quick,loanCard);
 
   /* ---------- Report: hatched bars ---------- */
@@ -68,7 +90,7 @@
     document.getElementById('vxTVal').textContent='ETB '+(SAV[idx]+SHR[idx]).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   }
   /* ---------- Referral pill ---------- */
-  var promo=el('<button type="button" class="vx-promo" onclick="openWinAndEarnModal()"><span class="vx-promo-ic"><svg class="vi" width="20" height="20" style="color:#0A140B" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-gift"/></svg></span><span class="vx-promo-tx"><b>Invite a friend</b><span>Share the link to this app</span></span><span class="vx-promo-go"><svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-arrow-r"/></svg></span></button>');
+  var promo=el('<button type="button" class="vx-promo" onclick="openWinAndEarnModal()"><span class="vx-promo-ic"><svg class="vi" width="20" height="20" style="color:#0A140B" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-gift"/></svg></span><span class="vx-promo-tx"><b>Refer a member, earn ETB 500</b><span>Win &amp; Earn · invite friends</span></span><span class="vx-promo-go"><svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-arrow-r"/></svg></span></button>');
   var accPane=document.getElementById('dashTabAccounts'); if(accPane){accPane.appendChild(report);}else{feed.parentNode.insertBefore(report,feed);} feed.parentNode.insertBefore(trend,feed); feed.parentNode.insertBefore(promo,feed);
   drawBars(); drawLine();
   /* rows of my_history(): the last 12 months of this member */

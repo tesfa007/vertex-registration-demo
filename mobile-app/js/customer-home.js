@@ -77,6 +77,7 @@
     text('accShareRate', waiting ? `${waiting} more waiting for approval` : `${etb(d.sharePrice, 0)} per share`); text('accShareCount', d.sharesCount.toLocaleString());
     const div = A.data.transactions.filter(t => t.type === 'dividend' && t.status === 'Completed'); text('accDividends', etb(sum(div, t => t.amount)));
     text('divTotal', etb(sum(div, t => t.amount))); text('divLast', div[0] ? `Last one on ${day(div[0].at)}` : 'Vertex decides the dividend each year');
+    text('accEmergencyVal', etb(sum(open.filter(x => /volunt/i.test(x.category)), x => x.balance)));
     renderCustomSavingsCards();
 
     // Loans
@@ -92,14 +93,6 @@
     text('profEmail', me.email); text('profDob', m.dob ? day(m.dob + 'T12:00:00') : none); text('profJob', m.occupation || none); text('profNomPhone', m.nominee_phone || none);
     if (!person) $('profNominee').previousElementSibling.textContent = 'Contact person';
     text('pbBranch', m.branch); text('pbCertNum', day(m.since)); text('pbState', m.kyc === 'verified' ? 'Active' : 'Waiting');
-
-    // Progress
-    const st = document.querySelector('#vxStats'), all = d.savingsTotal + d.sharesTotal, put = (k, v) => { const e = st?.querySelector(`[data-${k}]`); if (e) e.textContent = v; }, bar = (k, v) => { const e = st?.querySelector(`[data-${k}]`); if (e) e.style.width = Math.max(0, Math.min(100, v)) + '%'; };
-    put('t', etb(all, 0)); put('p', all ? Math.round(d.savingsTotal / all * 100) + '% savings' : ''); put('n', `Savings ${etb(d.savingsTotal, 0)} · Shares ${etb(d.sharesTotal, 0)}`); bar('b', all ? d.savingsTotal / all * 100 : 0);
-    put('s', d.sharesCount.toLocaleString()); bar('sb', d.sharesCount / (A.settings()?.min_shares || 1) * 100); put('l', active.length); bar('lb', back);
-    const facts = [[m.kyc === 'verified', me.state], [true, `Member since ${day(m.since)}`], ...(saving ? [[!me.behind, me.behind ? `Monthly saving: ${etb(me.behind, 0)} to pay` : 'Monthly saving is up to date']] : []),
-      [d.sharesCount > 0, d.sharesCount ? `${d.sharesCount.toLocaleString()} shares` : 'No shares yet'], ...(active.length ? [[!late, late ? `Loan payment late: ${etb(late.overdue)}` : 'Loan payments are on time']] : [])];
-    $('profFacts').innerHTML = facts.map(([ok, t]) => `<div class="perk-item"><span class="perk-item-check"${ok ? '' : ' style="opacity:.45"'}>${ic(ok ? 'check' : 'minus', 12)}</span><span>${esc(t)}</span></div>`).join('');
 
     // Deposit window and savings plans
     text('depRateSavings', main ? pct(main.rate) : ''); text('depRateShares', etb(d.sharePrice, 0));

@@ -10074,7 +10074,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
 
                     <div class="vx-hero-actions">
                       <button type="button" class="vx-act vx-act-primary" onclick="openDepositModal()"><svg class="vi" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-plus"/></svg><span>Deposit</span></button>
-                      <button type="button" class="vx-act vx-act-icon" onclick="openLoanCatalogModal()" aria-label="Ask for a loan"><svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-bolt"/></svg></button>
+                      <button type="button" class="vx-act vx-act-icon" onclick="openLoanModal()" aria-label="Instant credit"><svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-bolt"/></svg></button>
                       <button type="button" class="vx-act vx-act-ghost" onclick="openLoanCatalogModal()">Loans</button>
                     </div>
 
@@ -10107,7 +10107,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                       </div>
 
                       <!-- Slide 3: 0.5% Daily Yield (White Edition) -->
-                      <div class="sacco-ad-image-slide" onclick="openLoanCatalogModal()" title="Loans">
+                      <div class="sacco-ad-image-slide" onclick="openLoanModal()" title="Instant Credit 3X Multiplier">
                         <img src="assets/app/jpg-e1c3f003.jpg" alt="Instant Credit Power" class="sacco-ad-banner-img">
                       </div>
 
@@ -10126,6 +10126,9 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                   <div class="vx-svc-card">
                     <div class="sacco-services-header">
                       <span class="sacco-section-title">Services</span>
+                  <span
+                        style="font-size:10px;font-weight:700;color:#2F4E33;background:rgba(83,254,122,0.12);padding:2px 8px;border-radius:9999px;border:0.5px solid rgba(83,254,122,0.25)">6
+                        Core Facilities</span>
                       
                     </div>
                     <div class="sacco-services-grid">
@@ -10136,14 +10139,16 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                           <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-plus"/></svg>
                         </div>
                         <span class="sacco-service-label">Deposit</span>
+                    <span class="sacco-service-badge">0% Fee</span>
                       </div>
 
                       <!-- 2. INSTANT CREDIT -->
-                      <div class="sacco-service-item" onclick="openLoanCatalogModal()">
+                      <div class="sacco-service-item" onclick="openLoanModal()">
                         <div class="sacco-service-icon">
                           <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-bolt"/></svg>
                         </div>
                         <span class="sacco-service-label">Instant Credit</span>
+                    <span class="sacco-service-badge">30 Sec</span>
                       </div>
 
                       <!-- 3. LOAN PRODUCTS -->
@@ -10152,6 +10157,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                           <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-card"/></svg>
                         </div>
                         <span class="sacco-service-label">Loans</span>
+                    <span class="sacco-service-badge">16 Types</span>
                       </div>
 
                       <!-- 4. WIN & EARN (AFFILIATE REWARDS) -->
@@ -10160,6 +10166,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                           <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-gift"/></svg>
                         </div>
                         <span class="sacco-service-label">Win &amp; Earn</span>
+                    <span class="sacco-service-badge">ETB 500+</span>
                       </div>
 
                       <!-- 5. MINI APPS -->
@@ -10168,6 +10175,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                           <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-grid"/></svg>
                         </div>
                         <span class="sacco-service-label">Apps</span>
+                    <span class="sacco-service-badge">19 Apps</span>
                       </div>
 
                       <!-- 6. SAVING ACCOUNTS -->
@@ -10176,6 +10184,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                           <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-vault"/></svg>
                         </div>
                         <span class="sacco-service-label">Savings</span>
+                    <span class="sacco-service-badge">5 Plans</span>
                       </div>
 
                     </div>
@@ -10298,6 +10307,23 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                     </button>
                   </div>
 
+                <!-- EMERGENCY FUND -->
+                <div
+                    style="background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.06);border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,0.02)">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+                      <div>
+                        <div style="font-size:13px;font-weight:700;color:#111B12">Emergency Fund</div>
+                        <div style="font-size:10px;color:#808D81">Instant withdrawable</div>
+                      </div>
+                      <span
+                        style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:9999px;background:rgba(241,241,241,.12);color:#F1F1F1">Voluntary</span>
+                    </div>
+                    <div
+                      style="font-family:'Space Grotesk';font-size:22px;font-weight:800;color:#111B12;margin-bottom:4px">
+                      <span id="accEmergencyVal">ETB 0.00</span></div>
+                    <div style="font-size:10.5px;color:#808D81">Ready for flexible reserve building.</div>
+                  </div>
+
                   
                 </div>
 
@@ -10334,10 +10360,10 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                       </div>
                     </div>
 
-                    <button type="button" class="btn-sheet-submit" onclick="openLoanCatalogModal()"
+                    <button type="button" class="btn-sheet-submit" onclick="openLoanModal()"
                       style="padding:10px;font-size:12px;border-radius:9999px">
                       <svg class="vi" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-bolt"/></svg>
-                      <span>Apply for a loan</span>
+                      <span>Apply for instant loan</span>
                     </button>
                   </div>
 
@@ -10375,7 +10401,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                     <button type="button" class="profile-segment-btn" id="profTabBtn_ranking"
                       onclick="switchProfileTab('ranking')">
                       <svg class="vi" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-trophy"/></svg>
-                      <span>Progress</span>
+                      <span>Ranking</span>
                     </button>
                     <button type="button" class="profile-segment-btn" id="profTabBtn_settings"
                       onclick="switchProfileTab('settings')">
@@ -10408,7 +10434,11 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                         <svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-copy"/></svg>
                       </button>
 </section>
-<section class="vxp-dials"></section>
+<section class="vxp-dials">
+<div class="vxp-dial "><div class="vxp-circle"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="t" cx="40" cy="40" r="36"/><circle class="f" cx="40" cy="40" r="36" pathLength="100" stroke-dasharray="81 100" transform="rotate(-90 40 40)"/></svg><b>4</b></div><span>Emerald level</span></div>
+<div class="vxp-dial "><div class="vxp-circle"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="t" cx="40" cy="40" r="36"/><circle class="f" cx="40" cy="40" r="36" pathLength="100" stroke-dasharray="98 100" transform="rotate(-90 40 40)"/></svg><b>98</b></div><span>Credit score</span></div>
+<div class="vxp-dial "><div class="vxp-circle"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="k" cx="40" cy="40" r="34" pathLength="120" stroke-dasharray="1 3"/></svg><b>#142</b></div><span>Member rank</span></div>
+</section>
 
                     <section class="pf-list">
                       <div class="pf-row"><span class="pf-ico"><svg class="pf-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3h3.2l1.8 4.6-2.3 1.6a12.5 12.5 0 0 0 6.6 6.6l1.6-2.3 4.6 1.8v3.2a2.2 2.2 0 0 1-2.4 2.2C10.3 20 4 13.700 3.300 5.400A2.2 2.2 0 0 1 5.500 3Z"/></svg></span><span class="pf-rtxt"><span class="pf-muted pf-lbl">Phone</span><span class="pf-val" id="profPhone"></span></span></div>
@@ -10423,7 +10453,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
 
                     <div class="pf-actions">
                       <button type="button" class="pf-btn-primary" onclick="openPassbookModal()"><svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-book"/></svg><span>View E-Passbook</span></button>
-                      <button type="button" class="pf-btn-ghost" onclick="lockSessionPrompt()"><svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-lock"/></svg><span>Sign out</span></button>
+                      <button type="button" class="pf-btn-ghost" onclick="lockSessionPrompt()"><svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-lock"/></svg><span>Lock session</span></button>
                       <button type="button" class="pf-btn-link" onclick="vxOpenChat()">Write to my branch</button>
                     </div>
                   </div>
@@ -10434,13 +10464,111 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                   <div id="profTabContent_ranking" class="prof-subtab-pane" style="display:none">
 
                     <!-- PRESTIGE LEVEL & XP PROGRESSION CARD (WITH RADIAL GAUGE & STREAK CHART) -->
-                    <div class="prestige-level-card"></div>
+                    <div class="prestige-level-card">
+                      <div class="level-top-row">
+                        <span class="affiliate-hero-title">COOPERATIVE PRESTIGE</span>
+                        <span class="level-badge-pill">Level 4 · Emerald</span>
+                      </div>
+
+                      <div class="level-main-flex">
+                        <!-- CIRCULAR RADIAL SVG PROGRESS GAUGE -->
+                        <div class="level-radial-chart">
+                          <svg viewBox="0 0 36 36">
+                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                              fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="3.2" />
+                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                              fill="none" stroke="#53FE7A" stroke-dasharray="81, 100" stroke-linecap="round"
+                              stroke-width="3.2" />
+                          </svg>
+                          <div class="level-radial-center">
+                            <span class="lvl-num">81%</span>
+                            <span class="lvl-sub">XP Goal</span>
+                          </div>
+                        </div>
+
+                        <div class="level-info-wrap">
+                          <span class="level-title">Emerald Cooperative Tier</span>
+                          <span class="level-xp-text">2,850 / 3,500 XP to Diamond</span>
+                          <div class="level-progress-track">
+                            <div class="level-progress-fill" style="width: 81%"></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- 6-MONTH SAVINGS STREAK MINI BAR CHART -->
+                      <div class="streak-chart-box">
+                        <div class="streak-header">
+                          <span>SAVINGS CONSISTENCY (LAST 6 MO)</span>
+                          <span style="color:#53FE7A">100% Streak</span>
+                        </div>
+                        <div class="streak-bars-row">
+                          <div class="streak-bar-col">
+                            <div class="streak-bar-fill" style="height: 80%"></div>
+                            <span class="streak-bar-lbl">Jun</span>
+                          </div>
+                          <div class="streak-bar-col">
+                            <div class="streak-bar-fill" style="height: 90%"></div>
+                            <span class="streak-bar-lbl">Jul</span>
+                          </div>
+                          <div class="streak-bar-col">
+                            <div class="streak-bar-fill" style="height: 95%"></div>
+                            <span class="streak-bar-lbl">Aug</span>
+                          </div>
+                          <div class="streak-bar-col">
+                            <div class="streak-bar-fill" style="height: 100%"></div>
+                            <span class="streak-bar-lbl">Sep</span>
+                          </div>
+                          <div class="streak-bar-col">
+                            <div class="streak-bar-fill" style="height: 100%"></div>
+                            <span class="streak-bar-lbl">Oct</span>
+                          </div>
+                          <div class="streak-bar-col">
+                            <div class="streak-bar-fill highlight" style="height: 100%"></div>
+                            <span class="streak-bar-lbl" style="color:#53FE7A;font-weight:700">Nov</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
 
                     <!-- COOPERATIVE RANKING & UNLOCKED PRIVILEGES -->
                     <div class="ranking-perks-card">
                       
 
-                      <div class="perks-list" id="profFacts"></div>
+                      
+                      <div class="ranking-stats-grid">
+                        <div class="rank-stat-box">
+                          <span class="rank-stat-val">#142</span>
+                          <span class="rank-stat-lbl">Member Rank</span>
+                        </div>
+                        <div class="rank-stat-box">
+                          <span class="rank-stat-val">Top 2%</span>
+                          <span class="rank-stat-lbl">Standing</span>
+                        </div>
+                        <div class="rank-stat-box">
+                          <span class="rank-stat-val">98/100</span>
+                          <span class="rank-stat-lbl">Credit Score</span>
+                        </div>
+                      </div>
+
+                      <div class="perks-list">
+                        <div class="perk-item">
+                          <span class="perk-item-check"><svg class="vi" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#vi-check"/></svg></span>
+                          <span>3× borrowing limit</span>
+                        </div>
+                        <div class="perk-item">
+                          <span class="perk-item-check"><svg class="vi" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#vi-check"/></svg></span>
+                          <span>+0.50% dividend boost</span>
+                        </div>
+                        <div class="perk-item">
+                          <span class="perk-item-check"><svg class="vi" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#vi-check"/></svg></span>
+                          <span>30-second priority loans</span>
+                        </div>
+                        <div class="perk-item">
+                          <span class="perk-item-check"><svg class="vi" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#vi-check"/></svg></span>
+                          <span>Zero withdrawal &amp; transfer fees</span>
+                        </div>
+                      </div>
+                    
                     </div>
 
                   </div>
@@ -10504,7 +10632,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                       <div class="setting-row-item" style="background:transparent!important;border-radius:0!important"><span class="vxset-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 8 2.500 8h-17S6 15 6 9M10 21h4"/></svg></span>
                         <div class="setting-label-wrap">
                           <span class="setting-title">Alerts</span>
-                          <span class="setting-desc">Notices in this app</span>
+                          <span class="setting-desc">SMS &amp; in-app transaction notices</span>
                         </div>
                         <label class="apple-toggle-switch">
                           <input type="checkbox" id="toggleNotifs" checked onchange="toggleNotifSetting(this.checked)">
@@ -10972,7 +11100,27 @@ html body #phoneStage#phoneStage#phoneStage[data-theme] #modalCalc #lcSched td:l
 
                       
 
-                      <div id="savingsNoteBox"><div class="vx-label"><span>Note for your branch</span></div><input type="text" class="vxs-in" id="savingsNote" maxlength="200" placeholder="Optional, for example the name of the child"></div>
+                      <div id="fieldsKids" style="display:none;flex-direction:column;gap:6px;margin-bottom:6px">
+                        <div class="vx-label"><span>Child</span></div>
+                        <input type="text" class="vxs-in" id="kidFullName" placeholder="Full name">
+                        <input type="date" class="vxs-in" id="kidDob" style="margin-top:8px">
+                        <div class="vxs-chips" style="margin-top:10px">
+                          <button type="button" class="savings-goal-tag active" onclick="setKidRel(this,'Parent')">Parent</button>
+                          <button type="button" class="savings-goal-tag" onclick="setKidRel(this,'Legal Guardian')">Guardian</button>
+                          <button type="button" class="savings-goal-tag" onclick="setKidRel(this,'Grandparent')">Grandparent</button>
+                        </div>
+                      </div>
+<div id="fieldsVoluntary" style="display:none;flex-direction:column;gap:6px;margin-bottom:6px">
+                        <div class="vx-label"><span>Goal</span></div>
+                        <input type="text" class="vxs-in" id="voluntaryGoalName" placeholder="Name your goal">
+                        <div class="vxs-chips" style="margin-top:10px">
+                          <button type="button" class="savings-goal-tag active" onclick="setGoalTag('Emergency Reserve')">Emergency</button>
+                          <button type="button" class="savings-goal-tag" onclick="setGoalTag('Vacation &amp; Travel')">Travel</button>
+                          <button type="button" class="savings-goal-tag" onclick="setGoalTag('Asset Purchase')">Asset</button>
+                          <button type="button" class="savings-goal-tag" onclick="setGoalTag('Higher Education')">Study</button>
+                        </div>
+                      </div>
+<div id="savingsNoteBox"><div class="vx-label"><span>Note for your branch</span></div><input type="text" class="vxs-in" id="savingsNote" maxlength="200" placeholder="Optional, for example the name of the child"></div>
 
                       <div class="vxs-amt">
                         <div class="vxs-amt-top"><span class="vx-k" id="savingsDepositLabel">Monthly pledge</span><span class="vx-pill vxs-apy" id="applyPlanApyBadge"></span></div>
@@ -11021,7 +11169,305 @@ html body #phoneStage#phoneStage#phoneStage[data-theme] #modalCalc #lcSched td:l
               </div>
 
               <!-- MODAL 3B: VERTEX OFFICIAL LOAN FACILITIES DIRECTORY & CALCULATOR -->
-              <div class="sacco-drawer-backdrop" id="modalLoanProducts"
+              <!-- Windows of services that open later: js/customer-future.js -->
+<div class="sacco-drawer-backdrop" id="modalScan" onclick="if(event.target===this)closeScanModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <span class="sacco-drawer-title">Scan</span>
+                    <button type="button" class="sheet-circle-btn" onclick="closeScanModal()" title="Close"><svg class="vi" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-close"/></svg></button>
+                  </div>
+
+                  <div class="vx-scan">
+                    <div class="vx-scan-frame">
+                      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+                      <div class="vx-scan-beam"></div>
+                      <svg class="vx-scan-qr vi" width="46" height="46" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-qr"/></svg>
+                    </div>
+                  </div>
+
+                  <div class="vx-scan-tools">
+                    <button type="button" class="vx-round" onclick="vxLater('Scan and pay')" title="Flashlight" aria-label="Flashlight">
+                      <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-bolt"/></svg>
+                    </button>
+                    <button type="button" class="vx-scan-go" onclick="simulateQRScan()" aria-label="Scan">
+                      <svg class="vi" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#vi-qr"/></svg>
+                    </button>
+                    <button type="button" class="vx-round" onclick="vxLater('Scan and pay')" title="Upload" aria-label="Upload QR">
+                      <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-image"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+<div class="sacco-drawer-backdrop" id="modalLoan" onclick="if(event.target===this)closeLoanModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+
+                  <div class="sacco-drawer-title-row">
+                    <div style="display:flex;align-items:center;gap:6px">
+                      <span class="sacco-drawer-title">Instant Credit</span>
+                      <span class="loan-hero-meta">9.5%</span>
+                    </div>
+                    <button type="button" class="sheet-circle-btn" onclick="closeLoanModal()" title="Close">
+                      <svg class="vi" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-close"/></svg>
+                    </button>
+                  </div>
+
+                  <!-- HERO AMOUNT DISPLAY WITH LIVE ANIMATION -->
+                  <div class="loan-hero-display">
+                    <div class="loan-hero-amt" id="calcAmtLabel">ETB 1,500</div>
+                    <div class="loan-hero-sub" id="calcLoanHeadline">Pre-approved · Disbursed in 30 seconds</div>
+                  </div>
+
+                  <!-- CUSTOM APPLE LIQUID SLIDER -->
+                  <div class="apple-slider-wrap">
+                    <input type="range" class="apple-range-input" id="loanRangeAmt" min="500" max="3000" step="100"
+                      value="1500" oninput="updateLoanCalc()">
+                    <div class="apple-slider-labels">
+                      <span>500</span>
+                      <span id="calcMaxLimit">3,000</span>
+                    </div>
+                  </div>
+
+                  <!-- INTERACTIVE DURATION SEGMENTED CONTROL -->
+                  <div class="apple-duration-section">
+                    <div class="apple-section-mini-head">
+                      <span>Repayment Term</span>
+                      <b id="calcMonthsLabel">3 Months</b>
+                    </div>
+                    <div class="apple-segmented-bar">
+                      <button type="button" class="apple-seg-btn" id="dur1" onclick="setLoanDuration(1)">1M</button>
+                      <button type="button" class="apple-seg-btn active" id="dur3" onclick="setLoanDuration(3)">3M</button>
+                      <button type="button" class="apple-seg-btn" id="dur6" onclick="setLoanDuration(6)">6M</button>
+                      <button type="button" class="apple-seg-btn" id="dur12" onclick="setLoanDuration(12)">12M</button>
+                    </div>
+                    <input type="range" id="loanRangeMonths" min="1" max="12" step="1" value="3" style="display:none">
+                  </div>
+
+                  <!-- CLEAN METRIC CARD WITH CAPACITY FILL -->
+                  <div class="apple-credit-stats">
+                    <div class="apple-stats-row">
+                      <div class="apple-stat-col">
+                        <span class="apple-stat-label">Monthly</span>
+                        <div class="apple-stat-value" id="calcMonthlyInst">ETB 512</div>
+                      </div>
+                      <div class="apple-stat-col">
+                        <span class="apple-stat-label">Total Due</span>
+                        <div class="apple-stat-value" id="calcTotalRepay">ETB 1,536</div>
+                      </div>
+                    </div>
+                    <div class="apple-capacity-track">
+                      <div class="apple-capacity-fill" id="calcCapFill" style="width: 50%;"></div>
+                    </div>
+                    <div class="apple-capacity-label">
+                      <span>Borrowing capacity</span>
+                      <span id="calcCapPct">50% used</span>
+                    </div>
+                  </div>
+
+                  
+                  <div class="gateway-grid" id="loanGatewayGrid"
+                    style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
+                    <button type="button" class="gateway-opt active"
+                      onclick="selectPaymentGateway('loan', 'Telebirr SuperApp', 'TB', this)" style="padding:7px 8px">
+                      <div class="gateway-badge"
+                        style="background:#fff;width:24px;height:24px;padding:3px;border:1px solid rgba(0,0,0,0.07)">
+                        <img src="assets/app/png-7d614c7c.png" alt="Telebirr"
+                          style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">Telebirr</div>
+                    </button>
+                    <button type="button" class="gateway-opt"
+                      onclick="selectPaymentGateway('loan', 'CBE Birr', 'CBE', this)" style="padding:7px 8px">
+                      <div class="gateway-badge"
+                        style="background:#fff;width:24px;height:24px;padding:3px;border:1px solid rgba(0,0,0,0.07)">
+                        <img src="assets/app/png-f5d09a4b.png" alt="CBE Birr"
+                          style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">CBE Birr</div>
+                    </button>
+                    <button type="button" class="gateway-opt"
+                      onclick="selectPaymentGateway('loan', 'CBE Bank', 'CB', this)" style="padding:7px 8px">
+                      <div class="gateway-badge"
+                        style="background:#fff;width:24px;height:24px;padding:3px;border:1px solid rgba(0,0,0,0.07)">
+                        <img src="assets/app/png-77770579.png" alt="CBE Bank"
+                          style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">CBE Bank</div>
+                    </button>
+                  </div>
+
+                  <input id="loanPayoutAcc" type="text" inputmode="numeric" autocomplete="off" maxlength="20" aria-label="Telebirr phone number" placeholder="Telebirr phone number" oninput="this.value=this.value.replace(/\D/g,'');document.getElementById('loanPayoutErr').textContent=''">
+                  <div id="loanPayoutErr" role="alert"></div>
+
+                  <!-- SHIMMERING EXECUTIVE CTA BUTTON -->
+                  <button type="button" class="btn-apple-disburse" id="btnDisburseLoan"
+                    onclick="executeLoanDisbursement()">
+                    <span id="btnDisburseLoanText">Disburse to Telebirr SuperApp</span>
+                    <svg class="vi" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-chev-r"/></svg>
+                  </button>
+                </div>
+              </div>
+<div class="sacco-drawer-backdrop" id="modalWinAndEarn"
+                onclick="if(event.target===this)closeWinAndEarnModal()">
+                <div class="sacco-drawer-sheet" style="max-height:88vh;display:flex;flex-direction:column">
+                  <div class="sacco-drawer-handle"></div>
+
+                  <div class="vx-dh">
+                    <div><h3>Win &amp; Earn</h3></div>
+                    <button type="button" class="sheet-circle-btn" onclick="closeWinAndEarnModal()" title="Close"><svg class="vi" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-close"/></svg></button>
+                  </div>
+
+                  <div class="vx-body" style="overflow-y:auto;padding-bottom:18px;-webkit-overflow-scrolling:touch;flex:1">
+
+                    <div class="vx-aff-bal">
+                      <div class="vx-aff-top"><span class="vx-k">Balance</span><span class="vx-pill">Tier 2</span></div>
+                      <div class="vx-aff-amt" id="affiliateTotalEarnings">ETB 0.00</div>
+                      <div class="vx-aff-stats"><span><b id="affiliateInviteCount">0</b> invited</span><i></i><span><b>500</b> ETB per invite</span></div>
+                      <button type="button" class="btn-sheet-submit" onclick="withdrawAffiliateCommissions()">
+                        <span>Move to savings</span>
+                      </button>
+                    </div>
+
+                    <div class="vx-aff-code">
+                      <div class="vx-k">Your code</div>
+                      <div class="vx-aff-code-row">
+                        <span class="vx-aff-code-txt" id="myCouponCode"></span>
+                        <button type="button" class="vx-copy" id="btnCopyCoupon" onclick="copyAffiliateCoupon()"><svg class="vi" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-copy"/></svg><span>Copy</span></button>
+                      </div>
+                      <p class="vx-aff-note">Friend gets <b>ETB 100</b> · You get <b>ETB 500</b></p>
+                      <div class="vx-aff-share">
+                        <button type="button" class="vx-ghost" onclick="shareAffiliateLink('whatsapp')">Share</button>
+                        <button type="button" class="vx-ghost" onclick="copyInviteLink()">Copy link</button>
+                      </div>
+                    </div>
+
+                    <div class="vx-label"><span>Have a code?</span></div>
+                    <div class="vx-redeem">
+                      <div class="vx-field">
+                        <input type="text" class="vx-input vx-num" id="redeemCouponInput" placeholder="Enter code" autocomplete="off" style="text-transform:uppercase">
+                      </div>
+                      <button type="button" class="vx-apply" onclick="redeemPromoCoupon()">Apply</button>
+                    </div>
+                    <div id="couponRedeemMsg" class="vx-msg" style="display:none"></div>
+
+                    <div class="vx-label"><span>How it works</span></div>
+                    <div class="vx-how">
+                      <div><b>1</b><span>Invite</span></div>
+                      <div><b>2</b><span>They join</span></div>
+                      <div><b>3</b><span>You earn</span></div>
+                    </div>
+
+                    <div class="vx-label"><span>Rewards</span><em>5</em></div>
+                    <div class="vx-feed">
+                      <div class="vx-fi"><i class="vx-av">A</i><div><b>Abel K.</b><span>First deposit</span></div><strong>+500<small>ETB</small></strong></div>
+                      <div class="vx-fi"><i class="vx-av">B</i><div><b>Blen M.</b><span>Vehicle loan</span></div><strong>+500<small>ETB</small></strong></div>
+                      <div class="vx-fi"><i class="vx-av">K</i><div><b>Kidus T.</b><span>Monthly saver</span></div><strong>+500<small>ETB</small></strong></div>
+                      <div class="vx-fi"><i class="vx-av">E</i><div><b>Ephrem A.</b><span>Fayda KYC</span></div><strong>+500<small>ETB</small></strong></div>
+                      <div class="vx-fi"><i class="vx-av">Y</i><div><b>Yared D.</b><span>Kids savings</span></div><strong>+500<small>ETB</small></strong></div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+<div class="sacco-drawer-backdrop" id="modalGuarantor"
+                onclick="if(event.target===this)closeGuarantorModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <span class="sacco-drawer-title">Cooperative Peer Guarantors</span>
+                    <button type="button" class="sheet-circle-btn" onclick="closeGuarantorModal()" title="Close">
+                      <svg class="vi" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-close"/></svg>
+                    </button>
+                  </div>
+                  <p style="font-size:11px;color:var(--ink-sub);margin-bottom:12px">In Vertex SACCO, members can
+                    guarantee peer development loans through collective trust.</p>
+
+                  <div style="background:#F1F1F1;border-radius:14px;padding:12px;margin-bottom:12px">
+                    <div style="font-size:11px;font-weight:800;color:var(--pri);margin-bottom:6px">Your Guarantor
+                      Capacity</div>
+                    <div style="display:flex;justify-content:space-between;font-size:10.5px">
+                      <span style="color:var(--ink-sub)">Available Guarantee Limit:</span>
+                      <b style="color:#1B2D1D" id="guarLimit">ETB 1,000.00</b>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-top:4px">
+                      <span style="color:var(--ink-sub)">Active Guarantees:</span>
+                      <b>0 Members</b>
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn-sheet-submit"
+                    onclick="closeGuarantorModal();vxLater('Asking another member to guarantee')"
+                    style="padding:11px">
+                    <span>Invite / request peer guarantor</span>
+                  </button>
+                </div>
+              </div>
+<div class="sacco-drawer-backdrop" id="modalDesk" onclick="if(event.target===this)closeDeskModal()">
+                <div class="sacco-drawer-sheet">
+                  <div class="sacco-drawer-handle"></div>
+                  <div class="sacco-drawer-title-row">
+                    <span class="sacco-drawer-title">Assigned Branch Liaison</span>
+                    <button type="button" class="sheet-circle-btn" onclick="closeDeskModal()" title="Close">
+                      <svg class="vi" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-close"/></svg>
+                    </button>
+                  </div>
+
+                  <div
+                    style="background:#F1F1F1;border:1px solid rgba(47,78,51,0.08);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:11px;margin-bottom:14px">
+                    <div>
+                      <span style="color:var(--ink-sub);display:block;font-size:9.5px">BRANCH LOCATION</span>
+                      <b style="color:var(--pri);font-size:13px">Bole Main Branch · Desk #04</b>
+                    </div>
+                    <div>
+                      <span style="color:var(--ink-sub);display:block;font-size:9.5px">BRANCH OFFICER</span>
+                      <b>Marta Haile (Senior Member Relationship Officer)</b>
+                    </div>
+                    <div>
+                      <span style="color:var(--ink-sub);display:block;font-size:9.5px">DIRECT HELPLINE</span>
+                      <b>+251 11 662 9000 · 8820 (Toll-Free)</b>
+                    </div>
+                    <div>
+                      <span style="color:var(--ink-sub);display:block;font-size:9.5px">OFFICE HOURS</span>
+                      <b>Mon – Sat: 8:00 AM – 5:30 PM EAT</b>
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn-sheet-submit"
+                    onclick="closeDeskModal();vxOpenChat()" style="padding:11px">
+                    <span>Call branch officer</span>
+                  </button>
+                </div>
+              </div>
+<div class="modal-biometric-backdrop" id="modalBiometricPrompt"
+    onclick="if(event.target===this)closeFingerprintAuth()">
+    <div class="biometric-prompt-card">
+      <h3 class="bio-card-title">Touch ID</h3>
+      <p class="bio-card-sub"><b id="bioUserName"></b></p>
+
+      <div class="bio-scanner-stage scanning" id="bioScannerStage">
+        <div class="bio-scan-laser"></div>
+        <svg class="bio-scanner-svg" id="bioFpIcon" width="46" height="46" viewBox="0 0 24 24" fill="none"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+          <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+          <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+          <path d="M2 12a10 10 0 0 1 18-6" />
+          <path d="M2 16h.01" />
+          <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+          <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+          <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+          <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
+        </svg>
+        <svg class="vi" id="bioSuccessCheck" width="46" height="46" style="display:none;color:#33C759" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-check"/></svg>
+      </div>
+
+      <div class="bio-status-msg" id="bioStatusMsg">Touch the sensor</div>
+
+      <button type="button" class="btn-bio-cancel" onclick="closeFingerprintAuth()">Use password</button>
+    </div>
+  </div>
+<div class="sacco-drawer-backdrop" id="modalLoanProducts"
                 onclick="if(event.target===this)closeLoanCatalogModal()">
                 <div class="sacco-drawer-sheet" style="max-height:88vh;display:flex;flex-direction:column">
                   <div class="sacco-drawer-handle"></div>
@@ -14175,6 +14621,17 @@ html body #profEditSheet#profEditSheet .vxe-top .vxr-close{width:44px!important;
 </script>
 <style id="vx-level">html body #phoneStage .prestige-level-card.prestige-level-card.prestige-level-card{display:none!important}</style>
 
+<script>
+(function(){
+ function sync(){var lv=document.getElementById('vxiLv'),d=document.querySelector('#profTabContent_profile .vxp-dials');
+  if(!lv||!d||!lv.textContent)return;var t=lv.textContent,num=['Bronze','Silver','Gold'].indexOf(t)+1;
+  var w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT),x,all=[];while(x=w.nextNode())if(x.textContent.trim())all.push(x);
+  var lab=all.find(function(n){return / level$/.test(n.textContent.trim())}),val=all.find(function(n){return /^[1-4]$/.test(n.textContent.trim())});
+  if(lab&&lab.textContent!==t+' level')lab.textContent=t+' level';
+  if(val&&val.textContent!==String(num))val.textContent=String(num)}
+ setInterval(sync,700);sync();
+})();
+</script>
 <style id="vx-stats">
 html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #profTabContent_profile .vxp-dials.vxp-dials{display:none!important}
 #vxStats{--s:#101312;--tx:#F4F6F4;--mu:#8C948E;--gn:#53FE7A;--tr:rgba(255,255,255,.09);display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 10px}
@@ -14192,10 +14649,17 @@ html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#pho
 (function(){
  var d=document.querySelector('#profTabContent_profile .vxp-dials');if(!d)return;
  var el=document.createElement('section');el.id='vxStats';
- el.innerHTML='<div class="l"><div class="row"><b data-t></b><span data-p></span></div><div class="bar"><i data-b></i></div><span data-n>Savings and shares</span></div>'+
-  '<div class="s"><b data-s></b><span>Shares</span><div class="bar"><i data-sb></i></div></div>'+
-  '<div class="s"><b data-l></b><span>Active loans</span><div class="bar"><i data-lb></i></div></div>';
+ el.innerHTML='<div class="l"><div class="row"><b data-t></b><span data-p></span></div><div class="bar"><i data-b></i></div><span data-n></span></div>'+
+  '<div class="s"><b>98</b><span>Credit score</span><div class="bar"><i style="width:98%"></i></div></div>'+
+  '<div class="s"><b>#142</b><span>Member rank</span><div class="bar"><i style="width:98%"></i></div></div>';
  d.after(el);
+ function q(k){return el.querySelector('[data-'+k+']')}
+ function sync(){var t=document.getElementById('vxiLv'),m=document.getElementById('vxiLvS');if(!t||!m||!t.textContent)return;
+  var pts=parseInt(m.textContent.replace(/,/g,''),10)||0,T=[['Bronze',0],['Silver',500],['Gold',2000]],i=pts>=2000?2:pts>=500?1:0,n=T[i+1];
+  q('t').textContent=t.textContent;q('p').textContent=pts.toLocaleString('en-US')+' pts';
+  q('n').textContent=n?(n[1]-pts).toLocaleString('en-US')+' pts to '+n[0]:'Top level';
+  q('b').style.width=(n?Math.max(4,(pts-T[i][1])/(n[1]-T[i][1])*100):100)+'%'}
+ setInterval(sync,700);sync();
 })();
 </script>
 <style id="vx-perks">
@@ -14232,11 +14696,11 @@ if(!st.contains(e.target)||open.contains(e.target)||!e.target.isConnected)return
 <style id="vx-graph3">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats .vxw-key{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats #vxiChart{aspect-ratio:auto!important;height:auto!important;margin:-8px -20px 0!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats .vxw-d{padding:0 20px;font-size:13px;font-weight:700;color:#53FE7A}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats .vxw-d span{font-weight:500;color:#8C948E}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats .vxw svg{display:block;width:100%;height:auto;overflow:visible;margin-top:10px}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats #vxiXl{padding:0!important;margin:6px -8px 0!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats #vxiXl span:nth-child(even){visibility:hidden}</style>
 <style id="vx-rw-bg">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiRewards{background:linear-gradient(180deg,rgba(7,15,8,0.1) 0%,rgba(7,15,8,0.18) 10%,rgba(7,15,8,0.29) 20%,rgba(7,15,8,0.42) 30%,rgba(7,15,8,0.56) 39%,rgba(7,15,8,0.69) 47%,rgba(7,15,8,0.8) 55%,rgba(7,15,8,0.88) 63%,rgba(7,15,8,0.94) 71%,rgba(7,15,8,0.98) 79%,rgba(7,15,8,1) 88%) center top/100% 100% no-repeat,var(--vx-bg) center top/cover no-repeat,#070F08!important}</style>
 <style id="vx-outlook-final">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats .vxi-seg{margin-bottom:18px!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats .vxw-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats .vxw-split>div{background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025))!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important;border-radius:24px!important;padding:14px 16px}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats .vxw-split small{display:block;font-size:12px;color:#8C948E;margin-bottom:3px}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats .vxw-split b{font-size:18px;font-weight:600;white-space:nowrap}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats .vxw-split>div+div b{color:#7CFF9C}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats .vxi-card{background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025))!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important;border-radius:24px!important;padding:18px!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats #vxiList{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats #vxiList .vxi-li{display:grid!important;grid-template-columns:auto 1fr;column-gap:6px;row-gap:3px;align-items:center;padding:0!important;margin:0!important;border:0!important;min-height:0!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats #vxiList .vxi-li>div{font-size:12px!important;color:#8C948E;font-weight:500}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats #vxiList .vxi-li small{display:none}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiStats #vxiList .vxi-li>b{grid-column:1/-1;font-size:14px!important;text-align:left;margin:0!important;white-space:nowrap}</style>
-<style id="vx-tiles-v3">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile{display:flex!important;flex-direction:column;align-items:flex-start!important;text-align:left;position:relative;min-width:0;height:188px;padding:18px 16px!important;border-radius:30px!important;border:1px solid rgba(127,170,145,.2)!important;background:linear-gradient(160deg,rgba(83,254,122,.11),rgba(127,160,140,.04) 60%),var(--k1,#141816)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;overflow:hidden}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile::after{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-tx{display:flex;flex-direction:column;align-items:flex-start;width:100%;flex:1;min-height:0}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-go{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-k{font-size:12.5px!important;font-weight:500;opacity:.65;white-space:nowrap}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-v{font-family:"Space Grotesk","Noto Sans Ethiopic",sans-serif;font-size:27px!important;font-weight:500!important;line-height:32px;margin-top:6px;white-space:nowrap;letter-spacing:-.02em}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-v em{display:block;font-style:normal;font-size:12px!important;font-weight:600;line-height:16px;color:#53FE7A;background:none;padding:0;margin:0;letter-spacing:0}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="stats"] .vxi-s{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="stats"] .vxi-vis{position:absolute;left:0;right:0;bottom:0;width:100%!important;height:70px!important;margin:0!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20130%2056%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27a%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2353FE7A%27%20stop-opacity%3D%27.35%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2353FE7A%27%20stop-opacity%3D%270%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M2%2046C16%2046%2018%2036%2032%2036S48%2030%2062%2030S78%2018%2092%2018S110%206%20126%206V56H2Z%27%20fill%3D%27url%28%23a%29%27/%3E%3Cpath%20d%3D%27M2%2046C16%2046%2018%2036%2032%2036S48%2030%2062%2030S78%2018%2092%2018S110%206%20126%206%27%20fill%3D%27none%27%20stroke%3D%27%23154F4B%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E") center/100% 100% no-repeat}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-vis svg{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="saving"] .vxi-vis{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="saving"] .vxi-s{display:block!important;font-size:0!important;margin:0!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="saving"] .vxi-s::after{content:attr(data-p);font-size:12px;font-weight:600;line-height:16px;color:#53FE7A}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="saving"] .vxt-bar{display:block!important;width:100%;height:10px;flex:none;margin:auto 0 8px!important;border-radius:99px}</style>
+<style id="vx-tiles-v3">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile{display:flex!important;flex-direction:column;align-items:flex-start!important;text-align:left;position:relative;min-width:0;height:188px;padding:18px 16px!important;border-radius:30px!important;border:1px solid rgba(127,170,145,.2)!important;background:linear-gradient(160deg,rgba(83,254,122,.11),rgba(127,160,140,.04) 60%),var(--k1,#141816)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;overflow:hidden}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile::after{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-tx{display:flex;flex-direction:column;align-items:flex-start;width:100%;flex:1;min-height:0}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-go{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-k{font-size:12.5px!important;font-weight:500;opacity:.65;white-space:nowrap}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-v{font-family:"Space Grotesk","Noto Sans Ethiopic",sans-serif;font-size:27px!important;font-weight:500!important;line-height:32px;margin-top:6px;white-space:nowrap;letter-spacing:-.02em}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-v em{display:block;font-style:normal;font-size:12px!important;font-weight:600;line-height:16px;color:#53FE7A;background:none;padding:0;margin:0;letter-spacing:0}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="stats"] .vxi-s{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="stats"] .vxi-vis{position:absolute;left:0;right:0;bottom:0;width:100%!important;height:70px!important;margin:0!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20130%2056%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27a%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2353FE7A%27%20stop-opacity%3D%27.35%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2353FE7A%27%20stop-opacity%3D%270%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M2%2046C16%2046%2018%2036%2032%2036S48%2030%2062%2030S78%2018%2092%2018S110%206%20126%206V56H2Z%27%20fill%3D%27url%28%23a%29%27/%3E%3Cpath%20d%3D%27M2%2046C16%2046%2018%2036%2032%2036S48%2030%2062%2030S78%2018%2092%2018S110%206%20126%206%27%20fill%3D%27none%27%20stroke%3D%27%23154F4B%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E") center/100% 100% no-repeat}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-vis svg{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="rewards"] .vxi-vis{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="rewards"] .vxi-s{display:block!important;font-size:0!important;margin:0!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="rewards"] .vxi-s::after{content:attr(data-p);font-size:12px;font-weight:600;line-height:16px;color:#53FE7A}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="rewards"] .vxt-bar{display:block!important;width:100%;height:10px;flex:none;margin:auto 0 8px!important;border-radius:99px}</style>
 <script id="vx-tiles-pts">(function(){var e=document.getElementById('vxiLvS');if(!e)return;function f(){e.dataset.p=e.textContent.split('\u00b7')[0].trim()}f();new MutationObserver(f).observe(e,{childList:true,characterData:true,subtree:true})})();</script>
-<style id="vx-tiles-v4">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile{height:184px}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-k{opacity:1!important;color:#A3ADA6!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="stats"] .vxi-vis{position:absolute;left:16px;right:16px;bottom:18px;height:64px;margin:0!important;width:auto!important;height:64px!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20130%2056%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27a%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2353FE7A%27%20stop-opacity%3D%27.3%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2353FE7A%27%20stop-opacity%3D%270%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M3%2048C17%2048%2019%2038%2033%2038S49%2032%2063%2032S79%2020%2093%2020S109%209%20124%209V56H3Z%27%20fill%3D%27url%28%23a%29%27/%3E%3Cpath%20d%3D%27M3%2048C17%2048%2019%2038%2033%2038S49%2032%2063%2032S79%2020%2093%2020S109%209%20124%209%27%20fill%3D%27none%27%20stroke%3D%27%23154F4B%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%27124%27%20cy%3D%279%27%20r%3D%274.5%27%20fill%3D%27%23fff%27%20stroke%3D%27%23154F4B%27%20stroke-width%3D%272%27/%3E%3C/svg%3E") center bottom/contain no-repeat}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="saving"] .vxt-bar{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm{position:absolute;left:16px;right:16px;bottom:18px;height:64px;margin:0!important;display:flex;align-items:flex-end;gap:8px}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm i{flex:1;border-radius:12px;background:rgba(127,160,140,.16)}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm i:nth-child(1){height:40%}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm i:nth-child(2){height:68%}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm i:nth-child(3){height:100%}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm i.done{background:rgba(83,254,122,.32)}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm i.now{background:linear-gradient(180deg,#7CFF9C,#27B356);box-shadow:0 0 18px -4px rgba(83,254,122,.6)}</style>
+<style id="vx-tiles-v4">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile{height:184px}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxi-tile .vxi-k{opacity:1!important;color:#A3ADA6!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="stats"] .vxi-vis{position:absolute;left:16px;right:16px;bottom:18px;height:64px;margin:0!important;width:auto!important;height:64px!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20130%2056%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27a%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2353FE7A%27%20stop-opacity%3D%27.3%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2353FE7A%27%20stop-opacity%3D%270%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M3%2048C17%2048%2019%2038%2033%2038S49%2032%2063%2032S79%2020%2093%2020S109%209%20124%209V56H3Z%27%20fill%3D%27url%28%23a%29%27/%3E%3Cpath%20d%3D%27M3%2048C17%2048%2019%2038%2033%2038S49%2032%2063%2032S79%2020%2093%2020S109%209%20124%209%27%20fill%3D%27none%27%20stroke%3D%27%23154F4B%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%27124%27%20cy%3D%279%27%20r%3D%274.5%27%20fill%3D%27%23fff%27%20stroke%3D%27%23154F4B%27%20stroke-width%3D%272%27/%3E%3C/svg%3E") center bottom/contain no-repeat}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles [data-open="rewards"] .vxt-bar{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm{position:absolute;left:16px;right:16px;bottom:18px;height:64px;margin:0!important;display:flex;align-items:flex-end;gap:8px}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm i{flex:1;border-radius:12px;background:rgba(127,160,140,.16)}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm i:nth-child(1){height:40%}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm i:nth-child(2){height:68%}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm i:nth-child(3){height:100%}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm i.done{background:rgba(83,254,122,.32)}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #vxiTiles#vxiTiles .vxm i.now{background:linear-gradient(180deg,#7CFF9C,#27B356);box-shadow:0 0 18px -4px rgba(83,254,122,.6)}</style>
 <script id="vx-tiles-tiers">(function(){var v=document.getElementById('vxiLv');if(!v)return;var t=v.closest('.vxi-tile'),m=document.createElement('span');m.className='vxm';m.setAttribute('aria-hidden','true');m.innerHTML='<i></i><i></i><i></i>';t.appendChild(m);
-function f(){var t=v.textContent,n=/up to date/i.test(t)?2:/to pay/.test(t)?0:-1;[].forEach.call(m.children,function(c,i){c.className=i<n?'done':i===n?'now':''})}f();new MutationObserver(f).observe(v,{childList:true,characterData:true,subtree:true})})();</script>
+function f(){var n=Math.max(0,['Bronze','Silver','Gold'].indexOf(v.textContent.trim()));[].forEach.call(m.children,function(c,i){c.className=i<n?'done':i===n?'now':''})}f();new MutationObserver(f).observe(v,{childList:true,characterData:true,subtree:true})})();</script>
 
 <style id="vx-dock-soft">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage button.sacco-dock-tab,html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage button.sacco-dock-scan-btn{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}</style><style id="vx-greet">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .sacco-user-cluster{display:flex!important;align-items:center!important;gap:12px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .sacco-user-cluster .sacco-online-dot{display:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .sacco-user-cluster *{text-shadow:none!important;filter:none!important;animation:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .sacco-user-cluster .sacco-user-avatar{width:48px!important;height:48px!important;border-radius:50%!important;border:2px solid #53FE7A!important;padding:2px!important;box-sizing:border-box!important;background-clip:content-box!important;box-shadow:none!important;flex:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .sacco-user-cluster .sacco-user-avatar :is(img,#dashAvatarInitial){border-radius:50%!important;box-shadow:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .sacco-user-cluster .sacco-greeting-wrap{display:flex!important;flex-direction:column!important;gap:3px!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .sacco-user-cluster .sacco-greeting-sub{font-size:12px!important;font-weight:500!important;line-height:1.2!important;color:#93A79A!important;text-transform:none!important;letter-spacing:0!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .sacco-user-cluster .sacco-greeting-title{display:flex!important;align-items:center!important;gap:6px!important;font-size:20px!important;font-weight:700!important;line-height:1.15!important;letter-spacing:-.02em!important;color:#fff!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .sacco-user-cluster .sacco-verified-glyph{width:16px!important;height:16px!important;border-radius:50%!important;background:#53FE7A!important;color:#081309!important;box-shadow:none!important;border:0!important;display:grid!important;place-items:center!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .sacco-user-cluster .sacco-verified-glyph svg{width:10px!important;height:10px!important;color:#081309!important;fill:currentColor!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage[data-theme="light"] .sacco-user-cluster .sacco-greeting-sub{color:#66756B!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage[data-theme="light"] .sacco-user-cluster .sacco-greeting-title{color:#14241A!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage[data-theme="light"] .sacco-user-cluster .sacco-user-avatar{border-color:#2F4E33!important}</style><style id="vx-brand-pattern">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .sacco-hero-card,html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .vx-promo{position:relative;isolation:isolate}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .vxp-lock{isolation:isolate}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .sacco-hero-card::after,html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .vx-promo::after,html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .vxp-lock::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;z-index:-1!important;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22130%22%20viewBox%3D%220%200%20120%20130%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23154F4B%22%3E%3Cpath%20d%3D%22M9%200V22H22V80Q12%2087%200%2092%22%20stroke-width%3D%220.6%22%20stroke-opacity%3D%221%22/%3E%3Cpath%20d%3D%22M28%200V11H46V92Q26%20108%200%20116%22%20stroke-width%3D%220.55%22%20stroke-opacity%3D%220.9%22/%3E%3Cpath%20d%3D%22M70%200V104Q42%20123%208%20134%22%20stroke-width%3D%220.5%22%20stroke-opacity%3D%220.75%22/%3E%3Cpath%20d%3D%22M94%200V116Q81%20126%2064%20134%22%20stroke-width%3D%220.45%22%20stroke-opacity%3D%220.55%22/%3E%3Cpath%20d%3D%22M117%200V128L109%20134%22%20stroke-width%3D%220.4%22%20stroke-opacity%3D%220.35%22/%3E%3C/g%3E%3C/svg%3E") left top/auto 100% no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22130%22%20viewBox%3D%220%200%20120%20130%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23154F4B%22%20transform%3D%22matrix%28-1%200%200%201%20120%200%29%22%3E%3Cpath%20d%3D%22M9%200V22H22V80Q12%2087%200%2092%22%20stroke-width%3D%220.6%22%20stroke-opacity%3D%221%22/%3E%3Cpath%20d%3D%22M28%200V11H46V92Q26%20108%200%20116%22%20stroke-width%3D%220.55%22%20stroke-opacity%3D%220.9%22/%3E%3Cpath%20d%3D%22M70%200V104Q42%20123%208%20134%22%20stroke-width%3D%220.5%22%20stroke-opacity%3D%220.75%22/%3E%3Cpath%20d%3D%22M94%200V116Q81%20126%2064%20134%22%20stroke-width%3D%220.45%22%20stroke-opacity%3D%220.55%22/%3E%3Cpath%20d%3D%22M117%200V128L109%20134%22%20stroke-width%3D%220.4%22%20stroke-opacity%3D%220.35%22/%3E%3C/g%3E%3C/svg%3E") right top/auto 100% no-repeat!important;opacity:.12!important;animation:none!important;transform:none!important;filter:none!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .vxp-lock::after{opacity:.18!important}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage[data-theme="light"] .sacco-hero-card::after,html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage[data-theme="light"] .vx-promo::after,html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage[data-theme="light"] .vxp-lock::after{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22130%22%20viewBox%3D%220%200%20120%20130%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23154F4B%22%3E%3Cpath%20d%3D%22M9%200V22H22V80Q12%2087%200%2092%22%20stroke-width%3D%220.6%22%20stroke-opacity%3D%221%22/%3E%3Cpath%20d%3D%22M28%200V11H46V92Q26%20108%200%20116%22%20stroke-width%3D%220.55%22%20stroke-opacity%3D%220.9%22/%3E%3Cpath%20d%3D%22M70%200V104Q42%20123%208%20134%22%20stroke-width%3D%220.5%22%20stroke-opacity%3D%220.75%22/%3E%3Cpath%20d%3D%22M94%200V116Q81%20126%2064%20134%22%20stroke-width%3D%220.45%22%20stroke-opacity%3D%220.55%22/%3E%3Cpath%20d%3D%22M117%200V128L109%20134%22%20stroke-width%3D%220.4%22%20stroke-opacity%3D%220.35%22/%3E%3C/g%3E%3C/svg%3E") left top/auto 100% no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22130%22%20viewBox%3D%220%200%20120%20130%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23154F4B%22%20transform%3D%22matrix%28-1%200%200%201%20120%200%29%22%3E%3Cpath%20d%3D%22M9%200V22H22V80Q12%2087%200%2092%22%20stroke-width%3D%220.6%22%20stroke-opacity%3D%221%22/%3E%3Cpath%20d%3D%22M28%200V11H46V92Q26%20108%200%20116%22%20stroke-width%3D%220.55%22%20stroke-opacity%3D%220.9%22/%3E%3Cpath%20d%3D%22M70%200V104Q42%20123%208%20134%22%20stroke-width%3D%220.5%22%20stroke-opacity%3D%220.75%22/%3E%3Cpath%20d%3D%22M94%200V116Q81%20126%2064%20134%22%20stroke-width%3D%220.45%22%20stroke-opacity%3D%220.55%22/%3E%3Cpath%20d%3D%22M117%200V128L109%20134%22%20stroke-width%3D%220.4%22%20stroke-opacity%3D%220.35%22/%3E%3C/g%3E%3C/svg%3E") right top/auto 100% no-repeat!important;opacity:.09!important}</style><style id="vx-hero-brand">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage:not([data-theme="light"]) .sacco-hero-card.sacco-hero-card::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22130%22%20viewBox%3D%220%200%20120%20130%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23154F4B%22%20transform%3D%22matrix%28-1%200%200%201%20120%200%29%22%3E%3Cpath%20d%3D%22M9%200V22H22V80Q12%2087%200%2092%22%20stroke-width%3D%220.6%22%20stroke-opacity%3D%221%22/%3E%3Cpath%20d%3D%22M28%200V11H46V92Q26%20108%200%20116%22%20stroke-width%3D%220.55%22%20stroke-opacity%3D%220.9%22/%3E%3Cpath%20d%3D%22M70%200V104Q42%20123%208%20134%22%20stroke-width%3D%220.5%22%20stroke-opacity%3D%220.75%22/%3E%3Cpath%20d%3D%22M94%200V116Q81%20126%2064%20134%22%20stroke-width%3D%220.45%22%20stroke-opacity%3D%220.55%22/%3E%3Cpath%20d%3D%22M117%200V128L109%20134%22%20stroke-width%3D%220.4%22%20stroke-opacity%3D%220.35%22/%3E%3C/g%3E%3C/svg%3E")!important;background-position:right top!important;background-size:auto 100%!important;background-repeat:no-repeat!important;opacity:.27!important;-webkit-mask-image:linear-gradient(90deg,transparent 52%,#000 92%);mask-image:linear-gradient(90deg,transparent 52%,#000 92%)}</style><style id="vx-pattern-more">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage :is(.sacco-loan-card,.vxs-card,.vx-card:not(.vx-trend),.vx-amt-hero,.prestige-level-card,.ranking-perks-card,.about-vertex-hero-card,.rc-hero,.vx-promo):is(.sacco-loan-card,.vxs-card,.vx-card:not(.vx-trend),.vx-amt-hero,.prestige-level-card,.ranking-perks-card,.about-vertex-hero-card,.rc-hero,.vx-promo){position:relative;isolation:isolate;overflow:hidden}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage :is(.sacco-loan-card,.vxs-card,.vx-card:not(.vx-trend),.vx-amt-hero,.prestige-level-card,.ranking-perks-card,.about-vertex-hero-card,.rc-hero,.vx-promo):is(.sacco-loan-card,.vxs-card,.vx-card:not(.vx-trend),.vx-amt-hero,.prestige-level-card,.ranking-perks-card,.about-vertex-hero-card,.rc-hero,.vx-promo)::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;z-index:-1!important;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22130%22%20viewBox%3D%220%200%20120%20130%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23154F4B%22%20transform%3D%22matrix%28-1%200%200%201%20120%200%29%22%3E%3Cpath%20d%3D%22M9%200V22H22V80Q12%2087%200%2092%22%20stroke-width%3D%220.6%22%20stroke-opacity%3D%221%22/%3E%3Cpath%20d%3D%22M28%200V11H46V92Q26%20108%200%20116%22%20stroke-width%3D%220.55%22%20stroke-opacity%3D%220.9%22/%3E%3Cpath%20d%3D%22M70%200V104Q42%20123%208%20134%22%20stroke-width%3D%220.5%22%20stroke-opacity%3D%220.75%22/%3E%3Cpath%20d%3D%22M94%200V116Q81%20126%2064%20134%22%20stroke-width%3D%220.45%22%20stroke-opacity%3D%220.55%22/%3E%3Cpath%20d%3D%22M117%200V128L109%20134%22%20stroke-width%3D%220.4%22%20stroke-opacity%3D%220.35%22/%3E%3C/g%3E%3C/svg%3E") right top/auto 100% no-repeat!important;opacity:.27!important;animation:none!important;transform:none!important;filter:none!important;-webkit-mask-image:linear-gradient(90deg,transparent 52%,#000 92%);mask-image:linear-gradient(90deg,transparent 52%,#000 92%)}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage[data-theme="light"] :is(.sacco-loan-card,.vxs-card,.vx-card:not(.vx-trend),.vx-amt-hero,.prestige-level-card,.ranking-perks-card,.about-vertex-hero-card,.rc-hero,.vx-promo):is(.sacco-loan-card,.vxs-card,.vx-card:not(.vx-trend),.vx-amt-hero,.prestige-level-card,.ranking-perks-card,.about-vertex-hero-card,.rc-hero,.vx-promo)::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22130%22%20viewBox%3D%220%200%20120%20130%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23154F4B%22%20transform%3D%22matrix%28-1%200%200%201%20120%200%29%22%3E%3Cpath%20d%3D%22M9%200V22H22V80Q12%2087%200%2092%22%20stroke-width%3D%220.6%22%20stroke-opacity%3D%221%22/%3E%3Cpath%20d%3D%22M28%200V11H46V92Q26%20108%200%20116%22%20stroke-width%3D%220.55%22%20stroke-opacity%3D%220.9%22/%3E%3Cpath%20d%3D%22M70%200V104Q42%20123%208%20134%22%20stroke-width%3D%220.5%22%20stroke-opacity%3D%220.75%22/%3E%3Cpath%20d%3D%22M94%200V116Q81%20126%2064%20134%22%20stroke-width%3D%220.45%22%20stroke-opacity%3D%220.55%22/%3E%3Cpath%20d%3D%22M117%200V128L109%20134%22%20stroke-width%3D%220.4%22%20stroke-opacity%3D%220.35%22/%3E%3C/g%3E%3C/svg%3E")!important;opacity:.16!important}</style><style id="vx-act-glass">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .vx-hero-actions button.vx-act-icon,html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage .vx-hero-actions button.vx-act-ghost{background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 55%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 14px -10px rgba(0,0,0,.8)!important;backdrop-filter:blur(12px) saturate(150%)!important;-webkit-backdrop-filter:blur(12px) saturate(150%)!important}</style><style id="vx-pick">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #heroTabSavings{white-space:nowrap!important;overflow:hidden!important}</style><script id="vx-pick-js" src="js/app/46-vx-pick-js.js"></script><style id="vx-teal-cards">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage :is(.vx-emi,.vxs-card,.vxs-grow,.vx-aff-bal):is(.vx-emi,.vxs-card,.vxs-grow,.vx-aff-bal){background-color:transparent!important;background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%),linear-gradient(150deg,rgba(21,79,75,.82),rgba(9,40,37,.92) 55%,rgba(4,20,19,.96))!important;border:1px solid rgba(120,255,170,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 30px -18px rgba(0,0,0,.8)!important;backdrop-filter:blur(18px) saturate(140%)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important;color:#fff!important}</style><style id="vx-login-lines">html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #sheetCard:has(>#paneStepLogin:not([style*="none"])){isolation:isolate}html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #sheetCard:has(>#paneStepLogin:not([style*="none"]))::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;z-index:-1!important;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22100%22%20height%3D%22140%22%20viewBox%3D%220%200%20100%20140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23154F4B%22%3E%3Cpath%20d%3D%22M9%200V22H22V80Q12%2087%200%2092%22%20stroke-width%3D%220.8%22%20stroke-opacity%3D%221%22/%3E%3Cpath%20d%3D%22M28%200V11H46V92Q26%20108%200%20116%22%20stroke-width%3D%220.7%22%20stroke-opacity%3D%220.75%22/%3E%3Cpath%20d%3D%22M66%200V104Q40%20122%208%20134%22%20stroke-width%3D%220.6%22%20stroke-opacity%3D%220.5%22/%3E%3Cpath%20d%3D%22M86%200V112Q74%20121%2060%20128%22%20stroke-width%3D%220.5%22%20stroke-opacity%3D%220.3%22/%3E%3C/g%3E%3C/svg%3E") left top/34% auto no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22100%22%20height%3D%22140%22%20viewBox%3D%220%200%20100%20140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23154F4B%22%20transform%3D%22matrix%28-1%200%200%201%20100%200%29%22%3E%3Cpath%20d%3D%22M9%200V22H22V80Q12%2087%200%2092%22%20stroke-width%3D%220.8%22%20stroke-opacity%3D%221%22/%3E%3Cpath%20d%3D%22M28%200V11H46V92Q26%20108%200%20116%22%20stroke-width%3D%220.7%22%20stroke-opacity%3D%220.75%22/%3E%3Cpath%20d%3D%22M66%200V104Q40%20122%208%20134%22%20stroke-width%3D%220.6%22%20stroke-opacity%3D%220.5%22/%3E%3Cpath%20d%3D%22M86%200V112Q74%20121%2060%20128%22%20stroke-width%3D%220.5%22%20stroke-opacity%3D%220.3%22/%3E%3C/g%3E%3C/svg%3E") right top/34% auto no-repeat!important;opacity:.3!important;-webkit-mask-image:linear-gradient(#000 25%,transparent 62%);mask-image:linear-gradient(#000 25%,transparent 62%)}</style><style id="pass-glass">
 html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #paneStepLogin :is(#loginPass,#loginEmail){background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.05) 45%,rgba(83,254,122,.07))!important;border:1px solid rgba(255,255,255,.13)!important;-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:none!important;transition:box-shadow .3s,border-color .3s!important}
@@ -16144,6 +16608,11 @@ html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#pho
 <script src="js/customer-home.js"></script>
 <script src="js/customer-messages.js"></script>
 <script src="js/customer-branches.js"></script>
+<script src="js/customer-future.js"></script>
+<script id="people-photos">(function(){var M=window.VX_PH={"Aster": "assets/app/jpg-34273217.jpg", "Hana": "assets/app/jpg-a77e564a.jpg", "Dawit": "assets/app/jpg-e5642ab2.jpg", "Kebede": "assets/app/jpg-6757048e.jpg"};function ap(){document.querySelectorAll("#vxQuick img.vx-av").forEach(function(i){var u=M[(i.alt||"").trim()];if(u&&i.getAttribute("src")!==u)i.src=u})}var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(ap,30)}).observe(document.body,{childList:true,subtree:true});ap()})();</script>
+<script id="fi-photos2">Object.assign(window.VX_PH=window.VX_PH||{},{"Ephrem": "assets/app/jpg-d9ea3eb7.jpg", "Yared": "assets/app/jpg-c63982c6.jpg"});</script>
+<script id="fi-photos">(function(){var map={"Abel K.":"Kebede","Blen M.":"Hana","Kidus T.":"Dawit","Ephrem A.":"Ephrem","Yared D.":"Yared"};function go(){var M=window.VX_PH;if(!M)return;document.querySelectorAll(".vx-fi").forEach(function(r){var b=r.querySelector("b"),a=r.querySelector(".vx-av");if(!b||!a)return;var k=map[b.textContent.trim()];if(k&&M[k]){a.style.backgroundImage="url("+M[k]+")";a.classList.add("ph")}})}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()})();</script>
 </body>
 
 </html>
