@@ -70,7 +70,8 @@
   const BADGES = {
     transactions: w => [w.transactions + (w.notices || 0), `${w.transactions} for a second person, ${w.notices || 0} payments from the app`],
     notices: w => [w.notices, 'payments from the app to check'],
-    loans: w => [w.loans_committee + w.loans_payout, `${w.loans_committee} for the committee, ${w.loans_payout} to pay out`],
+    loans: w => [w.loans_committee + w.loans_payout + (w.write_offs || 0), `${w.loans_committee} for the committee, ${w.loans_payout} to pay out, ${w.write_offs || 0} write-offs to approve`],
+    write_offs: w => [w.write_offs, 'write-offs waiting for another person'],
     members: w => [w.members + w.accounts + w.shares, `${w.members} members, ${w.accounts} accounts and ${w.shares} share requests waiting`],
     kyc: w => [w.members, 'members waiting for the ID check'],
     accounts: w => [w.accounts, 'accounts waiting for approval'],
@@ -107,6 +108,7 @@
     loan_gender: ['Loans by gender', 'All loans requested up to the last date.', 'to'],
     loans_active: ['Active loans', 'Paid out and not fully repaid.'],
     loans_closed: ['Closed loans', 'Fully repaid.'],
+    loans_written_off: ['Written-off loans', 'What was lost, and what members paid back later.', 'range'],
     loans_past_term: ['Loans past their term', 'Still owed on the last date although the term has ended.', 'to'],
     top_borrowers: ['Largest borrowers', 'The 50 members who owe the most.'],
     tx_deposit: ['Deposits', '', 'range'], tx_withdrawal: ['Withdrawals', '', 'range'], tx_transfer: ['Transfers', '', 'range'],
@@ -200,7 +202,7 @@
   async function loanOverview(box) {
     const s = await summary(), by = {};
     s.loans.forEach(l => { const x = by[l.product] = by[l.product] || { n: 0, principal: 0, out: 0 }; x.n += l.n; x.principal += Number(l.principal); if (l.status === 'Active') x.out += Number(l.outstanding); });
-    box.innerHTML = tiles([['Active loans', num(S.loans(s, 'Active')), `${etb(S.owed(s))} outstanding`], ['For the committee', num(S.loans(s, 'Pending')), etb(sum(s.loans, 'principal', x => x.status === 'Pending'))], ['Approved, not paid out', num(S.loans(s, 'Approved')), etb(sum(s.loans, 'principal', x => x.status === 'Approved'))], ['Fully repaid', num(S.loans(s, 'Closed')), `${num(S.loans(s, 'Rejected'))} rejected`]]) +
+    box.innerHTML = tiles([['Active loans', num(S.loans(s, 'Active')), `${etb(S.owed(s))} outstanding`], ['For the committee', num(S.loans(s, 'Pending')), etb(sum(s.loans, 'principal', x => x.status === 'Pending'))], ['Approved, not paid out', num(S.loans(s, 'Approved')), etb(sum(s.loans, 'principal', x => x.status === 'Approved'))], ['Fully repaid', num(S.loans(s, 'Closed')), `${num(S.loans(s, 'Rejected'))} rejected, ${num(S.loans(s, 'Written off'))} written off`]]) +
       card('Loans by product', '', table([['Product'], ['Applications', 1], ['Requested (ETB)', 1], ['Outstanding (ETB)', 1]], Object.keys(by).sort().map(p => [esc(p), num(by[p].n), money(by[p].principal), money(by[p].out)]), 'No loan applications yet.'));
   }
   async function committee(box) {
@@ -208,20 +210,21 @@
     box.innerHTML = card('Credit committee', `${c.quorum} approval${c.quorum === 1 ? ' is' : 's are'} needed for each loan`, c.people.length ? `<div class="as-row">${c.people.map(p => pill(p)).join('')}</div>` : '<p class="ld-note">No committee members yet. A Super Admin adds them under Admin, Users.</p>');
   }
   // Loans with a missed payment, and what was done about them.
-  async function lateLoans(box) {
-    const list = await rpc('late_loans'), rule = window.vxOrg?.loan_late || {}, steps = rule.steps || [];
+  async function lateLoans(box, asked) {
+    const list = await rpc('late_loans'), works = can('loans.process_branch') || can('loans.extend') || isSuper(), rule = window.vxOrg?.loan_late || {}, steps = rule.steps || [];
     const manager = can('loans.extend');
     const next = l => [...steps].reverse().find(s => l.late.days >= s[0]);
     box.innerHTML = card('Late loans', `Loans with a missed payment. Penalty: ${num(rule.penalty || 0)}% of the unpaid loan and interest for each missed month.`, table([['Loan'], ['Member'], ['Late'], ['To pay now (ETB)', 1], ['Step due'], ['Last done'], ['']], list.map(l => {
       const s = next(l), last = l.steps.at(-1);
       return [`<span class="cbs-code-chip">${esc(l.number)}</span><br>${esc(l.product)}`, `<b>${esc(l.member)}</b><br>${esc(l.phone || '')}`, `${num(l.late.days)} days<br>${num(l.late.months)} payment${l.late.months === 1 ? '' : 's'}`, `${money(l.late.overdue)}${Number(l.penalty) ? `<br><small>Penalty ${money(l.penalty)}</small>` : ''}`,
         s ? pill(s[1], l.steps.some(x => x.step === s[1]) ? 'ok' : 'review') : '', last ? `${esc(last.step)}<br>${esc(timeOf(last.at))}` : 'Nothing yet',
-        `<div class="as-row"><button type="button" class="as-btn alt sm" data-late="${l.id}">Record step</button>${manager && l.extensions < rule.extend_times ? `<button type="button" class="as-btn alt sm" data-extend="${l.id}">Extend</button>` : ''}</div>`];
+        `<div class="as-row">${works ? `<button type="button" class="as-btn alt sm" data-late="${l.id}">Record step</button>` : ''}${manager && l.extensions < rule.extend_times ? `<button type="button" class="as-btn alt sm" data-extend="${l.id}">Extend</button>` : ''}${asked.has(l.id) ? pill('Write-off asked', 'review') : works || can('finance.disburse_loan') ? `<button type="button" class="as-btn alt sm" data-writeoff="${l.id}">Write off</button>` : ''}</div>`];
     }), 'No loan is late.'));
     box.onclick = e => {
-      const a = e.target.closest('[data-late]'), b = e.target.closest('[data-extend]'), l = list.find(x => x.id === (a?.dataset.late || b?.dataset.extend));
+      const a = e.target.closest('[data-late]'), b = e.target.closest('[data-extend]'), c = e.target.closest('[data-writeoff]'), l = list.find(x => x.id === (a?.dataset.late || b?.dataset.extend || c?.dataset.writeoff));
       if (!l) return;
       const done = what => { say(what); paintOne('loanPanePerformance'); };
+      if (c) return window.vxAskWriteOff(l, () => paintOne('loanPanePerformance'));
       if (a) dialog('Late loan ' + l.number, `${l.steps.length ? `<ul class="lv-steps">${l.steps.map(s => `<li><b>${esc(s.step)}</b> ${esc(timeOf(s.at))}, ${esc(s.by || '')}${s.note ? `<br>${esc(s.note)}` : ''}</li>`).join('')}</ul>` : ''}
         <div class="as-form"><label class="full">What was done<input class="pay-input" name="step" list="lateSteps" required maxlength="60" value="${esc(next(l)?.[1] || '')}"><datalist id="lateSteps">${[...steps.map(s => s[1]), 'Court case'].map(s => `<option value="${esc(s)}">`).join('')}</datalist><small>Choose a step or write your own</small></label><label class="full">Note<textarea class="pay-input" name="note" rows="3" maxlength="300"></textarea></label></div>`, {
         save: 'Save step', onSave: async (_, d) => { await rpc('add_loan_step', { p_loan: l.id, p_step: d.get('step'), p_note: d.get('note') }); done('Step saved'); }
@@ -233,9 +236,10 @@
   }
   async function performance(box) {
     const late = document.createElement('div');
-    await lateLoans(late);
+    const offs = document.createElement('div'), asked = await window.vxWriteOffs(offs, () => paintOne('loanPanePerformance'));
+    await lateLoans(late, new Set(asked.filter(w => w.status === 'Pending').map(w => w.loan_id)));
     box.innerHTML = card('Loan performance of a member', 'Savings, shares and loan history from the database', `<form class="as-tools"><label class="ld-f grow">Member ID, phone or name<input class="pay-input" name="q" required autocomplete="off"></label><button class="as-btn">Show</button></form><div data-out aria-live="polite"></div>`);
-    box.prepend(late);
+    box.prepend(late, offs);
     const out = box.querySelector('[data-out]');
     box.querySelector('form').onsubmit = async e => {
       e.preventDefault();
@@ -244,10 +248,10 @@
       if (!c) { out.innerHTML = '<p class="as-empty">No member matches that.</p>'; return; }
       try {
         const loans = await rows(K_sb().from('loans').select('loan_number, product_type, principal, outstanding_balance, term_months, status, created_at').eq('member_id', c._dbId).order('created_at', { ascending: false }));
-        const paid = loans.filter(l => ['Active', 'Closed'].includes(l.status));
+        const paid = loans.filter(l => ['Active', 'Closed', 'Written off'].includes(l.status));
         out.innerHTML = `<h3 class="dash-card-title">${esc(c.name)} <span class="cbs-code-chip">${esc(c.id)}</span></h3>${hit.length > 1 ? `<p class="dash-card-sub">${hit.length} members match. Enter the member ID for another one.</p>` : ''}<div style="height:10px"></div>` +
           tiles([['Savings', typeof c.totalBalance === 'number' ? etb(c.totalBalance) : 'Hidden', `${num(c.accounts.length)} accounts`], ['Shares', num(c.shares), 'Approved'], ['Borrowed', etb(sum(paid, 'principal')), `${num(paid.length)} loans paid out`], ['Still owed', etb(sum(paid, 'outstanding_balance')), `${etb(sum(paid, 'principal') - sum(paid, 'outstanding_balance'))} repaid`]]) +
-          table([['Loan'], ['Product'], ['Applied'], ['Term (months)', 1], ['Amount (ETB)', 1], ['Outstanding (ETB)', 1], ['Status']], loans.map(l => [esc(l.loan_number), esc(l.product_type), esc(timeOf(l.created_at)), num(l.term_months), money(l.principal), money(['Active', 'Closed'].includes(l.status) ? l.outstanding_balance : 0), pill(l.status, l.status === 'Active' ? 'ok' : '')]), 'No loans.');
+          table([['Loan'], ['Product'], ['Applied'], ['Term (months)', 1], ['Amount (ETB)', 1], ['Outstanding (ETB)', 1], ['Status']], loans.map(l => [esc(l.loan_number), esc(l.product_type), esc(timeOf(l.created_at)), num(l.term_months), money(l.principal), money(['Active', 'Closed', 'Written off'].includes(l.status) ? l.outstanding_balance : 0), pill(l.status, l.status === 'Active' ? 'ok' : '')]), 'No loans.');
       } catch (x) { out.innerHTML = `<p class="as-err">${esc(x.message)}</p>`; }
     };
   }
@@ -389,7 +393,7 @@
 
   /* ---------- report groups ---------- */
   const GROUPS = {
-    finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_closed', 'loans_past_term', 'top_borrowers'],
+    finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_closed', 'loans_past_term', 'loans_written_off', 'top_borrowers'],
     hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['trial', 'cash_channel', 'income'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
     amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_share_refund', 'tx_fee', 'tx_loan_interest', 'tx_savings_interest', 'tx_dividend', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
     custRep: ['member_kind', 'member_gender', 'member_month', 'member_channel', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase', 'tx_share_refund'], onboardRep: ['member_month', 'member_channel']
@@ -420,7 +424,7 @@
     finPaneCashPos: reportPane('cash', ['cash_channel', 'cash_officer']), finPaneGlReports: reportPane('gl', ['movement', 'savings', 'branches']),
     finPaneDividends: postings,
     finPaneAssets: registerPane('asset', 'Kept by hand. Depreciation is not posted automatically.'), finPaneIncome: reportPane('income', ['income']),
-    finPaneProfitLoss: reportPane('pl', ['income'], { before: note('Profit and loss', 'This is the income side. Expenses are kept outside the system, so no profit is calculated here.') }),
+    finPaneProfitLoss: reportPane('pl', ['income'], { before: note('Profit and loss', 'This is the income side. Interest paid on savings and loan losses are in the trial balance. Other expenses are kept outside the system, so no profit is calculated here.') }),
     finPaneClosing: box => K.closing(box),
     payPaneOverview: payOverview, payPaneDop: reportPane('dop', ['cash_officer'], { today: true }),
     payPaneBackdate: say2('Back date posting', 'Every transaction is recorded with the time it is entered. To correct one, use Reverse in the transaction list.'),
