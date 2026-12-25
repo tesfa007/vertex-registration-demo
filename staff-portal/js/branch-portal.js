@@ -1306,7 +1306,7 @@
     }
 
     async function fyCall(path, body) {
-      if (!FAYDA_API) return { ok: false, error: 'the Fayda service is not connected yet. Enter the details from the ID card by hand.' };
+      if (!FAYDA_API) return { ok: false, error: 'the Fayda service is not available. Enter the details from the ID card by hand.' };
       const r = await fetch(FAYDA_API + path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

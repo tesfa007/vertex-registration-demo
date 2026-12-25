@@ -1587,7 +1587,7 @@
                   <div id="g7" class="g" style="grid-column:span 12"></div>
                 </div>
               </div>
-              <p class="demo">ማሳሰቢያ · Note: Attach two passport photos — one on the savings passbook, one on this form.
+              <p class="paper-note">ማሳሰቢያ · Note: Attach two passport photos — one on the savings passbook, one on this form.
                 · ሁለት ጉርድ ፎቶ ያያይዙ።</p>
             </section>
           </form>
@@ -1871,7 +1871,7 @@
 
   const CBS_ACCOUNTS_DATA = [];
   let accTabFilter = 'all';
-  const NOT_RECORDED = { Change: 'Account changes are listed in the audit log (Admin).', Import: 'Importing accounts from a file is not built yet.', Interest: 'Interest migration is not built yet.', Upgrade: 'The system does not record share upgrades yet.', Downgrade: 'The system does not record share downgrades yet.', NewDividend: 'The system does not record dividends yet.', DivHistory: 'The system does not record dividends yet.', ChangeOps: 'The system does not record share changes yet.', ImportShares: 'Importing shares from a file is not built yet.' };
+  const NOT_RECORDED = { Change: 'Account changes are listed in the audit log (Admin).', Import: 'Accounts are opened one at a time, under Member Management.', Interest: 'No interest migrations are recorded.', Upgrade: 'No share upgrades are recorded.', Downgrade: 'No share downgrades are recorded.', NewDividend: 'No dividends are recorded.', DivHistory: 'No dividends are recorded.', ChangeOps: 'No share changes are recorded.', ImportShares: 'Shares are registered one member at a time.' };
   const capped = (rows, cols) => rows.length > 300 ? `<tr><td colspan="${cols}" style="text-align:center;color:var(--mut)">Showing the first 300 of ${rows.length.toLocaleString()}. Use the filters or Export for the rest.</td></tr>` : '';
 
   function openAccountsModule() {
@@ -2009,7 +2009,7 @@
     };
   })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="../modules/core-backend/js/supabase-client.js"></script>
 <script src="../modules/core-backend/js/auth-rbac.js"></script>
 <script src="js/branch-portal-addon.js"></script>

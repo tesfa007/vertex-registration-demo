@@ -279,38 +279,6 @@
                     </div>
                   </div>
 
-                  <!-- SACCO ADVERTISING & CAMPAIGNS IMAGE SLIDER CAROUSEL -->
-                  <div class="sacco-ad-carousel-wrap" id="saccoAdCarousel">
-                    <div class="sacco-ad-track" id="saccoAdTrack">
-
-                      <!-- Slide 1: 0.5% Daily Yield (Dark Edition) -->
-                      <div class="sacco-ad-image-slide" onclick="openDepositModal('savings')"
-                        title="Daily Yields · Deposit & Earn">
-                        <img src="assets/promo-yield-dark.jpg" alt="Daily yields of 0.5%" class="sacco-ad-banner-img">
-                      </div>
-
-                      <!-- Slide 2: ETB 500 Bonus Milestone -->
-                      <div class="sacco-ad-image-slide" onclick="openDepositModal('shares')"
-                        title="ETB 500 Bonus Milestone">
-                        <img src="assets/promo-500-bonus.jpg" alt="ETB 500 Member Bonus" class="sacco-ad-banner-img">
-                      </div>
-
-                      <!-- Slide 3: 0.5% Daily Yield (White Edition) -->
-                      <div class="sacco-ad-image-slide" onclick="openLoanModal()" title="Instant Credit 3X Multiplier">
-                        <img src="assets/promo-yield-white.jpg" alt="Instant Credit Power" class="sacco-ad-banner-img">
-                      </div>
-
-                    </div>
-
-                    <!-- MINIMAL FLOATING DOTS (NO BOX) -->
-                    <div class="sacco-ad-pagination" id="saccoAdPagination">
-                      <button type="button" class="ad-page-dot active" onclick="goToAdSlide(0)"
-                        title="Slide 1"></button>
-                      <button type="button" class="ad-page-dot" onclick="goToAdSlide(1)" title="Slide 2"></button>
-                      <button type="button" class="ad-page-dot" onclick="goToAdSlide(2)" title="Slide 3"></button>
-                    </div>
-                  </div>
-
                   <!-- COOPERATIVE QUICK SERVICES (Vibrant, Tactile & Distinct) -->
                   <div>
                     <div class="sacco-services-header">
@@ -1045,7 +1013,6 @@
                           </div>
                           <div>
                             <div class="about-brand-title" id="aboutName">Vertex SACCO</div>
-                            <div class="about-brand-license">Licence FCA/AA/8841 (sample)</div>
                           </div>
                         </div>
                       </div>
@@ -1053,7 +1020,7 @@
                       <p class="about-mission-text" id="aboutSlogan" hidden></p>
 
                       <!-- KEY CO-OP METRICS GRID -->
-                      <div class="about-metrics-grid">
+                      <div class="about-metrics-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
                         <div class="about-metric-cell">
                           <span class="about-metric-num">20+</span>
                           <span class="about-metric-lbl">Active Members</span>
@@ -1061,14 +1028,6 @@
                         <div class="about-metric-cell">
                           <span class="about-metric-num">ETB 70M</span>
                           <span class="about-metric-lbl">Reserve Capital</span>
-                        </div>
-                        <div class="about-metric-cell">
-                          <span class="about-metric-num">12.0%</span>
-                          <span class="about-metric-lbl">Annual Dividend (sample)</span>
-                        </div>
-                        <div class="about-metric-cell">
-                          <span class="about-metric-num">30 Sec</span>
-                          <span class="about-metric-lbl">Instant Credit (sample)</span>
                         </div>
                       </div>
 
@@ -1236,10 +1195,6 @@
                     </button>
                   </div>
 
-                  <button type="button" class="btn-sheet-submit" onclick="simulateQRScan()"
-                    style="border-radius:9999px;padding:12px;font-size:12.5px">
-                    <span>Simulate Scan Payment (Telebirr)</span>
-                  </button>
                 </div>
               </div>
 
@@ -2664,7 +2619,7 @@
 
   <script src="js/customer-portal.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="js/customer-client.js"></script>
 <script src="js/customer-account.js"></script>
 <script src="js/customer-messages.js"></script>

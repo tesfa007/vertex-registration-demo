@@ -135,7 +135,7 @@
   async function signOut() { try { await auth.signOut(); } catch (_) { } try { sessionStorage.removeItem('vx-customer-auth'); } catch (_) { } location.replace(location.pathname); }
 
   const KYC = { pending: 'Waiting for the ID check', kyc_waiting: 'Waiting for the ID check', verified: 'Verified member', rejected: 'Not accepted' };
-  const KIND = { deposit: ['Deposit', 'savings'], withdrawal: ['Withdrawal', 'savings'], transfer: ['Transfer', 'savings'], fee: ['Fee', 'savings'], share_purchase: ['Shares bought', 'shares'], loan_disbursement: ['Loan received', 'loans'], loan_repayment: ['Loan repayment', 'loans'] };
+  const KIND = { deposit: ['Deposit', 'savings'], withdrawal: ['Withdrawal', 'savings'], transfer: ['Transfer', 'savings'], fee: ['Fee', 'savings'], reversal: ['Correction', 'savings'], share_purchase: ['Shares bought', 'shares'], loan_disbursement: ['Loan received', 'loans'], loan_repayment: ['Loan repayment', 'loans'] };
   const ICON = { savings: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', shares: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', loans: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>' };
   const text = (id, v) => { const e = $(id); if (e) e.textContent = v ?? ''; };
   const tag = s => `<span class="vx-tag ${/^(Verified|Active|Completed)$/.test(s) ? 'ok' : ''}">${esc(s === 'Verified' ? 'Active' : s)}</span>`;

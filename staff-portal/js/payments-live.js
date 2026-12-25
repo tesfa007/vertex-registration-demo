@@ -17,7 +17,8 @@
   const key = p => p + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
   const note = (m, bad) => { try { if (typeof showModuleNotice === 'function') return showModuleNotice(m); } catch (_) {} if (typeof showToast === 'function') showToast(m, !!bad); };
   const num = v => Number(String(v == null ? 0 : v).replace(/,/g, '')) || 0;
-  const TYPE = { deposit: 'Deposit', withdrawal: 'Withdraw', transfer: 'Transfer', share_purchase: 'Share Purchase', fee: 'Fee', loan_disbursement: 'Loan Disbursement', loan_repayment: 'Loan Repayment' };
+  const TYPE = { deposit: 'Deposit', withdrawal: 'Withdraw', transfer: 'Transfer', share_purchase: 'Share Purchase', fee: 'Fee', loan_disbursement: 'Loan Disbursement', loan_repayment: 'Loan Repayment', reversal: 'Reversal' };
+  const REVERSIBLE = ['Deposit', 'Withdraw', 'Transfer', 'Fee', 'Loan Repayment'];
 
   async function loadAccountFor(cust) {
     const { data, error } = await sbc().from('accounts').select('id, account_number, status, category').eq('member_id', cust._dbId).order('created_at');
@@ -143,6 +144,7 @@
     renderPayTables();
     note(`${ref} ${approve ? 'Authorized & Posted' : 'Rejected'}`);
     if (typeof window.vertexFinanceOps?.refresh === 'function') window.vertexFinanceOps.refresh();
+    if (t.type === 'Reversal') return loadLedger();
     if (pendingWdTrxn && pendingWdTrxn.ref === ref) {
       if (approve) {
         pendingWdTrxn.status = 'Completed';
@@ -153,13 +155,31 @@
     if (approve) showPayReceipt({ ref: t.ref, type: t.type, member: t.member, ch: t.ch, amt: t.amt, status: 'Completed', prevBal: 0, newBal: 0, gref: t.gref, note: t.note });
   };
 
+  // ---- ask to reverse a posted transaction; another person approves it under Authorize Trxns ----
+  function askReversal(t) {
+    const { dialog, esc } = window.vxKit;
+    dialog('Reverse ' + t.ref, `<div class="as-kv"><div><span>Transaction</span>${esc(t.type)}</div><div><span>Amount</span>ETB ${esc(t.amt.toLocaleString())}</div><div><span>Member</span>${esc(t.member)}</div></div>
+      <label style="display:grid;gap:4px;margin-top:14px;font-size:13px;font-weight:600">Reason<input class="pay-input" name="reason" required minlength="5" maxlength="150" placeholder="For example: wrong amount entered"></label>
+      <p class="as-sub">Another person must approve it. The money moves only then. The original transaction stays in the list, marked as reversed.</p>`, {
+      save: 'Send for approval', onSave: async (_, f) => {
+        const { data, error } = await sbc().rpc('request_reversal', { p_tx: t._dbId, p_reason: f.get('reason') });
+        if (error) throw new Error(error.message);
+        note(`Reversal ${data.tx_ref} waits for a second person. The balance has not changed yet.`); loadLedger();
+      }
+    });
+  }
+
   // ---- show the description under the customer in the lists ----
   const origTables = window.renderPayTables;
   window.renderPayTables = function () {
     const r = origTables.apply(this, arguments);
     document.querySelectorAll('#payTrxnsTbody tr, #payAuthTbody tr').forEach(tr => {
-      const t = tr.cells[2] && PAY_TRXNS.find(x => x._dbId && x.note && x.ref === tr.cells[0].textContent.trim());
+      const t = tr.cells[2] && PAY_TRXNS.find(x => x._dbId && x.ref === tr.cells[0].textContent.trim());
       if (!t) return;
+      if (t.status === 'Completed' && tr.cells.length === 6 && REVERSIBLE.includes(t.type) && window.vxAccess?.permissions?.includes('finance.reverse')) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-table-action'; b.style.marginLeft = '8px'; b.textContent = 'Reverse'; b.onclick = () => askReversal(t); tr.cells[5].append(b);
+      }
+      if (!t.note) return;
       const d = document.createElement('div'); d.style.cssText = 'font-size:11.5px;color:var(--mut)'; d.textContent = t.note + (t.gref ? ', ref. ' + t.gref : '');
       tr.cells[2].append(d);
     });
@@ -176,14 +196,16 @@
         .select('id, tx_ref, tx_type, amount, payment_gateway, gateway_ref, narration, status, created_at, maker_id, members(full_name, member_number), accounts(account_number), branches(name)')
         .order('created_at', { ascending: false });
       // Waiting transactions are always loaded, however old they are.
-      const [{ data, error }, wait, names] = await Promise.all([list().limit(300), list().eq('status', 'Pending').limit(1000), sbc().rpc('staff_names').then(r => r.data || {})]);
+      const [{ data, error }, wait, names, undone] = await Promise.all([list().limit(300), list().eq('status', 'Pending').limit(1000), sbc().rpc('staff_names').then(r => r.data || {}),
+        sbc().from('transactions').select('reverses, status').eq('tx_type', 'reversal').neq('status', 'Rejected').order('created_at', { ascending: false }).limit(1000).then(r => r.data || [])]);
+      const back = Object.fromEntries(undone.map(r => [r.reverses, r.status === 'Completed' ? 'Reversed' : 'Reversal waiting']));
       if (error || wait.error) return note('Could not load transactions: ' + (error || wait.error).message, true);
       const seen = new Set(data.map(r => r.id));
       const rows = [...data, ...wait.data.filter(r => !seen.has(r.id))].map(r => ({
         ref: r.tx_ref, type: TYPE[r.tx_type] || r.tx_type,
         member: `${r.members?.full_name || 'Member'} (${r.members?.member_number || r.accounts?.account_number || ''})`,
         ch: r.payment_gateway || 'Internal', amt: Number(r.amount),
-        status: r.status === 'Pending' ? (['withdrawal', 'deposit'].includes(r.tx_type) ? 'Needs Auth' : 'Pending') : r.status,
+        status: r.status === 'Pending' ? (['withdrawal', 'deposit', 'reversal'].includes(r.tx_type) ? 'Needs Auth' : 'Pending') : r.status === 'Completed' && back[r.id] || r.status,
         _dbId: r.id, gref: r.gateway_ref, note: r.narration, at: r.created_at, branch: r.branches?.name, maker: names[r.maker_id]
       }));
       PAY_TRXNS.splice(0, PAY_TRXNS.length, ...rows);

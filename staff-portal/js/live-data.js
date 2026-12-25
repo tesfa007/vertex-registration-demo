@@ -1,5 +1,5 @@
 // Menu badges, dashboard, overviews, reports, auditing and lists, all read from the database.
-// Load last. Where the system does not record something yet, the screen says so instead of showing figures.
+// Load last. Where the system does not record something, the screen says so instead of showing figures.
 (function () {
   'use strict';
   const K = window.vxKit;
@@ -15,7 +15,7 @@
   const dayOf = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
   const monthOf = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'short', year: 'numeric' });
   const todayIso = () => new Date().toLocaleDateString('en-CA', TZ);
-  const TYPES = [['deposit', 'Deposits'], ['withdrawal', 'Withdrawals'], ['transfer', 'Transfers'], ['share_purchase', 'Share purchases'], ['loan_disbursement', 'Loan payouts'], ['loan_repayment', 'Loan repayments'], ['fee', 'Fees']];
+  const TYPES = [['deposit', 'Deposits'], ['withdrawal', 'Withdrawals'], ['transfer', 'Transfers'], ['share_purchase', 'Share purchases'], ['loan_disbursement', 'Loan payouts'], ['loan_repayment', 'Loan repayments'], ['fee', 'Fees'], ['reversal', 'Reversals']];
   const typeName = t => (TYPES.find(x => x[0] === t) || [0, nice(t)])[1];
   const CHANNEL = { fayda: 'Fayda ID', phone: 'Mobile app', manual: 'Branch, manual documents' };
   const KYC = { verified: ['Verified', 'ok'], pending: ['Pending', 'wait'], kyc_waiting: ['KYC waiting', 'wait'], rejected: ['Rejected', 'bad'] };
@@ -96,7 +96,7 @@
     movement: ['Daily movement by ledger account', 'What each ledger account received and paid per day.', 'range'],
     journal: ['Posting journal', 'Both sides of every completed transaction.', 'range'],
     cash_channel: ['Cash and channel position', 'Money in and out of the cash desk and each payment channel.', 'range'],
-    cash_officer: ['Cash per officer', 'Cash each officer took in and paid out.', 'range'],
+    cash_officer: ['Cash per officer', 'Cash each officer took in and paid out. Corrections are the cash moved back by approved reversals.', 'range'],
     income: ['Income', 'Fees recorded per month.', 'range'],
     savings: ['Savings by account category', 'Accounts and balances now.'],
     top_savers: ['Accounts by balance', 'Highest balance first.'],
@@ -109,7 +109,7 @@
     loans_past_term: ['Loans past their term', 'Still owed on the last date although the term has ended.', 'to'],
     top_borrowers: ['Largest borrowers', 'The 50 members who owe the most.'],
     tx_deposit: ['Deposits', '', 'range'], tx_withdrawal: ['Withdrawals', '', 'range'], tx_transfer: ['Transfers', '', 'range'],
-    tx_loan_disbursement: ['Loan payouts', '', 'range'], tx_loan_repayment: ['Loan repayments', '', 'range'], tx_share_purchase: ['Share purchases', '', 'range'], tx_fee: ['Fees', '', 'range'],
+    tx_loan_disbursement: ['Loan payouts', '', 'range'], tx_loan_repayment: ['Loan repayments', '', 'range'], tx_share_purchase: ['Share purchases', '', 'range'], tx_fee: ['Fees', '', 'range'], tx_reversal: ['Reversals', 'Corrections of posted transactions, with the reference of the correction.', 'range'],
     tx_not_posted: ['Waiting and rejected transactions', 'Entered but not posted.', 'range'],
     large_cash: ['Large cash transactions', 'Cash of ETB 100,000 or more.', 'range'],
     many_cash: ['Repeated cash deposits', 'Members with three or more cash deposits on one day.', 'range'],
@@ -317,13 +317,13 @@
   const GROUPS = {
     finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_closed', 'loans_past_term', 'top_borrowers'],
     hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['trial', 'cash_channel', 'income'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
-    amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_fee', 'tx_not_posted', 'tx_day', 'tx_member'],
+    amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_fee', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
     custRep: ['member_gender', 'member_month', 'member_channel'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase'], onboardRep: ['member_month', 'member_channel']
   };
   const GROUP_NOTE = {
-    nbeRep: ['National Bank forms', 'The official form layouts are not built yet. These reports hold the figures that go on them.'],
-    amlRep: ['Money laundering checks', 'These lists show transactions worth a closer look. Case files and reporting to the authorities are not built yet.'],
-    loanRep: ['Late payments', 'The system does not keep a repayment schedule yet, so it cannot show days late or portfolio at risk. It can show loans whose whole term has ended.']
+    nbeRep: ['National Bank forms', 'These reports hold the figures that go on the official forms.'],
+    amlRep: ['Money laundering checks', 'These lists show transactions worth a closer look. Case files and reports to the authorities are kept outside the system.'],
+    loanRep: ['Late payments', 'Loans whose whole term has ended are listed under Loans past their term. Days late are not calculated.']
   };
   let repTab = 'finRep';
   window.openRepTab = (tab, btn) => {
@@ -339,25 +339,25 @@
   const say2 = (t, x) => async box => { box.innerHTML = note(t, x); };
   const PANES = {
     ldDash: dashboard,
-    settingsTabCoa: reportPane('coa', ['trial', 'movement'], { before: note('Ledger accounts', 'The ledger accounts come from the transactions themselves: one per payment channel, account category, loan product and type of income. Adding your own accounts is not built yet.') }),
+    settingsTabCoa: reportPane('coa', ['trial', 'movement'], { before: note('Ledger accounts', 'The ledger accounts come from the transactions themselves: one per payment channel, account category, loan product and type of income.') }),
     settingsTabProducts: products,
-    settingsTabBatch: say2('Batch jobs', 'There are no automatic jobs yet. Interest, fees and loan reminders are not calculated by the system.'),
+    settingsTabBatch: say2('Batch jobs', 'No automatic jobs run. Interest, fees and loan reminders are handled by staff.'),
     finPaneOverview: finOverview, finPaneTrial: reportPane('trial', ['trial']), finPaneDailyTrial: reportPane('daily', ['movement'], { today: true }), finPaneJournal: reportPane('journal', ['journal']),
     finPaneCashPos: reportPane('cash', ['cash_channel', 'cash_officer']), finPaneGlReports: reportPane('gl', ['movement', 'savings', 'branches']),
-    finPaneDividends: reportPane('dividends', ['shareholders'], { before: note('Dividends', 'Declaring and paying dividends is not built yet. The list shows who holds shares.') }),
+    finPaneDividends: reportPane('dividends', ['shareholders'], { before: note('Dividends', 'The list shows who holds shares. Dividends are not paid through the system.') }),
     finPaneAssets: registerPane('asset', 'Kept by hand. Depreciation is not posted automatically.'), finPaneIncome: reportPane('income', ['income']),
-    finPaneProfitLoss: reportPane('pl', ['income'], { before: note('Profit and loss', 'Expenses are not recorded in the system yet, so a profit cannot be calculated. This is the income side.') }),
-    finPaneClosing: say2('Closing the day, month or year', 'Closing is not built yet. Nothing is locked or carried forward.'),
+    finPaneProfitLoss: reportPane('pl', ['income'], { before: note('Profit and loss', 'This is the income side. Expenses are kept outside the system, so no profit is calculated here.') }),
+    finPaneClosing: say2('Closing the day, month or year', 'Periods are not closed in the system. Nothing is locked or carried forward.'),
     payPaneOverview: payOverview, payPaneDop: reportPane('dop', ['cash_officer'], { today: true }),
-    payPaneBackdate: say2('Back date posting', 'Not built yet. Every transaction is recorded with the time it is entered.'),
-    payPaneClaims: say2('Branch claims', 'Not built yet. The system does not record claims between branches.'),
-    payPaneMass: say2('Mass transfer', 'Not built yet. Use Transfer for one transfer at a time.'),
+    payPaneBackdate: say2('Back date posting', 'Every transaction is recorded with the time it is entered. To correct one, use Reverse in the transaction list.'),
+    payPaneClaims: say2('Branch claims', 'Claims between branches are not recorded in the system.'),
+    payPaneMass: say2('Mass transfer', 'Use Transfer for one transfer at a time.'),
     loanPaneOverview: loanOverview, ldCommittee: committee, loanPanePerformance: performance,
     loanPaneCollateral: registerPane('collateral', 'Can be linked to a loan application'), loanPaneColCat: registerPane('collateral_category', ''), loanPaneLoanCat: registerPane('loan_category', ''),
     loanPaneGroups: registerPane('loan_group', 'A list only. Loans are given to single members.'), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
-    loanPaneConfig: say2('Loan settings', 'Interest is set per product under Loan Portfolio, Products. The votes needed for each loan are shown under Credit Committee; members are chosen under Admin, Users. Changing the number of votes, penalties and grace periods is not built yet.'),
-    loanPaneBatch: say2('Batch jobs', 'There are no automatic loan jobs yet.'),
-    loanPaneRequests: say2('Loan requests from the mobile app', 'The mobile app does not send loan requests to the database yet. Use Create Application for a registered member.'),
+    loanPaneConfig: say2('Loan settings', 'Interest is set per product under Loan Portfolio, Products. The votes needed for each loan are shown under Credit Committee; members are chosen under Admin, Users. The number of votes is fixed, and penalties and grace periods are not used.'),
+    loanPaneBatch: say2('Batch jobs', 'No automatic loan jobs run.'),
+    loanPaneRequests: say2('Loan requests from the mobile app', 'Loan requests are taken at the branch. Use Create Application for a registered member.'),
     auditPaneOverview: auditOverview, auditPaneList: auditList, repPaneCatalog: reports
   };
   const turns = {};

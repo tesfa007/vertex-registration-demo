@@ -1004,14 +1004,6 @@
       if (modal) modal.classList.remove('active');
     }
 
-    function simulateQRScan() {
-      closeScanModal();
-      showToast('QR Code Verified: Telebirr Merchant #8820');
-      setTimeout(() => {
-        openDepositModal('savings');
-      }, 400);
-    }
-
     function openDepositModal(target = 'savings') {
       renderCustomDepositTargets();
       selectDepositTarget(target);

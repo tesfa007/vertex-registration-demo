@@ -333,8 +333,8 @@
   };
 
   // Customer mobile deposits: the browser can never write ledger rows directly (database refuses it), and a
-  // real mobile deposit must be confirmed by the payment gateway. Until a gateway webhook exists, the mobile
-  // portal's deposit screen is a simulation and nothing is written to the database from here.
+  // real mobile deposit must be confirmed by the payment gateway. Nothing is
+  // written to the database from here; the app sends the customer to the branch.
 
   // Maker-Checker Transaction Queue & Loan Approval Committee Helpers
   window.vertexWorkflows = {
