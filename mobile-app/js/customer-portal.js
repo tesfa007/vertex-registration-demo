@@ -332,7 +332,7 @@
       member: {
         id: 'member',
         name: 'Member Regular Savings',
-        apy: 8.5,
+        apy: 8,
         minDeposit: 1000,
         prefix: 'SAV-REG',
         label: 'Monthly Savings Pledge (ETB)',
@@ -341,7 +341,7 @@
       kids: {
         id: 'kids',
         name: 'Kids Future Savings',
-        apy: 9.5,
+        apy: 8,
         minDeposit: 500,
         prefix: 'SAV-KID',
         label: 'Initial Opening Deposit (ETB)',
@@ -350,7 +350,7 @@
       voluntary: {
         id: 'voluntary',
         name: 'Voluntary Flexible Savings',
-        apy: 7.5,
+        apy: 8,
         minDeposit: 200,
         prefix: 'SAV-VOL',
         label: 'Initial Opening Deposit (ETB)',
@@ -492,7 +492,7 @@
         CUSTOM_SAVING_ACCOUNTS.unshift({
           id: accNum,
           name: plan.title || plan.name || 'New Saving Account',
-          rate: (plan.apy || '9.5%') + ' p.a.',
+          rate: (plan.apy || '8%') + ' p.a.',
           balance: initialAmt,
           pledge: plan.minDeposit || 300,
           status: 'Active'
@@ -1046,7 +1046,7 @@
         div.style.cssText = 'display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:56px';
         div.setAttribute('onclick', `selectDepositTarget('${acc.id}')`);
         const shortName = acc.name.replace(/\s+Savings$/i, '').trim();
-        const shortRate = (acc.rate || '9.5%').replace(/\s*p\.a\..*/i, '').trim();
+        const shortRate = (acc.rate || '8%').replace(/\s*p\.a\..*/i, '').trim();
         div.innerHTML = `<div style="font-size:11.5px;font-weight:800;color:var(--pri);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${shortName}</div><div style="font-size:10px;color:#7A8E8B;font-weight:600">${shortRate} p.a.</div>`;
         grid.appendChild(div);
       });
@@ -1679,10 +1679,10 @@ function openNewSavingSheet() {
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
         <select id="newSavTypeInp" class="video-input-field" style="width:100%">
-          <option>Women's Savings (9.5% p.a.)</option>
-          <option>Kids Future Savings (9.5% p.a.)</option>
+          <option>Women's Savings (8% p.a.)</option>
+          <option>Kids Future Savings (8% p.a.)</option>
           <option>Education Fund (9.0% p.a.)</option>
-          <option>Wedding Goal (8.5% p.a.)</option>
+          <option>Wedding Goal (8% p.a.)</option>
           <option>Hajj / Umrah Savings (9.0% p.a.)</option>
         </select>
         <input id="newSavAmtInp" type="number" class="video-input-field" placeholder="Initial Deposit (ETB)" value="500">
@@ -1701,7 +1701,7 @@ function submitNewSavingSheet() {
   CUSTOM_SAVING_ACCOUNTS.unshift({
     id: 'SAV-' + Math.floor(1000 + Math.random() * 9000),
     name: type.split(' (')[0],
-    rate: '9.5% p.a.',
+    rate: '8% p.a.',
     balance: amt,
     pledge: pledge,
     status: 'Active'

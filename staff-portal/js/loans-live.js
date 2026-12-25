@@ -73,7 +73,7 @@
   const date = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
   function showPlan(f, p) {
     const { dialog, esc } = window.vxKit;
-    dialog('Repayment schedule ' + f.id, `<div class="as-kv"><div><span>Member</span>${esc(f.customer)}</div><div><span>Each month</span>ETB ${etb(p.payment)}</div><div><span>Loan still owed</span>ETB ${etb(p.outstanding)}</div><div><span>Interest due today</span>ETB ${etb(p.interest_due)}</div></div>
+    dialog('Repayment schedule ' + f.id, `<div class="as-kv"><div><span>Member</span>${esc(f.customer)}</div><div><span>Each month</span>ETB ${etb(p.payment)}</div><div><span>Loan still owed</span>ETB ${etb(p.outstanding)}</div><div><span>Interest due today</span>ETB ${etb(p.interest_due)}</div>${Number(p.penalty_due) ? `<div><span>Penalty</span>ETB ${etb(p.penalty_due)}</div>` : ''}${p.late.days ? `<div><span>Late by ${p.late.days} days, to pay now</span>ETB ${etb(p.late.overdue)}</div>` : ''}</div>
       <p class="as-sub" style="margin:12px 0">${p.started ? `Paid out on ${date(p.started)}.` : 'Not paid out yet, so the dates start from today.'} ${p.interest_on ? `Interest ${Number(p.rate)}% per year on what is still owed.` : 'Without interest.'}</p>
       <div class="as-table-wrap"><table class="dash-table"><thead><tr><th>No.</th><th>Date</th><th class="ld-r">Loan</th><th class="ld-r">Interest</th><th class="ld-r">To pay</th><th class="ld-r">Left</th></tr></thead><tbody>${p.rows.map(r => `<tr><td>${r[0]}</td><td style="white-space:nowrap">${date(r[1])}</td>${r.slice(2).map(v => `<td class="ld-r">${etb(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
   }
@@ -85,9 +85,10 @@
     b.disabled = true;
     try {
       if (b.dataset.vxLoan === 'disburse') {
-        const { data: ch, error: cerr } = await sbc().from('register_items').select('name, data').eq('kind', 'charge').eq('status', 'Active').order('code');
+        const { data: ch, error: cerr } = await sbc().from('register_items').select('kind, name, status, data').order('code');
         if (cerr) return note(cerr.message, true);
-        const fees = ch.filter(c => c.data.at_payout === 'Yes').map(c => [c.name, Math.round((c.data.type === 'Percentage' ? f.reqAmt * c.data.amount / 100 : Number(c.data.amount)) * 100) / 100]).filter(c => c[1] > 0);
+        const prod = ch.filter(c => c.kind === 'loan_product' && c.name === f.product && c.data.commission && c.data.commission_at_payout === 'Yes').sort((x, y) => x.status.localeCompare(y.status))[0];
+        const fees = [...ch.filter(c => c.kind === 'charge' && c.status === 'Active' && c.data.at_payout === 'Yes'), ...(prod ? [{ name: 'Loan commission', data: { type: 'Percentage', amount: prod.data.commission } }] : [])].map(c => [c.name, Math.round((c.data.type === 'Percentage' ? f.reqAmt * c.data.amount / 100 : Number(c.data.amount)) * 100) / 100]).filter(c => c[1] > 0);
         const left = f.reqAmt - fees.reduce((a, c) => a + c[1], 0);
         if (!confirm(`Disburse ETB ${etb(f.reqAmt)} to ${f.customer}'s account?` + (fees.length ? `\n\nTaken from it:\n${fees.map(c => `${c[0]}: ETB ${etb(c[1])}`).join('\n')}\n\nThe member receives ETB ${etb(left)}.` : ''))) return;
         const { error } = await sbc().rpc('disburse_approved_loan', { p_idempotency_key: 'disb-' + f._dbId, p_loan_id: f._dbId, p_gateway: 'Internal' });
@@ -97,7 +98,7 @@
         const { data: p, error: perr } = await sbc().rpc('loan_schedule', { p_loan: f._dbId });
         if (perr) return note(perr.message, true);
         if (b.dataset.vxLoan === 'plan') return showPlan(f, p);
-        const v = parseFloat(prompt(`Repayment amount (ETB). To pay in full today: ${etb(Number(p.outstanding) + Number(p.interest_due))}${Number(p.interest_due) ? `, of which interest ${etb(p.interest_due)}` : ''}. Usual monthly payment: ${etb(p.payment)}`) || '');
+        const v = parseFloat(prompt(`Repayment amount (ETB). To pay in full today: ${etb(Number(p.outstanding) + Number(p.interest_due) + Number(p.penalty_due))}${Number(p.interest_due) ? `, of which interest ${etb(p.interest_due)}` : ''}${Number(p.penalty_due) ? `, penalty ${etb(p.penalty_due)}` : ''}.${p.late.days ? ` Late, to pay now: ${etb(p.late.overdue)}.` : ''} Usual monthly payment: ${etb(p.payment)}`) || '');
         if (!(v > 0)) return;
         const { error } = await sbc().rpc('repay_loan', { p_idempotency_key: key('rep'), p_loan_id: f._dbId, p_amount: v });
         if (error) return note('Repayment failed: ' + error.message, true);

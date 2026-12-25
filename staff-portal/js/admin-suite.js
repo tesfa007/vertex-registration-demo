@@ -459,6 +459,7 @@
       btn.disabled = false;
     };
     moneyRules(el, o);
+    lateRules(el, o);
   }
 
   // Share price, interest and time deposits: numbers that management decides.
@@ -479,6 +480,27 @@
       try {
         await rpc('save_money_rules', { p: { share_price: f.get('share_price'), min_shares: f.get('min_shares'), time_deposit_months: f.get('time_deposit_months'), loan_interest: box.elements.loan_interest.checked, loan_policy_strict: box.elements.loan_policy_strict.checked, savings_rates: rates } });
         applyOrg(await rpc('org_profile')); say('Shares and interest saved');
+      } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
+      btn.disabled = false;
+    };
+  }
+
+  // Late loan payments: penalty, steps and extension.
+  function lateRules(el, o) {
+    const r = o.loan_late, box = document.createElement('form'), all = [...r.steps, ...Array(10)].slice(0, Math.min(10, r.steps.length + 2));
+    const n = (name, label, val, more, hint) => `<label>${label}<input class="pay-input" name="${name}" type="number" required value="${esc(val)}" ${more}><small>${hint}</small></label>`;
+    box.style.marginTop = '14px';
+    box.innerHTML = `<p class="as-err" role="alert" hidden></p><section class="as-card"><h2>Late loan payments</h2><div class="as-form">${n('penalty', 'Penalty per missed month (%)', r.penalty, 'min="0" max="100" step="0.01"', 'Of the unpaid loan and interest. 0 means no penalty.')}${n('extend_months', 'Longest extension (months)', r.extend_months, 'min="1" max="60"', 'Approved by the branch manager, or a group with this permission.')}${n('extend_times', 'Extensions per loan', r.extend_times, 'min="0" max="10"', '0 means no extension.')}</div>
+      <p class="as-sub" style="margin:14px 0 8px">Steps for a late loan. Clear a row to remove it.</p>${all.map((s, i) => `<div class="late-row"><label>Days late<input class="pay-input" type="number" min="0" max="9999" name="d${i}" value="${s?.[0] ?? ''}"></label><label>Step<input class="pay-input" maxlength="60" name="s${i}" value="${esc(s?.[1] ?? '')}"></label></div>`).join('')}</section>
+      <button class="as-btn">Save late payment rules</button>`;
+    el.appendChild(box);
+    const err = box.querySelector('.as-err'), btn = box.querySelector('.as-btn');
+    box.onsubmit = async e => {
+      e.preventDefault(); btn.disabled = true; err.hidden = true;
+      const f = new FormData(box), steps = all.map((_, i) => [f.get('d' + i), f.get('s' + i).trim()]).filter(s => s[0] !== '' || s[1]);
+      try {
+        await rpc('save_loan_late', { p: { penalty: f.get('penalty'), extend_months: f.get('extend_months'), extend_times: f.get('extend_times'), steps } });
+        applyOrg(await rpc('org_profile')); say('Late payment rules saved');
       } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
       btn.disabled = false;
     };
@@ -922,7 +944,7 @@
     show('cbsNavSettingsConfig', false);
     show('cbsNavFinance', any('branch.reports'));
     show('cbsNavPayment', any('finance.deposit', 'finance.withdrawal', 'finance.transfer', 'finance.fee', 'branch.approve'));
-    show('cbsNavLoan', any('loans.process_branch', 'finance.disburse_loan') || !!me().committee_members?.is_active);
+    show('cbsNavLoan', any('loans.process_branch', 'loans.extend', 'finance.disburse_loan') || !!me().committee_members?.is_active);
     show('cbsNavAudit', any('audit.read_only'));
     show('cbsNavReports', any('branch.reports'));
   }
