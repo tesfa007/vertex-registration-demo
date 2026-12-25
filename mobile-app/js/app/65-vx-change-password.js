@@ -1,4 +1,4 @@
-/* Front-end demo: the password lives only in this page. A real app must verify and save it on the server. */
+/* The old password is checked by signing in with it again, then the new one is saved. */
 function openChangePassword(){
   if(document.getElementById('profEditSheet'))return;
   const sh=document.createElement('div');sh.id='profEditSheet';sh.className='vxpw';
@@ -7,7 +7,7 @@ function openChangePassword(){
   const field=(id,label,auto,extra)=>'<div class="pw-field" data-f="'+id+'"><div class="pw-box"><label class="vxe-f"><span>'+label+'</span><input id="'+id+'" type="password" autocomplete="'+auto+'" aria-describedby="'+id+'Err"></label><button type="button" class="pw-eye" aria-label="Show password" aria-pressed="false">'+eye+'</button></div>'+(extra||'')+'<p class="pw-err" id="'+id+'Err" role="alert"></p></div>';
   sh.innerHTML='<form class="vxe" novalidate><div class="vxe-top"><b>Change password</b><button type="button" class="vxr-close" aria-label="Close">&#10005;</button></div><div class="vxe-body"><div class="vxe-group">'+
     field('pwOld','Current password','current-password')+
-    field('pwNew','New password','new-password','<div class="pw-meter" data-level="0"><i></i><i></i><i></i><em>6 characters or more</em></div>')+
+    field('pwNew','New password','new-password','<div class="pw-meter" data-level="0"><i></i><i></i><i></i><em>8 characters or more</em></div>')+
     field('pwAgain','Confirm new password','new-password')+
     '</div></div><div class="vxe-foot"><button type="submit" id="pfSave"><span class="pw-label">Update password</span></button></div>'+
     '<div class="pw-done" role="status" hidden><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34"/><path d="M25 41l10 10 21-22"/></svg><b>Password changed</b></div></form>';
@@ -28,22 +28,30 @@ function openChangePassword(){
   sh.addEventListener('input',e=>{
     clear(e.target.id);
     const p=val('pwNew');
-    const level=!p?0:p.length<6?1:(p.length>=10&&/\d/.test(p)&&/[^\da-z]/.test(p))?3:2;
+    const level=!p?0:p.length<8?1:(p.length>=10&&/\d/.test(p)&&/[^\da-z]/.test(p))?3:2;
     meter.dataset.level=level;
-    meter.querySelector('em').textContent=['6 characters or more','Too short','Good','Strong'][level];
-    $('[data-f="pwAgain"]').classList.toggle('ok',p.length>=6&&p===val('pwAgain'));
+    meter.querySelector('em').textContent=['8 characters or more','Too short','Good','Strong'][level];
+    $('[data-f="pwAgain"]').classList.toggle('ok',p.length>=8&&p===val('pwAgain'));
   });
   $('form').onsubmit=e=>{
     e.preventDefault();if(busy)return;
     ['pwOld','pwNew','pwAgain'].forEach(clear);
-    const old=val('pwOld'),next=val('pwNew'),saved=appState.member.password;
+    const old=val('pwOld'),next=val('pwNew');
     if(!old)return fail('pwOld','Enter your current password.');
-    if(saved&&old!==saved)return fail('pwOld','Current password is incorrect.');
-    if(next.length<6)return fail('pwNew','Use 6 characters or more.');
+    if(next.length<8)return fail('pwNew','Use 8 characters or more.');
     if(next===old)return fail('pwNew','Choose a password different from the current one.');
     if(next!==val('pwAgain'))return fail('pwAgain','The passwords do not match.');
     busy=true;btn.classList.add('loading');btn.setAttribute('aria-busy','true');
-    setTimeout(()=>{appState.member.password=next;$('.pw-done').hidden=false;setTimeout(close,1500)},700);
+    (async()=>{
+      try{
+        const sb=vxApp.sb();
+        const a=await sb.auth.signInWithPassword({email:vxApp.data.email,password:old});
+        if(a.error){if(a.error.code!=='invalid_credentials')throw a.error;return fail('pwOld','Current password is incorrect.')}
+        await vxApp.run(sb.auth.updateUser({password:next}));
+        $('.pw-done').hidden=false;setTimeout(close,1500);
+      }catch(x){fail('pwNew',vxApp.words(x))}
+      finally{busy=false;btn.classList.remove('loading');btn.removeAttribute('aria-busy')}
+    })();
   };
   $('#pwOld').focus({preventScroll:true});
 }

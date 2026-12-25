@@ -4,7 +4,7 @@ function list(){return typeof CUSTOM_SAVING_ACCOUNTS!=='undefined'?CUSTOM_SAVING
 function picked(){var id=appState.dashboard.activeSavingsId;return list().filter(function(a){return a.id===id})[0]}
 function money(v){return appState.dashboard.isBalanceHidden?'ETB ••••••':'ETB '+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 var baseFull=window.heroAcctFull,baseRefresh=window.refreshDashboardBalances,baseSwitch=window.switchHeroCard;
-function label(){var a=picked();return a?a.name.replace(/\s+Savings$/i,''):'Savings'}
+function label(){var a=picked();return a?a.name.replace(/\s+Savings?$/i,''):'Savings'}
 window.heroAcctFull=function(){var a=picked();return a&&appState.dashboard.activeHeroCard==='savings'?a.id:baseFull.apply(this,arguments)};
 window.refreshDashboardBalances=function(){
   var r=baseRefresh.apply(this,arguments),a=picked(),pill=document.getElementById('heroTabSavings');

@@ -50,41 +50,6 @@
   }
   window.vxApplyServiceTiles=glass;
   glass();wrap('openDashboardSheet',function(){glass()});
-  /* reward claim: coins fly from the button into the points counter */
-  function coinFly(btn){
-    if(reduce)return;var sh=btn.closest('.vxi-sheet'),tgt=$('#vxiPts'),big=$('#vxiCoins .big')||$('#vxiCoins');if(!sh||!tgt)return;
-    var sr=sh.getBoundingClientRect(),k=sr.width/(sh.offsetWidth||sr.width)||1;
-    function at(el){var r=el.getBoundingClientRect();return{x:(r.left+r.width/2-sr.left)/k,y:(r.top+r.height/2-sr.top)/k+sh.scrollTop}}
-    var a=at(btn),b=at(tgt),n=5,done=0;
-    for(var i=0;i<n;i++)(function(i){
-      var c=document.createElement('div');c.className='vxm-fly';c.innerHTML='<b></b>';
-      c.style.left=(a.x-13)+'px';c.style.top=(a.y-13)+'px';sh.appendChild(c);
-      var dx=b.x-a.x,dy=b.y-a.y,sw=(i%2?1:-1)*(30+i*14),
-      an=c.animate([
-        {transform:'translate(0,0) scale(.4) rotateY(0deg)',opacity:0,offset:0},
-        {transform:'translate('+(dx*.25+sw)+'px,'+(dy*.2-60)+'px) scale(1.1) rotateY(280deg)',opacity:1,offset:.28},
-        {transform:'translate('+(dx*.7+sw*.3)+'px,'+(dy*.7)+'px) scale(.9) rotateY(640deg)',opacity:1,offset:.7},
-        {transform:'translate('+dx+'px,'+dy+'px) scale(.35) rotateY(900deg)',opacity:0,offset:1}
-      ],{duration:900+i*70,delay:i*85,easing:'cubic-bezier(.45,.05,.3,1)',fill:'both'});
-      an.onfinish=function(){c.remove();
-        if(++done===n){
-          tgt.classList.remove('vxm-pts-hit');void tgt.offsetWidth;tgt.classList.add('vxm-pts-hit');
-          window.vxmClaimSpin&&window.vxmClaimSpin();if(big&&big.animate)big.animate([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:520,easing:'cubic-bezier(.2,.9,.25,1)'})}
-        else{tgt.classList.remove('vxm-pts-tap');void tgt.offsetWidth;tgt.classList.add('vxm-pts-tap')}};
-    })(i);
-  }
-  window.vxmCoinFly=coinFly;
-  (function(){var was=false;
-    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.vxi-claim');was=!!(b&&b.classList.contains('done'))},true);
-    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.vxi-claim');if(b&&!was&&b.classList.contains('done'))coinFly(b)});
-  })();
-  /* prototype helper: reset claimed rewards */
-  (function(){var sh=$('#vxiRewards');if(!sh)return;var h=[].filter.call(sh.querySelectorAll('.vxi-h'),function(x){return /Claim your rewards/.test(x.textContent)})[0];
-    if(!h||$('.vxm-reset',h))return;h.style.display='flex';h.style.alignItems='center';h.style.justifyContent='space-between';
-    var b=document.createElement('button');b.type='button';b.className='vxm-reset';b.textContent='Reset';
-    b.addEventListener('click',function(e){e.stopPropagation();try{localStorage.removeItem('vxiClaimed')}catch(_){}
-      sh.classList.remove('open');setTimeout(function(){var t=document.querySelector('[data-open="rewards"]');t&&t.click()},60)});
-    h.appendChild(b)})();
   /* hero card parallax tilt */
   (function(){if(reduce)return;var card=null;
     document.addEventListener('pointermove',function(e){var h=e.target.closest&&e.target.closest('.sacco-hero-card');

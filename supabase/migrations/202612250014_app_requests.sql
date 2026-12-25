@@ -76,7 +76,7 @@ create trigger trg_audit after insert or update on public.payment_notices for ea
 
 create or replace function public.payment_channel(p_provider text)
 returns text language sql immutable set search_path = public as $$
-  select case p_provider when 'TB' then 'Telebirr SuperApp' when 'CB' then 'CBE Birr' when 'AW' then 'AwashBirr' when 'AM' then 'Dashen Amole' else 'Bank Transfer' end;
+  select case p_provider when 'TB' then 'Telebirr SuperApp' when 'CBE' then 'CBE Birr' when 'AW' then 'AwashBirr' when 'AM' then 'Dashen Amole' else 'Bank Transfer' end;
 $$;
 
 create or replace function public.send_payment_notice(p jsonb)

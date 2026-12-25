@@ -1,9 +1,9 @@
-/* Front-end demo: the request is kept in this page only. A real app must send it to the server for staff review. */
+/* The request goes to the branch as a message. Staff close the account. */
 function openCloseAccountForm(idx){
   const acc=CUSTOM_SAVING_ACCOUNTS[idx];
-  if(!acc||acc.closure||document.getElementById('profEditSheet'))return;
+  if(!acc||document.getElementById('profEditSheet'))return;
   document.getElementById('manageAccSheet')?.remove();
-  const money='ETB '+acc.balance.toLocaleString('en-US',{minimumFractionDigits:2});
+  const money='ETB '+Number(acc.balance).toLocaleString('en-US',{minimumFractionDigits:2});
   const sh=document.createElement('div');sh.id='profEditSheet';sh.className='vxpw vxcl';
   sh.style.cssText='position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:260;display:flex;align-items:flex-end';
   const chips=(name,list)=>'<div class="cl-chips">'+list.map(v=>'<label><input type="radio" name="'+name+'" value="'+v+'"><span>'+v+'</span></label>').join('')+'</div>';
@@ -41,33 +41,12 @@ function openCloseAccountForm(idx){
     if(reason==='Other'&&!note)return fail('note','Write a short reason.');
     if(!$('#clAgree').checked)return fail('agree','Tick the box to confirm.');
     busy=true;btn.classList.add('loading');btn.setAttribute('aria-busy','true');
-    setTimeout(()=>{
-      const ref='CL-'+Math.floor(100000+Math.random()*900000);
-      acc.closure={ref,reason,payout,note};
-      renderCustomSavingsCards();
-      notifyClosureRequest(acc,ref,money);
-      $('.pw-done small').textContent='Reference '+ref+'. We will notify you once staff review it.';
-      $('.pw-done').hidden=false;
-      setTimeout(close,2200);
-    },700);
+    (async()=>{
+      try{
+        await vxApp.rpc('write_to_branch',{p_body:`Please close my account ${acc.name} (${acc.id}). Reason: ${reason}.${note?' '+note+'.':''} Send the balance of ${money} to: ${payout}.`});
+        $('.pw-done small').textContent='Your branch answers under Messages.';$('.pw-done').hidden=false;setTimeout(close,2200);
+      }catch(x){busy=false;fail('agree',vxApp.words(x))}
+      finally{btn.classList.remove('loading');btn.removeAttribute('aria-busy')}
+    })();
   };
-}
-
-function notifyClosureRequest(acc,ref,money){
-  const title='Closure request received',body='Your request to close '+acc.name+' ('+acc.id+') is waiting for staff review. Balance '+money+' will go to '+acc.closure.payout+'. Reference '+ref+'.';
-  NOTIF_DATA[ref]={tag:'Account request',time:'Just now',title,body,label1:'Reference',val1:ref,label2:'Status',val2:'Pending review',actionText:'Done',
-    action:()=>{closeNotifPopout();closeNotifDrawer()}};
-  const list=document.querySelector('#modalNotif .sacco-notif-list-clean');
-  if(list){
-    const row=list.querySelector('.sacco-notif-row').cloneNode(true); /* copy an existing row so it looks the same */
-    row.classList.add('unread');row.setAttribute('onclick',"openNotifPopout('"+ref+"')");
-    const set=(q,t)=>{const el=row.querySelector(q);if(el)el.textContent=t};
-    set('.sacco-notif-category','Account request');
-    const rows=list.querySelectorAll('.sacco-notif-row'),icon=row.querySelector('.sacco-notif-icon-box use');
-    if(icon)icon.setAttribute('href',rows[rows.length-1].querySelector('.sacco-notif-icon-box use').getAttribute('href')); /* membership icon */
-    set('.sacco-notif-time','Just now');set('.sacco-notif-row-title',title);
-    list.prepend(row);
-  }
-  const dot=document.querySelector('.sacco-notif-dot');if(dot)dot.style.display='block';
-  if(typeof showToast==='function')showToast('Closure request sent · '+ref);
 }

@@ -1,10 +1,9 @@
 (function(){
   var root=document.getElementById('vxMap'),phone=document.getElementById('phoneStage');phone.appendChild(root);
   var stage=root.querySelector('.stage'),svg=root.querySelector('.geo'),pins=root.querySelector('.pins'),chips=root.querySelector('.chips'),input=root.querySelector('input');
-  var B={bole:['Bole HQ','Bole Medhanialem Flagship','Edna Mall Plaza, 2nd floor'],kazanchis:['Kazanchis','Kazanchis Financial Hub','Intercontinental, Niger St'],piassa:['Piassa','Piassa Heritage Branch','Churchill Ave, Bank Row'],mexico:['Mexico','Mexico Square Hub','Genete Plaza, Lideta'],megenagna:['Megenagna','Megenagna Express','Marathon Complex, Yeka']};
+  var B={},P={}; /* the active branches with a place on the map, filled when the map opens */
   function xy(lat,lng){return [(lng-38.73)*11000,(9.055-lat)*11100]}
-  var P={};for(var k in B){var c=VERTEX_BRANCH_COORDINATES[k];P[k]=xy(c.lat,c.lng)}
-  var sel='bole',me=null,v={x:450,y:430,s:.5};
+  var sel='',me=null,v={x:450,y:430,s:.5};
   function road(pts,w,col){return '<polyline points="'+pts+'" fill="none" stroke="var('+col+')" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
   var m=[360,500],seed=7,g='<g>',d='';
   function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
@@ -43,11 +42,14 @@
   function pick(k,move){sel=k;root.querySelectorAll('[data-k]').forEach(function(e){e.classList.toggle('on',e.dataset.k===k)});
     var c=chips.querySelector('[data-k="'+k+'"]');chips.scrollLeft=c.offsetLeft-chips.offsetLeft-60;
     if(move){var z=.65;fly(P[k][0],P[k][1]+(gap()-130)/2/z,z)}info();var c2=root.querySelector('.info');if(c2.animate&&!calm)c2.animate([{opacity:.3,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});root.querySelector('.tools').style.bottom=(gap()+24)+'px';draw()}
-  for(var k in B){
-    pins.insertAdjacentHTML('beforeend','<button class="pin" data-k="'+k+'" aria-label="'+B[k][1]+'"><b>'+B[k][0]+'</b><svg viewBox="0 0 24 29"><path d="M12 28S2 18 2 11a10 10 0 1 1 20 0c0 7-10 17-10 17z"/><circle cx="12" cy="11" r="3.5" style="fill:#fff;stroke:none"/></svg></button>');
-    chips.insertAdjacentHTML('beforeend','<button data-k="'+k+'">'+B[k][0]+'</button>');
+  function fill(){
+    var esc=vxApp.esc;B={};P={};pins.innerHTML=me?'<i class="me"></i>':'';chips.innerHTML='';
+    for(var k in VERTEX_BRANCH_COORDINATES){var c=VERTEX_BRANCH_COORDINATES[k];B[k]=[c.short,c.name,c.place];P[k]=xy(c.lat,c.lng);
+      pins.insertAdjacentHTML('beforeend','<button class="pin" data-k="'+esc(k)+'" aria-label="'+esc(c.name)+'"><b>'+esc(c.short)+'</b><svg viewBox="0 0 24 29"><path d="M12 28S2 18 2 11a10 10 0 1 1 20 0c0 7-10 17-10 17z"/><circle cx="12" cy="11" r="3.5" style="fill:#fff;stroke:none"/></svg></button>');
+      chips.insertAdjacentHTML('beforeend','<button data-k="'+esc(k)+'">'+esc(c.short)+'</button>')}
+    if(!B[sel])sel=Object.keys(B)[0];
   }
-  window.openBranchMap=function(k){root.classList.add('active');input.value='';fit();pick(B[k]?k:sel,!!B[k])};
+  window.openBranchMap=function(k){fill();if(!sel)return showToast('No branch has a place on the map yet');root.classList.add('active');input.value='';fit();pick(B[k]?k:sel,!!B[k])};
   root.addEventListener('click',function(e){
     if(e.target===root)root.classList.remove('active');var t=e.target.closest('button');if(!t)return;e.stopPropagation();
     if(t.dataset.k)return pick(t.dataset.k,true);
@@ -63,7 +65,7 @@
         var near=Object.keys(B).sort(function(a,b){return km(a)-km(b)})[0];pick(near);fit()},fail,{timeout:8000})}
   });
   input.addEventListener('input',function(){var q=input.value.trim().toLowerCase();if(!q)return info();
-    var hit=Object.keys(B).find(function(k){return B[k].join(' ').toLowerCase().indexOf(q)>-1});hit?pick(hit,true):info('No branch matches “'+input.value+'”. Try Bole or Piassa.')});
+    var hit=Object.keys(B).find(function(k){return B[k].join(' ').toLowerCase().indexOf(q)>-1});hit?pick(hit,true):info('No branch matches “'+input.value+'”. ')});
   var last=null;
   stage.addEventListener('pointerdown',function(e){if(e.target.closest('button,input'))return;cancelAnimationFrame(raf);last=[e.clientX,e.clientY];stage.setPointerCapture(e.pointerId)});
   stage.addEventListener('pointermove',function(e){if(!last)return;var z=stage.getBoundingClientRect().width/stage.clientWidth||1;v.x-=(e.clientX-last[0])/z/v.s;v.y-=(e.clientY-last[1])/z/v.s;last=[e.clientX,e.clientY];draw()});
@@ -81,11 +83,7 @@
   chips.addEventListener('click',function(e){if(dragged){e.stopPropagation();e.preventDefault();dragged=false}},true);
 
   /* entry points */
-  var head=document.querySelector('.btn-all-branches-maps');
-  if(head){head.removeAttribute('onclick');head.title='Open branch map';head.querySelector('span').textContent='Map view';head.addEventListener('click',function(){openBranchMap()})}
-  var card=document.querySelector('.branch-gps-map-card');if(card)card.setAttribute('onclick','openBranchMap()');
-  document.querySelectorAll('.branch-card-item').forEach(function(el){var m=(el.getAttribute('onclick')||'').match(/'(\w+)'/);if(m)el.setAttribute('onclick',"openBranchMap('"+m[1]+"')")});
   var row=document.getElementById('profBranch');row=row&&row.closest('.pf-row');
   if(row){row.style.cursor='pointer';row.tabIndex=0;row.setAttribute('role','button');row.insertAdjacentHTML('beforeend','<span style="margin-left:auto;color:#33C759;font-weight:800;font-size:12px;white-space:nowrap">View map</span>');
-    row.addEventListener('click',function(){openBranchMap('bole')});row.addEventListener('keydown',function(e){if(e.key==='Enter')openBranchMap('bole')})}
+    row.addEventListener('click',function(){openBranchMap(appState.member.branchId)});row.addEventListener('keydown',function(e){if(e.key==='Enter')openBranchMap(appState.member.branchId)})}
 })();

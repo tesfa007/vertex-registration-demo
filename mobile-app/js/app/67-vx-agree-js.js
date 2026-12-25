@@ -23,8 +23,8 @@ btn.onclick=()=>{
 new MutationObserver(dim).observe(pane,{attributes:true});
 const first=document.getElementById('paneStepChannel');
 new MutationObserver(()=>{if(!first.hidden){set(false);msg.textContent=''}}).observe(first,{attributes:true,attributeFilter:['hidden']});
-const sec=(list)=>list.map((h,i)=>'<section><h4>'+(i+1)+'. '+h+'</h4><p>[PLACEHOLDER: add the approved text for this section.]</p></section>').join('');
-const docs=[sec(['Membership','Shares and savings','Loans','Member duties','Closing an account']),sec(['Information we collect','How we use it','Who we share it with','How long we keep it','Your choices'])];
+/* The texts come from the settings of Vertex. Blank lines make paragraphs. */
+const docs=t=>{const v=String((window.vxTerms||{})[t?'privacy':'rules']||'').trim();return (v||'Please ask your branch for this text before you sign.').split(/\n\s*\n/).map(x=>'<section><p style="white-space:pre-wrap">'+vxApp.esc(x)+'</p></section>').join('')};
 function open(t,from){
   if(document.getElementById('profEditSheet'))return;
   const sh=document.createElement('div');sh.id='profEditSheet';sh.className='vxpw vxag';
@@ -33,7 +33,7 @@ function open(t,from){
   document.getElementById('phoneStage').appendChild(sh);
   const body=sh.querySelector('.vxe-body'),bar=sh.querySelector('.ag-bar i'),tabs=[...sh.querySelectorAll('[role=tab]')];
   const prog=()=>{const m=body.scrollHeight-body.clientHeight;bar.style.width=(m>0?body.scrollTop/m*100:100)+'%'};
-  const show=i=>{tabs.forEach((b,n)=>b.setAttribute('aria-selected',n===i));body.innerHTML=docs[i];body.scrollTop=0;prog()};
+  const show=i=>{tabs.forEach((b,n)=>b.setAttribute('aria-selected',n===i));body.innerHTML=docs(i);body.scrollTop=0;prog()};
   const close=()=>{sh.classList.add('out');setTimeout(()=>{sh.remove();from.focus({preventScroll:true})},220)};
   tabs.forEach((b,i)=>b.onclick=()=>show(i));body.onscroll=prog;
   sh.querySelector('.vxr-close').onclick=close;
