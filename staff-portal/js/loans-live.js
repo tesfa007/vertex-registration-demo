@@ -6,7 +6,7 @@
   const live = () => !!(sbc() && window.vertexAuthProfile);
   const note = (m, bad) => { try { if (typeof showModuleNotice === 'function') return showModuleNotice(m); } catch (_) {} if (typeof showToast === 'function') showToast(m, !!bad); };
   const key = p => p + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
-  const STAGE = { Pending: 'Committee Review', Approved: 'Approved, awaiting disbursement', Active: 'Disbursed', Rejected: 'Committee Rejected', Closed: 'Fully repaid' };
+  const STAGE = { Pending: 'Committee Review', Approved: 'Approved, awaiting disbursement', Active: 'Disbursed', Rejected: 'Committee Rejected', Closed: 'Fully repaid', 'Written off': 'Written off' };
 
   async function loadLoans() {
     if (!live()) return;
@@ -23,7 +23,7 @@
         id: l.loan_number || 'LN-' + String(l.id).slice(0, 8).toUpperCase(),
         customer: `${l.members?.full_name || 'Member'} (${l.members?.member_number || ''})`,
         product: l.product_type, reqAmt: Number(l.principal),
-        disbursed: ['Active', 'Closed'].includes(l.status) ? Number(l.principal) : 0,
+        disbursed: ['Active', 'Closed', 'Written off'].includes(l.status) ? Number(l.principal) : 0,
         stage: l.status === 'Pending' ? `Committee Review (${approves} approval${approves === 1 ? '' : 's'})` : (STAGE[l.status] || l.status),
         status: l.status, _dbId: l.id, _outstanding: Number(l.outstanding_balance), _acct: l.accounts?.account_number, purpose: l.purpose, app: l.from_app, rate: Number(l.interest_rate), term: l.term_months, notes: l.policy_notes || []
       };
@@ -51,7 +51,7 @@
         if (f.app) tr.cells[0].insertAdjacentHTML('beforeend', '<div style="font-size:11.5px;color:var(--mut)">From the app</div>');
         const td = document.createElement('td'); td.style.textAlign = 'right';
         if (f && f.status === 'Approved') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="disburse" data-lid="${f._dbId}">Disburse</button> <button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button>`;
-        else if (f && f.status === 'Active') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="repay" data-lid="${f._dbId}">Record Repayment</button> <button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button> <span style="font-size:11px;color:var(--mut)">Owed: ETB ${(f._outstanding || 0).toLocaleString()}</span>`;
+        else if (f && ['Active', 'Written off'].includes(f.status)) td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="repay" data-lid="${f._dbId}">Record Repayment</button> <button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button> <span style="font-size:11px;color:var(--mut)">Owed: ETB ${(f._outstanding || 0).toLocaleString()}</span>`;
         else if (f && f.status === 'Closed') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button>`;
         else td.textContent = '—';
         tr.appendChild(td);
