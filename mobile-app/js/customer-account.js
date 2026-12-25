@@ -135,7 +135,7 @@
   async function signOut() { try { await auth.signOut(); } catch (_) { } try { sessionStorage.removeItem('vx-customer-auth'); } catch (_) { } location.replace(location.pathname); }
 
   const KYC = { pending: 'Waiting for the ID check', kyc_waiting: 'Waiting for the ID check', verified: 'Verified member', rejected: 'Not accepted' };
-  const KIND = { deposit: ['Deposit', 'savings'], withdrawal: ['Withdrawal', 'savings'], transfer: ['Transfer', 'savings'], fee: ['Fee', 'savings'], reversal: ['Correction', 'savings'], share_purchase: ['Shares bought', 'shares'], loan_disbursement: ['Loan received', 'loans'], loan_repayment: ['Loan repayment', 'loans'] };
+  const KIND = { deposit: ['Deposit', 'savings'], withdrawal: ['Withdrawal', 'savings'], transfer: ['Transfer', 'savings'], fee: ['Fee', 'savings'], reversal: ['Correction', 'savings'], loan_interest: ['Loan interest', 'loans'], savings_interest: ['Savings interest', 'savings'], dividend: ['Dividend', 'shares'], share_purchase: ['Shares bought', 'shares'], loan_disbursement: ['Loan received', 'loans'], loan_repayment: ['Loan repayment', 'loans'] };
   const ICON = { savings: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', shares: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', loans: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>' };
   const text = (id, v) => { const e = $(id); if (e) e.textContent = v ?? ''; };
   const tag = s => `<span class="vx-tag ${/^(Verified|Active|Completed)$/.test(s) ? 'ok' : ''}">${esc(s === 'Verified' ? 'Active' : s)}</span>`;
@@ -157,11 +157,11 @@
     note.hidden = m.kyc === 'verified';
     note.textContent = m.kyc === 'rejected' ? `${m.branch} did not accept your ID check. Please contact the branch.` : `${m.branch} still has to check your ID. Bring it to the branch if you did not do that yet.`;
 
-    box('dashTabAccounts', 'vxAccounts').innerHTML = (data.accounts.map(a => `<div class="vx-card"><div class="r"><h4>${esc(a.category)}</h4>${tag(a.status)}</div><div class="a acc-bal-mask">${etb(a.balance)}</div><div class="r m"><span>${esc(a.number)}</span><span>${Number(a.rate)}% per year</span></div>${Number(a.reserved) ? `<div class="m">Reserved: ${etb(a.reserved)}</div>` : ''}</div>`).join('')
+    box('dashTabAccounts', 'vxAccounts').innerHTML = (data.accounts.map(a => `<div class="vx-card"><div class="r"><h4>${esc(a.category)}</h4>${tag(a.status)}</div><div class="a acc-bal-mask">${etb(a.balance)}</div><div class="r m"><span>${esc(a.number)}</span><span>${Number(a.rate)}% per year</span></div>${a.matures ? `<div class="m">Locked until ${day(a.matures + 'T00:00:00+03:00')}</div>` : ''}${Number(a.reserved) ? `<div class="m">Reserved: ${etb(a.reserved)}</div>` : ''}</div>`).join('')
       || '<div class="vx-card">You have no savings account yet. Your branch opens it for you.</div>')
       + data.shares.map(s => `<div class="vx-card"><div class="r"><h4>${s.count} ${s.count === 1 ? 'share' : 'shares'}</h4>${tag(s.status)}</div><div class="a acc-bal-mask">${etb(s.total)}</div><div class="m">${day(s.at)}</div></div>`).join('');
     accAmountsHidden = false; $('accEyeBtn').style.opacity = 1;
-    box('dashTabLoans', 'vxLoans').innerHTML = (data.loans.map(l => `<div class="vx-card"><div class="r"><h4>${esc(l.product)}</h4>${tag(l.status)}</div>${['Active', 'Closed'].includes(l.status) ? `<div class="a">${etb(l.outstanding)}</div><div class="m">Still to pay, of ${etb(l.principal)}</div>` : `<div class="a">${etb(l.principal)}</div>`}<div class="r m"><span>${esc(l.number)}</span><span>${l.months} months, ${Number(l.rate)}%</span></div></div>`).join('')
+    box('dashTabLoans', 'vxLoans').innerHTML = (data.loans.map(l => `<div class="vx-card"><div class="r"><h4>${esc(l.product)}</h4>${tag(l.status)}</div>${['Active', 'Closed'].includes(l.status) ? `<div class="a">${etb(l.outstanding)}</div><div class="m">Still to pay, of ${etb(l.principal)}</div>${Number(l.interest_due) ? `<div class="m">Interest due today: ${etb(l.interest_due)}</div>` : ''}` : `<div class="a">${etb(l.principal)}</div>`}<div class="r m"><span>${esc(l.number)}</span><span>${l.months} months, ${Number(l.rate)}%</span></div></div>`).join('')
       || '<div class="vx-card">You have no loans.</div>') + '<button type="button" class="btn-sheet-submit" onclick="vxOpenChat()"><span>Ask my branch about a loan</span></button>';
     refreshDashboardBalances();
   }

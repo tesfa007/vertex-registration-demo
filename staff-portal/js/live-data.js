@@ -15,7 +15,7 @@
   const dayOf = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
   const monthOf = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'short', year: 'numeric' });
   const todayIso = () => new Date().toLocaleDateString('en-CA', TZ);
-  const TYPES = [['deposit', 'Deposits'], ['withdrawal', 'Withdrawals'], ['transfer', 'Transfers'], ['share_purchase', 'Share purchases'], ['loan_disbursement', 'Loan payouts'], ['loan_repayment', 'Loan repayments'], ['fee', 'Fees'], ['reversal', 'Reversals']];
+  const TYPES = [['deposit', 'Deposits'], ['withdrawal', 'Withdrawals'], ['transfer', 'Transfers'], ['share_purchase', 'Share purchases'], ['loan_disbursement', 'Loan payouts'], ['loan_repayment', 'Loan repayments'], ['fee', 'Fees'], ['loan_interest', 'Loan interest'], ['savings_interest', 'Savings interest'], ['dividend', 'Dividends'], ['reversal', 'Reversals']];
   const typeName = t => (TYPES.find(x => x[0] === t) || [0, nice(t)])[1];
   const CHANNEL = { fayda: 'Fayda ID', phone: 'Mobile app', manual: 'Branch, manual documents' };
   const KYC = { verified: ['Verified', 'ok'], pending: ['Pending', 'wait'], kyc_waiting: ['KYC waiting', 'wait'], rejected: ['Rejected', 'bad'] };
@@ -97,7 +97,7 @@
     journal: ['Posting journal', 'Both sides of every completed transaction.', 'range'],
     cash_channel: ['Cash and channel position', 'Money in and out of the cash desk and each payment channel.', 'range'],
     cash_officer: ['Cash per officer', 'Cash each officer took in and paid out. Corrections are the cash moved back by approved reversals.', 'range'],
-    income: ['Income', 'Fees recorded per month.', 'range'],
+    income: ['Income', 'Fees and loan interest per month.', 'range'],
     savings: ['Savings by account category', 'Accounts and balances now.'],
     top_savers: ['Accounts by balance', 'Highest balance first.'],
     branches: ['Branches compared', 'Members, savings, shares and loans now.'],
@@ -109,12 +109,12 @@
     loans_past_term: ['Loans past their term', 'Still owed on the last date although the term has ended.', 'to'],
     top_borrowers: ['Largest borrowers', 'The 50 members who owe the most.'],
     tx_deposit: ['Deposits', '', 'range'], tx_withdrawal: ['Withdrawals', '', 'range'], tx_transfer: ['Transfers', '', 'range'],
-    tx_loan_disbursement: ['Loan payouts', '', 'range'], tx_loan_repayment: ['Loan repayments', '', 'range'], tx_share_purchase: ['Share purchases', '', 'range'], tx_fee: ['Fees', '', 'range'], tx_reversal: ['Reversals', 'Corrections of posted transactions, with the reference of the correction.', 'range'],
+    tx_loan_disbursement: ['Loan payouts', '', 'range'], tx_loan_repayment: ['Loan repayments', '', 'range'], tx_share_purchase: ['Share purchases', '', 'range'], tx_fee: ['Fees', '', 'range'], tx_loan_interest: ['Loan interest', '', 'range'], tx_savings_interest: ['Savings interest', '', 'range'], tx_dividend: ['Dividends', '', 'range'], tx_reversal: ['Reversals', 'Corrections of posted transactions, with the reference of the correction.', 'range'],
     tx_not_posted: ['Waiting and rejected transactions', 'Entered but not posted.', 'range'],
     large_cash: ['Large cash transactions', 'Cash of ETB 100,000 or more.', 'range'],
     many_cash: ['Repeated cash deposits', 'Members with three or more cash deposits on one day.', 'range'],
     tx_member: ['Activity per member', '', 'range'], tx_day: ['Activity per day', '', 'range'],
-    member_gender: ['Members by gender', ''], member_month: ['New members per month', ''], member_channel: ['Members by registration channel', ''],
+    member_gender: ['Members by gender', ''], unchecked_accounts: ['Accounts without an approved ID check', 'Check the ID of these members, or close the account.'], member_month: ['New members per month', ''], member_channel: ['Members by registration channel', ''],
     shareholders: ['Shareholders', 'Approved shares per member.']
   };
   const cell = (v, type) => v == null || v === '' ? '' : type === 'money' ? money(v) : type === 'num' ? num(v) : type === 'time' ? esc(timeOf(v)) : type === 'date' ? esc(dayOf(v)) : type === 'month' ? esc(monthOf(v)) : esc(v);
@@ -267,8 +267,41 @@
       card('Shares by category', 'Approved shares', table([['Category'], ['Shares', 1], ['Amount (ETB)', 1]], s.shares.filter(x => x.status === 'Verified').map(x => [esc(x.category), num(x.shares), money(x.amount)]), 'No approved shares yet.'));
     for (const [i, kind] of ['loan_product', 'charge'].entries()) {
       box.append(parts[i]);
-      await registerPane(kind, kind === 'charge' ? 'A list for reference. Charges are not taken automatically yet.' : 'The loan form offers the active products', 'settingsTabProducts')(parts[i]);
+      await registerPane(kind, kind === 'charge' ? 'A list for reference. Charges are entered by staff.' : 'The loan form offers the active products', 'settingsTabProducts')(parts[i]);
     }
+  }
+
+  /* ---------- savings interest and dividends ---------- */
+  const RUN = { savings_interest: 'Savings interest', dividend: 'Dividend' };
+  async function postings(box) {
+    const shares = document.createElement('div'), top = document.createElement('div');
+    box.append(top, shares);
+    await reportPane('dividends', ['shareholders'])(shares);
+    if (!isSuper() && !can('finance.post_interest')) return;
+    const list = await rpc('posting_overview'), period = r => r.kind === 'dividend' ? r.period.slice(0, 4) : monthOf(r.period);
+    top.innerHTML = card('Interest and dividends', 'One person prepares the list. A Super Admin who did not prepare it approves it, and then the money is paid.', table([['For'], ['Accounts', 1], ['Total (ETB)', 1], ['Prepared by'], ['Status'], ['']], list.map(r => [
+      `<b>${RUN[r.kind]}</b><div class="as-sub">${esc(period(r))}${r.rate ? `, ${num(r.rate)}%` : ''}</div>`, num(r.members), money(r.total), `${esc(r.prepared_by || 'Not recorded')}<div class="as-sub">${esc(timeOf(r.prepared_at))}</div>`,
+      pill({ Pending: 'Waiting', Completed: 'Paid', Rejected: 'Refused' }[r.status], { Pending: 'wait', Completed: 'ok', Rejected: 'bad' }[r.status]) + (r.skipped ? `<div class="as-sub">${num(r.skipped)} left out</div>` : ''),
+      `<button type="button" class="as-btn alt sm" data-run="${r.id}">View</button>`]), 'Nothing prepared yet.'),
+      '<div class="as-row"><button type="button" class="as-btn alt" data-new="savings_interest">Savings interest</button><button type="button" class="as-btn alt" data-new="dividend">Dividend</button></div>');
+    top.onclick = async e => {
+      const b = e.target.closest('[data-new]'), v = e.target.closest('[data-run]');
+      if (b) {
+        const kind = b.dataset.new, t = todayIso(), [y, m] = t.split('-').map(Number);
+        const when = kind === 'dividend' ? [y, y - 1].map(x => [`${x}-01-01`, x]) : [...Array(12)].map((_, i) => new Date(Date.UTC(y, m - 2 - i, 1)).toISOString().slice(0, 10)).map(d => [d, monthOf(d)]);
+        return dialog('Prepare ' + RUN[kind].toLowerCase(), `<div class="as-form"><label>${kind === 'dividend' ? 'Year' : 'Month'}<select class="pay-input" name="period">${opts(when, when[0][0])}</select></label>${kind === 'dividend' ? '<label>Percent of the share capital<input class="pay-input" name="rate" type="number" min="0.01" max="100" step="0.01" required></label>' : ''}</div><p class="as-sub">${kind === 'dividend' ? 'For approved shares of members with an approved ID check.' : 'Counted from the balance of every day, at the rate set in Admin, Transactions.'} Nothing is paid until the list is approved.</p>`, {
+          save: 'Prepare the list', onSave: async (_, f) => { await rpc('prepare_posting', { p_kind: kind, p_period: f.get('period'), p_rate: f.get('rate') || null }); say('The list waits for approval'); paintOne('finPaneDividends'); } });
+      }
+      if (!v) return;
+      const r = list.find(x => x.id === v.dataset.run); let lines;
+      try { lines = await rpc('posting_details', { p_run: r.id }); } catch (x) { return say(x.message, true); }
+      const review = r.can_review && !r.own;
+      const d = dialog(`${RUN[r.kind]}, ${period(r)}`, table([['Member'], [r.kind === 'dividend' ? 'Share capital' : 'Average balance', 1], ['To pay', 1]], lines.map(l => [`<b>${esc(l[0])}</b><div class="as-sub">${esc(l[1])}</div>`, money(l[2]), money(l[3])]), 'No lines.', ['Total', '', money(r.total)]) +
+        (r.members > lines.length ? `<p class="as-foot">The ${lines.length} largest of ${num(r.members)} are shown.</p>` : '') + (r.can_review && r.own ? '<p class="as-sub">You prepared this list, so another Super Admin must approve it.</p>' : '') + (review ? '<button type="button" class="as-btn alt" data-no style="margin-top:12px">Refuse</button>' : ''), review ? {
+        save: 'Approve and pay', onSave: async () => { await rpc('review_posting', { p_run: r.id, p_approve: true }); say('Paid into the accounts'); paintOne('finPaneDividends'); } } : {});
+      const no = d.querySelector('[data-no]');
+      if (no) no.onclick = async () => { no.disabled = true; try { await rpc('review_posting', { p_run: r.id, p_approve: false }); d.close(); say('The list was refused'); paintOne('finPaneDividends'); } catch (x) { no.disabled = false; say(x.message, true); } };
+    };
   }
 
   /* ---------- auditing ---------- */
@@ -317,8 +350,8 @@
   const GROUPS = {
     finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_closed', 'loans_past_term', 'top_borrowers'],
     hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['trial', 'cash_channel', 'income'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
-    amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_fee', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
-    custRep: ['member_gender', 'member_month', 'member_channel'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase'], onboardRep: ['member_month', 'member_channel']
+    amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_fee', 'tx_loan_interest', 'tx_savings_interest', 'tx_dividend', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
+    custRep: ['member_gender', 'member_month', 'member_channel', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase'], onboardRep: ['member_month', 'member_channel']
   };
   const GROUP_NOTE = {
     nbeRep: ['National Bank forms', 'These reports hold the figures that go on the official forms.'],
@@ -341,10 +374,10 @@
     ldDash: dashboard,
     settingsTabCoa: reportPane('coa', ['trial', 'movement'], { before: note('Ledger accounts', 'The ledger accounts come from the transactions themselves: one per payment channel, account category, loan product and type of income.') }),
     settingsTabProducts: products,
-    settingsTabBatch: say2('Batch jobs', 'No automatic jobs run. Interest, fees and loan reminders are handled by staff.'),
+    settingsTabBatch: say2('Batch jobs', 'No automatic jobs run. Savings interest and dividends are prepared and approved under Finance, Interest and Dividends.'),
     finPaneOverview: finOverview, finPaneTrial: reportPane('trial', ['trial']), finPaneDailyTrial: reportPane('daily', ['movement'], { today: true }), finPaneJournal: reportPane('journal', ['journal']),
     finPaneCashPos: reportPane('cash', ['cash_channel', 'cash_officer']), finPaneGlReports: reportPane('gl', ['movement', 'savings', 'branches']),
-    finPaneDividends: reportPane('dividends', ['shareholders'], { before: note('Dividends', 'The list shows who holds shares. Dividends are not paid through the system.') }),
+    finPaneDividends: postings,
     finPaneAssets: registerPane('asset', 'Kept by hand. Depreciation is not posted automatically.'), finPaneIncome: reportPane('income', ['income']),
     finPaneProfitLoss: reportPane('pl', ['income'], { before: note('Profit and loss', 'This is the income side. Expenses are kept outside the system, so no profit is calculated here.') }),
     finPaneClosing: say2('Closing the day, month or year', 'Periods are not closed in the system. Nothing is locked or carried forward.'),

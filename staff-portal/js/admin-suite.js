@@ -458,6 +458,29 @@
       } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
       btn.disabled = false;
     };
+    moneyRules(el, o);
+  }
+
+  // Share price, interest and time deposits: numbers that management decides.
+  function moneyRules(el, o) {
+    const box = document.createElement('form'), n = (name, label, val, more, hint = '') => `<label>${label}<input class="pay-input" name="${name}" type="number" required value="${esc(val)}" ${more}>${hint ? `<small>${hint}</small>` : ''}</label>`;
+    box.style.marginTop = '14px';
+    box.innerHTML = `<p class="as-err" role="alert" hidden></p>
+      <section class="as-card"><h2>Shares and time deposits</h2><div class="as-form">${n('share_price', 'Price of one share (ETB)', Number(o.share_price), 'min="0.01" step="0.01"', 'For new requests. Shares already bought keep their price.')}${n('min_shares', 'Smallest number of shares per member', o.min_shares, 'min="1" step="1"')}${n('time_deposit_months', 'Time deposits are locked for (months)', o.time_deposit_months, 'min="0" max="120" step="1"', 'Counted from the approval of the account. 0 means no lock. Accounts already open do not change.')}</div></section>
+      <section class="as-card"><h2>Interest</h2><div class="as-rules"><label class="as-check"><input type="checkbox" name="loan_interest" ${o.loan_interest ? 'checked' : ''}> <span>Charge interest on loans<small>Counted per day on what is still owed, at the rate of the loan, starting today. A repayment pays the interest first.</small></span></label></div>
+        <p class="as-sub" style="margin:14px 0 8px">Savings interest per year (%). It is paid from Finance, Interest and Dividends.</p><div class="as-form">${Object.keys(o.savings_rates).sort().map(k => n('rate:' + k, k, o.savings_rates[k], 'min="0" max="30" step="0.01"')).join('')}</div></section>
+      <button class="as-btn">Save shares and interest</button>`;
+    el.appendChild(box);
+    const err = box.querySelector('.as-err'), btn = box.querySelector('.as-btn');
+    box.onsubmit = async e => {
+      e.preventDefault(); btn.disabled = true; err.hidden = true;
+      const f = new FormData(box), rates = Object.fromEntries(Object.keys(o.savings_rates).map(k => [k, f.get('rate:' + k)]));
+      try {
+        await rpc('save_money_rules', { p: { share_price: f.get('share_price'), min_shares: f.get('min_shares'), time_deposit_months: f.get('time_deposit_months'), loan_interest: box.elements.loan_interest.checked, savings_rates: rates } });
+        applyOrg(await rpc('org_profile')); say('Shares and interest saved');
+      } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
+      btn.disabled = false;
+    };
   }
 
   /* ---------- branches ---------- */

@@ -49,8 +49,9 @@
         const f = shown[i];
         if (!f) return;
         const td = document.createElement('td'); td.style.textAlign = 'right';
-        if (f && f.status === 'Approved') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="disburse" data-lid="${f._dbId}">Disburse</button>`;
-        else if (f && f.status === 'Active') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="repay" data-lid="${f._dbId}">Record Repayment</button> <span style="font-size:11px;color:var(--mut)">Owed: ETB ${(f._outstanding || 0).toLocaleString()}</span>`;
+        if (f && f.status === 'Approved') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="disburse" data-lid="${f._dbId}">Disburse</button> <button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button>`;
+        else if (f && f.status === 'Active') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="repay" data-lid="${f._dbId}">Record Repayment</button> <button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button> <span style="font-size:11px;color:var(--mut)">Owed: ETB ${(f._outstanding || 0).toLocaleString()}</span>`;
+        else if (f && f.status === 'Closed') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button>`;
         else td.textContent = '—';
         tr.appendChild(td);
       });
@@ -58,6 +59,14 @@
     return r;
   };
 
+  const etb = v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const date = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
+  function showPlan(f, p) {
+    const { dialog, esc } = window.vxKit;
+    dialog('Repayment schedule ' + f.id, `<div class="as-kv"><div><span>Member</span>${esc(f.customer)}</div><div><span>Each month</span>ETB ${etb(p.payment)}</div><div><span>Loan still owed</span>ETB ${etb(p.outstanding)}</div><div><span>Interest due today</span>ETB ${etb(p.interest_due)}</div></div>
+      <p class="as-sub" style="margin:12px 0">${p.started ? `Paid out on ${date(p.started)}.` : 'Not paid out yet, so the dates start from today.'} ${p.interest_on ? `Interest ${Number(p.rate)}% per year on what is still owed.` : 'Without interest.'}</p>
+      <div class="as-table-wrap"><table class="dash-table"><thead><tr><th>No.</th><th>Date</th><th class="ld-r">Loan</th><th class="ld-r">Interest</th><th class="ld-r">To pay</th><th class="ld-r">Left</th></tr></thead><tbody>${p.rows.map(r => `<tr><td>${r[0]}</td><td style="white-space:nowrap">${date(r[1])}</td>${r.slice(2).map(v => `<td class="ld-r">${etb(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+  }
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-vx-loan]');
     if (!b || !live()) return;
@@ -71,7 +80,10 @@
         if (error) return note('Disbursement failed: ' + error.message, true);
         note(`${f.id} disbursed to the member's account`);
       } else {
-        const v = parseFloat(prompt(`Repayment amount (ETB). Outstanding: ${(f._outstanding || 0).toLocaleString()}`) || '');
+        const { data: p, error: perr } = await sbc().rpc('loan_schedule', { p_loan: f._dbId });
+        if (perr) return note(perr.message, true);
+        if (b.dataset.vxLoan === 'plan') return showPlan(f, p);
+        const v = parseFloat(prompt(`Repayment amount (ETB). To pay in full today: ${etb(Number(p.outstanding) + Number(p.interest_due))}${Number(p.interest_due) ? `, of which interest ${etb(p.interest_due)}` : ''}. Usual monthly payment: ${etb(p.payment)}`) || '');
         if (!(v > 0)) return;
         const { error } = await sbc().rpc('repay_loan', { p_idempotency_key: key('rep'), p_loan_id: f._dbId, p_amount: v });
         if (error) return note('Repayment failed: ' + error.message, true);

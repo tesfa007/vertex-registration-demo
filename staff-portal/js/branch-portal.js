@@ -168,7 +168,7 @@
     const num = id => parseFloat($('#' + id)?.value) || 0, fmt = v => v ? v.toLocaleString('en-US') : '';
     function calc() {
       if ($('#fam_t')) $('#fam_t').value = num('fam_m') + num('fam_f') || '';
-      const sharePrice = num('price') || 1000;
+      const sharePrice = num('price') || Number(window.vxOrg?.share_price) || 500;
       const shPledgedVal = num('pledged') * sharePrice;
       const shPurchasedVal = num('purchased') * sharePrice;
       if ($('#amount')) $('#amount').value = fmt(shPledgedVal);

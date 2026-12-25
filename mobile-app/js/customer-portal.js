@@ -26,7 +26,7 @@
         isBalanceHidden: false,
         savingsBalance: 0,
         sharesCount: 0,
-        sharePrice: 1000,
+        sharePrice: 500,
         activeLoan: 0,
         loanLimit: 0,
         depositTarget: 'savings',
@@ -1547,22 +1547,22 @@
           replyText = `<b>Payment Gateways:</b> We support <b>Telebirr</b>, <b>CBE Birr</b>, <b>AwashBirr</b>, <b>Amole</b>, and <b>Chapa</b>. You'll see the gateway selector right before account activation and inside Deposit, Instant Credit, and Savings Plans.`;
           actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openDepositModal('savings')" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Open Deposit &amp; Gateways →</button>`;
         } else if (lowerQ.includes('loan') || lowerQ.includes('credit') || lowerQ.includes('borrow')) {
-          replyText = `Based on your compulsory savings of <b>ETB 1,000.00</b>, your pre-approved 3X credit limit is <b>ETB 3,000.00</b> at a guaranteed co-op rate of <b>9.5% p.a.</b> fixed. We also have 8 specialized loan categories available!`;
+          replyText = `Send your loan request from the app. The credit committee checks your savings, your income and the purpose, and then decides. When a loan is paid out, you see what is still to pay on your account page.`;
           actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openLoanCatalogModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Explore 8 Loan Types →</button>`;
         } else if (lowerQ.includes('saving') || lowerQ.includes('yield') || lowerQ.includes('interest')) {
-          replyText = `Your Member Regular Savings earn <b>8.5% p.a.</b> compound yield! You can also open <b>Kids Future Savings (9.5%)</b> or <b>Voluntary Flexible (7.5%)</b> accounts with zero ledger fees.`;
+          replyText = `You can hold <b>Compulsory, Voluntary, Regular and Kids Saving</b> and a <b>Time Deposit</b>. The yearly interest rate is set by Vertex SACCO. Your branch tells you the current rate.`;
           actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openSavingsAccountsModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">View Savings Plans →</button>`;
         } else if (lowerQ.includes('dividend') || lowerQ.includes('share')) {
-          replyText = `Vertex SACCO pays a projected <b>12% annual dividend</b> yield on all owned shares. Each share costs ETB 1,000 and pays approx ETB 120.00 / year directly to your savings account.`;
+          replyText = `Each share costs <b>ETB 500</b>, and a member holds at least 10 shares. Vertex SACCO decides the dividend each year, and it is paid into your savings account.`;
           actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openDividendModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Manage Shares &amp; Yield →</button>`;
         } else if (lowerQ.includes('win') || lowerQ.includes('earn') || lowerQ.includes('bonus') || lowerQ.includes('affiliate')) {
           replyText = `Invite colleagues with your promo coupon <b>VTX-WIN8841</b>! You earn <b>ETB 100</b> upon registration and <b>ETB 500+</b> when they fund their savings.`;
           actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openWinAndEarnModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Open Win &amp; Earn Hub →</button>`;
         } else if (lowerQ.includes('rank') || lowerQ.includes('level') || lowerQ.includes('prestige') || lowerQ.includes('diamond')) {
-          replyText = `You are currently at <b>Level 4 · Emerald Tier</b> with <b>2,850 / 3,500 XP (81%)</b>. You only need 650 XP to unlock <b>Diamond Tier</b> and access 4.0X borrowing!`;
+          replyText = `Your ranking grows when you save regularly and repay on time. Open the ranking page to see the levels.`;
           actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();switchDashTab('profile');switchProfileTab('ranking');" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">View Prestige Ranking →</button>`;
         } else {
-          replyText = `I am here to guide you across all 6 core facilities: Deposit (0% fee), Instant Credit (30 sec), Loans (8 types), Win & Earn (ETB 500+), Dividends (12%), and Savings (3 plans). How may I assist further?`;
+          replyText = `I can help with deposits, loans, savings, shares and dividends. What would you like to know?`;
         }
 
         const botMsg = document.createElement('div');

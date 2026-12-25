@@ -356,8 +356,8 @@
         <option>MEMBERS SHARE</option><option>MEMBERSHIP SHARE_NEW</option><option>REGULAR SHARE</option>
       </select>
     </label>
-    <label style="display:block;font-size:11.5px;font-weight:700;color:#5F7A77;margin-top:10px">Number of Shares (ETB 1,000 / share)
-      <input id="vxShareCount" type="number" min="1" value="5" required style="display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #CDD8D7;border-radius:9px">
+    <label style="display:block;font-size:11.5px;font-weight:700;color:#5F7A77;margin-top:10px">Number of Shares <span id="vxShareHint"></span>
+      <input id="vxShareCount" type="number" min="1" value="10" required style="display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #CDD8D7;border-radius:9px">
     </label>
     <div class="vx-actions" style="margin-top:14px">
       <button type="button" class="btn s" id="vxShareCancel">Cancel</button>
@@ -371,6 +371,10 @@
   function openBuyShareModal() {
     shareTargetAcc = null;
     shareModal.querySelector('form').reset();
+    // The price and the minimum come from Admin, Transactions.
+    const o = window.vxOrg || {}, min = o.min_shares || 10;
+    el('vxShareHint').textContent = `(ETB ${Number(o.share_price || 500).toLocaleString('en-US')} each, at least ${min} per member)`;
+    el('vxShareCount').value = min;
     if (el('vxShareSearch')) el('vxShareSearch').value = '';
     if (el('vxShareWho')) el('vxShareWho').textContent = 'Type above to find member with active account...';
     shareModal.hidden = false;
@@ -397,7 +401,7 @@
     if (!shareTargetAcc) return toast('Please search and find a valid member first', true);
     const a = shareTargetAcc;
     const count = Math.max(1, parseInt(val('vxShareCount'), 10) || 1);
-    const amt = (count * 1000).toLocaleString('en-US');
+    const amt = (count * (Number(window.vxOrg?.share_price) || 500)).toLocaleString('en-US');
     const ops = window.vertexFinanceOps;
     if (!ops?.available()) return toast('Sign in first. Nothing was saved.', true);
     const r = await ops.registerShares(a._dbId, val('vxShareCat'), count);
