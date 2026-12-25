@@ -65,6 +65,7 @@
       ${s.matches.length ? `<div class="as-notice" data-matches style="margin-top:12px"><b>Possible duplicate</b>${s.matches.map(m => `<div class="as-sub">Same ${esc(m.same.join(', '))}: ${esc(m.name || 'member')} ${esc(m.number || '')}, ${esc(m.branch)}</div>`).join('')}</div>` : ''}
       ${notes.map(n => `<p class="as-sub" data-note>${esc(n)}</p>`).join('')}
       <div data-application></div>
+      ${s.can_edit ? '<div class="as-row" style="margin-top:12px"><button type="button" class="as-btn alt" data-details>Change details</button></div>' : ''}
       ${edit ? `<div class="as-form" style="margin-top:12px">
         <label>ID type<select class="pay-input" name="id_type"><option value="">Choose</option>${opts(TYPES.map(t => [t, t]), type)}</select></label>
         <label>ID number<input class="pay-input" name="id_number" maxlength="40" value="${esc(s.fan || s.id_number || '')}"></label>
@@ -79,6 +80,8 @@
       onOpen: (form, close) => {
         window.vxApplication(id, form.querySelector('[data-application]'));
         const err = form.querySelector('.as-err'), show = m => { err.textContent = m; err.hidden = false; };
+        const details = form.querySelector('[data-details]');
+        if (details) details.onclick = () => { close(); window.vxMemberEdit(id); };
         const again = () => { close(); done(); window.vxMemberCheck(id); };
         const idBtn = form.querySelector('[data-id]'), scanBtn = form.querySelector('[data-scan]');
         if (idBtn) idBtn.onclick = async () => {

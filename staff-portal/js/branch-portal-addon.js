@@ -135,7 +135,8 @@
   function inspect(c) {
     openDetailModal('CUSTOMER', c.name, [['Customer ID', c.id], ['Phone', c.phone], ['FAN', c.fan || 'Not recorded'], ['Status', c.kyc],
       ['Registered', c.joinDate], ['Accounts', accountsOf(c).map(a => a.accNo).join(', ') || 'None yet']],
-      c._dbId && window.vxAppAccess && window.vxKit.can('members.app_access') ? `<button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px" onclick="document.getElementById('cbsDetailModal').hidden=true;vxAppAccess('${esc(c._dbId)}')">Mobile app</button>` : '', c.id);
+      (c._dbId && window.vxMemberEdit && (window.vxKit.isSuper() || window.vxKit.can('members.update_branch')) ? `<button type="button" class="btn s" style="padding:8px 14px;font-size:12.5px" onclick="document.getElementById('cbsDetailModal').hidden=true;${c.kind && c.kind !== 'individual' ? 'vxMemberCheck' : 'vxMemberEdit'}('${esc(c._dbId)}')">Change details</button> ` : '')
+      + (c._dbId && window.vxAppAccess && window.vxKit.can('members.app_access') ? `<button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px" onclick="document.getElementById('cbsDetailModal').hidden=true;vxAppAccess('${esc(c._dbId)}')">Mobile app</button>` : ''), c.id);
   }
 
   /* ---------- account creation ---------- */
