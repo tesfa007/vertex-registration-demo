@@ -12,7 +12,7 @@
     if (!live()) return;
     let data = [];
     for (let from = 0; ; from += 1000) {
-      const r = await sbc().from('loans').select('id, loan_number, product_type, principal, outstanding_balance, term_months, status, created_at, purpose, interest_rate, policy_notes, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)').order('created_at', { ascending: false }).order('id').range(from, from + 999);
+      const r = await sbc().from('loans').select('id, loan_number, product_type, principal, outstanding_balance, term_months, status, created_at, purpose, interest_rate, policy_notes, from_app, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)').order('created_at', { ascending: false }).order('id').range(from, from + 999);
       if (r.error) return note('Could not load loans: ' + r.error.message, true);
       data.push(...r.data);
       if (r.data.length < 1000) break;
@@ -25,7 +25,7 @@
         product: l.product_type, reqAmt: Number(l.principal),
         disbursed: ['Active', 'Closed'].includes(l.status) ? Number(l.principal) : 0,
         stage: l.status === 'Pending' ? `Committee Review (${approves} approval${approves === 1 ? '' : 's'})` : (STAGE[l.status] || l.status),
-        status: l.status, _dbId: l.id, _outstanding: Number(l.outstanding_balance), _acct: l.accounts?.account_number, purpose: l.purpose, rate: Number(l.interest_rate), term: l.term_months, notes: l.policy_notes || []
+        status: l.status, _dbId: l.id, _outstanding: Number(l.outstanding_balance), _acct: l.accounts?.account_number, purpose: l.purpose, app: l.from_app, rate: Number(l.interest_rate), term: l.term_months, notes: l.policy_notes || []
       };
     });
     LOAN_FILES.splice(0, LOAN_FILES.length, ...rows);
@@ -48,6 +48,7 @@
       [...tb.rows].forEach((tr, i) => {
         const f = shown[i];
         if (!f) return;
+        if (f.app) tr.cells[0].insertAdjacentHTML('beforeend', '<div style="font-size:11.5px;color:var(--mut)">From the app</div>');
         const td = document.createElement('td'); td.style.textAlign = 'right';
         if (f && f.status === 'Approved') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="disburse" data-lid="${f._dbId}">Disburse</button> <button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button>`;
         else if (f && f.status === 'Active') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="repay" data-lid="${f._dbId}">Record Repayment</button> <button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button> <span style="font-size:11px;color:var(--mut)">Owed: ETB ${(f._outstanding || 0).toLocaleString()}</span>`;
@@ -58,6 +59,7 @@
     }
     const wait = LOAN_FILES.filter(f => f.status === 'Pending');
     if (wait.length) [...document.getElementById('loanCommTbody').rows].forEach((tr, i) => {
+      if (wait[i]?.app) tr.cells[0].insertAdjacentHTML('beforeend', '<div style="font-size:11.5px;color:var(--mut)">From the app</div>');
       if (wait[i]?.notes.length) tr.cells[4].insertAdjacentHTML('beforeend', `<div style="font-size:11.5px;color:var(--err);margin-top:4px">${wait[i].notes.length} policy condition${wait[i].notes.length === 1 ? '' : 's'} not met</div>`);
     });
     return r;

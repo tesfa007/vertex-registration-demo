@@ -157,7 +157,7 @@
   window.openMemberLoginSheet = window.openMemberLoginScreen = () => {
     if (data) return enter().catch(retry);
     const l = last();
-    text('loginName', l ? l.name : 'Welcome back'); text('loginTag', l ? 'Member # ' + l.number : ''); $('loginTag').hidden = !l; $('loginEmailBox').hidden = !!l; $('btnLoginOther').hidden = !l;
+    text('loginName', l ? l.name : 'Vertex SACCO'); document.querySelector('.returning-login-box').dataset.letter = (l ? l.name : 'V').trim()[0].toUpperCase(); text('loginTag', l ? 'Member # ' + l.number : ''); $('loginTag').hidden = !l; $('loginEmailBox').hidden = !!l; $('btnLoginOther').hidden = !l;
     $('loginEmail').value = l ? l.email : email; $('loginPass').value = ''; mark('loginErr', false);
     openStepSheet('stepLogin');
   };
@@ -183,6 +183,8 @@
   const VIEWS = {
     sent: { title: 'Check your email', html: () => `<h3 class="vx-h">Open the email</h3><p class="vx-p">We sent a link to ${esc(email)}. Open it, then log in here. Nothing there? Look in the spam folder.</p><button type="button" class="btn-sheet-submit" data-go="login">Log in</button><button type="button" class="vx-textbtn" data-again>Send the email again</button>`,
       open() { pane.querySelector('[data-again]').onclick = e => busy(e.target, 'accErr', async () => { await run(sb().auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin + location.pathname } })); showToast('Email sent again'); }); } },
+    join: { title: 'Create your sign-in', back: 'login', html: () => `<h3 class="vx-h">Your details</h3><p class="vx-p">For members who have a code from their branch.</p>${fld('name', 'required minlength="3" maxlength="120" autocomplete="name" placeholder="Full name" aria-label="Full name"')}${fld('email', 'type="email" required placeholder="Email" aria-label="Email" autocomplete="username"')}${fld('pw', NEWPW + ' placeholder="Password" aria-label="Password"')}${fld('pw2', NEWPW + ' placeholder="Confirm password" aria-label="Confirm password"')}${go('Next')}`,
+      async send(f) { same(f); email = f.email.trim().toLowerCase(); const r = await run(auth.signUp(email, f.pw, f.name.trim())); if (!r.session) return view('sent'); await enter(); if (!data?.member) view('code'); } },
     forgot: { title: 'New password', back: 'login', html: () => `<h3 class="vx-h">Forgot password</h3><p class="vx-p">We send you a link to choose a new one.</p>${fld('email', `type="email" required placeholder="Email" aria-label="Email" autocomplete="username" value="${esc($('loginEmail').value || email)}"`)}${go('Send the link')}`,
       async send(f) { email = f.email.trim(); await run(sb().auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })); view('forgotSent'); } },
     forgotSent: { title: 'Check your email', back: 'login', html: () => `<h3 class="vx-h">Check your email</h3><p class="vx-p">If ${esc(email)} has a sign-in, a link is on its way. Open it on this phone.</p>${link('login', 'Back to log in')}` },

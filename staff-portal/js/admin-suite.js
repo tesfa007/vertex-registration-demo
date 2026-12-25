@@ -461,6 +461,8 @@
       btn.disabled = false;
     };
     moneyRules(el, o);
+    appAccounts(el, o);
+    appTerms(el, o);
     institutionRules(el, o);
     await committeeRules(el);
     lateRules(el, o);
@@ -548,6 +550,41 @@
       e.preventDefault(); btn.disabled = true; err.hidden = true;
       const v = Number(box.elements.votes.value);
       try { await rpc('save_committee_votes', { p_votes: v }); say(v > n ? `Saved. The committee has only ${n} member${n === 1 ? '' : 's'}, so add members under Users` : 'Committee votes saved'); }
+      catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
+      btn.disabled = false;
+    };
+  }
+
+  // The accounts of Vertex that members pay into, as the app shows them.
+  function appAccounts(el, o) {
+    const box = document.createElement('form'), banks = Object.entries(window.vxBanks || {}), has = c => (o.payment_accounts || []).find(a => a.provider === c) || {};
+    box.style.marginTop = '14px';
+    box.innerHTML = `<p class="as-err" role="alert" hidden></p><section class="as-card"><h2>Accounts for payments from the app</h2><p class="as-sub" style="margin-bottom:12px">Members pay into these accounts of Vertex and send the reference. Leave the number empty to hide a bank or wallet.</p>
+      ${banks.map(([c, l]) => `<div class="as-form" style="margin-bottom:10px"><label>${esc(l)}, number<input class="pay-input" name="n:${c}" inputmode="numeric" autocomplete="off" pattern="[0-9 ]{5,30}" title="5 to 20 digits" value="${esc(has(c).number || '')}"></label><label>Name on the account<input class="pay-input" name="h:${c}" autocomplete="off" maxlength="80" value="${esc(has(c).name || '')}"></label></div>`).join('')}</section>
+      <button class="as-btn">Save payment accounts</button>`;
+    el.appendChild(box);
+    const err = box.querySelector('.as-err'), btn = box.querySelector('.as-btn');
+    box.onsubmit = async e => {
+      e.preventDefault(); btn.disabled = true; err.hidden = true;
+      const f = new FormData(box), list = banks.map(([c]) => ({ provider: c, number: f.get('n:' + c).trim(), name: f.get('h:' + c).trim() })).filter(a => a.number);
+      try { await rpc('save_payment_accounts', { p: list }); applyOrg(await rpc('org_profile')); say(list.length ? 'Payment accounts saved' : 'Saved. Members cannot send payments from the app now'); }
+      catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
+      btn.disabled = false;
+    };
+  }
+
+  // What a new member reads and signs in the app.
+  function appTerms(el, o) {
+    const t = o.app_terms || {}, box = document.createElement('form'), area = (n, l) => `<label class="full">${l}<textarea class="pay-input" name="${n}" rows="7" maxlength="20000">${esc(t[n] || '')}</textarea></label>`;
+    box.style.marginTop = '14px';
+    box.innerHTML = `<p class="as-err" role="alert" hidden></p><section class="as-card"><h2>Texts a new member signs in the app</h2><div class="as-form">${area('rules', 'Membership rules')}${area('privacy', 'Privacy policy')}</div></section>
+      <button class="as-btn">Save texts</button>`;
+    el.appendChild(box);
+    const err = box.querySelector('.as-err'), btn = box.querySelector('.as-btn');
+    box.onsubmit = async e => {
+      e.preventDefault(); btn.disabled = true; err.hidden = true;
+      const f = new FormData(box);
+      try { await rpc('save_app_terms', { p: { rules: f.get('rules'), privacy: f.get('privacy') } }); applyOrg(await rpc('org_profile')); say('Texts saved'); }
       catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
       btn.disabled = false;
     };

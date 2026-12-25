@@ -68,7 +68,8 @@
 
   /* ---------- menu badges ---------- */
   const BADGES = {
-    transactions: w => [w.transactions, 'waiting for a second person'],
+    transactions: w => [w.transactions + (w.notices || 0), `${w.transactions} for a second person, ${w.notices || 0} payments from the app`],
+    notices: w => [w.notices, 'payments from the app to check'],
     loans: w => [w.loans_committee + w.loans_payout, `${w.loans_committee} for the committee, ${w.loans_payout} to pay out`],
     members: w => [w.members + w.accounts + w.shares, `${w.members} members, ${w.accounts} accounts and ${w.shares} share requests waiting`],
     kyc: w => [w.members, 'members waiting for the ID check'],

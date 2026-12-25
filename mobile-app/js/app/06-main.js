@@ -1200,7 +1200,7 @@ function manageMobileAccount(idx) {
     </div>
     <div style="display:flex;flex-direction:column;gap:8px">
       ${acc.canPay ? `<button type="button" class="btn-sheet-submit" style="border-radius:9999px" onclick="document.getElementById('manageAccSheet').remove();openDepositModal(CUSTOM_SAVING_ACCOUNTS[${idx}].id)">+ Deposit to Account</button>` : ''}
-      <button type="button" onclick="document.getElementById('manageAccSheet').remove();vxHome.askFreeze(CUSTOM_SAVING_ACCOUNTS[${idx}])" style="padding:11px;border-radius:9999px;border:1px solid rgba(47,78,51,0.18);background:#F1F1F1;color:#1B2D1D;font-size:12.5px;font-weight:700;cursor:pointer">Ask to freeze this account</button>
+      <button type="button" onclick="document.getElementById('manageAccSheet').remove();vxHome.askFreeze(CUSTOM_SAVING_ACCOUNTS[${idx}])" style="padding:11px;border-radius:9999px;border:1px solid rgba(127,140,129,.35);background:rgba(127,140,129,.18)!important;color:inherit!important;font-size:12.5px;font-weight:700;cursor:pointer">Ask to freeze this account</button>
       <button type="button" onclick="openCloseAccountForm(${idx})" style="padding:11px;border-radius:9999px;border:1px solid rgba(220,38,38,0.2);background:#FEF2F2;color:#DC2626;font-size:12.5px;font-weight:700;cursor:pointer">Ask to close this account</button>
     </div>
   </div>`;
