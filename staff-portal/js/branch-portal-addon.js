@@ -26,13 +26,15 @@
   const input = (id, label, type = 'text') => `<label>${label}<input id="${id}" type="${type}" autocomplete="off"></label>`;
   const select = (id, label, opts) => `<label>${label}<select id="${id}"><option value="">Any</option>${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
   const FILTERS = ['vxName', 'vxId', 'vxPhone', 'vxFan', 'vxFin', 'vxAcc', 'vxStatus', 'vxChannel', 'vxBranch', 'vxPhoto', 'vxSig', 'vxFrom', 'vxTo'];
+  // Where the member registered. The app always saves 'phone', also when a Fayda number was typed.
+  const FROM = { phone: 'Mobile app', fayda: 'Branch, Fayda ID', manual: 'Branch, documents' };
   const yesNo = [['yes', 'Present'], ['no', 'Missing']];
   const panel = document.createElement('div');
   panel.id = 'vxFilters';
   panel.innerHTML = `<div class="vx-grid">
     ${input('vxName', 'Full name')}${input('vxId', 'Customer ID')}${input('vxPhone', 'Phone')}${input('vxFan', 'Fayda FAN')}${input('vxFin', 'Fayda FIN')}${input('vxAcc', 'Account number')}
     ${select('vxStatus', 'KYC status', [['pending', 'Pending'], ['kyc_waiting', 'KYC waiting'], ['verified', 'Verified'], ['rejected', 'Rejected']])}
-    ${select('vxChannel', 'Channel', [['fayda', 'Fayda'], ['phone', 'Phone app'], ['manual', 'Manual']])}
+    ${select('vxChannel', 'Registered through', Object.entries(FROM))}
     ${select('vxBranch', 'Branch', [])}
     ${select('vxPhoto', 'Photo', yesNo)}${select('vxSig', 'Signature', yesNo)}
     ${input('vxFrom', 'Registered from', 'date')}${input('vxTo', 'Registered to', 'date')}
@@ -60,9 +62,16 @@
   /* ---------- customer table ---------- */
   const IN_MODULE = {
     pending: c => c.status === 'pending', verified: c => c.status === 'verified', kyc_waiting: c => c.status === 'kyc_waiting',
-    empty_photo: c => !c.hasPhoto, no_sig: c => !c.hasSig, ready: c => c.status === 'verified' && !accountsByMember().has(c._dbId)
+    empty_photo: c => !c.hasPhoto, no_sig: c => !c.hasSig, ready: c => c.status === 'verified' && !accountsByMember().has(c._dbId),
+    app: c => c.channel === 'phone'
   };
   REG_META.ready = ['Ready for Account', 'Verified customers who do not have a savings account yet'];
+  REG_META.app = ['From the Mobile App', ''];
+  // What kind of members the app brings.
+  function appLine() {
+    const l = REG_CUSTOMERS.filter(IN_MODULE.app), n = f => l.filter(f).length.toLocaleString();
+    return l.length ? `${n(() => true)} registered in the app: ${n(c => ['pending', 'kyc_waiting'].includes(c.status))} waiting for the ID check, ${n(c => c.status === 'verified')} verified, ${n(c => c.status === 'rejected')} rejected. ${n(c => c.fan)} gave a Fayda number, ${n(c => !accountsByMember().has(c._dbId))} have no account yet.` : 'Nobody has registered in the mobile app yet.';
+  }
   // Members that already have an account; built once per table refresh.
   let memberIds = null;
   const accountsByMember = () => memberIds || (memberIds = new Set(CBS_ACCOUNTS_DATA.map(a => a.memberId)));
@@ -74,6 +83,7 @@
     const mod = currentRegModule;
     memberIds = null;
     panel.hidden = mod !== 'query';
+    if (mod === 'app' && el('regHubPanelSub')) el('regHubPanelSub').textContent = appLine();
     const hasQuery = mod !== 'query' || FILTERS.some(id => val(id)) || Boolean(val('regQueryInput'));
     const tblWrap = pane ? pane.querySelector('.dash-table-responsive') : null;
     if (tblWrap) tblWrap.hidden = !hasQuery;
@@ -82,7 +92,7 @@
     el('regHubTbody').innerHTML = (visible.slice(0, 300).map(c => {
       const next = !c.hasPhoto ? button('photo', c, 'Add Photo') : !c.hasSig ? button('sign', c, 'Capture Sign')
         : c.status !== 'verified' ? button('verify', c, 'Check ID') : !accountsOf(c).length ? button('account', c, 'Create Account') : '';
-      return `<tr><td><b>${esc(c.name)}</b>${c.kind === 'institution' ? '<div class="vx-sub">Institution</div>' : c.kind === 'mini_sacco' ? '<div class="vx-sub">Mini-SACCO</div>' : c.employer ? `<div class="vx-sub">${esc(c.employer)}</div>` : ''}</td><td><span class="cbs-code-chip">${esc(c.id)}</span></td>
+      return `<tr><td><b>${esc(c.name)}</b>${c.kind === 'institution' ? '<div class="vx-sub">Institution</div>' : c.kind === 'mini_sacco' ? '<div class="vx-sub">Mini-SACCO</div>' : c.employer ? `<div class="vx-sub">${esc(c.employer)}</div>` : ''}<div class="vx-sub">${esc(FROM[c.channel] || c.channel)}${c.usesApp && c.channel !== 'phone' ? ', uses the app' : ''}</div></td><td><span class="cbs-code-chip">${esc(c.id)}</span></td>
         <td><b>${esc(c.phone)}</b><div class="vx-sub">${esc(c.fan)}</div></td>
         <td>${c.kind && c.kind !== 'individual' ? 'Not needed' : pill(c.hasPhoto, 'Uploaded', 'Missing')}</td><td>${pill(c.hasSig, 'Signed', 'Missing')}</td><td>${pill(c.status === 'verified', esc(c.kyc), esc(c.kyc))}</td>
         <td class="vx-row-actions">${next}${button('inspect', c, 'Inspect')}</td></tr>`;
@@ -106,6 +116,14 @@
   ready.innerHTML = '<div class="reg-tile-top"><span class="reg-tile-count"></span></div><div class="reg-tile-title">Ready for Account</div><div class="reg-tile-sub">Verified, no account yet</div>';
   ready.onclick = () => openRegModule('ready', ready);
   if (el('regHubGrid')) el('regHubGrid').appendChild(ready);
+
+  const fromApp = document.createElement('button');
+  fromApp.type = 'button';
+  fromApp.className = 'reg-hub-tile';
+  fromApp.dataset.regMod = 'app';
+  fromApp.innerHTML = '<div class="reg-tile-top"><span class="reg-tile-count"></span></div><div class="reg-tile-title">From the Mobile App</div><div class="reg-tile-sub">Registered on their phone</div>';
+  fromApp.onclick = () => openRegModule('app', fromApp);
+  if (el('regHubGrid')) el('regHubGrid').appendChild(fromApp);
 
   /* ---------- row actions ---------- */
   function pickImage(done) {
@@ -134,7 +152,7 @@
 
   function inspect(c) {
     openDetailModal('CUSTOMER', c.name, [['Customer ID', c.id], ['Phone', c.phone], ['FAN', c.fan || 'Not recorded'], ['Status', c.kyc],
-      ['Registered', c.joinDate], ['Accounts', accountsOf(c).map(a => a.accNo).join(', ') || 'None yet']],
+      ['Registered', c.joinDate], ['Registered through', FROM[c.channel] || c.channel], ['Mobile app', c.usesApp ? 'Has a sign-in' : 'Not connected'], ['Accounts', accountsOf(c).map(a => a.accNo).join(', ') || 'None yet']],
       (c._dbId && window.vxMemberEdit && (window.vxKit.isSuper() || window.vxKit.can('members.update_branch')) ? `<button type="button" class="btn s" style="padding:8px 14px;font-size:12.5px" onclick="document.getElementById('cbsDetailModal').hidden=true;${c.kind && c.kind !== 'individual' ? 'vxMemberCheck' : 'vxMemberEdit'}('${esc(c._dbId)}')">Change details</button> ` : '')
       + (c._dbId && window.vxAppAccess && window.vxKit.can('members.app_access') ? `<button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px" onclick="document.getElementById('cbsDetailModal').hidden=true;vxAppAccess('${esc(c._dbId)}')">Mobile app</button>` : ''), c.id);
   }
@@ -333,7 +351,7 @@
   el('vxClear').onclick = () => { [...FILTERS, 'regQueryInput'].forEach(id => el(id).value = ''); refresh(); };
   el('vxExport').onclick = () => {
     const cell = v => { const s = String(v ?? ''); return `"${(/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };
-    const rows = [['Customer ID', 'Name', 'Phone', 'FAN', 'Status', 'Branch', 'Registered'], ...visible.map(c => [c.id, c.name, c.phone, c.fan, c.kyc, c.branch, c.joinDate])];
+    const rows = [['Customer ID', 'Name', 'Phone', 'FAN', 'Status', 'Branch', 'Registered', 'Registered through', 'Uses the mobile app'], ...visible.map(c => [c.id, c.name, c.phone, c.fan, c.kyc, c.branch, c.joinDate, FROM[c.channel] || c.channel, c.usesApp ? 'Yes' : 'No'])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
     a.download = 'customers.csv';
