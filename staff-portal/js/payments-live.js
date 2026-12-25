@@ -17,7 +17,7 @@
   const key = p => p + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
   const note = (m, bad) => { try { if (typeof showModuleNotice === 'function') return showModuleNotice(m); } catch (_) {} if (typeof showToast === 'function') showToast(m, !!bad); };
   const num = v => Number(String(v == null ? 0 : v).replace(/,/g, '')) || 0;
-  const TYPE = { deposit: 'Deposit', withdrawal: 'Withdraw', transfer: 'Transfer', share_purchase: 'Share Purchase', fee: 'Fee', loan_disbursement: 'Loan Disbursement', loan_repayment: 'Loan Repayment', loan_interest: 'Loan Interest', savings_interest: 'Savings Interest', dividend: 'Dividend', reversal: 'Reversal' };
+  const TYPE = { deposit: 'Deposit', withdrawal: 'Withdraw', transfer: 'Transfer', share_purchase: 'Share Purchase', share_refund: 'Shares Paid Back', fee: 'Fee', loan_disbursement: 'Loan Disbursement', loan_repayment: 'Loan Repayment', loan_interest: 'Loan Interest', savings_interest: 'Savings Interest', dividend: 'Dividend', reversal: 'Reversal' };
   const REVERSIBLE = ['Deposit', 'Withdraw', 'Transfer', 'Fee', 'Loan Repayment', 'Loan Interest', 'Savings Interest'];
 
   async function loadAccountFor(cust) {
