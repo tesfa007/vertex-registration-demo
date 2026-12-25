@@ -96,11 +96,12 @@
             if (!data || data.length < 1000) return out;
           }
         };
-        let data, kd;
+        let data, kd, inst;
         try {
-          [data, kd] = await Promise.all([
-            all(() => sb.from('members').select('id, member_number, channel, fan, fin, id_type, full_name, gender, date_of_birth, phone, kyc_status, city, subcity, woreda, occupation, nominee_name, nominee_phone, created_at, branches(name)').order('created_at', { ascending: false }).order('id')),
-            all(() => sb.from('kyc_documents').select('member_id, doc_type, storage_path, created_at').in('doc_type', ['photo', 'signature']).order('created_at', { ascending: false }).order('id'))
+          [data, kd, inst] = await Promise.all([
+            all(() => sb.from('members').select('id, member_number, channel, fan, fin, id_type, full_name, gender, date_of_birth, phone, kyc_status, city, subcity, woreda, occupation, nominee_name, nominee_phone, created_at, kind, employer_id, branches(name)').order('created_at', { ascending: false }).order('id')),
+            all(() => sb.from('kyc_documents').select('member_id, doc_type, storage_path, created_at').in('doc_type', ['photo', 'signature']).order('created_at', { ascending: false }).order('id')),
+            sb.rpc('institution_names').then(r => r.data || [])
           ]);
         } catch (e) { if (typeof showToast === 'function') showToast('Could not load members: ' + e.message, true); return; }
 
@@ -113,6 +114,7 @@
           (signed || []).forEach(x => { if (x && x.signedUrl) urlByPath[x.path] = x.signedUrl; });
         }
 
+        const employers = new Map(inst.map(x => [x.id, x.name]));
         const given = v => v && v !== 'Not given';
         const KYC = { verified: 'Verified', pending: 'Pending', kyc_waiting: 'KYC waiting', rejected: 'Rejected' };
         const age = d => { if (!d) return null; const b = new Date(d), n = new Date(); return n.getFullYear() - b.getFullYear() - (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate()) ? 1 : 0); };
@@ -126,10 +128,13 @@
             createdAt: m.created_at, joinDate: fmtDate(m.created_at), branch: m.branches?.name || '',
             region: m.city, woreda: m.woreda || '', address: [m.subcity, m.woreda, m.city].filter(given).join(', '), occupation: m.occupation || '',
             nominee: [m.nominee_name, m.nominee_phone].filter(given).join(', '),
+            kind: m.kind || 'individual', employer: employers.get(m.employer_id) || '',
             status: m.kyc_status, kyc: KYC[m.kyc_status] || m.kyc_status,
-            hasPhoto: !!photo, photo: urlByPath[photo] || '', hasSig: !!sig, signature: urlByPath[sig] || ''
+            hasPhoto: !!photo || (m.kind || 'individual') !== 'individual', photo: urlByPath[photo] || '', hasSig: !!sig, signature: urlByPath[sig] || ''
           });
         });
+        const byId = new Map(list.map(c => [c._dbId, c]));
+        window.vxMember = id => byId.get(id);
         REG_CUSTOMERS.length = 0;
         list.forEach(c => REG_CUSTOMERS.push(c));
         window.vxAttachMoney?.();
@@ -156,7 +161,7 @@
       if (up.error) { if (typeof showToast === 'function') showToast('Upload failed: ' + up.error.message, true); return { error: up.error }; }
       const ins = await sb.from('kyc_documents').insert({ member_id: c._dbId, doc_type: docType, storage_path: path, status: 'pending' });
       if (ins.error) { if (typeof showToast === 'function') showToast('Could not record document: ' + ins.error.message, true); return { error: ins.error }; }
-      if (typeof showToast === 'function') showToast(`${{ photo: 'Photo', signature: 'Signature' }[docType] || 'ID scan'} saved to database`);
+      if (typeof showToast === 'function') showToast(`${{ photo: 'Photo', signature: 'Signature' }[docType] || window.vxInstitutionDocs?.[docType] || 'ID scan'} saved to database`);
       return { path };
     }
   };
@@ -303,10 +308,12 @@
       nominee_relationship: relation(heirs[0]?.rel || ''),
       nominee_phone: heirs[0]?.phone || 'Not given',
       application,
+      employer_id: document.getElementById('vxEmployer')?.value || null,
       kyc_status: 'pending'
     }).select('id, member_number').single();
     if (error) throw new Error('Not saved: ' + error.message);
     if (photoFile) await window.vertexMemberDocs.upload({ _dbId: data.id }, 'photo', photoFile);
+    if (document.getElementById('vxEmployer')) document.getElementById('vxEmployer').value = '';
     await window.vertexHydrateMembers();
     window.vxRefreshBadges?.();
     return data;

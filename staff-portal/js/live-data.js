@@ -114,7 +114,7 @@
     large_cash: ['Large cash transactions', 'Cash of ETB 100,000 or more.', 'range'],
     many_cash: ['Repeated cash deposits', 'Members with three or more cash deposits on one day.', 'range'],
     tx_member: ['Activity per member', '', 'range'], tx_day: ['Activity per day', '', 'range'],
-    member_gender: ['Members by gender', ''], unchecked_accounts: ['Accounts without an approved ID check', 'Check the ID of these members, or close the account.'], member_month: ['New members per month', ''], member_channel: ['Members by registration channel', ''],
+    member_gender: ['Members by gender', ''], member_kind: ['Persons and institutions', 'Persons, workers of member institutions, institutions and mini-SACCOs.'], unchecked_accounts: ['Accounts without an approved ID check', 'Check the ID of these members, or close the account.'], member_month: ['New members per month', ''], member_channel: ['Members by registration channel', ''],
     shareholders: ['Shareholders', 'Approved shares per member.']
   };
   const cell = (v, type) => v == null || v === '' ? '' : type === 'money' ? money(v) : type === 'num' ? num(v) : type === 'time' ? esc(timeOf(v)) : type === 'date' ? esc(dayOf(v)) : type === 'month' ? esc(monthOf(v)) : esc(v);
@@ -390,7 +390,7 @@
     finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_closed', 'loans_past_term', 'top_borrowers'],
     hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['trial', 'cash_channel', 'income'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
     amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_share_refund', 'tx_fee', 'tx_loan_interest', 'tx_savings_interest', 'tx_dividend', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
-    custRep: ['member_gender', 'member_month', 'member_channel', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase', 'tx_share_refund'], onboardRep: ['member_month', 'member_channel']
+    custRep: ['member_kind', 'member_gender', 'member_month', 'member_channel', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase', 'tx_share_refund'], onboardRep: ['member_month', 'member_channel']
   };
   const GROUP_NOTE = {
     nbeRep: ['National Bank forms', 'These reports hold the figures that go on the official forms.'],

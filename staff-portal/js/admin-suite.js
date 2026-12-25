@@ -461,6 +461,7 @@
       btn.disabled = false;
     };
     moneyRules(el, o);
+    institutionRules(el, o);
     lateRules(el, o);
     const saving = document.createElement('div'); el.appendChild(saving);
     shareRules(el, o);
@@ -494,7 +495,7 @@
     const box = document.createElement('form'), n = (name, label, val, more, hint = '') => `<label>${label}<input class="pay-input" name="${name}" type="number" required value="${esc(val)}" ${more}>${hint ? `<small>${hint}</small>` : ''}</label>`;
     box.style.marginTop = '14px';
     box.innerHTML = `<p class="as-err" role="alert" hidden></p>
-      <section class="as-card"><h2>Shares and time deposits</h2><div class="as-form">${n('share_price', 'Price of one share (ETB)', Number(o.share_price), 'min="0.01" step="0.01"', 'For new requests. Shares already bought keep their price.')}${n('min_shares', 'Smallest number of shares per member', o.min_shares, 'min="1" step="1"')}${n('time_deposit_months', 'Time deposits are locked for (months)', o.time_deposit_months, 'min="0" max="120" step="1"', 'Counted from the approval of the account. 0 means no lock. Accounts already open do not change.')}</div></section>
+      <section class="as-card"><h2>Shares and time deposits</h2><div class="as-form">${n('share_price', 'Price of one share (ETB)', Number(o.share_price), 'min="0.01" step="0.01"', 'For new requests. Shares already bought keep their price.')}${n('min_shares', 'Smallest number of shares per person', o.min_shares, 'min="1" step="1"')}${n('time_deposit_months', 'Time deposits are locked for (months)', o.time_deposit_months, 'min="0" max="120" step="1"', 'Counted from the approval of the account. 0 means no lock. Accounts already open do not change.')}</div></section>
       <section class="as-card"><h2>Interest and loan rules</h2><div class="as-rules"><label class="as-check"><input type="checkbox" name="loan_interest" ${o.loan_interest ? 'checked' : ''}> <span>Charge interest on loans<small>Counted per day on what is still owed, at the rate of the loan, starting today. A repayment pays the interest first.</small></span></label>
         <label class="as-check"><input type="checkbox" name="loan_policy_strict" ${o.loan_policy_strict ? 'checked' : ''}> <span>Refuse loans that do not meet the loan policy<small>Off: the application is saved and the committee sees which conditions are missing. The largest loan and longest term always hold.</small></span></label></div>
         <p class="as-sub" style="margin:14px 0 8px">Savings interest per year (%). It is paid from Finance, Interest and Dividends.</p><div class="as-form">${Object.keys(o.savings_rates).sort().map(k => n('rate:' + k, k, o.savings_rates[k], 'min="0" max="30" step="0.01"')).join('')}</div></section>
@@ -528,6 +529,26 @@
       e.preventDefault(); btn.disabled = true; err.hidden = true;
       const f = new FormData(box);
       try { await rpc('save_saving_rules', { p: { minimum: f.get('minimum'), from: f.get('from'), grace: f.get('grace'), categories: f.getAll('cat') } }); say('Monthly saving rules saved'); }
+      catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
+      btn.disabled = false;
+    };
+  }
+
+  // Institutions and mini-SACCOs: smallest number of shares and the documents they bring.
+  function institutionRules(el, o) {
+    const r = o.institution_rules, box = document.createElement('form');
+    if (!r) return;
+    const n = (name, label) => `<label>${label}<input class="pay-input" name="${name}" type="number" min="1" max="99999" step="1" required value="${esc(r[name])}"></label>`;
+    box.style.marginTop = '14px';
+    box.innerHTML = `<p class="as-err" role="alert" hidden></p><section class="as-card"><h2>Institutions and mini-SACCOs</h2><div class="as-form">${n('institution', 'Smallest number of shares for an institution')}${n('mini_sacco', 'Smallest number of shares for a mini-SACCO')}</div>
+      <p class="as-sub" style="margin:14px 0 8px">Documents needed before an institution is verified. The signature is always needed.</p><div class="as-checks">${[['licence', 'Licence or certificate'], ['tin_certificate', 'TIN certificate'], ['authority_letter', 'Authority letter'], ['contact_id', 'ID of the contact person'], ['bylaws', 'Bylaws']].map(([k, l]) => `<label class="as-check"><input type="checkbox" name="doc" value="${k}" ${r.docs.includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</div></section>
+      <button class="as-btn">Save rules for institutions</button>`;
+    el.appendChild(box);
+    const err = box.querySelector('.as-err'), btn = box.querySelector('.as-btn');
+    box.onsubmit = async e => {
+      e.preventDefault(); btn.disabled = true; err.hidden = true;
+      const f = new FormData(box);
+      try { await rpc('save_institution_rules', { p: { institution: f.get('institution'), mini_sacco: f.get('mini_sacco'), docs: f.getAll('doc') } }); applyOrg(await rpc('org_profile')); say('Rules for institutions saved'); }
       catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
       btn.disabled = false;
     };

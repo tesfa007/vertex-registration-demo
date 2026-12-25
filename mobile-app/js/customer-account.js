@@ -150,7 +150,7 @@
     Object.assign(appState.member, { fullName: data.name, memberNumber: m.number, phone: m.phone });
     text('dashGreetingTime', hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'); text('dashGreetingName', first); ['dashAvatarInitial', 'profAvatarInitial'].forEach(i => text(i, first[0]?.toUpperCase()));
     document.querySelector('.sacco-verified-glyph')?.classList.toggle('vx-hide', m.kyc !== 'verified');
-    text('profName', data.name); text('profMemberId', m.number); text('profPhone', m.phone); text('profNominee', `${m.nominee} (${m.nominee_relationship})`); text('profBranch', m.branch); text('profEmail', data.email); text('profKyc', kyc);
+    text('profName', data.name); text('profMemberId', m.number); text('profPhone', m.phone); text('profNominee', `${m.nominee} (${m.nominee_relationship})`); $('profNominee').previousElementSibling.textContent = m.kind && m.kind !== 'individual' ? 'Contact person:' : 'Nominee:'; text('profBranch', m.branch); text('profEmail', data.email); text('profKyc', kyc);
     text('pbName', data.name); text('pbNum', m.number); text('pbCertNum', ''); text('pbBranch', m.branch); text('pbKyc', `${kyc}, since ${day(m.since)}`);
 
     let note = $('vxNote');

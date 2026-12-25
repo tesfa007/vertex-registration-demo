@@ -983,6 +983,7 @@
       activeLookups[previewId] = found;
       const accNum = accNos(found).join(', ') || 'No account yet';
       const totalAcc = found.totalBalance;
+      const firm = { institution: 'Institution', mini_sacco: 'Mini-SACCO' }[found.kind];
       const kycColor = found.status === 'verified' ? '#00C864' : found.status === 'kyc_waiting' ? '#F59E0B' : '#94A3B8';
       const kycBg = found.status === 'verified' ? 'rgba(0,200,100,0.16)' : found.status === 'kyc_waiting' ? 'rgba(245,158,11,0.16)' : 'rgba(255,255,255,0.12)';
       const initials = esc(found.name).split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -1056,15 +1057,15 @@
             <!-- Member Details -->
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid rgba(21,79,75,0.08)">
               <div>
-                <div style="color:var(--mut);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px">Date of Birth</div>
-                <div style="font-size:12px;font-weight:600;color:var(--ink)">${esc(found.dob || 'Not recorded')}</div>
+                <div style="color:var(--mut);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px">${firm ? 'Kind of member' : 'Date of Birth'}</div>
+                <div style="font-size:12px;font-weight:600;color:var(--ink)">${firm || esc(found.dob || 'Not recorded')}</div>
               </div>
               <div>
                 <div style="color:var(--mut);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px">Phone</div>
                 <div style="font-size:12px;font-weight:600;color:var(--ink);font-family:'Space Grotesk'">${esc(found.phone)}</div>
               </div>
               <div>
-                <div style="color:var(--mut);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px">Occupation</div>
+                <div style="color:var(--mut);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px">${firm ? 'Kind of work' : 'Occupation'}</div>
                 <div style="font-size:12px;font-weight:600;color:var(--ink)">${esc(found.occupation || 'Not recorded')}</div>
                 ${found.employer ? `<div style="color:var(--mut);font-size:10.5px">${esc(found.employer)}</div>` : ''}
               </div>
@@ -1078,7 +1079,7 @@
                 <div style="font-size:12px;font-weight:600;color:var(--ink)">${esc(found.address || 'Not recorded')}</div>
               </div>
               <div style="grid-column:1/-1">
-                <div style="color:var(--mut);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px">Nominee</div>
+                <div style="color:var(--mut);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px">${firm ? 'Contact person' : 'Nominee'}</div>
                 <div style="font-size:12px;font-weight:600;color:var(--ink)">${esc(found.nominee || 'Not Provided')}</div>
               </div>
               <div style="grid-column:1/-1" data-application></div>
@@ -1112,7 +1113,7 @@
           ? `<div style="margin-top:8px;padding:8px 12px;background:#fff;border-radius:8px;border:1px solid rgba(21,79,75,0.12);display:flex;align-items:center;justify-content:center"><img src="${found.signature}" alt="Signature" style="display:block;max-height:48px;object-fit:contain;mix-blend-mode:multiply"></div>`
           : '') : ''}
               </div>
-              <div style="grid-column:1/-1;display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:8px;background:${found.hasPhoto ? '#EBF4F3' : '#FFF7ED'};color:${found.hasPhoto ? '#154F4B' : '#B45309'}">
+              <div style="grid-column:1/-1;display:${firm ? 'none' : 'flex'};align-items:center;gap:7px;padding:9px 12px;border-radius:8px;background:${found.hasPhoto ? '#EBF4F3' : '#FFF7ED'};color:${found.hasPhoto ? '#154F4B' : '#B45309'}">
                 <span style="display:inline-flex;flex-shrink:0">${found.hasPhoto ? checkSvg : warnSvg}</span>
                 <div style="font-weight:700;font-size:11.5px;line-height:1.2">${found.hasPhoto ? 'Photo on File' : 'Photo Missing'}</div>
               </div>

@@ -82,9 +82,9 @@
     el('regHubTbody').innerHTML = (visible.slice(0, 300).map(c => {
       const next = !c.hasPhoto ? button('photo', c, 'Add Photo') : !c.hasSig ? button('sign', c, 'Capture Sign')
         : c.status !== 'verified' ? button('verify', c, 'Check ID') : !accountsOf(c).length ? button('account', c, 'Create Account') : '';
-      return `<tr><td><b>${esc(c.name)}</b></td><td><span class="cbs-code-chip">${esc(c.id)}</span></td>
+      return `<tr><td><b>${esc(c.name)}</b>${c.kind === 'institution' ? '<div class="vx-sub">Institution</div>' : c.kind === 'mini_sacco' ? '<div class="vx-sub">Mini-SACCO</div>' : c.employer ? `<div class="vx-sub">${esc(c.employer)}</div>` : ''}</td><td><span class="cbs-code-chip">${esc(c.id)}</span></td>
         <td><b>${esc(c.phone)}</b><div class="vx-sub">${esc(c.fan)}</div></td>
-        <td>${pill(c.hasPhoto, 'Uploaded', 'Missing')}</td><td>${pill(c.hasSig, 'Signed', 'Missing')}</td><td>${pill(c.status === 'verified', esc(c.kyc), esc(c.kyc))}</td>
+        <td>${c.kind && c.kind !== 'individual' ? 'Not needed' : pill(c.hasPhoto, 'Uploaded', 'Missing')}</td><td>${pill(c.hasSig, 'Signed', 'Missing')}</td><td>${pill(c.status === 'verified', esc(c.kyc), esc(c.kyc))}</td>
         <td class="vx-row-actions">${next}${button('inspect', c, 'Inspect')}</td></tr>`;
     }).join('') || `<tr><td colspan="7" class="vx-empty">${REG_CUSTOMERS.length ? 'No matching customers found.' : 'No members registered yet.'}</td></tr>`)
       + (cut ? `<tr><td colspan="7" class="vx-empty">Showing the first 300 of ${visible.length.toLocaleString()}. Search to narrow the list.</td></tr>` : '');
@@ -152,9 +152,18 @@
   document.body.appendChild(modal);
   let target = null;
 
+  // An institution has company accounts and no Kids Saving; a person has the others.
+  function choose(c) {
+    target = c;
+    const firm = Boolean(c?.kind && c.kind !== 'individual'), type = el('vxAccType'), cat = el('vxCat');
+    [...type.options].forEach(o => { o.hidden = o.disabled = c ? (o.text === 'Company') !== firm : false; });
+    [...cat.options].forEach(o => { o.hidden = o.disabled = firm && o.text === 'Kids Saving'; });
+    if (type.selectedOptions[0]?.disabled) type.value = firm ? 'Company' : 'Personal';
+    if (cat.selectedOptions[0]?.disabled) cat.value = 'Regular Saving';
+  }
   function openAccountForm(c) {
-    target = c || null;
     modal.querySelector('form').reset();
+    choose(c || null);
     const searchWrap = el('vxSearchWrap');
     const searchInp = el('vxCustSearch');
     if (c) {
@@ -173,7 +182,7 @@
       if (!q) { target = null; el('vxWho').textContent = 'Type Customer ID, Phone, or Name above to find member...'; return; }
       const match = REG_CUSTOMERS.find(c => norm(c.id).includes(q) || norm(c.phone).includes(q) || norm(c.name).includes(q));
       if (match) {
-        target = match;
+        choose(match);
         el('vxWho').textContent = `✓ Found: ${match.name} · ${match.id} · ${match.phone} (${match.kyc})`;
       } else {
         target = null;
@@ -368,13 +377,17 @@
   shareModal.hidden = true;
   let shareTargetAcc = null;
 
+  // The smallest number depends on the kind of member.
+  function shareMinimum(memberId) {
+    const o = window.vxOrg || {}, r = o.institution_rules, min = memberId ? window.vxMinShares?.(memberId) || 10 : o.min_shares || 10;
+    el('vxShareHint').textContent = `(ETB ${Number(o.share_price || 500).toLocaleString('en-US')} each, at least ${min}${memberId || !r ? '' : `, institutions ${r.institution}`})`;
+    el('vxShareCount').value = min;
+  }
   function openBuyShareModal() {
     shareTargetAcc = null;
     shareModal.querySelector('form').reset();
     // The price and the minimum come from Admin, Transactions.
-    const o = window.vxOrg || {}, min = o.min_shares || 10;
-    el('vxShareHint').textContent = `(ETB ${Number(o.share_price || 500).toLocaleString('en-US')} each, at least ${min} per member)`;
-    el('vxShareCount').value = min;
+    shareMinimum(null);
     if (el('vxShareSearch')) el('vxShareSearch').value = '';
     if (el('vxShareWho')) el('vxShareWho').textContent = 'Type above to find member with active account...';
     shareModal.hidden = false;
@@ -386,6 +399,7 @@
       if (!q) { shareTargetAcc = null; el('vxShareWho').textContent = 'Type above to find member with active account...'; return; }
       const match = CBS_ACCOUNTS_DATA.find(a => norm(a.custNo).includes(q) || norm(a.phone).includes(q) || norm(a.accNo).includes(q) || norm(a.name).includes(q));
       if (match) {
+        if (shareTargetAcc?.memberId !== match.memberId) shareMinimum(match.memberId);
         shareTargetAcc = match;
         el('vxShareWho').textContent = `✓ Found: ${match.name} · ${match.custNo} · Acc ${match.accNo} (${match.status})`;
       } else {
