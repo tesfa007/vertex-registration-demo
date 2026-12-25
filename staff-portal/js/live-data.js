@@ -171,6 +171,7 @@
       <div class="ld-two">${card('How members registered', '', table([['Channel'], ['Members', 1], ['Today', 1]], Object.keys(CHANNEL).map(c => [CHANNEL[c], num(m[c]), num(m['today_' + c])]), ''))}
       ${card('Members per branch', '', table([['Branch'], ['Members', 1], ['Verified', 1]], s.branches.map(b => [esc(b.name), num(b.members), num(b.verified)]), 'No branches yet.'))}</div>` +
       card('Latest registrations', '', table([['Member'], ['Member ID'], ['Phone'], ['Channel'], ['Branch'], ['Registered'], ['Status']], s.recent.map(r => [`<b>${esc(r.name)}</b>`, `<span class="cbs-code-chip">${esc(r.number)}</span>`, esc(r.phone), esc(CHANNEL[r.channel] || r.channel), esc(r.branch), esc(timeOf(r.created_at)), pill(...(KYC[r.status] || [r.status]))]), 'No members registered yet.'), '<button type="button" class="as-btn alt" data-all>All members</button>');
+    window.vxBackupNote?.(box);
     box.onclick = e => {
       const b = e.target.closest('[data-span]');
       if (b) { dash.span = b.dataset.span; paintOne('ldDash'); }
