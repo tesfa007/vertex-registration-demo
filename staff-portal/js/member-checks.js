@@ -8,6 +8,30 @@
   const TYPES = ['Fayda NID', 'Kebele ID', 'Passport', 'Driver’s licence', 'Other'];
   const scanType = t => /fayda|national/i.test(t) ? 'national_id' : /kebele/i.test(t) ? 'kebele_id' : /passport/i.test(t) ? 'passport' : 'other_id';
 
+  /* ---------- the application form of a member ---------- */
+  const money = v => /^\d+(\.\d+)?$/.test(v || '') ? 'ETB ' + Number(v).toLocaleString('en-US') : v;
+  const list = pairs => { const have = pairs.filter(([, v]) => v); return have.length ? `<div class="as-kv">${have.map(([l, v]) => `<div><span>${l}</span>${esc(v)}</div>`).join('')}</div>` : ''; };
+  // Fills the element with what the applicant wrote on the form. Loaded only when a member is opened.
+  window.vxApplication = async (id, el) => {
+    if (!id || !el) return;
+    let m;
+    try { [m] = await rows(sb().from('members').select('application, nominee_name, nominee_relationship, nominee_phone').eq('id', id)); }
+    catch (x) { el.innerHTML = `<p class="as-sub">The application form could not be loaded: ${esc(x.message)}</p>`; return; }
+    if (!m) return;
+    const a = m.application || {}, both = (...v) => v.filter(Boolean).join(', '), given = v => v === 'Not given' ? '' : v;
+    const heirs = a.heirs?.length ? a.heirs : given(m.nominee_name) ? [{ name: m.nominee_name, rel: m.nominee_relationship, phone: given(m.nominee_phone) }] : [];
+    const parts = [
+      ['Personal', list([['Education', a.edu], ['Marital status', a.mar], ['Workplace', a.work], ['Children', both(a.fam_m && a.fam_m + ' male', a.fam_f && a.fam_f + ' female')], ['ID issued', a.issue], ['ID expires', a.expiry]])],
+      ['Address and contact', list([['Kebele', a.kebele], ['House number', a.house], ['Email', a.email], ['P.O. box', a.pobox]])],
+      ['Emergency contact', list([['Name', [a.efn, a.efa, a.egf].filter(Boolean).join(' ')], ['Phone', a.ephone], ['Email', a.eemail], ['Address', both(a.ecity, a.eworeda && 'Woreda ' + a.eworeda)]])],
+      ['Heirs', list(heirs.map(h => [esc(h.rel || 'Heir'), both(h.name, h.share && h.share + '%', h.phone, h.region, h.woreda && 'Woreda ' + h.woreda)]))],
+      ['Asked for at registration', (h => h && h + '<p class="as-sub">This is what the applicant asked for. It does not show that money was received.</p>')(
+        list([['Shares', a.purchased], ['Registration fee', money(a.regfee)], ['Monthly savings', money(a.monthly)], ['Payment method', a.paym]]))],
+      ['Witnesses and introduction', list([['Witness 1', a.wit1], ['Witness 2', a.wit2], ['Witness 3', a.wit3], ['Introduced by', both(a.intro, a.introno)], ['Heard about us from', both(a.heard, a.heardother)], ['Signed', both(a.signname, a.signdate)]])]
+    ].filter(p => p[1]);
+    el.innerHTML = `<details class="vx-app"><summary>Application form</summary>${parts.map(([t, h]) => `<h4>${t}</h4>${h}`).join('') || '<p class="as-sub">No application details were recorded for this member.</p>'}</details>`;
+  };
+
   window.vxMemberCheck = async id => {
     let s; const url = {};
     try { s = await rpc('member_check', { p_member: id }); } catch (x) { return say(x.message, true); }
@@ -34,6 +58,7 @@
       <div class="as-kv" style="margin-top:12px">${doc('photo', 'Photo')}${doc('signature', 'Signature')}${doc('scan', 'ID scan')}</div>
       ${s.matches.length ? `<div class="as-notice" data-matches style="margin-top:12px"><b>Possible duplicate</b>${s.matches.map(m => `<div class="as-sub">Same ${esc(m.same.join(', '))}: ${esc(m.name || 'member')} ${esc(m.number || '')}, ${esc(m.branch)}</div>`).join('')}</div>` : ''}
       ${notes.map(n => `<p class="as-sub" data-note>${esc(n)}</p>`).join('')}
+      <div data-application></div>
       ${edit ? `<div class="as-form" style="margin-top:12px">
         <label>ID type<select class="pay-input" name="id_type"><option value="">Choose</option>${opts(TYPES.map(t => [t, t]), type)}</select></label>
         <label>ID number<input class="pay-input" name="id_number" maxlength="40" value="${esc(s.fan || s.id_number || '')}"></label>
@@ -46,6 +71,7 @@
         say(`${s.name} is verified and ready for account creation`); done();
       },
       onOpen: (form, close) => {
+        window.vxApplication(id, form.querySelector('[data-application]'));
         const err = form.querySelector('.as-err'), show = m => { err.textContent = m; err.hidden = false; };
         const again = () => { close(); done(); window.vxMemberCheck(id); };
         const idBtn = form.querySelector('[data-id]'), scanBtn = form.querySelector('[data-scan]');

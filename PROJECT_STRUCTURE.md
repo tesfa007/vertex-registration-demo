@@ -5,7 +5,7 @@
 | `mobile-app/` | Customer app. Complete on its own: page, styles, scripts and pictures. It can be uploaded to a separate address such as `app.<domain>`. |
 | `staff-portal/` | Staff portal page, styles and scripts. |
 | `modules/core-backend/js/` | Sign-in, permissions and money figures of the staff portal. |
-| `modules/assistant/`, `vertex-assistant.html` | System guide. |
+| `modules/assistant/`, `vertex-assistant.html` | Old system guide. Kept here, not published. |
 | `assets/` | Pictures of the staff portal and the start page. |
 | `index.html` | Start page with links to both. |
 | `mobile-setup/customer-registration.html` | Only forwards old links to `mobile-app/`. |

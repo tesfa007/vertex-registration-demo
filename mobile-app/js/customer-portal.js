@@ -532,150 +532,47 @@
     // --------------------------------------------------------
     // VERTEX OFFICIAL SACCO LOAN FACILITIES (APPLE MINIMALIST)
     // --------------------------------------------------------
-    // From the loan policy of July 2026. The staff portal keeps the full list with all levels.
-    const SACCO_LOAN_PRODUCTS = [
-      {
-        id: 'consumer',
-        title: 'Consumer Loan',
-        category: 'Education, Medical & Home',
-        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
-        maxLimit: 2000000,
-        defaultAmount: 500000,
-        rate: 13.5,
-        rateWomen: 13.5,
-        maxMonths: 48,
-        defaultMonths: 24,
-        tenures: [12, 24, 36, 48],
-        collateral: 'Needs at least 2 months of saving, savings of 18–20% and shares of 10% of the loan, and a guarantee'
-      },
-      {
-        id: 'business',
-        title: 'Business Loan',
-        category: 'Trade, Services & Farming',
-        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
-        maxLimit: 3000000,
-        defaultAmount: 1000000,
-        rate: 14,
-        rateWomen: 13.5,
-        maxMonths: 48,
-        defaultMonths: 36,
-        tenures: [12, 24, 36, 48],
-        collateral: 'Needs at least 2 months of saving, savings of 15–18% and shares of 10% of the loan, and a guarantee'
-      },
-      {
-        id: 'auto',
-        title: 'Vehicle Loan',
-        category: 'Private & Commercial',
-        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
-        maxLimit: 4000000,
-        defaultAmount: 1500000,
-        rate: 15,
-        rateWomen: 14,
-        maxMonths: 108,
-        defaultMonths: 48,
-        tenures: [24, 48, 72, 96, 108],
-        collateral: 'Needs at least 2 months of saving, savings of 15–20% and shares of 10% of the loan, and a guarantee'
-      },
-      {
-        id: 'housing',
-        title: 'Housing Loan',
-        category: 'Buy, Build & Renovate',
-        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
-        maxLimit: 4000000,
-        defaultAmount: 2000000,
-        rate: 15,
-        rateWomen: 14,
-        maxMonths: 96,
-        defaultMonths: 60,
-        tenures: [24, 48, 72, 84, 96],
-        collateral: 'Needs at least 2 months of saving, savings of 18–20% and shares of 10% of the loan, and a guarantee'
-      },
-      {
-        id: 'condo',
-        title: 'Condominium',
-        category: 'Housing Programmes',
-        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="22" x2="9" y2="12"/><line x1="15" y1="22" x2="15" y2="12"/><circle cx="12" cy="7" r="1"/></svg>',
-        maxLimit: 3000000,
-        defaultAmount: 1200000,
-        rate: 14,
-        rateWomen: 13.5,
-        maxMonths: 60,
-        defaultMonths: 36,
-        tenures: [12, 24, 36, 48, 60],
-        collateral: 'Needs 2 months of saving, savings of 20% and shares of 10% of the loan, and a guarantee'
-      },
-      {
-        id: 'investment',
-        title: 'Investment Loan',
-        category: 'Individual & Group',
-        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
-        maxLimit: 6000000,
-        defaultAmount: 2500000,
-        rate: 14,
-        rateWomen: 13.5,
-        maxMonths: 120,
-        defaultMonths: 60,
-        tenures: [36, 60, 84, 108, 120],
-        collateral: 'Needs 10 months of saving, savings of 20% and shares of 10% of the loan, and a guarantee'
-      },
-      {
-        id: 'salary',
-        title: 'Salary Loan',
-        category: 'Regular Salary',
-        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-        maxLimit: 500000,
-        defaultAmount: 150000,
-        rate: 14,
-        rateWomen: 13.5,
-        maxMonths: 12,
-        defaultMonths: 12,
-        tenures: [3, 6, 9, 12],
-        collateral: 'Needs savings of 15% and shares of 5% of the loan, and a guarantee'
-      },
-      {
-        id: 'shortterm',
-        title: 'Short-Term Loan',
-        category: 'Urgent Needs',
-        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
-        maxLimit: 3000000,
-        defaultAmount: 300000,
-        rate: 16.5,
-        rateWomen: 16.5,
-        maxMonths: 12,
-        defaultMonths: 6,
-        tenures: [3, 6, 9, 12],
-        collateral: 'Needs 2 months of saving, savings of 20% and shares of 10% of the loan, and a guarantee'
-      },
-      {
-        id: 'lease',
-        title: 'Lease Finance',
-        category: 'Leasing',
-        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
-        maxLimit: 3000000,
-        defaultAmount: 1000000,
-        rate: 16,
-        rateWomen: 15,
-        maxMonths: 60,
-        defaultMonths: 36,
-        tenures: [12, 24, 36, 48, 60],
-        collateral: 'Needs at least 2 months of saving, savings of 18–20% and shares of 10% of the loan, and a guarantee'
-      },
-      {
-        id: 'professionals',
-        title: 'Professional',
-        category: 'Drivers, Health & Teachers',
-        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
-        maxLimit: 5000000,
-        defaultAmount: 2000000,
-        rate: 15,
-        rateWomen: 14,
-        maxMonths: 60,
-        defaultMonths: 36,
-        tenures: [12, 24, 36, 48, 60],
-        collateral: 'Needs at least 2 months of saving, savings of 15–20% and shares of 10% of the loan, and a guarantee'
-      }
-    ];
-    const loanRateText = p => p.rateWomen === p.rate ? `${p.rate}%` : `${p.rateWomen}% women · ${p.rate}% men`;
+    // The products come from Loans in the staff portal; customer-account.js loads them.
+    const LOAN_ICON = {
+      'Personal': '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+      'Business and investment': '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+      'Housing': '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+      'Vehicle': '<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+      'Professional': '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>'
+    };
+    let SACCO_LOAN_PRODUCTS = [];
+    const loanEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const loanSpan = v => { const a = Math.min(...v), b = Math.max(...v); return a === b ? `${a}%` : `${a}–${b}%`; };
+
+    // One level: [months saved, savings %, shares %, largest loan, longest term]. No term means the board sets it.
+    function setLoanProducts(list) {
+      SACCO_LOAN_PRODUCTS = list.map(p => {
+        const L = p.levels, col = i => L.map(l => Number(l[i]) || 0), months = Math.min(...col(0)), sav = col(1), sh = col(2);
+        const need = [months && `at least ${months} months of saving`, Math.max(...sav) && `savings of ${loanSpan(sav)}`, Math.max(...sh) && `shares of ${loanSpan(sh)}`].filter(Boolean);
+        return {
+          id: p.code, title: p.name, category: p.category || 'Loan', levels: L, maxLimit: Math.max(...col(3)),
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">${LOAN_ICON[p.category] || '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'}</svg>`,
+          rate: Number(p.rate), rateWomen: Number(p.rate_women), myRate: Number(p.my_rate), known: !!p.gender,
+          maxMonths: L.some(l => l[4] == null) ? null : Math.max(...col(4)),
+          collateral: [p.used_for && `For: ${p.used_for}.`, p.agreed && 'Only for members of an organization that has a loan agreement with us.',
+            need.length && `Needs ${need.join(', ')}${/%/.test(need.at(-1)) ? ' of the loan' : ''}, and a guarantee.`,
+            p.commission && `A commission of ${p.commission}% also applies.`, L.some(l => l[4] == null) && 'The board sets the longest term.'].filter(Boolean).join(' ')
+        };
+      }).filter(p => p.maxLimit > 0);
+    }
+    const loanRateText = p => p.known || p.rateWomen === p.rate ? `${p.myRate}%` : `${p.rateWomen}% women · ${p.rate}% men`;
+    // Bigger loans can have a shorter longest term.
+    function loanTerms(p, amount) {
+      const fit = p.levels.filter(l => Number(l[3]) >= amount), max = fit.some(l => l[4] == null) ? 60 : Math.max(1, ...fit.map(l => Number(l[4])));
+      const step = max <= 12 ? Math.ceil(max / 4) : Math.ceil(max / 60) * 12, out = [];
+      for (let m = max; m > 0; m -= step) out.unshift(m);
+      return out;
+    }
+    const loanStep = p => p.maxLimit >= 1000000 ? 50000 : p.maxLimit >= 100000 ? 10000 : Math.max(1, Math.round(p.maxLimit / 20));
+    function loanMonthly(p, amount, months) {
+      const r = p.myRate / 1200, f = Math.pow(1 + r, months);
+      return r ? amount * r * f / (f - 1) : amount / months;
+    }
 
     let activeSelectedLoan = null;
     let activeLoanSelectedMonths = 24;
@@ -698,15 +595,15 @@
       if (!container) return;
 
       container.innerHTML = SACCO_LOAN_PRODUCTS.map(p => `
-    <div class="apple-loan-tile" onclick="selectLoanProduct('${p.id}')">
+    <div class="apple-loan-tile" data-loan="${loanEsc(p.id)}" onclick="selectLoanProduct(this.dataset.loan)">
       <div class="apple-tile-icon">${p.icon}</div>
       <div>
-        <div class="apple-tile-title">${p.title}</div>
-        <div class="apple-tile-meta">${p.rateWomen === p.rate ? '' : p.rateWomen + '–'}${p.rate}% · ${p.maxMonths} Mo</div>
+        <div class="apple-tile-title">${loanEsc(p.title)}</div>
+        <div class="apple-tile-meta">${p.known ? p.myRate + '%' : loanSpan([p.rate, p.rateWomen])}${p.maxMonths ? ` · ${p.maxMonths} Mo` : ''}</div>
       </div>
-      <div class="apple-tile-limit">Max ETB ${(p.maxLimit / 1000000).toFixed(1)}M</div>
+      <div class="apple-tile-limit">Max ETB ${p.maxLimit >= 1000000 ? +(p.maxLimit / 1000000).toFixed(2) + 'M' : p.maxLimit.toLocaleString()}</div>
     </div>
-  `).join('');
+  `).join('') || '<div style="grid-column:1/-1;font-size:13px;color:#556B68;padding:12px 4px">There are no loans to show at the moment.</div>';
     }
 
     function showLoanCatalogView(view) {
@@ -739,8 +636,9 @@
       const product = SACCO_LOAN_PRODUCTS.find(p => p.id === loanId);
       if (!product) return;
       activeSelectedLoan = product;
-      activeLoanSelectedMonths = product.defaultMonths;
-      activeLoanSelectedAmount = product.defaultAmount;
+      const step = loanStep(product);
+      activeLoanSelectedAmount = Math.min(product.maxLimit, Math.max(step, Math.round(product.maxLimit / 4 / step) * step));
+      activeLoanSelectedMonths = 24;
 
       const catEl = document.getElementById('activeLoanCategory');
       const docCollateralText = document.getElementById('docCollateralText');
@@ -751,20 +649,10 @@
       // Setup Slider
       const slider = document.getElementById('loanAmtSlider');
       if (slider) {
-        slider.min = 50000;
+        slider.min = step;
         slider.max = product.maxLimit;
-        slider.step = 25000;
+        slider.step = step / 2;
         slider.value = activeLoanSelectedAmount;
-      }
-
-      // Setup Tenure Pills (Apple Segmented Bar)
-      const tenureContainer = document.getElementById('loanTenurePillsContainer');
-      if (tenureContainer) {
-        tenureContainer.innerHTML = product.tenures.map(m => `
-      <button type="button" class="apple-term-btn ${m === activeLoanSelectedMonths ? 'active' : ''}" onclick="selectLoanTenureMonths(${m})">
-        ${m} Mo
-      </button>
-    `).join('');
       }
 
       updateLiveLoanCalculation();
@@ -777,8 +665,9 @@
 
     function stepLoanAmount(delta) {
       if (!activeSelectedLoan) return;
-      let newAmt = activeLoanSelectedAmount + delta;
-      newAmt = Math.max(50000, Math.min(activeSelectedLoan.maxLimit, newAmt));
+      const step = loanStep(activeSelectedLoan);
+      let newAmt = activeLoanSelectedAmount + Math.sign(delta) * step;
+      newAmt = Math.max(step, Math.min(activeSelectedLoan.maxLimit, newAmt));
       activeLoanSelectedAmount = newAmt;
       const slider = document.getElementById('loanAmtSlider');
       if (slider) slider.value = newAmt;
@@ -786,29 +675,25 @@
     }
 
     function onLoanSliderChange(val) {
-      activeLoanSelectedAmount = parseInt(val, 10);
+      activeLoanSelectedAmount = parseFloat(val);
       updateLiveLoanCalculation();
     }
 
     function selectLoanTenureMonths(m) {
       activeLoanSelectedMonths = m;
-      const btns = document.querySelectorAll('.apple-term-btn');
-      btns.forEach(b => {
-        b.classList.toggle('active', b.textContent.trim() === `${m} Mo`);
-      });
       updateLiveLoanCalculation();
     }
 
     function updateLiveLoanCalculation() {
       if (!activeSelectedLoan) return;
       const P = activeLoanSelectedAmount;
-      const annualRate = activeSelectedLoan.rate;
+      const terms = loanTerms(activeSelectedLoan, P);
+      if (!terms.includes(activeLoanSelectedMonths)) activeLoanSelectedMonths = terms.filter(m => m <= activeLoanSelectedMonths).at(-1) || terms[0];
       const n = activeLoanSelectedMonths;
+      const bar = document.getElementById('loanTenurePillsContainer');
+      if (bar) bar.innerHTML = terms.map(m => `<button type="button" class="apple-term-btn ${m === n ? 'active' : ''}" onclick="selectLoanTenureMonths(${m})">${m} Mo</button>`).join('');
 
-      // Monthly Amortization Formula: EMI = P * r * (1+r)^n / ((1+r)^n - 1)
-      const r = (annualRate / 100) / 12;
-      const factor = Math.pow(1 + r, n);
-      const emi = (P * r * factor) / (factor - 1);
+      const emi = loanMonthly(activeSelectedLoan, P, n);
       const totalPayment = emi * n;
 
       const amtDisplay = document.getElementById('loanAmtDisplay');
@@ -835,9 +720,7 @@
       if (nameEl) nameEl.textContent = activeSelectedLoan.title;
       if (amtEl) amtEl.textContent = `ETB ${activeLoanSelectedAmount.toLocaleString()}`;
 
-      const r = (activeSelectedLoan.rate / 100) / 12;
-      const factor = Math.pow(1 + r, activeLoanSelectedMonths);
-      const emi = (activeLoanSelectedAmount * r * factor) / (factor - 1);
+      const emi = loanMonthly(activeSelectedLoan, activeLoanSelectedAmount, activeLoanSelectedMonths);
       if (emiEl) emiEl.textContent = `ETB ${Math.round(emi).toLocaleString()} / mo (${activeLoanSelectedMonths} Mo)`;
 
       try {
@@ -1513,16 +1396,14 @@
 
         if (lowerQ.includes('work') || lowerQ.includes('how') || lowerQ.includes('system')) {
           replyText = `<b>How Vertex SACCO Works:</b><br>1. <b>Customer Mobile App:</b> Self-register via Fayda ID or Phone OTP, pick Shares &amp; Savings, pay via Telebirr/CBE Birr/Chapa, and get your Digital Passbook.<br>2. <b>Branch Staff CBS:</b> Desk officers manage onboarding, Finance, Loans, and Settings.`;
-          actionBtnHtml = `<a href="vertex-assistant.html" class="btn-sheet-submit" style="display:inline-block;text-decoration:none;padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Open Full System Guide &amp; Request Desk →</a>`;
         } else if (lowerQ.includes('where') || lowerQ.includes('officer') || lowerQ.includes('staff') || lowerQ.includes('desk') || lowerQ.includes('coa') || lowerQ.includes('finance')) {
           replyText = `<b>Where Functions Are Located:</b><br>• <b>Customer App:</b> Tap <i>Deposit</i>, <i>Instant Credit</i>, <i>Loans</i>, or <i>Savings</i> on your Dashboard.<br>• <b>Desk Officer CBS:</b> Open <code>member-registration.html</code> and use the left sidebar (Dashboard, Registration, Setting &amp; Configuration, Finance, Loan, Reports).`;
-          actionBtnHtml = `<a href="vertex-assistant.html" class="btn-sheet-submit" style="display:inline-block;text-decoration:none;padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Open Interactive Navigator →</a>`;
         } else if (lowerQ.includes('payment') || lowerQ.includes('telebirr') || lowerQ.includes('cbe') || lowerQ.includes('chapa') || lowerQ.includes('gateway')) {
           replyText = `<b>Payment Gateways:</b> We support <b>Telebirr</b>, <b>CBE Birr</b>, <b>AwashBirr</b>, <b>Amole</b>, and <b>Chapa</b>. You'll see the gateway selector right before account activation and inside Deposit, Instant Credit, and Savings Plans.`;
           actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openDepositModal('savings')" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Open Deposit &amp; Gateways →</button>`;
         } else if (lowerQ.includes('loan') || lowerQ.includes('credit') || lowerQ.includes('borrow')) {
           replyText = `Send your loan request from the app. The credit committee checks your savings, your income and the purpose, and then decides. When a loan is paid out, you see what is still to pay on your account page.`;
-          actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openLoanCatalogModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Explore 10 Loan Types →</button>`;
+          actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openLoanCatalogModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">See our loans →</button>`;
         } else if (lowerQ.includes('saving') || lowerQ.includes('yield') || lowerQ.includes('interest')) {
           replyText = `You can hold <b>Compulsory, Voluntary, Regular and Kids Saving</b> and a <b>Time Deposit</b>. The yearly interest rate is set by Vertex SACCO. Your branch tells you the current rate.`;
           actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openSavingsAccountsModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">View Savings Plans →</button>`;

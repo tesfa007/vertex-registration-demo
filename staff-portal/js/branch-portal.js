@@ -1076,9 +1076,10 @@
                 <div style="font-size:12px;font-weight:600;color:var(--ink)">${esc(found.address || 'Not recorded')}</div>
               </div>
               <div style="grid-column:1/-1">
-                <div style="color:var(--mut);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px">Nominee / Emergency Contact</div>
+                <div style="color:var(--mut);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px">Nominee</div>
                 <div style="font-size:12px;font-weight:600;color:var(--ink)">${esc(found.nominee || 'Not Provided')}</div>
               </div>
+              <div style="grid-column:1/-1" data-application></div>
             </div>
 
             <!-- Account Portfolio -->
@@ -1118,6 +1119,7 @@
           </div>
         </div>
       `;
+      window.vxApplication?.(found._dbId, box.querySelector('[data-application]'));
     }
 
     function renderPayCatGrids() {
@@ -1335,7 +1337,7 @@
         const r = await fyCall('/otp', id);
         if (!r.ok) throw new Error(r.error || 'Could not send OTP');
         FY.txn = r.txnId;
-        fyMsg('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><polyline points="20 6 9 17 4 12"/></svg>OTP sent to the phone registered with this Fayda ID. Enter it below.' + (FAYDA_API ? '' : '<br><small>DEMO mode — use 123456</small>'));
+        fyMsg('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><polyline points="20 6 9 17 4 12"/></svg>OTP sent to the phone registered with this Fayda ID. Enter it below.');
         $('#fyOtpRow').hidden = false;
         $('#fyOtp').value = '';
         $('#fyOtp').focus();
@@ -1423,7 +1425,7 @@
         if (!r.ok) throw new Error(r.error || 'Verification failed');
         fyApply(r.data || {});
         window.__fyOk = true;
-        fyMsg('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><polyline points="20 6 9 17 4 12"/></svg><b>Verified with Fayda</b> — your details were filled in automatically.' + (FAYDA_API ? '' : '<br><small>DEMO data — not a real person</small>'), 'ok');
+        fyMsg('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><polyline points="20 6 9 17 4 12"/></svg><b>Verified with Fayda</b> — your details were filled in automatically.', 'ok');
         $('#fyOtpRow').hidden = true;
         $('#fyResetRow').hidden = false;
       } catch (e) {

@@ -60,6 +60,9 @@ dialog.as-dialog::backdrop { background: rgba(10,43,41,.5); }
 .as-kv div { background: #F6F9F8; border-radius: 8px; padding: 9px 12px; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 .as-kv span { display: block; font-size: 11.5px; font-weight: 500; color: var(--mut); }
 .as-kv b.big { font-size: 20px; }
+.vx-app { margin-top: 12px; border: 1px solid rgba(21, 79, 75, 0.14); border-radius: 10px; padding: 10px 14px; }
+.vx-app summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--pri); }
+.vx-app h4 { margin: 14px 0 6px; font-size: 12.5px; color: var(--ink); }
 .as-acc { border: 1px solid rgba(21,79,75,.14); border-radius: 8px; margin-bottom: 8px; }
 .as-acc summary { cursor: pointer; padding: 11px 14px; font-weight: 700; font-size: 13.5px; }
 .as-acc summary em { float: right; font-style: normal; font-weight: 500; color: var(--mut); font-size: 12.5px; }

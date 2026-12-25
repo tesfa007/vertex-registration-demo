@@ -256,6 +256,12 @@
 
   // Persist Staff New Member Registration to Supabase public.members (hooked after branch-portal-addon.js)
   // The success page is shown only after the database accepted the member.
+  // Everything on the form that has no column of its own is kept in members.application.
+  const APPLICATION = ['edu', 'mar', 'work', 'fam_m', 'fam_f', 'issue', 'expiry', 'kebele', 'house', 'email', 'pobox', 'efn', 'efa', 'egf', 'ecity', 'eworeda', 'ephone', 'eemail',
+    'heard', 'heardother', 'intro', 'introno', 'purchased', 'regfee', 'monthly', 'paym', 'wit1', 'wit2', 'wit3', 'signname', 'signdate'];
+  const written = v => String(v ?? '').trim().slice(0, 200);
+  const pick = (o, keys) => Object.fromEntries(keys.map(k => [k, written(o[k])]).filter(([, v]) => v));
+  const relation = r => /\b(spouse|wife|husband)\b/i.test(r) ? 'Spouse' : /\b(father|mother|parents?)\b/i.test(r) ? 'Parent' : /\b(brother|sister|siblings?)\b/i.test(r) ? 'Sibling' : /\b(son|daughter|child|children)\b/i.test(r) ? 'Child' : 'Other';
   if (document.getElementById('lstaff')) window.submitApplication = async function (d) {
     const sb = window.vertexSupabase, prof = window.vertexAuthProfile;
     if (!sb || !prof) throw new Error('Sign in first. Nothing was saved.');
@@ -268,6 +274,9 @@
     }
     if (!branchId) throw new Error('Not saved: there is no active branch.');
     const fayda = d.channel === 'Fayda', dob = String(d.dob || '');
+    const heirs = (d.heirs || []).slice(0, 6).map(h => pick(h, ['name', 'rel', 'share', 'region', 'woreda', 'phone'])).filter(h => h.name);
+    const application = pick(d, APPLICATION);
+    if (heirs.length) application.heirs = heirs;
     const { data, error } = await sb.from('members').insert({
       branch_id: branchId,
       channel: fayda ? 'fayda' : 'manual',
@@ -283,9 +292,11 @@
       subcity: d.subcity || 'Not given',
       woreda: d.woreda || null,
       occupation: d.prof || null,
-      nominee_name: d.nom || 'Not given',
-      nominee_relationship: 'Other',
-      nominee_phone: d.nomphone || 'Not given',
+      // The first heir is the nominee.
+      nominee_name: heirs[0]?.name || 'Not given',
+      nominee_relationship: relation(heirs[0]?.rel || ''),
+      nominee_phone: heirs[0]?.phone || 'Not given',
+      application,
       kyc_status: 'pending'
     }).select('id, member_number').single();
     if (error) throw new Error('Not saved: ' + error.message);

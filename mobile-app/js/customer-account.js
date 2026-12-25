@@ -16,7 +16,8 @@
 #paneStepAccount .video-select-card{width:100%;text-align:left;font-family:inherit}#paneStepAccount .video-select-card b{display:block;font-size:14px;color:var(--pri)}#paneStepAccount .video-select-card span{font-size:12px;color:var(--ink-sub);line-height:1.4}
 #paneStepAccount dl{margin:0 0 14px;background:#fff;border:1px solid rgba(21,79,75,.12);border-radius:14px;padding:4px 12px;font-size:12.5px}#paneStepAccount dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(21,79,75,.07)}#paneStepAccount dl div:last-child{border:0}#paneStepAccount dt{color:var(--ink-sub)}#paneStepAccount dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
 #paneStepAccount .check{display:flex;gap:10px;align-items:flex-start;line-height:1.45}#paneStepAccount .check input{width:18px;height:18px;flex:none;margin:0}#paneStepAccount .code{text-align:center;letter-spacing:.14em;text-transform:uppercase;font-size:20px!important}
-.vx-card{background:#fff;border:.5px solid rgba(21,79,75,.14);border-radius:18px;padding:14px;margin-bottom:10px;color:#0A1C1A;font-size:12px}.vx-card h4{margin:0;font-size:13px}.vx-card .r{display:flex;justify-content:space-between;gap:10px;align-items:center}.vx-card .m{color:#5F7A77;font-size:11.5px;margin-top:4px}.vx-card .a{font:800 22px 'Space Grotesk',sans-serif;margin:6px 0}
+.vx-card{background:#fff;border:.5px solid rgba(21,79,75,.14);border-radius:18px;padding:14px;margin-bottom:10px;color:#0A1C1A;font-size:12px}.vx-card h4{margin:0;font-size:13px}
+.vx-more{display:block;width:100%;margin-top:10px;padding:13px;border:1px solid rgba(21,79,75,.25);border-radius:9999px;background:#fff;color:#154F4B;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.vx-card .r{display:flex;justify-content:space-between;gap:10px;align-items:center}.vx-card .m{color:#5F7A77;font-size:11.5px;margin-top:4px}.vx-card .a{font:800 22px 'Space Grotesk',sans-serif;margin:6px 0}
 .vx-tag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:#EDF1F0;color:#3E5956;white-space:nowrap}.vx-tag.ok{background:#E3F6EC;color:#0B6B3A}.vx-note{background:#FFF6E0;border:1px solid #F1D48A;color:#6B4A00;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.45;margin-bottom:12px}
 .vx-hide{display:none!important}`;
   document.head.appendChild(css);
@@ -162,7 +163,7 @@
       + data.shares.map(s => `<div class="vx-card"><div class="r"><h4>${s.count} ${s.count === 1 ? 'share' : 'shares'}</h4>${tag(s.status)}</div><div class="a acc-bal-mask">${etb(s.total)}</div><div class="m">${day(s.at)}</div></div>`).join('');
     accAmountsHidden = false; $('accEyeBtn').style.opacity = 1;
     box('dashTabLoans', 'vxLoans').innerHTML = (data.loans.map(l => `<div class="vx-card"><div class="r"><h4>${esc(l.product)}</h4>${tag(l.status)}</div>${['Active', 'Closed'].includes(l.status) ? `<div class="a">${etb(l.outstanding)}</div><div class="m">Still to pay, of ${etb(l.principal)}</div>${Number(l.interest_due) ? `<div class="m">Interest due today: ${etb(l.interest_due)}</div>` : ''}${Number(l.overdue) ? `<div class="m" style="color:#9B2417;font-weight:700">Late, please pay now: ${etb(l.overdue)}${Number(l.penalty_due) ? `, of which penalty ${etb(l.penalty_due)}` : ''}</div>` : ''}` : `<div class="a">${etb(l.principal)}</div>`}<div class="r m"><span>${esc(l.number)}</span><span>${l.months} months, ${Number(l.rate)}%</span></div></div>`).join('')
-      || '<div class="vx-card">You have no loans.</div>') + '<button type="button" class="btn-sheet-submit" onclick="vxOpenChat()"><span>Ask my branch about a loan</span></button>';
+      || '<div class="vx-card">You have no loans.</div>') + '<button type="button" class="btn-sheet-submit" onclick="vxOpenChat()"><span>Ask my branch about a loan</span></button><button type="button" class="vx-more" onclick="openLoanCatalogModal()">See our loans</button>';
     refreshDashboardBalances();
   }
 
@@ -204,6 +205,12 @@
     s.innerHTML = `<div class="sacco-drawer-sheet"><div class="sacco-drawer-handle"></div><div class="sacco-drawer-title-row"><span class="sacco-drawer-title">${esc(what)}</span></div><p style="font-size:13px;line-height:1.5;margin:0 0 14px;color:#3E5956">This is not open yet. Your branch can do it for you.</p><button type="button" class="btn-sheet-submit" data-w><span>Write to my branch</span></button><button type="button" data-c style="width:100%;border:0;background:none;padding:13px;font:600 13px inherit;font-family:inherit;color:#154F4B">Close</button></div>`;
     s.querySelector('[data-w]').onclick = () => { s.remove(); vxOpenChat(); }; s.querySelector('[data-c]').onclick = () => s.remove(); $('modalNotif').parentElement.appendChild(s);
   }; });
+  // The loans of the staff portal, read again each time the list is opened.
+  const showLoans = window.openLoanCatalogModal;
+  window.openLoanCatalogModal = async () => {
+    try { setLoanProducts(await rpc('loan_catalogue')); showLoans(); }
+    catch (e) { showToast('The loans could not be loaded. ' + words(e)); }
+  };
   const tiles = [...document.querySelectorAll('.sacco-service-item')], tile = (label, act, badge) => { const t = tiles.find(x => x.querySelector('.sacco-service-label').textContent.trim() === label); if (!t) return; if (act) t.onclick = act; const b = t.querySelector('.sacco-service-badge'); b.textContent = badge; b.classList.toggle('vx-hide', !badge); };
   ['Deposit', 'Instant Credit', 'Win & Earn', 'Apps'].forEach(l => tile(l, null, 'Soon')); tile('Loans', () => switchDashTab('loans'), ''); tile('Savings', () => switchDashTab('accounts'), '');
   // Invented approvals, levels and answers.
