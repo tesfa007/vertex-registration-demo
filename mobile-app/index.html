@@ -115,7 +115,7 @@
             <div class="coin-floor-shadow"></div>
           </div>
           <h1 class="hero-big-title">Vertex SACCO</h1>
-          <p class="hero-sub-amharic">አብረን እንድግ!</p>
+          <p class="hero-sub-line">Let’s grow together!</p>
         </div>
 
         <!-- THE TWO BUTTONS (Ultra-Minimalist, exactly like the reference video!) -->
@@ -391,7 +391,7 @@
                           </span>
                         </div>
                         <div class="sacco-loan-val" id="dashLoanLimit">ETB 3,000.00</div>
-                        <div class="sacco-loan-sub">Guaranteed co-op rate · 9.5% p.a. fixed</div>
+                        <div class="sacco-loan-sub">Short-term loan · 16.5% p.a.</div>
                       </div>
                       <button type="button" class="sacco-btn-apply-loan"
                         onclick="event.stopPropagation();openLoanModal()">
@@ -547,7 +547,7 @@
                       </div>
                       <div>
                         <span style="color:#7A8E8B;display:block">Co-op Rate:</span>
-                        <b style="color:#0D2E2B">9.5% p.a. Fixed</b>
+                        <b style="color:#0D2E2B">16.5% p.a.</b>
                       </div>
                     </div>
 
@@ -587,12 +587,12 @@
                   <div class="sacco-loan-catalog-box">
                     <div class="sacco-loan-catalog-head">
                       <span class="sacco-section-title">Cooperative Loan Catalog</span>
-                      <span class="sacco-catalog-badge">3 Pre-Approved</span>
+                      <span class="sacco-catalog-badge">10 Products</span>
                     </div>
 
                     <div class="sacco-loan-items-list">
-                      <!-- 1. Emergency Rapid Loan -->
-                      <div class="sacco-loan-row" onclick="openLoanModal()">
+                      <!-- 1. Short-Term Loan -->
+                      <div class="sacco-loan-row" onclick="openLoanCatalogModal()">
                         <div class="sacco-loan-row-left">
                           <div class="sacco-loan-badge-icon">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0D2E2B"
@@ -601,12 +601,12 @@
                             </svg>
                           </div>
                           <div class="sacco-loan-row-info">
-                            <span class="sacco-loan-row-name">Emergency Rapid Loan</span>
-                            <span class="sacco-loan-row-sub">Up to 3 Months · Instant Disburse to Telebirr</span>
+                            <span class="sacco-loan-row-name">Short-Term Loan</span>
+                            <span class="sacco-loan-row-sub">Up to 12 Months · Up to ETB 3,000,000</span>
                           </div>
                         </div>
                         <div class="sacco-loan-row-right">
-                          <span class="sacco-loan-row-rate">9.5%</span>
+                          <span class="sacco-loan-row-rate">16.5%</span>
                           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#7A8E8B"
                             stroke-width="2.5">
                             <polyline points="9 18 15 12 9 6" />
@@ -614,8 +614,8 @@
                         </div>
                       </div>
 
-                      <!-- 2. Personal Development Loan -->
-                      <div class="sacco-loan-row" onclick="openLoanModal()">
+                      <!-- 2. Consumer Loan -->
+                      <div class="sacco-loan-row" onclick="openLoanCatalogModal()">
                         <div class="sacco-loan-row-left">
                           <div class="sacco-loan-badge-icon">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0D2E2B"
@@ -625,12 +625,12 @@
                             </svg>
                           </div>
                           <div class="sacco-loan-row-info">
-                            <span class="sacco-loan-row-name">Personal Development</span>
-                            <span class="sacco-loan-row-sub">6 to 24 Months · Up to 3x Savings</span>
+                            <span class="sacco-loan-row-name">Consumer Loan</span>
+                            <span class="sacco-loan-row-sub">Up to 48 Months · Up to ETB 2,000,000</span>
                           </div>
                         </div>
                         <div class="sacco-loan-row-right">
-                          <span class="sacco-loan-row-rate">10.5%</span>
+                          <span class="sacco-loan-row-rate">13.5%</span>
                           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#7A8E8B"
                             stroke-width="2.5">
                             <polyline points="9 18 15 12 9 6" />
@@ -638,8 +638,8 @@
                         </div>
                       </div>
 
-                      <!-- 3. School Advance / Education -->
-                      <div class="sacco-loan-row" onclick="openLoanModal()">
+                      <!-- 3. Salary Loan -->
+                      <div class="sacco-loan-row" onclick="openLoanCatalogModal()">
                         <div class="sacco-loan-row-left">
                           <div class="sacco-loan-badge-icon">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0D2E2B"
@@ -649,12 +649,12 @@
                             </svg>
                           </div>
                           <div class="sacco-loan-row-info">
-                            <span class="sacco-loan-row-name">Education Advance</span>
-                            <span class="sacco-loan-row-sub">3 to 12 Months · Zero Processing Fee</span>
+                            <span class="sacco-loan-row-name">Salary Loan</span>
+                            <span class="sacco-loan-row-sub">Up to 12 Months · Up to ETB 500,000</span>
                           </div>
                         </div>
                         <div class="sacco-loan-row-right">
-                          <span class="sacco-loan-row-rate">9.0%</span>
+                          <span class="sacco-loan-row-rate">13.5–14%</span>
                           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#7A8E8B"
                             stroke-width="2.5">
                             <polyline points="9 18 15 12 9 6" />
@@ -934,33 +934,6 @@
                               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
                             </svg>
                             <span>Vertex Dark</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      <!-- LANGUAGE SELECTION (English, Amharic, Oromiffa) -->
-                      <div style="display:flex;flex-direction:column;gap:6px">
-                        <div style="display:flex;justify-content:space-between;align-items:center">
-                          <span class="setting-title">Display Language · ቋንቋ</span>
-                          <span id="activeLangBadge"
-                            style="font-size:9px;font-weight:700;color:#007D3E;background:rgba(0,200,100,0.12);padding:1.5px 7px;border-radius:9999px;border:0.5px solid rgba(0,200,100,0.22)">English</span>
-                        </div>
-                        <div class="lang-selector-wrap">
-                          <button type="button" class="lang-opt-btn active" id="btnLangEn"
-                            onclick="setAppLanguage('en')">
-                            <span class="lang-opt-flag">🇬🇧</span>
-                            <span class="lang-opt-title">English</span>
-                            <span class="lang-opt-sub">Default</span>
-                          </button>
-                          <button type="button" class="lang-opt-btn" id="btnLangAm" onclick="setAppLanguage('am')">
-                            <span class="lang-opt-flag">🇪🇹</span>
-                            <span class="lang-opt-title">አማርኛ</span>
-                            <span class="lang-opt-sub">Amharic</span>
-                          </button>
-                          <button type="button" class="lang-opt-btn" id="btnLangOm" onclick="setAppLanguage('om')">
-                            <span class="lang-opt-flag">🇪🇹</span>
-                            <span class="lang-opt-title">Oromoo</span>
-                            <span class="lang-opt-sub">Afaan</span>
                           </button>
                         </div>
                       </div>
@@ -1459,7 +1432,7 @@
                   <div class="sacco-drawer-title-row">
                     <div style="display:flex;align-items:center;gap:6px">
                       <span class="sacco-drawer-title">Instant Credit</span>
-                      <span class="loan-hero-meta">9.5% Fixed</span>
+                      <span class="loan-hero-meta">16.5% p.a.</span>
                     </div>
                     <button type="button" class="sheet-circle-btn" onclick="closeLoanModal()" title="Close">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"

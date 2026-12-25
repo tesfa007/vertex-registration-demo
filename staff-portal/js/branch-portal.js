@@ -12,100 +12,99 @@
     const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-    function fld(id, am, en, o = {}) {
+    function fld(id, en, o = {}) {
       const { r, s = 4, t = 'text', opts, ro, ph = '' } = o;
       const inp = opts
         ? `<select id="${id}" name="${id}" autocomplete="off"><option value="">—</option>${opts.map(x => `<option>${x}</option>`).join('')}</select>`
         : `<input id="${id}" name="${id}" type="${t}" autocomplete="off" ${ro ? 'readonly tabindex="-1"' : ''} ${t === 'number' ? 'min="0" inputmode="decimal"' : ''} placeholder="${ph}">`;
-      return `<div class="f${o.sm ? ' sm' : ''}" style="--s:${s}" ${r ? 'data-r="1"' : ''}><label for="${id}"><b>${am}</b>${en}${r ? '<i> *</i>' : ''}</label>${inp}<div class="err"></div></div>`;
+      return `<div class="f${o.sm ? ' sm' : ''}" style="--s:${s}" ${r ? 'data-r="1"' : ''}><label for="${id}"><b>${en}</b>${r ? '<i> *</i>' : ''}</label>${inp}<div class="err"></div></div>`;
     }
 
-    function chips(name, am, en, list, r) {
-      return `<div class="f" data-chips="${name}" style="--s:12" ${r ? 'data-r="1"' : ''}><label><b>${am}</b>${en}${r ? '<i> *</i>' : ''}</label><div class="opts">${list.map(([v, a]) => `<label class="opt"><input type="radio" name="${name}" value="${v}"><span>${a} · ${v}</span></label>`).join('')}</div><div class="err"></div></div>`;
+    function chips(name, en, list, r) {
+      return `<div class="f" data-chips="${name}" style="--s:12" ${r ? 'data-r="1"' : ''}><label><b>${en}</b>${r ? '<i> *</i>' : ''}</label><div class="opts">${list.map(v => `<label class="opt"><input type="radio" name="${name}" value="${v}"><span>${v}</span></label>`).join('')}</div><div class="err"></div></div>`;
     }
 
-    const edu = ['ያልተማረ · No formal education', 'አንደኛ ደረጃ · Primary', 'ሁለተኛ ደረጃ · Secondary', 'ዲፕሎማ · Diploma', 'ዲግሪ · Degree', 'ማስተርስ እና ከዚያ በላይ · Masters or above'];
-    const mar = ['ያላገባ/ች · Single', 'ያገባ/ች · Married', 'የተፋታ/ች · Divorced', 'ባል/ሚስት የሞተባት/ባቸው · Widowed'];
-    const pay = ['በጥሬ ገንዘብ · Cash', 'ባንክ ማስተላለፍ · Bank transfer', 'ሞባይል ገንዘብ · Mobile money', 'ከደመወዝ · Payroll deduction'];
+    const edu = ['No formal education', 'Primary', 'Secondary', 'Diploma', 'Degree', 'Masters or above'];
+    const mar = ['Single', 'Married', 'Divorced', 'Widowed'];
+    const pay = ['Cash', 'Bank transfer', 'Mobile money', 'Payroll deduction'];
 
-    $('#g1').innerHTML = fld('fn', 'ስም', 'First name', { r: 1 })
-      + fld('fa', 'የአባት ስም', 'Father’s name', { r: 1 })
-      + fld('gf', 'የአያት ስም', 'Grandfather’s name', { r: 1 })
-      + fld('sex', 'ጾታ', 'Sex', { r: 1, s: 3, opts: ['ወንድ · Male', 'ሴት · Female'] })
-      + fld('dob', 'የተወለዱበት ዓ.ም', 'Date of birth', { r: 1, s: 3, t: 'date' })
-      + fld('edu', 'የትምህርት ደረጃ', 'Education level', { s: 3, opts: edu })
-      + fld('mar', 'የትዳር ሁኔታ', 'Marital status', { s: 3, opts: mar })
-      + fld('prof', 'ሙያ / የስራ አይነት', 'Profession / occupation', { s: 6 })
-      + fld('work', 'የስራ ድርሻ', 'Workplace / position', { s: 6 })
-      + fld('fam_m', 'የቤተሰብ ብዛት · ወንድ', 'Children (M)', { s: 4, t: 'number', sm: 1 })
-      + fld('fam_f', 'ሴት', 'Children (F)', { s: 4, t: 'number', sm: 1 })
-      + fld('fam_t', 'ጠቅላላ', 'Family total', { s: 4, ro: 1, sm: 1 });
+    $('#g1').innerHTML = fld('fn', 'First name', { r: 1 })
+      + fld('fa', 'Father’s name', { r: 1 })
+      + fld('gf', 'Grandfather’s name', { r: 1 })
+      + fld('sex', 'Sex', { r: 1, s: 3, opts: ['Male', 'Female'] })
+      + fld('dob', 'Date of birth', { r: 1, s: 3, t: 'date' })
+      + fld('edu', 'Education level', { s: 3, opts: edu })
+      + fld('mar', 'Marital status', { s: 3, opts: mar })
+      + fld('prof', 'Profession / occupation', { s: 6 })
+      + fld('work', 'Workplace / position', { s: 6 })
+      + fld('fam_m', 'Children (M)', { s: 4, t: 'number', sm: 1 })
+      + fld('fam_f', 'Children (F)', { s: 4, t: 'number', sm: 1 })
+      + fld('fam_t', 'Family total', { s: 4, ro: 1, sm: 1 });
 
-    $('#gid').innerHTML = chips('idtype', 'የመታወቂያ ሰነድ', 'Identity document (Manual channel only)', [
-      ['Kebele ID', 'ቀበሌ መታወቂያ'],
-      ['Passport', 'ፓስፖርት'],
-      ['Driver’s licence', 'መንጃ ፈቃድ'],
-      ['Other', 'ሌላ']
+    $('#gid').innerHTML = chips('idtype', 'Identity document (Manual channel only)', [
+      'Kebele ID',
+      'Passport',
+      'Driver’s licence',
+      'Other'
     ], 1)
-      + fld('idno', 'የመታወቂያ ቁጥር', 'ID number', { r: 1 })
-      + fld('issue', 'የተሰጠበት ቀን', 'Issue date', { t: 'date' })
-      + fld('expiry', 'የሚያበቃበት ቀን', 'Expiry date', { t: 'date' });
+      + fld('idno', 'ID number', { r: 1 })
+      + fld('issue', 'Issue date', { t: 'date' })
+      + fld('expiry', 'Expiry date', { t: 'date' });
 
-    $('#g2').innerHTML = fld('region', 'ክልል / ከተማ', 'Region / City', { r: 1, s: 3 })
-      + fld('subcity', 'ክፍለ ከተማ', 'Sub-city', { s: 3 })
-      + fld('woreda', 'ወረዳ', 'Woreda', { s: 2, sm: 1 })
-      + fld('kebele', 'ቀበሌ', 'Kebele', { s: 2, sm: 1 })
-      + fld('house', 'የቤት ቁጥር', 'House no.', { s: 2 })
-      + fld('phone', 'ስልክ ቁጥር', 'Phone number', { r: 1, t: 'tel', ph: '09… / 07…' })
-      + fld('email', 'ኢሜይል', 'Email', { t: 'email' })
-      + fld('pobox', 'ፖ.ሣ.ቁ', 'P.O. Box');
+    $('#g2').innerHTML = fld('region', 'Region / City', { r: 1, s: 3 })
+      + fld('subcity', 'Sub-city', { s: 3 })
+      + fld('woreda', 'Woreda', { s: 2, sm: 1 })
+      + fld('kebele', 'Kebele', { s: 2, sm: 1 })
+      + fld('house', 'House no.', { s: 2 })
+      + fld('phone', 'Phone number', { r: 1, t: 'tel', ph: '09… / 07…' })
+      + fld('email', 'Email', { t: 'email' })
+      + fld('pobox', 'P.O. Box');
 
-    $('#g4').innerHTML = fld('efn', 'ስም', 'First name', { r: 1 })
-      + fld('efa', 'አባት', 'Father’s name', { r: 1 })
-      + fld('egf', 'አያት', 'Grandfather’s name')
-      + fld('ecity', 'ከተማ / ክ/ከተማ', 'City / Sub-city', { s: 4 })
-      + fld('eworeda', 'ወረዳ', 'Woreda', { s: 2 })
-      + fld('ephone', 'ስልክ ቁጥር', 'Phone', { r: 1, s: 3, t: 'tel' })
-      + fld('eemail', 'ኢሜል', 'Email', { s: 3, t: 'email' });
+    $('#g4').innerHTML = fld('efn', 'First name', { r: 1 })
+      + fld('efa', 'Father’s name', { r: 1 })
+      + fld('egf', 'Grandfather’s name')
+      + fld('ecity', 'City / Sub-city', { s: 4 })
+      + fld('eworeda', 'Woreda', { s: 2 })
+      + fld('ephone', 'Phone', { r: 1, s: 3, t: 'tel' })
+      + fld('eemail', 'Email', { s: 3, t: 'email' });
 
-    $('#g5').innerHTML = chips('heard', 'ግንዛቤ', 'Source', [
-      ['Website', 'ድረ-ገጽ'],
-      ['Social media', 'ማህበራዊ ሚዲያ'],
-      ['Office', 'ቢሮ'],
-      ['Member', 'አባላት'],
-      ['Agent', 'ወኪል'],
-      ['Other', 'ሌላ']
+    $('#g5').innerHTML = chips('heard', 'Source', [
+      'Website',
+      'Social media',
+      'Office',
+      'Member',
+      'Agent',
+      'Other'
     ])
-      + fld('intro', 'ያስተዋወቀ አባል ስም (ካለ)', 'Introducing member (if any)', { s: 5 })
-      + fld('introno', 'የአባል ቁጥር', 'Member no.', { s: 3 })
-      + fld('heardother', 'ሌሎች', 'Other', { s: 4 });
+      + fld('intro', 'Introducing member (if any)', { s: 5 })
+      + fld('introno', 'Member no.', { s: 3 })
+      + fld('heardother', 'Other', { s: 4 });
 
-    $('#g3').innerHTML = fld('purchased', 'የገዙት የዕጣ ብዛት', 'Shares purchased', { t: 'number' })
-      + fld('total', 'የዕጣ ክፍያ (ብር)', 'Shares payment (ETB)', { ro: 1 })
-      + fld('regfee', 'የመመዝገቢያ ክፍያ (ብር)', 'Registration fee (ETB)', { t: 'number' })
-      + fld('monthly', 'ወርሀዊ ቁጠባ (ብር)', 'Monthly savings (ETB)', { r: 1, t: 'number' })
-      + fld('paym', 'የክፍያ ዘዴ', 'Payment method', { r: 1, opts: pay });
+    $('#g3').innerHTML = fld('purchased', 'Shares purchased', { t: 'number' })
+      + fld('total', 'Shares payment (ETB)', { ro: 1 })
+      + fld('regfee', 'Registration fee (ETB)', { t: 'number' })
+      + fld('monthly', 'Monthly savings (ETB)', { r: 1, t: 'number' })
+      + fld('paym', 'Payment method', { r: 1, opts: pay });
 
-    $('#g6').innerHTML = [1, 2, 3].map(i => fld('wit' + i, 'ስም', 'Witness ' + i + ' full name')).join('');
-    $('#g7').innerHTML = fld('signname', 'የአመልካች ሙሉ ስም', 'Applicant’s full name (typed signature)', { r: 1, s: 8 })
-      + fld('signdate', 'ቀን', 'Date', { s: 4, t: 'date' });
+    $('#g6').innerHTML = [1, 2, 3].map(i => fld('wit' + i, 'Witness ' + i + ' full name')).join('');
+    $('#g7').innerHTML = fld('signname', 'Applicant’s full name (typed signature)', { r: 1, s: 8 })
+      + fld('signdate', 'Date', { s: 4, t: 'date' });
     $('#signdate').value = new Date().toISOString().slice(0, 10);
 
     /* ===== STEPS LOGIC ===== */
     const names = [
-      ['ምዝገባ', 'Identity & Channel'],
-      ['አድራሻ', 'Address & Contact'],
-      ['ድርሻ', 'Shares & Savings'],
-      ['ወራሾች', 'Heirs & Witnesses'],
-      ['ማረጋገጫ', 'Declaration']
+      'Identity & Channel',
+      'Address & Contact',
+      'Shares & Savings',
+      'Heirs & Witnesses',
+      'Declaration'
     ];
 
     $('#steps').innerHTML = names.map((n, i) => `
   <button type="button" class="dot" data-i="${i}">
     <span class="step-num">${i + 1}</span>
     <span class="step-label">
-      <b>${n[0]}</b>
-      <small>${n[1]}</small>
+      <b>${n}</b>
     </span>
   </button>
 `).join('');
@@ -126,12 +125,12 @@
       });
       $('#prev').hidden = n === 0;
       $('#next').innerHTML = n === 4
-        ? `Review & Submit · ገምግም <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-left:6px"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`
-        : `Next Step · ቀጥል <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-left:6px"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+        ? `Review & Submit <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-left:6px"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`
+        : `Next Step <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-left:6px"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
       $('#pg').style.width = (n + 1) * 20 + '%';
-      $('#topbarStepTitle').textContent = `Step ${n + 1}: ${names[n][1]}`;
+      $('#topbarStepTitle').textContent = `Step ${n + 1}: ${names[n]}`;
       $('#stepCounterBadge').textContent = `Step ${n + 1} of 5`;
-      $('#stepCounterLabel').textContent = names[n][0];
+      $('#stepCounterLabel').textContent = names[n];
       if (n === 4) syncSignName();
       scrollTo(0, 0);
     }
@@ -149,7 +148,7 @@
     $$('input[name=channel]').forEach(r => r.onchange = () => {
       $('#fayda').hidden = chan() !== 'Fayda';
       $('#manual').hidden = chan() !== 'Manual';
-      $('#chLbl').textContent = chan() === 'Fayda' ? 'Fayda · በፋይዳ' : 'Manual · በእጅ';
+      $('#chLbl').textContent = chan() === 'Fayda' ? 'Fayda' : 'Manual';
     });
 
     [['fan', 16], ['fin', 12]].forEach(([id, n]) => $('#' + id).oninput = e => {
@@ -211,14 +210,14 @@
       const r = document.createElement('div');
       r.className = 'hr';
       const k = [
-        ['name', 'ሙሉ ስም · Full name'],
-        ['rel', 'ዝምድና · Relationship'],
-        ['share', 'ድርሻ % · Share %', 'number'],
-        ['region', 'አድራሻ · Region / Sub-city'],
-        ['woreda', 'ወረዳ · Woreda'],
-        ['phone', 'ስልክ · Phone', 'tel']
+        ['name', 'Full name'],
+        ['rel', 'Relationship'],
+        ['share', 'Share %', 'number'],
+        ['region', 'Region / Sub-city'],
+        ['woreda', 'Woreda'],
+        ['phone', 'Phone', 'tel']
       ];
-      r.innerHTML = k.map(([a, p, t]) => `<input data-k="${a}" type="${t || 'text'}" autocomplete="off" placeholder="${p}" aria-label="${p}" ${a === 'share' ? 'min="1" max="100"' : ''} value="${esc(v[a])}">`).join('')
+      r.innerHTML = k.map(([a, p, t]) => `<input data-k="${a}" type="${t || 'text'}" autocomplete="off" placeholder="${a === 'share' ? '%' : p}" aria-label="${p}" ${a === 'share' ? 'min="1" max="100"' : ''} value="${esc(v[a])}">`).join('')
         + '<button type="button" class="x" aria-label="Remove heir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>';
       r.querySelector('.x').onclick = () => {
         if ($$('.hr').length > 1) {
@@ -250,11 +249,11 @@
           v = i ? (i.type === 'checkbox' ? (i.checked ? '1' : '') : i.value.trim()) : '';
         let m = '';
         if (f.dataset.r && (f.dataset.chips ? !f.querySelector('input:checked') : !v)) {
-          m = 'Required · ያስፈልጋል';
+          m = 'Required';
         } else if (v && i) {
           const id = i.id, d = v.replace(/\D/g, '');
           if ((id === 'phone' || id === 'ephone') && !/^(\+251|0)?[79]\d{8}$/.test(v.replace(/[\s-]/g, '')))
-            m = 'Enter a valid Ethiopian number · ትክክለኛ ስልክ ያስገቡ';
+            m = 'Enter a valid Ethiopian number';
           if (i.type === 'email' && !/^\S+@\S+\.\S+$/.test(v))
             m = 'Invalid email address';
           if (id === 'dob' && new Date(v) > new Date())
@@ -284,9 +283,9 @@
         let m = '';
         const rows = $$('.hr');
         if (rows.some(r => !r.querySelector('[data-k=name]').value.trim() || !r.querySelector('[data-k=rel]').value.trim() || !(parseFloat(r.querySelector('[data-k=share]').value) > 0)))
-          m = 'Each heir needs a name, relationship and share · ስም፣ ዝምድና እና ድርሻ ያስፈልጋል';
+          m = 'Each heir needs a name, relationship and share';
         else if (tally() !== 100)
-          m = 'Total share must equal 100 % · ጠቅላላ ድርሻ 100% መሆን አለበት';
+          m = 'Total share must equal 100 %';
         $('#hErr').textContent = m;
         $('#hErr').classList.toggle('show', !!m);
         if (m) first = first || $('#hErr');
@@ -360,12 +359,12 @@
       }
 
       const secs = [
-        `<h3>የምዝገባ ዘዴ · Channel</h3><dl class="data-grid"><div class="grid-item"><dt>የምዝገባ ዘዴ · Channel</dt><dd>${esc(d.channel)}</dd></div></dl>`
+        `<h3>Channel</h3><dl class="data-grid"><div class="grid-item"><dt>Channel</dt><dd>${esc(d.channel)}</dd></div></dl>`
       ];
 
       $$('#frm .card').forEach(c => {
         if (c.closest('[hidden]') && !c.closest('.step')) return;
-        const t = c.querySelector('.sh')?.textContent.trim(), rows = [];
+        const t = c.querySelector('.sh')?.textContent.trim().replace(/^\d+\s*/, ''), rows = [];
         c.querySelectorAll('.f').forEach(f => {
           if (f.closest('[hidden]') && !f.closest('.step')) return;
           if (f.querySelector('.ck') || f.closest('[hidden]:not(.step)')) return;
@@ -384,13 +383,13 @@
         });
 
         // In Shares & Savings, add Total Initial Payable
-        if (t && (t.includes('የአባልነት ድርሻ') || t.toLowerCase().includes('shares'))) {
+        if (t && t.toLowerCase().includes('shares')) {
           const shVal = (parseFloat((d.purchased || '').replace(/,/g, '')) || 0) * (parseFloat((d.price || '').replace(/,/g, '')) || 0);
           const rfVal = parseFloat((d.regfee || '').replace(/,/g, '')) || 0;
           const moVal = parseFloat((d.monthly || '').replace(/,/g, '')) || 0;
           const grandTotal = shVal + rfVal + moVal;
           if (grandTotal > 0) {
-            rows.push(['ጠቅላላ የመጀመሪያ ክፍያ · Total Initial Payable', 'ETB ' + grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })]);
+            rows.push(['Total Initial Payable', 'ETB ' + grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })]);
           }
         }
 
@@ -400,52 +399,48 @@
       });
 
       if (d.heirs && d.heirs.length) {
-        secs.push(`<h3>ወራሾች · Heirs (${tally()} %)</h3><dl class="data-grid">${d.heirs.map(h => `<div class="grid-item"><dt>${esc(h.name)} · ${esc(h.rel)}</dt><dd>${esc(h.share)} % — ${esc([h.region, h.woreda, h.phone].filter(Boolean).join(', '))}</dd></div>`).join('')}</dl>`);
+        secs.push(`<h3>Heirs (${tally()} %)</h3><dl class="data-grid">${d.heirs.map(h => `<div class="grid-item"><dt>${esc(h.name)} · ${esc(h.rel)}</dt><dd>${esc(h.share)} % — ${esc([h.region, h.woreda, h.phone].filter(Boolean).join(', '))}</dd></div>`).join('')}</dl>`);
       }
 
       view('rev');
-      $('#topbarStepTitle').textContent = 'Review & Submit · ማጠቃለያ';
+      $('#topbarStepTitle').textContent = 'Review & Submit';
       $('#stepCounterBadge').textContent = 'Review';
-      $('#stepCounterLabel').textContent = 'ማጠቃለያ';
+      $('#stepCounterLabel').textContent = 'Check and submit';
       $('#pg').style.width = '100%';
       const r = $('#rev');
       r.innerHTML = `
     <div class="card" style="animation:viewIn 0.35s ease">
       <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(21, 79, 75, 0.08);padding-bottom:16px;margin-bottom:18px;flex-wrap:wrap;gap:14px">
-        <img src="assets/logo-transparent.png" alt="Vertex SACCO" style="height:44px;max-width:180px;object-fit:contain">
+        <img src="../assets/logo-transparent.png" alt="Vertex SACCO" style="height:44px;max-width:180px;object-fit:contain">
         <div style="text-align:right">
-          <div style="font-weight:800;color:var(--pri);font-size:16px">የአባልነት ማመልከቻ ማጠቃለያ</div>
-          <div style="font-size:12.5px;color:var(--mut)">Membership Application Summary · VSC-CBS-01 / 02</div>
+          <div style="font-weight:800;color:var(--pri);font-size:16px">Membership Application Summary</div>
+          <div style="font-size:12.5px;color:var(--mut)">VSC-CBS-01 / 02</div>
         </div>
       </div>
       <div class="ok-box noprint">
-        <b>Review your application · ማመልከቻዎን ይገምግሙ</b><br>
+        <b>Review your application</b><br>
         <span style="color:var(--mut);font-size:13px">Please check all details carefully before submitting to CBS.</span>
       </div>
       ${secs.join('')}
       <div class="print-only print-sign-grid">
         <div class="print-sign-cell">
           <div class="sign-line"></div>
-          <div class="sign-title">የአመልካች ፊርማ · Applicant Signature</div>
+          <div class="sign-title">Applicant Signature</div>
         </div>
         <div class="print-sign-cell">
           <div class="sign-line"></div>
-          <div class="sign-title">ያረጋገጠው ባለሙያ · Verified Officer<br><small style="font-size:9.5pt;font-weight:600;color:#154F4B">${esc(staffOfficer.name)} · ${esc(staffOfficer.branch)}</small></div>
+          <div class="sign-title">Verified Officer<br><small style="font-size:9.5pt;font-weight:600;color:#154F4B">${esc(staffOfficer.name)} · ${esc(staffOfficer.branch)}</small></div>
         </div>
         <div class="print-sign-cell">
           <div class="sign-line"></div>
-          <div class="sign-title">ማህተም እና ቀን · Official Stamp &amp; Date</div>
+          <div class="sign-title">Official Stamp &amp; Date</div>
         </div>
       </div>
-      <details class="noprint" style="margin-top:20px">
-        <summary style="cursor:pointer;font-weight:700;color:var(--mut);font-size:13px">Application data (JSON for CBS)</summary>
-        <textarea readonly rows="8" style="margin-top:8px">${esc(JSON.stringify(d, null, 2))}</textarea>
-      </details>
     </div>
     <div class="nav noprint" style="position:static;max-width:100%;margin-top:16px;border-radius:var(--radius-lg)">
-      <button class="btn s" id="edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Edit Form · አስተካክል</button>
+      <button class="btn s" id="edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Edit Form</button>
       <button class="btn s" onclick="printDoc()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print / Save PDF</button>
-      <button class="btn p" id="sub">Submit Application · አስገባ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-left:6px"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <button class="btn p" id="sub">Submit Application <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-left:6px"><polyline points="20 6 9 17 4 12"/></svg></button>
     </div>
   `;
 
@@ -461,9 +456,9 @@
         btn.disabled = false;
         // Stay on the review page when the database did not accept the member.
         if (!saved) return;
-        $('#topbarStepTitle').textContent = 'Confirmation · ማረጋገጫ';
+        $('#topbarStepTitle').textContent = 'Confirmation';
         $('#stepCounterBadge').textContent = 'Complete';
-        $('#stepCounterLabel').textContent = 'ተጠናቋል';
+        $('#stepCounterLabel').textContent = 'Completed';
         $('#pg').style.width = '100%';
         const refCode = saved.member_number;
         const shValReceipt = (parseFloat((d.purchased || '').replace(/,/g, '')) || 0) * (parseFloat((d.price || '').replace(/,/g, '')) || 0);
@@ -479,7 +474,6 @@
             </svg>
           </div>
           <h2 class="success-title">Application Received</h2>
-          <div class="success-amharic">ማመልከቻዎ በተሳካ ሁኔታ ደርሷል</div>
           <p class="success-desc">
             <b>${esc([d.fn, d.fa, d.gf].filter(Boolean).join(' '))}</b> is saved as a pending member. The ID documents still have to be checked.
           </p>
@@ -488,41 +482,41 @@
         <div class="receipt-card">
           <div class="receipt-header">
             <div>
-              <div class="receipt-eyebrow">Registration slip · የምዝገባ ማረጋገጫ</div>
+              <div class="receipt-eyebrow">Registration slip</div>
               <div class="receipt-ref">
                 <span class="receipt-ref-label">Member ID:</span>
                 <span class="receipt-ref-val">${esc(refCode)}</span>
               </div>
             </div>
-            <img src="assets/logo-transparent.png" alt="Vertex SACCO" class="receipt-brand-logo">
+            <img src="../assets/logo-transparent.png" alt="Vertex SACCO" class="receipt-brand-logo">
           </div>
 
           <div class="receipt-grid">
             <div class="receipt-item">
-              <span class="receipt-k">Applicant Name · የአመልካች ስም</span>
+              <span class="receipt-k">Applicant Name</span>
               <span class="receipt-v">${esc([d.fn, d.fa, d.gf].filter(Boolean).join(' '))}</span>
             </div>
             <div class="receipt-item">
-              <span class="receipt-k">Phone Number · ስልክ ቁጥር</span>
+              <span class="receipt-k">Phone Number</span>
               <span class="receipt-v">${esc(d.phone)}</span>
             </div>
             <div class="receipt-item">
-              <span class="receipt-k">Amount written on the form · የመክፈያ ድምር</span>
+              <span class="receipt-k">Amount written on the form</span>
               <span class="receipt-v" style="font-family:'Space Grotesk',monospace;font-size:14px;color:var(--pri)">ETB ${totalReceipt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>
             <div class="receipt-item">
-              <span class="receipt-k">Channel · ዘዴ</span>
+              <span class="receipt-k">Channel</span>
               <span class="receipt-v">${d.channel === 'Fayda' ? 'Fayda National ID' : 'Manual Document Verification'}</span>
             </div>
             <div class="receipt-item">
-              <span class="receipt-k">Branch &amp; Desk Officer · ቅርንጫፍ</span>
+              <span class="receipt-k">Branch &amp; Desk Officer</span>
               <span class="receipt-v">${esc(staffOfficer.branch)} · ${esc(staffOfficer.name)}</span>
             </div>
             <div class="receipt-item">
-              <span class="receipt-k">Status · ሁኔታ</span>
+              <span class="receipt-k">Status</span>
               <span class="receipt-status">
                 <span class="status-indicator"></span>
-                <span>Pending check · በሂደት ላይ</span>
+                <span>Pending check</span>
               </span>
             </div>
           </div>
@@ -535,22 +529,22 @@
           <div class="print-only print-sign-grid" style="margin-top:14pt">
             <div class="print-sign-cell">
               <div class="sign-line"></div>
-              <div class="sign-title">የአመልካች ፊርማ · Applicant Signature</div>
+              <div class="sign-title">Applicant Signature</div>
             </div>
             <div class="print-sign-cell">
               <div class="sign-line"></div>
-              <div class="sign-title">ያረጋገጠው ባለሙያ · Verified Officer<br><small style="font-size:9.5pt;font-weight:600;color:#154F4B">${esc(staffOfficer.name)} · ${esc(staffOfficer.branch)}</small></div>
+              <div class="sign-title">Verified Officer<br><small style="font-size:9.5pt;font-weight:600;color:#154F4B">${esc(staffOfficer.name)} · ${esc(staffOfficer.branch)}</small></div>
             </div>
             <div class="print-sign-cell">
               <div class="sign-line"></div>
-              <div class="sign-title">ማህተም እና ቀን · Official Stamp &amp; Date</div>
+              <div class="sign-title">Official Stamp &amp; Date</div>
             </div>
           </div>
         </div>
 
         <div class="success-actions noprint">
-          <button class="btn s" onclick="printDoc()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print Receipt · ቅጂ አትም</button>
-          <button class="btn p" onclick="resetAllData(); location.reload()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>New Registration · አዲስ ምዝገባ</button>
+          <button class="btn s" onclick="printDoc()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print Receipt</button>
+          <button class="btn p" onclick="resetAllData(); location.reload()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>New Registration</button>
         </div>
       </div>
     `;
@@ -1255,7 +1249,7 @@
     $('#goForm').onclick = () => {
       const f = $('[data-chips=channel]'), c = chan();
       f.classList.toggle('bad', !c);
-      f.querySelector('.err').textContent = c ? '' : 'Select a channel · ዘዴ ይምረጡ';
+      f.querySelector('.err').textContent = c ? '' : 'Select a channel';
       if (!c) return;
       view('main');
       go(0);
@@ -1398,7 +1392,7 @@
       }
       const g = String(fyPick(d.gender, 'eng') || d.sex || '').toLowerCase();
       if (g) {
-        const o = [...$('#sex').options].find(o => /^(m|male|ወንድ)/.test(g) ? /Male/.test(o.text) && !/Female/.test(o.text) : /Female/.test(o.text));
+        const o = [...$('#sex').options].find(o => /^(m|male)/.test(g) ? /Male/.test(o.text) && !/Female/.test(o.text) : /Female/.test(o.text));
         if (o) $('#sex').value = o.value;
       }
       fySet('dob', fyDate(d.birthdate || d.dob));
@@ -1429,7 +1423,7 @@
         if (!r.ok) throw new Error(r.error || 'Verification failed');
         fyApply(r.data || {});
         window.__fyOk = true;
-        fyMsg('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><polyline points="20 6 9 17 4 12"/></svg><b>Verified with Fayda · በፋይዳ ተረጋግጧል</b> — your details were filled in automatically.' + (FAYDA_API ? '' : '<br><small>DEMO data — not a real person</small>'), 'ok');
+        fyMsg('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><polyline points="20 6 9 17 4 12"/></svg><b>Verified with Fayda</b> — your details were filled in automatically.' + (FAYDA_API ? '' : '<br><small>DEMO data — not a real person</small>'), 'ok');
         $('#fyOtpRow').hidden = true;
         $('#fyResetRow').hidden = false;
       } catch (e) {

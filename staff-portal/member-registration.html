@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8">
-  <title>Vertex SACCO · Branch Office Portal · የሰራተኞች መግቢያ (Staff CBS)</title>
+  <title>Vertex SACCO · Branch Office Portal (Staff CBS)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
@@ -190,7 +190,7 @@
             <div class="user-avatar-pill" id="sidebarAvatar">V</div>
             <div class="user-info">
               <div class="user-name" id="sidebarUserName">Vertex Member</div>
-              <div class="user-status">Active Session · ንቁ ክፍለ ጊዜ</div>
+              <div class="user-status">Active Session</div>
             </div>
           </div>
           <button type="button" class="logout-btn" id="logoutBtn" title="Switch account / Sign out"><svg width="13"
@@ -1070,7 +1070,7 @@
             <div>
               <h1 style="margin:0;font-size:21px;font-weight:800;color:#fff;letter-spacing:-0.3px">Loan Management</h1>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <button type="button" class="btn s" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25);padding:10px 16px" onclick="openLoanTab('create')">+ New Application</button>
               <button type="button" class="btn p" style="padding:10px 18px" onclick="openLoanTab('committee')">Credit Committee</button>
             </div>
@@ -1106,14 +1106,16 @@
           <div id="loanPaneCreate" class="loan-pane" hidden>
             <div class="dash-card">
               <div class="dash-card-header"><div><h3 class="dash-card-title">Create Loan Application</h3><p class="dash-card-sub">The application goes to the Credit Committee for a vote</p></div></div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px">
                 <div class="pay-field"><label>Member / Account Number *</label><input class="pay-input" id="loanAppMem" placeholder="Member ID, phone or full name"></div>
                 <div class="pay-field"><label>Loan Product *</label><select class="pay-input" id="loanAppProd"></select></div>
                 <div class="pay-field"><label>Requested Amount (ETB) *</label><input class="pay-input" id="loanAppAmt" type="number" min="1" placeholder="0"></div>
                 <div class="pay-field"><label>Term (Months) *</label><input class="pay-input" id="loanAppTerm" type="number" min="1" placeholder="12"></div>
                 <div class="pay-field"><label>Linked Collateral</label><select class="pay-input" id="loanAppCol"></select></div>
+                <div class="pay-field" id="loanAppRateBox" hidden><label>Agreed Interest per Year (%) *</label><input class="pay-input" id="loanAppRate" type="number" step="0.01"></div>
                 <div class="pay-field" style="grid-column:1/-1"><label>Loan Purpose</label><input class="pay-input" id="loanAppPurpose" placeholder="e.g. Working capital expansion / Personal"></div>
               </div>
+              <div id="loanAppInfo" class="lv-info" hidden></div>
               <div style="margin-top:14px;display:flex;justify-content:flex-end">
                 <button type="button" class="btn p" onclick="submitLoanApp()">Submit Loan Application</button>
               </div>
@@ -1401,7 +1403,7 @@
         <div id="main" hidden>
 
           <div class="apple-header">
-            <h1 class="apple-title">Member Registration · የአባላት ምዝገባ ቅጽ</h1>
+            <h1 class="apple-title">Member Registration</h1>
             <p class="apple-subtitle">Vertex Saving and Credit Cooperative Society Ltd · Core Banking System</p>
             <div class="prog">
               <div id="pg"></div>
@@ -1417,8 +1419,8 @@
                   <div>
                     <div class="channel-summary-banner noprint">
                       <div class="cs-info">
-                        <span class="cs-label">Registration Channel · የምዝገባ ዘዴ:</span>
-                        <b id="chLbl" class="cs-value">Fayda · በፋይዳ</b>
+                        <span class="cs-label">Registration Channel:</span>
+                        <b id="chLbl" class="cs-value">Fayda</b>
                       </div>
                       <button type="button" class="btn link cs-chg" id="chg">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1426,7 +1428,7 @@
                           style="vertical-align:middle;margin-right:4px">
                           <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
                         </svg>
-                        Change Channel · ቀይር
+                        Change Channel
                       </button>
                     </div>
 
@@ -1449,18 +1451,18 @@
                             <input id="fyOtp" inputmode="numeric" maxlength="6" placeholder="••••••"
                               autocomplete="one-time-code">
                           </div>
-                          <button type="button" class="btn p" id="fyVerify">Verify · አረጋግጥ</button>
-                          <button type="button" class="btn s" id="fyResend">Resend · እንደገና ላክ</button>
+                          <button type="button" class="btn p" id="fyVerify">Verify</button>
+                          <button type="button" class="btn s" id="fyResend">Resend</button>
                         </div>
                         <div class="row" id="fyResetRow" hidden>
-                          <button type="button" class="btn s" id="fyReset">Not me / edit manually · አጽዳ</button>
+                          <button type="button" class="btn s" id="fyReset">Not me / edit manually</button>
                         </div>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <label class="noprint">Passport photo 3×4 cm · ፎቶ</label>
+                    <label class="noprint">Passport photo 3×4 cm</label>
                     <div class="photo" id="ph">
                       <div class="photo-empty-state">
                         <div class="photo-icon-badge">
@@ -1471,8 +1473,8 @@
                             <circle cx="12" cy="13" r="4" />
                           </svg>
                         </div>
-                        <b class="photo-upload-title">ፎቶ ስቀል</b>
-                        <span class="photo-upload-sub">Upload 3×4 cm photo</span>
+                        <b class="photo-upload-title">Upload photo</b>
+                        <span class="photo-upload-sub">Passport size, 3×4 cm</span>
                       </div>
                       <input type="file" name="photo" id="photo" accept="image/*">
                     </div>
@@ -1481,7 +1483,7 @@
               </div>
 
               <div class="card">
-                <div class="sh"><span class="num">1</span>Personal Information <small>የግል መረጃ</small></div>
+                <div class="sh"><span class="num">1</span>Personal Information</div>
                 <div class="g" id="g1"></div>
                 <div id="manual" hidden style="margin-top:16px">
                   <div class="g" id="gid"></div>
@@ -1492,15 +1494,15 @@
             <!-- STEP 2: ADDRESS & EMERGENCY -->
             <section class="step" id="s1" hidden>
               <div class="card">
-                <div class="sh"><span class="num">2</span>Address &amp; Contact <small>አድራሻ</small></div>
+                <div class="sh"><span class="num">2</span>Address &amp; Contact</div>
                 <div class="g" id="g2"></div>
               </div>
               <div class="card">
-                <div class="sh">Emergency Contact <small>የአደጋ ጊዜ ተጠሪ</small></div>
+                <div class="sh">Emergency Contact</div>
                 <div class="g" id="g4"></div>
               </div>
               <div class="card">
-                <div class="sh">How did you hear about the Society? <small>ግንዛቤ የተገኘበት</small></div>
+                <div class="sh">How did you hear about the Society?</div>
                 <div class="g" id="g5"></div>
               </div>
             </section>
@@ -1509,14 +1511,14 @@
             <section class="step" id="s2" hidden>
               <div class="card">
                 <div class="sh"><span class="num">3</span>Membership Shares &amp;
-                    Savings <small>የአባልነት ድርሻ እና ቁጠባ</small></div>
+                    Savings</div>
                 <div class="g" id="g3"></div>
 
                 <!-- MINIMAL PRO TOTAL PAYABLE CARD (APPLE STYLE) -->
                 <div class="total-pay-card" id="totalPayCard">
                   <div class="total-pay-row">
                     <div class="total-pay-meta">
-                      <span class="total-pay-caption">Total Payable · ጠቅላላ ክፍያ</span>
+                      <span class="total-pay-caption">Total Payable</span>
                       <div class="total-pay-chips">
                         <span>Shares: <b id="bdShares">0</b></span>
                         <span class="chip-sep">·</span>
@@ -1538,9 +1540,8 @@
             <!-- STEP 4: HEIRS & WITNESSES -->
             <section class="step" id="s3" hidden>
               <div class="card">
-                <div class="sh"><span class="num">5</span>Nominated Heirs · up to 6 <small>ወራሾች</small></div>
-                <p style="margin:0 0 16px;font-size:13.5px;color:var(--mut)">በህብረት ስራ ማህበሩ ውስጥ ለሚኖረኝ ጥቅም ወይም ድርሻ ወራሽ
-                  አድርጌ የሰየምኳቸው፦<br>I nominate the following persons as heirs to my benefits and shares in the Society:
+                <div class="sh"><span class="num">5</span>Nominated Heirs · up to 6</div>
+                <p style="margin:0 0 16px;font-size:13.5px;color:var(--mut)">I nominate the following persons as heirs to my benefits and shares in the Society:
                 </p>
                 <div id="heirs"></div>
                 <button type="button" class="btn s" id="addH" style="margin-top:10px"><svg width="15" height="15"
@@ -1548,21 +1549,20 @@
                     stroke-linejoin="round" style="vertical-align:middle;margin-right:6px">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
-                  </svg>Add heir · ወራሽ ጨምር</button>
-                <div class="tot">ጠቅላላ ድርሻ Total share <span class="pill" id="tot">0 %</span></div>
+                  </svg>Add heir</button>
+                <div class="tot">Total share <span class="pill" id="tot">0 %</span></div>
                 <div class="err" id="hErr"></div>
                 <div class="f" data-r="1" style="margin-top:18px">
                   <label class="ck">
                     <input type="checkbox" name="heirConfirm" id="heirConfirm">
-                    <span>ከላይ የተጠቀሱትን ግለሰቦች በወራሽነት በመሰየሜ እውነተኛነቱን አረጋግጣለሁ። (አዋጅ ቁጥር 985/09 አንቀጽ 30)<br>
-                      <small style="color:var(--mut)">I confirm the above nominations (Cooperative Proclamation No.
-                        985/09, Art. 30).</small></span>
+                    <span>I confirm the above nominations (Cooperative Proclamation No.
+                        985/09, Art. 30).</span>
                   </label>
                   <div class="err"></div>
                 </div>
               </div>
               <div class="card">
-                <div class="sh"><span class="num">6</span>Witnesses (names) <small>ምስክሮች</small></div>
+                <div class="sh"><span class="num">6</span>Witnesses (names)</div>
                 <div class="g" id="g6"></div>
               </div>
             </section>
@@ -1570,25 +1570,22 @@
             <!-- STEP 5: DECLARATION -->
             <section class="step" id="s4" hidden>
               <div class="card">
-                <div class="sh">Declaration <small>መግለጫ</small></div>
-                <p style="margin:0 0 8px;font-size:14px">እኔ አመልካች ከላይ የሰጠሁት መረጃ ሁሉ ትክክለኛ መሆኑን በፊርማዬ አረጋግጣለሁ። የማህበሩን
-                  መተዳደሪያ ደንብ እና የህብረት ስራ ማህበራት አዋጅ ቁጥር 985/2009 ተቀብዬ የማህበሩ አባል ለመሆን አመልክቻለሁ።</p>
-                <p style="margin:0 0 18px;color:var(--mut);font-size:13px">I confirm that all information provided above
+                <div class="sh">Declaration</div>
+                <p style="margin:0 0 18px;font-size:14px">I confirm that all information provided above
                   is true and correct. I accept the Society’s bylaws and Cooperative Proclamation No. 985/2009 and apply
                   for membership.</p>
                 <div class="g">
                   <div class="f" data-r="1" style="--s:12">
                     <label class="ck">
                       <input type="checkbox" name="agree" id="agree">
-                      <span><b>I agree · እስማማለሁ</b></span>
+                      <span><b>I agree</b></span>
                     </label>
                     <div class="err"></div>
                   </div>
                   <div id="g7" class="g" style="grid-column:span 12"></div>
                 </div>
               </div>
-              <p class="paper-note">ማሳሰቢያ · Note: Attach two passport photos — one on the savings passbook, one on this form.
-                · ሁለት ጉርድ ፎቶ ያያይዙ።</p>
+              <p class="paper-note">Note: Attach two passport photos — one on the savings passbook, one on this form.</p>
             </section>
           </form>
 
@@ -1599,12 +1596,12 @@
                 style="vertical-align:middle;margin-right:6px">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>Back · ተመለስ</button>
+              </svg>Back</button>
             <div class="nav-step-indicator">
               <span class="nav-step-badge" id="stepCounterBadge">Step 1 of 5</span>
               <span id="stepCounterLabel" style="font-weight:700;color:var(--ink)">Identity & Channel</span>
             </div>
-            <button type="button" class="btn p" id="next">Next Step · ቀጥል <svg width="16" height="16"
+            <button type="button" class="btn p" id="next">Next Step <svg width="16" height="16"
                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
                 stroke-linejoin="round" style="vertical-align:middle;margin-left:6px">
                 <line x1="5" y1="12" x2="19" y2="12"></line>

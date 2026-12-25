@@ -645,7 +645,7 @@
       text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
     }
 
-    .hero-sub-amharic {
+    .hero-sub-line {
       font-size: 15px;
       font-weight: 600;
       color: rgba(255, 255, 255, 0.92);
@@ -6609,58 +6609,6 @@
       }
     }
 
-    /* LANGUAGE SELECTOR IN SETTINGS */
-    .lang-selector-wrap {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .lang-opt-btn {
-      background: #F7FAF9;
-      border: 1px solid rgba(21, 79, 75, 0.10);
-      border-radius: 12px;
-      padding: 8px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 2px;
-      cursor: pointer;
-      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
-      outline: none;
-    }
-
-    .lang-opt-btn:hover {
-      border-color: rgba(21, 79, 75, 0.25);
-      background: #FFFFFF;
-    }
-
-    .lang-opt-btn.active {
-      background: #FFFFFF;
-      border-color: #00C864;
-      box-shadow: 0 3px 10px rgba(0, 200, 100, 0.15), inset 0 0 0 1px #00C864;
-    }
-
-    .lang-opt-flag {
-      font-size: 16px;
-      line-height: 1;
-    }
-
-    .lang-opt-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: #072320;
-    }
-
-    .lang-opt-sub {
-      font-size: 8.5px;
-      font-weight: 600;
-      color: #7A918E;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-    }
-
     /* DARK MODE ADAPTATION */
     .sacco-dashboard-app[data-theme="dark"] .profile-segment-nav {
       background: rgba(10, 38, 36, 0.75);
@@ -6686,29 +6634,6 @@
 
     .sacco-dashboard-app[data-theme="dark"] .profile-segment-btn.active svg {
       stroke: #53FE7A;
-    }
-
-    .sacco-dashboard-app[data-theme="dark"] .lang-opt-btn {
-      background: rgba(83, 254, 122, 0.06);
-      border-color: rgba(83, 254, 122, 0.14);
-    }
-
-    .sacco-dashboard-app[data-theme="dark"] .lang-opt-btn:hover {
-      background: rgba(83, 254, 122, 0.10);
-    }
-
-    .sacco-dashboard-app[data-theme="dark"] .lang-opt-btn.active {
-      background: #154F4B;
-      border-color: #53FE7A;
-      box-shadow: 0 3px 12px rgba(83, 254, 122, 0.25), inset 0 0 0 1px #53FE7A;
-    }
-
-    .sacco-dashboard-app[data-theme="dark"] .lang-opt-title {
-      color: #FFFFFF;
-    }
-
-    .sacco-dashboard-app[data-theme="dark"] .lang-opt-sub {
-      color: #A3D9D2;
     }
 
 

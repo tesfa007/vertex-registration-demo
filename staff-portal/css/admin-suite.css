@@ -144,3 +144,16 @@ img.org-pic { background: #fff; border-radius: 8px; padding: 4px 8px; max-width:
 .as-limit .as-check { align-self: center; }
 .as-limit .pay-input { margin: 4px 0 0; font-weight: 400; border-radius: 8px; padding: 9px 10px; }
 @media (max-width: 700px) { .as-limit { grid-template-columns: minmax(0, 1fr); } }
+
+/* Loan products: levels and policy box */
+.lv-set { border: 0; padding: 0; margin: 0; min-width: 0; }
+.lv-set legend { padding: 0; font-size: 12.5px; font-weight: 600; }
+.lv-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 8px 0; align-items: end; border-top: 1px solid rgba(21, 79, 75, 0.1); }
+.lv-row label { font-size: 11.5px; margin: 0; }
+.lv-info { margin-top: 14px; padding: 14px 16px; border: 1px solid rgba(21, 79, 75, 0.12); border-radius: 12px; background: #F8FBFA; font-size: 13px; }
+.lv-info h4 { margin: 0 0 4px; font-size: 15px; }
+.lv-info h5 { margin: 12px 0 6px; font-size: 13px; }
+.lv-info p { margin: 0 0 6px; }
+.lv-info ul { margin: 0; padding-left: 18px; }
+.lv-docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0 20px; }
+@media (max-width: 640px) { .lv-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

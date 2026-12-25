@@ -1675,13 +1675,6 @@
       margin: 0 0 4px;
     }
 
-    .success-amharic {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--mut);
-      margin-bottom: 10px;
-    }
-
     .success-desc {
       font-size: 13.5px;
       color: var(--ink);

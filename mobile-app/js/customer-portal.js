@@ -532,128 +532,150 @@
     // --------------------------------------------------------
     // VERTEX OFFICIAL SACCO LOAN FACILITIES (APPLE MINIMALIST)
     // --------------------------------------------------------
+    // From the loan policy of July 2026. The staff portal keeps the full list with all levels.
     const SACCO_LOAN_PRODUCTS = [
       {
         id: 'consumer',
-        title: 'Personal Loan',
-        category: 'Personal & Medical',
+        title: 'Consumer Loan',
+        category: 'Education, Medical & Home',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
         maxLimit: 2000000,
         defaultAmount: 500000,
         rate: 13.5,
+        rateWomen: 13.5,
         maxMonths: 48,
         defaultMonths: 24,
-        savingsReqPercent: 18,
         tenures: [12, 24, 36, 48],
-        collateral: 'Backed by Member Savings (up to 95%) or Salary Guarantee',
-        badge: 'Up to 2M'
+        collateral: 'Needs at least 2 months of saving, savings of 18–20% and shares of 10% of the loan, and a guarantee'
       },
       {
         id: 'business',
         title: 'Business Loan',
-        category: 'Commercial & Trade',
+        category: 'Trade, Services & Farming',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
         maxLimit: 3000000,
         defaultAmount: 1000000,
-        rate: 13.5,
+        rate: 14,
+        rateWomen: 13.5,
         maxMonths: 48,
         defaultMonths: 36,
-        savingsReqPercent: 15,
         tenures: [12, 24, 36, 48],
-        collateral: 'Backed by Business License & Fixed Asset Guarantee',
-        badge: 'Up to 3M'
+        collateral: 'Needs at least 2 months of saving, savings of 15–18% and shares of 10% of the loan, and a guarantee'
       },
       {
         id: 'auto',
-        title: 'Vehicle & Auto',
-        category: 'Private & Fleet',
+        title: 'Vehicle Loan',
+        category: 'Private & Commercial',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
         maxLimit: 4000000,
         defaultAmount: 1500000,
-        rate: 14.0,
+        rate: 15,
+        rateWomen: 14,
         maxMonths: 108,
         defaultMonths: 48,
-        savingsReqPercent: 20,
         tenures: [24, 48, 72, 96, 108],
-        collateral: 'Backed by Vehicle Libre Title & Comprehensive Insurance',
-        badge: 'Up to 9 Yrs'
+        collateral: 'Needs at least 2 months of saving, savings of 15–20% and shares of 10% of the loan, and a guarantee'
       },
       {
         id: 'housing',
-        title: 'Home Mortgage',
-        category: 'Purchase & Build',
+        title: 'Housing Loan',
+        category: 'Buy, Build & Renovate',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
         maxLimit: 4000000,
         defaultAmount: 2000000,
-        rate: 14.0,
+        rate: 15,
+        rateWomen: 14,
         maxMonths: 96,
         defaultMonths: 60,
-        savingsReqPercent: 18,
         tenures: [24, 48, 72, 84, 96],
-        collateral: 'Backed by Property Title Deed (Carta) & Building Plan',
-        badge: 'Up to 8 Yrs'
+        collateral: 'Needs at least 2 months of saving, savings of 18–20% and shares of 10% of the loan, and a guarantee'
       },
       {
         id: 'condo',
         title: 'Condominium',
-        category: 'Site Allocation',
+        category: 'Housing Programmes',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="22" x2="9" y2="12"/><line x1="15" y1="22" x2="15" y2="12"/><circle cx="12" cy="7" r="1"/></svg>',
         maxLimit: 3000000,
         defaultAmount: 1200000,
-        rate: 13.5,
+        rate: 14,
+        rateWomen: 13.5,
         maxMonths: 60,
         defaultMonths: 36,
-        savingsReqPercent: 20,
         tenures: [12, 24, 36, 48, 60],
-        collateral: 'Backed by Official Housing Agency Allocation Letter',
-        badge: 'Up to 5 Yrs'
+        collateral: 'Needs 2 months of saving, savings of 20% and shares of 10% of the loan, and a guarantee'
       },
       {
         id: 'investment',
-        title: 'Investment',
-        category: 'Capital & Expansion',
+        title: 'Investment Loan',
+        category: 'Individual & Group',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
         maxLimit: 6000000,
         defaultAmount: 2500000,
-        rate: 13.5,
+        rate: 14,
+        rateWomen: 13.5,
         maxMonths: 120,
         defaultMonths: 60,
-        savingsReqPercent: 20,
         tenures: [36, 60, 84, 108, 120],
-        collateral: 'Backed by Shares, Feasibility Study or Collateral',
-        badge: 'Up to 10 Yrs'
+        collateral: 'Needs 10 months of saving, savings of 20% and shares of 10% of the loan, and a guarantee'
       },
       {
         id: 'salary',
-        title: 'Salary Advance',
-        category: 'Instant Payroll',
+        title: 'Salary Loan',
+        category: 'Regular Salary',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
         maxLimit: 500000,
         defaultAmount: 150000,
-        rate: 13.5,
+        rate: 14,
+        rateWomen: 13.5,
         maxMonths: 12,
         defaultMonths: 12,
-        savingsReqPercent: 15,
         tenures: [3, 6, 9, 12],
-        collateral: 'Backed by Employer Irrevocable Payroll Letter',
-        badge: 'Quick 12 Mo'
+        collateral: 'Needs savings of 15% and shares of 5% of the loan, and a guarantee'
+      },
+      {
+        id: 'shortterm',
+        title: 'Short-Term Loan',
+        category: 'Urgent Needs',
+        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
+        maxLimit: 3000000,
+        defaultAmount: 300000,
+        rate: 16.5,
+        rateWomen: 16.5,
+        maxMonths: 12,
+        defaultMonths: 6,
+        tenures: [3, 6, 9, 12],
+        collateral: 'Needs 2 months of saving, savings of 20% and shares of 10% of the loan, and a guarantee'
+      },
+      {
+        id: 'lease',
+        title: 'Lease Finance',
+        category: 'Leasing',
+        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+        maxLimit: 3000000,
+        defaultAmount: 1000000,
+        rate: 16,
+        rateWomen: 15,
+        maxMonths: 60,
+        defaultMonths: 36,
+        tenures: [12, 24, 36, 48, 60],
+        collateral: 'Needs at least 2 months of saving, savings of 18–20% and shares of 10% of the loan, and a guarantee'
       },
       {
         id: 'professionals',
         title: 'Professional',
-        category: 'Medical & Teachers',
+        category: 'Drivers, Health & Teachers',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
         maxLimit: 5000000,
         defaultAmount: 2000000,
-        rate: 14.0,
+        rate: 15,
+        rateWomen: 14,
         maxMonths: 60,
         defaultMonths: 36,
-        savingsReqPercent: 15,
         tenures: [12, 24, 36, 48, 60],
-        collateral: 'Backed by Professional Practice License & Experience',
-        badge: 'Special Sector'
+        collateral: 'Needs at least 2 months of saving, savings of 15–20% and shares of 10% of the loan, and a guarantee'
       }
     ];
+    const loanRateText = p => p.rateWomen === p.rate ? `${p.rate}%` : `${p.rateWomen}% women · ${p.rate}% men`;
 
     let activeSelectedLoan = null;
     let activeLoanSelectedMonths = 24;
@@ -680,7 +702,7 @@
       <div class="apple-tile-icon">${p.icon}</div>
       <div>
         <div class="apple-tile-title">${p.title}</div>
-        <div class="apple-tile-meta">${p.rate.toFixed(1)}% · ${p.maxMonths} Mo</div>
+        <div class="apple-tile-meta">${p.rateWomen === p.rate ? '' : p.rateWomen + '–'}${p.rate}% · ${p.maxMonths} Mo</div>
       </div>
       <div class="apple-tile-limit">Max ETB ${(p.maxLimit / 1000000).toFixed(1)}M</div>
     </div>
@@ -796,7 +818,7 @@
 
       if (amtDisplay) amtDisplay.textContent = `ETB ${P.toLocaleString()}`;
       if (emiVal) emiVal.textContent = `ETB ${Math.round(emi).toLocaleString()} / mo`;
-      if (rateLabel) rateLabel.textContent = `${annualRate.toFixed(1)}% Fixed`;
+      if (rateLabel) rateLabel.textContent = loanRateText(activeSelectedLoan);
       if (totalPaymentEl) totalPaymentEl.textContent = `ETB ${Math.round(totalPayment).toLocaleString()}`;
     }
 
@@ -1267,8 +1289,8 @@
         if (btn) btn.classList.toggle('active', m === months);
       });
 
-      // 4. Cooperative calculations (9.5% p.a. Fixed)
-      const interest = Math.round(amt * 0.095 * (months / 12));
+      // 4. Cooperative calculations (16.5% a year, the short-term loan)
+      const interest = Math.round(amt * 0.165 * (months / 12));
       const total = amt + interest;
       const monthly = Math.round(total / months);
 
@@ -1349,7 +1371,7 @@
         const activeTitle = document.getElementById('activeLoanStatusTitle');
         const activeSub = document.getElementById('activeLoanStatusSub');
         if (activeTitle) activeTitle.textContent = `Active Loan: ETB ${appState.dashboard.activeLoan.toLocaleString()}`;
-        if (activeSub) activeSub.textContent = `Next installment due Dec 5 · Rate: 9.5% p.a.`;
+        if (activeSub) activeSub.textContent = `Next installment due Dec 5 · Rate: 16.5% p.a.`;
 
         if (btn) {
           btn.disabled = false;
@@ -1389,7 +1411,7 @@
 
 
     /* ====================================================================
-       PROFILE CATEGORY TABS & LANGUAGE PREFERENCE LOGIC
+       PROFILE CATEGORY TABS
        ==================================================================== */
     function switchProfileTab(tabName) {
       const tabs = ['profile', 'ranking', 'settings', 'about'];
@@ -1409,7 +1431,7 @@
       const headerTitles = {
         profile: { title: 'Member Profile', badge: '' },
         ranking: { title: 'Cooperative Prestige', badge: '' },
-        settings: { title: 'Settings & Language', badge: 'Preferences' },
+        settings: { title: 'Settings', badge: 'Preferences' },
         about: { title: 'About Vertex & Branches', badge: '' }
       };
       const titleEl = document.getElementById('profSectionTitle');
@@ -1418,54 +1440,6 @@
       if (badgeEl && headerTitles[tabName]) badgeEl.textContent = headerTitles[tabName].badge;
     }
 
-
-    let currentAppLanguage = 'en';
-
-    function setAppLanguage(lang) {
-      currentAppLanguage = lang;
-      const langs = ['en', 'am', 'om'];
-      langs.forEach(l => {
-        const btn = document.getElementById('btnLang' + l.charAt(0).toUpperCase() + l.slice(1));
-        if (btn) btn.classList.toggle('active', l === lang);
-      });
-
-      const badge = document.getElementById('activeLangBadge');
-      const langConfig = {
-        'en': { label: 'English', toast: 'Language set to English · የእንግሊዝኛ ቋንቋ' },
-        'am': { label: 'አማርኛ (Amharic)', toast: 'ቋንቋ ወደ አማርኛ ተቀይሯል · Language: Amharic' },
-        'om': { label: 'Afaan Oromoo', toast: 'Afaan Oromootitti jijjiirameera · Language: Oromiffa' }
-      };
-      const cfg = langConfig[lang] || langConfig['en'];
-      if (badge) badge.textContent = cfg.label;
-
-      try {
-        localStorage.setItem('VERTEX_APP_LANG', lang);
-      } catch (e) { }
-
-      if (typeof showToast === 'function') {
-        showToast(cfg.toast);
-      }
-    }
-
-    // Restore saved language on boot
-    try {
-      const savedLang = localStorage.getItem('VERTEX_APP_LANG');
-      if (savedLang) {
-        setTimeout(() => {
-          const langs = ['en', 'am', 'om'];
-          langs.forEach(l => {
-            const btn = document.getElementById('btnLang' + l.charAt(0).toUpperCase() + l.slice(1));
-            if (btn) btn.classList.toggle('active', l === savedLang);
-          });
-          const badge = document.getElementById('activeLangBadge');
-          if (badge) {
-            if (savedLang === 'am') badge.textContent = 'አማርኛ (Amharic)';
-            else if (savedLang === 'om') badge.textContent = 'Afaan Oromoo';
-            else badge.textContent = 'English';
-          }
-        }, 100);
-      }
-    } catch (e) { }
 
     // Utility function for safe HTML rendering in AI Chat
     function escapeHtml(text) {
@@ -1548,7 +1522,7 @@
           actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openDepositModal('savings')" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Open Deposit &amp; Gateways →</button>`;
         } else if (lowerQ.includes('loan') || lowerQ.includes('credit') || lowerQ.includes('borrow')) {
           replyText = `Send your loan request from the app. The credit committee checks your savings, your income and the purpose, and then decides. When a loan is paid out, you see what is still to pay on your account page.`;
-          actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openLoanCatalogModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Explore 8 Loan Types →</button>`;
+          actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openLoanCatalogModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">Explore 10 Loan Types →</button>`;
         } else if (lowerQ.includes('saving') || lowerQ.includes('yield') || lowerQ.includes('interest')) {
           replyText = `You can hold <b>Compulsory, Voluntary, Regular and Kids Saving</b> and a <b>Time Deposit</b>. The yearly interest rate is set by Vertex SACCO. Your branch tells you the current rate.`;
           actionBtnHtml = `<button type="button" class="btn-sheet-submit" onclick="closeAiAssistantModal();openSavingsAccountsModal()" style="padding:7px 12px;font-size:11px;margin-top:6px;border-radius:9999px">View Savings Plans →</button>`;
