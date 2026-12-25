@@ -462,6 +462,7 @@
     };
     moneyRules(el, o);
     appAccounts(el, o);
+    creditRules(el, o);
     appTerms(el, o);
     institutionRules(el, o);
     await committeeRules(el);
@@ -568,6 +569,30 @@
       e.preventDefault(); btn.disabled = true; err.hidden = true;
       const f = new FormData(box), list = banks.map(([c]) => ({ provider: c, number: f.get('n:' + c).trim(), name: f.get('h:' + c).trim() })).filter(a => a.number);
       try { await rpc('save_payment_accounts', { p: list }); applyOrg(await rpc('org_profile')); say(list.length ? 'Payment accounts saved' : 'Saved. Members cannot send payments from the app now'); }
+      catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
+      btn.disabled = false;
+    };
+  }
+
+  // Credit score of the members: what counts, the levels and the borrowing limit.
+  function creditRules(el, o) {
+    const r = o.credit_rules, box = document.createElement('form'); if (!r) return;
+    const n = (name, label, hint, more = 'min="0" step="1"') => `<label>${label}<input class="pay-input" name="${name}" type="number" ${name === 'max_limit' ? '' : 'required'} ${more} value="${esc(r[name] ?? '')}"><small>${hint}</small></label>`, part = 'min="0" max="100" step="0.01"', times = 'min="0" max="20" step="0.01"';
+    box.style.marginTop = '14px';
+    box.innerHTML = `<p class="as-err" role="alert" hidden></p><section class="as-card"><h2>Credit score of the members</h2><p class="as-sub">The score comes from the savings, shares and loans of the member. It shows a borrowing limit and advises the loan committee. It does not approve or refuse a loan.</p>
+      <div class="as-checks"><label class="as-check"><input type="checkbox" name="on" ${r.on ? 'checked' : ''}> Use the credit score</label></div>
+      <p class="as-sub" style="margin:14px 0 8px">What counts, in percent. The six parts are 100 together. Now: <b data-sum></b></p><div class="as-form">${n('start', 'First deposit', 'All of it after the first deposit.', part)}${n('shares', 'Shares', 'All of it with the smallest number of shares.', part)}${n('time', 'Time as a saver', 'Grows with every month since the first deposit.', part)}
+      ${n('regular', 'Saving every month', 'Months with a deposit in the last 12 months.', part)}${n('balance', 'Savings balance', 'Grows with the balance.', part)}${n('repay', 'Paying loans', 'Half without a loan, nothing while a loan is late.', part)}${n('full_months', 'Months as a saver for all points', 'Months', 'min="1" max="600"')}${n('full_balance', 'Savings for all points (ETB)', 'ETB', 'min="1" step="0.01"')}</div>
+      <p class="as-sub" style="margin:14px 0 8px">Levels, from 0 to 1,000 points, and how many times the savings a member can borrow.</p><div class="as-form">${n('silver_from', 'Silver from', 'Points', 'min="1" max="999"')}${n('gold_from', 'Gold from', 'Points', 'min="2" max="1000"')}${n('bronze_times', 'Bronze: times the savings', '', times)}${n('silver_times', 'Silver: times the savings', '', times)}${n('gold_times', 'Gold: times the savings', '', times)}
+      ${n('min_months', 'Months of saving before a limit', 'Months', 'min="0" max="600"')}${n('max_limit', 'Highest limit (ETB)', 'Empty means no highest limit.', 'min="0" step="0.01"')}
+      <label class="full">Other benefits shown in the app, one on each line<textarea class="pay-input" name="benefits" rows="4" maxlength="600">${esc((r.benefits || []).join('\n'))}</textarea></label></div></section><button class="as-btn">Save credit score</button>`;
+    el.appendChild(box);
+    const err = box.querySelector('.as-err'), btn = box.querySelector('.as-btn'), KEYS = ['start', 'shares', 'time', 'regular', 'balance', 'repay'];
+    const add = () => { const t = KEYS.reduce((a, k) => a + (Number(box.elements[k].value) || 0), 0); box.querySelector('[data-sum]').textContent = +t.toFixed(2); }; add(); box.oninput = add;
+    box.onsubmit = async e => {
+      e.preventDefault(); btn.disabled = true; err.hidden = true;
+      const f = new FormData(box), p = Object.fromEntries(f); p.on = f.has('on'); p.benefits = f.get('benefits').split('\n');
+      try { await rpc('save_credit_rules', { p }); applyOrg(await rpc('org_profile')); say('Credit score saved'); }
       catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
       btn.disabled = false;
     };

@@ -16,7 +16,7 @@
     const s = document.createElement('div'); s.id = 'vxTell'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', title);
     s.style.cssText = 'position:absolute;inset:0;background:rgba(18,34,20,0.45);z-index:270;display:flex;align-items:flex-end;justify-content:center';
     s.innerHTML = `<div class="vxr-panel"><div class="vxr-handle"></div><div class="vxr-head"><div><b class="vxr-title">${esc(title)}</b></div><button type="button" class="sheet-circle-btn" aria-label="Close" data-x>${ic('close', 14)}</button></div>
-      <p style="margin:0 0 16px;font-size:14px;line-height:1.5">${esc(body)}</p><button type="button" class="vxr-pay" data-go>${esc(action ? action[0] : 'OK')}</button></div>`;
+      <p style="margin:0 0 16px;font-size:14px;line-height:1.5;white-space:pre-line">${esc(body)}</p><button type="button" class="vxr-pay" data-go>${esc(action ? action[0] : 'OK')}</button></div>`;
     s.onclick = e => { const go = e.target.closest('[data-go]'); if (e.target === s || go || e.target.closest('[data-x]')) s.remove(); if (go && action) action[1](); };
     $('phoneStage').appendChild(s);
   }
@@ -32,7 +32,7 @@
     if (target === 'savings' && !appState.member.accountId) return ['Not possible for this account', 'You cannot pay into this account at the moment. Please ask your branch.', branch];
   }
   const banks = () => [...document.querySelectorAll('#depositGatewayGrid .gateway-opt:not(.vx-off)')].map(b => {
-    const code = b.getAttribute('onclick').match(/'(\w+)', this\)/)[1], v = VERTEX_BANK_ACCOUNTS[code]; return { code, name: v.name, acc: v.acc, short: b.textContent.trim(), logo: b.querySelector('img')?.outerHTML || '' };
+    const code = b.getAttribute('onclick').match(/'(\w+)', this\)/)[1], v = VERTEX_BANK_ACCOUNTS[code] || { name: 'Chapa', acc: 'Chapa checkout' }; return { code, name: v.name, acc: v.acc, short: b.textContent.trim(), logo: b.querySelector('img')?.outerHTML || '' };
   });
 
   /* ---------- the figures ---------- */
@@ -67,7 +67,7 @@
     const hour = +new Date().toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', hour12: false });
     text('dashGreetingTime', hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'); text('dashGreetingName', first); text('dashAvatarInitial', letter); text('profAvatarInitial', letter);
     A.hide(document.querySelector('.sacco-verified-glyph'), m.kyc !== 'verified');
-    $('phoneStage').style.setProperty('--vx-me', `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#79FB8F"/><text x="48" y="64" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="700" fill="#0A140B">${esc(letter)}</text></svg>`)}")`);
+    if (!photoOf) $('phoneStage').style.setProperty('--vx-me', `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#79FB8F"/><text x="48" y="64" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="700" fill="#0A140B">${esc(letter)}</text></svg>`)}")`);
     window.vxLook?.(m.number);
 
     // Accounts
@@ -82,8 +82,7 @@
 
     // Loans
     const late = active.find(l => Number(l.overdue)), next = active.map(l => l.next_due).filter(Boolean).sort()[0], lent = sum(active, l => l.principal), back = lent ? Math.round((lent - d.loanBalance) / lent * 100) : 0;
-    text('dashLoanTag', 'Loan balance'); text('dashLoanSub', late ? `${etb(late.overdue)} is late` : next ? `Next payment ${day(next + 'T12:00:00')}` : 'You have no loan'); $('dashLoanGaugeFill').style.width = back + '%'; text('dashLoanGaugeLabel', active.length ? back + '% paid' : '');
-    text('loanTabCount', active.length ? `${active.length} active` : 'No loan'); text('loanTabInterest', etb(sum(active, l => Number(l.interest_due) + Number(l.penalty_due)))); text('loanTabNext', next ? day(next + 'T12:00:00') : 'None');
+    loanLine = late ? `${etb(late.overdue)} is late` : next ? `Next payment ${day(next + 'T12:00:00')}` : ''; $('dashLoanGaugeFill').style.width = back + '%'; text('dashLoanGaugeLabel', active.length ? back + '% paid' : ''); drawCredit();
     renderMobileLoansList();
 
     // Profile and passbook
@@ -102,8 +101,36 @@
     const pick = n => /kid|child|minor/i.test(n) ? 'smile' : /time|fixed/i.test(n) ? 'lock' : /volunt|flex/i.test(n) ? 'bolt' : 'shield-check';
     $('savingsPlanList').innerHTML = rates.map(([n, r]) => `<button type="button" class="vxs-plan" data-plan="${esc(n)}" onclick="selectSavingsProduct(this.dataset.plan)"><span class="vxs-ico">${ic(pick(n), 22)}</span><span class="vxs-mid"><b>${esc(n)}</b><i>${/time/i.test(n) ? 'Locked for a fixed time' : 'Interest each year'}</i></span><span class="vxs-rate">${+Number(r).toFixed(2)}<small>%</small></span>${ic('chev-r', 16).replace('class="vi"', 'class="vxs-chev vi"')}</button>`).join('')
       || '<p class="vx-p">Ask your branch about our savings accounts.</p>';
+    $('savingsPlanList').insertAdjacentHTML('beforeend', `<button type="button" class="vxs-plan" onclick="closeSavingsAccountsModal();openNewSavingSheet()"><span class="vxs-ico">${ic('sparkle', 22)}</span><span class="vxs-mid"><b>New saving account</b><i>For a goal, with a monthly pledge</i></span>${ic('chev-r', 16).replace('class="vi"', 'class="vxs-chev vi"')}</button>`);
 
-    notice(m); refreshDashboardBalances(); window.vxSyncOutlook?.(); history(); loans().catch(() => { });
+    notice(m); refreshDashboardBalances(); window.vxSyncOutlook?.(); history(); credit(); loans().catch(() => { });
+  }
+
+  /* ---------- credit score, level and borrowing limit ---------- */
+  let loanLine = '', photoOf = null;
+  const WHY = c => ({ id: 'Opens after your ID check', late: 'Pay the late loan first', months: `Opens after ${c.min_months} months of saving`, account: 'Opens with your savings account' }[c.reason]) || (Number(c.credit_limit) ? '' : Number(c.owed) ? 'Used by your loan' : 'Save more to raise it');
+  const canBorrow = () => { const v = Number(appState.dashboard.loanLimit || 0); return v >= 500 ? v : 0; };
+  async function credit() {
+    let c; try { c = await rpc('my_credit'); } catch (_) { return; }
+    appState.dashboard.credit = c; appState.dashboard.loanLimit = Number(c?.credit_limit || 0); drawCredit(); refreshDashboardBalances(); window.vxSyncOutlook?.();
+    if (c?.photo && c.photo !== photoOf) try {
+      const r = await A.sb().storage.from('member-docs').download(c.photo); if (r.error) return;
+      const f = new FileReader(); f.onload = () => { photoOf = c.photo; $('phoneStage').style.setProperty('--vx-me', `url("${f.result}")`); }; f.readAsDataURL(r.data);
+    } catch (_) { }
+  }
+  function drawCredit() {
+    const c = appState.dashboard.credit, st = $('vxStats'), q = k => st?.querySelector(`[data-${k}]`), why = c ? WHY(c) : 'Ask your branch';
+    text('dashLoanSub', loanLine || why || `${c.level} level · ${+c.times}x savings`); text('loanTabCount', why || `${c.level} level`); text('loanTabTimes', c ? `${+c.times}x Savings` : 'None');
+    if (st) st.style.display = c ? '' : 'none';
+    if (!c) return;
+    const score = Math.round(c.points / 10);
+    if (st) { q('cs').textContent = score; q('csb').style.width = score + '%'; q('rk').textContent = c.rank ? '#' + c.rank : 'None yet'; q('rkb').style.width = (c.rank ? Math.max(4, 100 * (c.members - c.rank + 1) / c.members) : 0) + '%'; q('cs').parentElement.onclick = explain; q('cs').parentElement.style.cursor = 'pointer'; }
+    const tick = $('profPerks').querySelector('.perk-item-check').outerHTML;
+    $('profPerks').innerHTML = [`${+c.times}× borrowing limit`, ...c.benefits].map(x => `<div class="perk-item">${tick}<span>${esc(x)}</span></div>`).join('');
+  }
+  function explain() {
+    const c = appState.dashboard.credit, NAME = { start: 'First deposit', shares: 'Shares', time: 'Time as a saver', regular: 'Saving every month', balance: 'Savings balance', repay: 'Paying loans on time' };
+    tell('How your score is made', `${Object.keys(NAME).map(k => `${NAME[k]}: ${c.parts?.[k] || 0} of ${c.full[k]}`).join('\n')}\n\nMore points give a higher level, and a higher level a higher borrowing limit. The loan committee decides about every loan.`);
   }
 
   // One line at the top while the branch still has to check the member.
@@ -148,5 +175,5 @@
   }]);
 
   try { if (localStorage.getItem('vx-hide-balance')) { $('togglePrivacyMask').checked = true; toggleBalancePrivacy(); } } catch (_) { }
-  window.vxHome = { paint, reload, tell, later, cannotPay, banks, loan, invite, askFreeze, statement };
+  window.vxHome = { paint, reload, tell, later, canBorrow, whyNot: () => appState.dashboard.credit ? WHY(appState.dashboard.credit) : 'Ask your branch', credit, cannotPay, banks, loan, invite, askFreeze, statement };
 })();

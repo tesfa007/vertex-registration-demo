@@ -68,7 +68,12 @@
   window.viewLoanCommDetail = function (id) {
     origDetail.apply(this, arguments);
     const f = LOAN_FILES.find(x => x.id === id), { esc } = window.vxKit;
-    if (f) document.getElementById('detModalBody').insertAdjacentHTML('afterbegin', `<div class="lv-info" style="margin:0"><p><b>Term:</b> ${f.term} months. <b>Interest:</b> ${f.rate}% per year.${f.purpose ? ` <b>Purpose:</b> ${esc(f.purpose)}` : ''}</p>${f.notes.length ? `<h5>Loan policy: conditions not met</h5><ul>${f.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`);
+    if (f) document.getElementById('detModalBody').insertAdjacentHTML('afterbegin', `<div class="lv-info" data-loan="${esc(f._dbId)}" style="margin:0"><p><b>Term:</b> ${f.term} months. <b>Interest:</b> ${f.rate}% per year.${f.purpose ? ` <b>Purpose:</b> ${esc(f.purpose)}` : ''}</p>${f.notes.length ? `<h5>Loan policy: conditions not met</h5><ul>${f.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`);
+    if (f?._dbId) window.vxKit.rpc('loan_credit', { p_loan: f._dbId }).then(c => {
+      const at = document.querySelector('#detModalBody .lv-info'); if (!c || !at || at.dataset.loan !== f._dbId) return;
+      const why = { id: 'no limit, the ID is not checked', late: 'no limit, a loan is late', months: 'no limit yet, a saver for too short' }[c.reason] || `borrowing limit ETB ${etb(c.credit_limit)}`;
+      at.insertAdjacentHTML('beforeend', `<p data-credit><b>Credit score today:</b> ${Math.round(c.points / 10)} of 100, ${esc(c.level)}, ${why}. This only advises the committee.</p>`);
+    }).catch(() => { });
   };
 
   const etb = v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

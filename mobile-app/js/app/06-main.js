@@ -599,12 +599,12 @@
     function submitOfficialLoanApp() {
       const p = activeSelectedLoan, amount = activeLoanSelectedAmount, months = activeLoanSelectedMonths, purpose = document.getElementById('loanPurpose').value.trim();
       if (!p || !vxApp.mark('loanSendErr', purpose.length < 5, 'Write what the loan is for')) return;
-      vxApp.busy(document.getElementById('btnLoanSend'), 'loanSendErr', async () => {
+      vxPin(`Apply for ${p.title}, ${vxApp.etb(amount, 0)}`, () => vxApp.busy(document.getElementById('btnLoanSend'), 'loanSendErr', async () => {
         const r = await vxApp.rpc('customer_loan_request', { p: { product: p.title, amount, months, purpose } });
         vxApp.text('succLoanRef', 'Waiting for the committee'); vxApp.text('succLoanName', p.title); vxApp.text('succLoanAmt', vxApp.etb(amount, 0));
         vxApp.text('succLoanEmi', `ETB ${Math.round(loanMonthly(p, amount, months)).toLocaleString()} / mo (${months} mo)`);
         showLoanCatalogView('success'); await vxHome.reload();
-      });
+      }));
     }
 
     // --------------------------------------------------------
@@ -738,9 +738,9 @@
       text('dashHeroSubText', savings ? m.savingLine : shares);
       text('dashHeroStatusPill', m.state); text('dashHeroMaskedNum', heroAcctFull() ? '•••• ' + heroAcctFull().slice(-4) : '');
       refreshHeroAcct();
-      text('dashLoanLimit', d.isBalanceHidden ? 'ETB ••••••' : money(d.loanBalance));
+      text('dashLoanLimit', d.isBalanceHidden ? 'ETB ••••••' : money(d.loanLimit));
       const mask = (id, off, v) => { const e = document.getElementById(id); if (e) { e.dataset.realVal = v; e.textContent = off ? 'ETB ••••••' : v; } };
-      mask('loanTabLimit', loanAmountsHidden, money(d.loanBalance)); mask('accSavingsVal', accAmountsHidden, money(d.savingsBalance)); mask('accSharesVal', accAmountsHidden, `${shares} · ${shareValue}`);
+      mask('loanTabLimit', loanAmountsHidden, money(d.loanLimit)); mask('loanTabOwed', loanAmountsHidden, money(d.loanBalance)); mask('accSavingsVal', accAmountsHidden, money(d.savingsBalance)); mask('accSharesVal', accAmountsHidden, `${shares} · ${shareValue}`);
       text('divSharesCount', shares); text('divPayoutAmt', shareValue); text('pbName', m.fullName); text('pbNum', m.memberNumber);
       renderDashboardTransactions();
     }
@@ -941,8 +941,9 @@
     function updateDepositButtonText() {
       if (!window.vxApp) return; // the look scripts call this while the page loads
       const val = parseFloat(document.getElementById('customDepositAmt')?.value) || 0, shares = appState.dashboard.depositTarget === 'shares', price = appState.dashboard.sharePrice;
-      vxApp.text('btnDepositText', val ? `Send reference · ETB ${val.toLocaleString()}` : 'Enter amount');
-      vxApp.text('depHow', shares ? `One share is ${vxApp.etb(price, 0)}. Pay for whole shares, then enter the reference.` : 'Pay to this account first, then enter the reference.');
+      const chapa = selectedGateways.deposit.prefix === 'CH';
+      vxApp.text('btnDepositText', val ? `${chapa ? 'Pay with Chapa' : 'Send reference'} · ETB ${val.toLocaleString()}` : 'Enter amount');
+      vxApp.text('depHow', shares ? `One share is ${vxApp.etb(price, 0)}. Pay for whole shares${chapa ? '' : ', then enter the reference'}.` : chapa ? 'Pay with a card, Telebirr or a bank app.' : 'Pay to this account first, then enter the reference.');
     }
 
     const customAmtInput = document.getElementById('customDepositAmt');
@@ -958,7 +959,9 @@
     function selectPaymentGateway(context, name, prefix, btnEl) {
       selectedGateways[context] = { name, prefix };
       document.querySelectorAll(`#${context === 'reg' ? 'regGatewayGrid' : 'depositGatewayGrid'} .gateway-opt`).forEach(b => b.classList.toggle('active', b === btnEl));
-      const info = VERTEX_BANK_ACCOUNTS[prefix] || { name: '', acc: '' };
+      const info = VERTEX_BANK_ACCOUNTS[prefix] || { name: '', acc: '' }, reg = context === 'reg', chapa = prefix === 'CH', off = chapa || !info.acc;
+      vxApp.hide(reg ? 'bankPayInfoCard' : 'depBankInfoCard', off); vxApp.hide(reg ? 'regFtInputBox' : 'depFtBox', off); document.getElementById(reg ? 'chapaProgressWrap' : 'depChapaWrap').hidden = !chapa;
+      if (reg) vxApp.text('btnPayAndActivateText', chapa ? 'Pay with Chapa' : 'Continue'); else updateDepositButtonText();
       vxApp.text(context === 'reg' ? 'bankPayName' : 'depBankName', info.name); vxApp.text(context === 'reg' ? 'bankPayAccNum' : 'depBankAccNum', info.acc);
     }
 
@@ -973,14 +976,16 @@
       const box = document.getElementById('customDepositAmt'), amount = parseFloat(box.value) || 0, reference = document.getElementById('depFtInput').value.trim(), target = appState.dashboard.depositTarget, d = appState.dashboard;
       if (!(amount > 0)) return box.focus();
       if (target === 'shares' && !vxApp.mark('depSendErr', Math.round(amount * 100) % Math.round(d.sharePrice * 100) !== 0, `One share is ${vxApp.etb(d.sharePrice, 0)}. Enter the price of whole shares`)) return;
-      if (!vxApp.mark('depFtErr', reference.replace(/\s/g, '').length < 4)) return;
+      const chapa = selectedGateways.deposit.prefix === 'CH';
+      if (!chapa && !vxApp.mark('depFtErr', reference.replace(/\s/g, '').length < 4)) return;
       const p = { purpose: target === 'shares' ? 'shares' : 'savings', amount, provider: selectedGateways.deposit.prefix, reference };
+      if (chapa) return vxPin(`Deposit ${vxApp.etb(amount, 0)} with Chapa`, () => vxChapa('deposit', p.purpose, amount, () => { closeDepositModal(); vxHome.reload(); }));
       if (p.purpose === 'savings') p.account_id = target === 'savings' ? appState.member.accountId : CUSTOM_SAVING_ACCOUNTS.find(a => a.id === target)?.uid;
-      vxApp.busy(document.getElementById('btnDoDeposit'), 'depSendErr', async () => {
+      vxPin(`Deposit ${vxApp.etb(amount, 0)} via ${selectedGateways.deposit.name}`, () => vxApp.busy(document.getElementById('btnDoDeposit'), 'depSendErr', async () => {
         await vxApp.rpc('send_payment_notice', { p });
         closeDepositModal(); await vxHome.reload();
         vxHome.tell('Reference sent', `Vertex checks your payment of ${vxApp.etb(amount)}. The balance changes after that, and you get a message here.`);
-      });
+      }));
     }
 
     // --------------------------------------------------------
@@ -988,7 +993,7 @@
     // --------------------------------------------------------
     function openLoanModal() {
       const range = document.getElementById('loanRangeAmt');
-      const limit = (appState && appState.dashboard && appState.dashboard.loanLimit) || 3000;
+      const limit = vxHome.canBorrow() || 3000;
       if (range) {
         range.max = limit;
         range.min = 500;
@@ -999,6 +1004,7 @@
         maxLabel.textContent = `${limit.toLocaleString()}`;
       }
       updateLoanCalc();
+      vxApp.text('calcLoanHeadline', vxHome.canBorrow() ? 'Pre-approved · Disbursed in 30 seconds' : vxHome.whyNot());
       const modal = document.getElementById('modalLoan');
       if (modal) modal.classList.add('active');
     }
@@ -1017,7 +1023,7 @@
       const max = parseFloat(rangeAmt.max) || 3000;
       const amt = parseFloat(rangeAmt.value) || 1000;
       const months = rangeMonths ? (parseInt(rangeMonths.value) || 3) : 3;
-      const maxLimit = (appState && appState.dashboard && appState.dashboard.loanLimit) || 3000;
+      const maxLimit = vxHome.canBorrow() || 3000;
 
       // 1. Synchronized liquid slider track fill (follows the thumb position perfectly)
       const pct = Math.max(0, Math.min(100, ((amt - min) / (max - min)) * 100));
@@ -1168,8 +1174,8 @@
       });
 
       const headerTitles = {
-        profile: { title: 'Member Profile', badge: 'Level 4 · Emerald' },
-        ranking: { title: 'Cooperative Prestige', badge: 'Top 2% Standing' },
+        profile: { title: 'Member Profile', badge: '' },
+        ranking: { title: 'Cooperative Prestige', badge: '' },
         settings: { title: 'Settings', badge: '' },
         about: { title: 'About Vertex & Branches', badge: '' }
       };
@@ -1341,7 +1347,6 @@ function toggleAccAmounts() {
   if (btn) btn.style.opacity = accAmountsHidden ? '0.65' : '1';
 }
 
-function openNewSavingSheet() { openSavingsAccountsModal(); }
 
 
 function manageMobileAccount(idx) {
@@ -1404,6 +1409,7 @@ function toggleLoanAmounts() {
       lim.textContent = lim.dataset.realVal;
     }
   }
+  refreshDashboardBalances();
   const btn = document.getElementById('loanEyeBtn');
   if (btn) btn.style.opacity = loanAmountsHidden ? '0.65' : '1';
   renderMobileLoansList();
@@ -1470,18 +1476,21 @@ function syncLoanPay(rem) {
   const btn = document.getElementById('payLoanBtn');
   const ref = document.getElementById('payLoanFtInp').value.trim();
   document.getElementById('payLoanAfter').textContent = ok ? 'ETB ' + (rem - v).toLocaleString() : '—';
-  btn.disabled = !ok || !ref;
-  btn.textContent = ok ? (!ref ? 'Pay first, then enter the reference' : `Send reference · ETB ${v.toLocaleString()}`) : v > rem ? `Maximum is ETB ${rem.toLocaleString()}` : 'Enter an amount';
+  const chapa = document.querySelector('#payLoanBankGrid .active')?.dataset.code === 'CH';
+  btn.disabled = !ok || !ref && !chapa;
+  btn.textContent = ok ? chapa ? 'Pay with Chapa' : (!ref ? 'Pay first, then enter the reference' : `Send reference · ETB ${v.toLocaleString()}`) : v > rem ? `Maximum is ETB ${rem.toLocaleString()}` : 'Enter an amount';
 }
 
 function confirmMobileLoanPay(idx) {
   const ln = MOBILE_USER_LOANS[idx], amount = parseFloat(document.getElementById('payLoanAmtInp').value) || 0, reference = document.getElementById('payLoanFtInp').value.trim();
+  const code = document.querySelector('#payLoanBankGrid .active').dataset.code;
+  if (ln && amount > 0 && code === 'CH') return vxPin(`Repay ${vxApp.etb(amount, 0)} with Chapa`, () => vxChapa('loan', 'loan', amount, () => vxHome.reload()));
   if (!ln || !(amount > 0) || !vxApp.mark('payLoanErr', reference.replace(/\s/g, '').length < 4, 'Enter the reference of your payment')) return;
-  vxApp.busy(document.getElementById('payLoanBtn'), 'payLoanErr', async () => {
-    await vxApp.rpc('send_payment_notice', { p: { purpose: 'loan', loan_id: ln.uid, amount, provider: document.querySelector('#payLoanBankGrid .active').dataset.code, reference } });
+  vxPin(`Repay ${vxApp.etb(amount, 0)}`, () => vxApp.busy(document.getElementById('payLoanBtn'), 'payLoanErr', async () => {
+    await vxApp.rpc('send_payment_notice', { p: { purpose: 'loan', loan_id: ln.uid, amount, provider: code, reference } });
     document.getElementById('payLoanSheet').remove(); await vxHome.reload();
     vxHome.tell('Reference sent', `Vertex checks your payment of ${vxApp.etb(amount)}. The loan changes after that, and you get a message here.`);
-  });
+  }));
 }
 
 
@@ -1530,6 +1539,6 @@ function renderMobileLoansList() {
 
 function selectLoanPayBank(btn) {
   btn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
-  const b = VERTEX_BANK_ACCOUNTS[btn.dataset.code];
-  vxApp.text('payLoanBankLabel', b.name); vxApp.text('payLoanAccNum', b.acc);
+  const b = vxHome.banks().find(x => x.code === btn.dataset.code);
+  vxApp.text('payLoanBankLabel', b.name); vxApp.text('payLoanAccNum', b.acc); syncLoanPay(Number(document.getElementById('payLoanAmtInp').max));
 }
