@@ -9437,7 +9437,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
             <div class="coin-floor-shadow"></div>
           </div>
           <h1 class="hero-big-title">Vertex SACCO</h1>
-          <p class="hero-sub-amharic">Let’s grow together!</p>
+          <p class="hero-sub-amharic">አብረን እንድግ!</p>
         </div>
 
         <!-- THE TWO BUTTONS (Ultra-Minimalist, exactly like the reference video!) -->
@@ -9511,32 +9511,70 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
 
             <div id="subFaydaBox">
               <h3 class="vx-h">Enter your FAN</h3>
-              <p class="vx-p">The 16-digit number of your Fayda ID.</p>
+              <p class="vx-p">Your 16-digit Fayda number.</p>
               <div class="vx-field">
                 <input class="vx-input vx-num" id="fanInput" inputmode="numeric" placeholder="0000 0000 0000 0000"
                   maxlength="19" autocomplete="off">
               </div>
               <div class="sheet-err-msg" id="fanErr">Enter a valid FAN</div>
 
-              <button type="button" class="btn-sheet-submit" onclick="saveVerifyStep()">
-                <span>Next</span>
-                <svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-chev-r"/></svg>
-              </button>
+              <div id="faydaSendAction">
+                <button type="button" class="btn-sheet-submit" onclick="sendFaydaOtp()">Send code</button>
+              </div>
+
+              <div id="faydaOtpFields" hidden>
+                <div class="vx-label"><span>6-digit code</span><em class="vx-demo">Demo 123456</em></div>
+                <div class="vx-otp">
+                  <input maxlength="1" id="f1" inputmode="numeric" placeholder=" " autocomplete="one-time-code"
+                    oninput="focusNext(this, 'f2')" onkeydown="handleOtpKey(event, null)">
+                  <input maxlength="1" id="f2" inputmode="numeric" placeholder=" "
+                    oninput="focusNext(this, 'f3')" onkeydown="handleOtpKey(event, 'f1')">
+                  <input maxlength="1" id="f3" inputmode="numeric" placeholder=" "
+                    oninput="focusNext(this, 'f4')" onkeydown="handleOtpKey(event, 'f2')">
+                  <input maxlength="1" id="f4" inputmode="numeric" placeholder=" "
+                    oninput="focusNext(this, 'f5')" onkeydown="handleOtpKey(event, 'f3')">
+                  <input maxlength="1" id="f5" inputmode="numeric" placeholder=" "
+                    oninput="focusNext(this, 'f6')" onkeydown="handleOtpKey(event, 'f4')">
+                  <input maxlength="1" id="f6" inputmode="numeric" placeholder=" "
+                    oninput="focusNext(this, null); verifyFaydaOtp()" onkeydown="handleOtpKey(event, 'f5')">
+                </div>
+                <div class="sheet-err-msg" id="faydaOtpErr">Wrong code</div>
+                <button type="button" class="btn-sheet-submit" onclick="verifyFaydaOtp()">Verify</button>
+              </div>
             </div>
 
             <div id="subPhoneBox" hidden>
               <h3 class="vx-h">Your phone number</h3>
-              <p class="vx-p">Your branch calls you on this number.</p>
+              <p class="vx-p">We'll text you a code.</p>
               <div class="vx-field">
                 <span class="vx-prefix"><i class="vx-flag"></i>+251</span>
                 <input class="vx-input vx-num" id="phoneInput" type="tel" placeholder="911 22 33 44" maxlength="14" autocomplete="tel-national">
               </div>
               <div class="sheet-err-msg" id="phoneErr">Enter a valid phone number</div>
 
-                <button type="button" class="btn-sheet-submit" onclick="saveVerifyStep()">
-                <span>Next</span>
-                <svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-chev-r"/></svg>
-              </button>
+              <div id="phoneSendAction">
+                <button type="button" class="btn-sheet-submit" onclick="sendPhoneOtp()">Send code</button>
+              </div>
+
+              <div id="phoneOtpFields" hidden>
+                <div class="vx-label"><span>6-digit code</span><em class="vx-demo">Demo 123456</em></div>
+                <div class="vx-otp">
+                  <input maxlength="1" id="p1" inputmode="numeric" placeholder=" " autocomplete="one-time-code"
+                    oninput="focusNext(this, 'p2')" onkeydown="handleOtpKey(event, null)">
+                  <input maxlength="1" id="p2" inputmode="numeric" placeholder=" "
+                    oninput="focusNext(this, 'p3')" onkeydown="handleOtpKey(event, 'p1')">
+                  <input maxlength="1" id="p3" inputmode="numeric" placeholder=" "
+                    oninput="focusNext(this, 'p4')" onkeydown="handleOtpKey(event, 'p2')">
+                  <input maxlength="1" id="p4" inputmode="numeric" placeholder=" "
+                    oninput="focusNext(this, 'p5')" onkeydown="handleOtpKey(event, 'p3')">
+                  <input maxlength="1" id="p5" inputmode="numeric" placeholder=" "
+                    oninput="focusNext(this, 'p6')" onkeydown="handleOtpKey(event, 'p4')">
+                  <input maxlength="1" id="p6" inputmode="numeric" placeholder=" "
+                    oninput="focusNext(this, null); verifyPhoneOtp()" onkeydown="handleOtpKey(event, 'p5')">
+                </div>
+                <div class="sheet-err-msg" id="phoneOtpErr">Wrong code</div>
+                <button type="button" class="btn-sheet-submit" onclick="verifyPhoneOtp()">Verify</button>
+              </div>
             </div>
 
           </div>
@@ -9592,8 +9630,8 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                 <div class="vx-label"><span>Gender</span></div>
                 <div class="vx-field vx-sel">
                   <select class="vx-input" id="regGender">
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
+                    <option value="Male">Male · ወንድ</option>
+                    <option value="Female">Female · ሴት</option>
                   </select>
                 </div>
               </div>
@@ -9664,7 +9702,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
             </div>
             <div class="sheet-err-msg" id="regSubcityErr">Sub-city is required</div>
 
-            <div class="vx-divider"><span>Emergency nominee</span></div>
+            <div class="vx-divider"><span>Emergency nominee · ተጠሪ</span></div>
 
             <div class="vx-field">
               <input class="vx-input" id="nomName" placeholder="Nominee full name">
@@ -9674,10 +9712,10 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
             <div class="vx-row2">
               <div class="vx-field vx-sel">
                 <select class="vx-input" id="nomRel">
-                  <option value="Spouse">Spouse</option>
-                  <option value="Parent">Parent</option>
-                  <option value="Sibling">Sibling</option>
-                  <option value="Child">Child</option>
+                  <option value="Spouse">Spouse · የትዳር አጋር</option>
+                  <option value="Parent">Parent · ወላጅ</option>
+                  <option value="Sibling">Sibling · ወንድም/እህት</option>
+                  <option value="Child">Child · ልጅ</option>
                   <option value="Other">Other</option>
                 </select>
               </div>
@@ -9819,6 +9857,14 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                 <div class="gateway-name" style="font-size:11px">Dashen</div>
               </button>
               
+              <button type="button" class="gateway-opt" onclick="selectPaymentGateway('reg', 'Chapa', 'CH', this)"
+                style="flex-direction:column;justify-content:center;text-align:center;padding:10px 6px;gap:6px;border-radius:16px">
+                <div class="gateway-badge"
+                  style="background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.06);width:34px;height:34px;border-radius:10px">
+                  <img src="assets/app/png-a9b702fc.png" alt="Chapa" style="width:100%;height:100%;object-fit:contain">
+                </div>
+                <div class="gateway-name" style="font-size:11px">Chapa</div>
+              </button>
               <button type="button" class="gateway-opt"
                 onclick="selectPaymentGateway('reg', 'Bank of Abyssinia', 'BOA', this)"
                 style="flex-direction:column;justify-content:center;text-align:center;padding:10px 6px;gap:6px;border-radius:16px">
@@ -9862,6 +9908,12 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                   <svg class="ic-ok vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-check"/></svg>
                 </button>
               </div>
+            </div>
+
+            <div class="vx-chapa" id="chapaProgressWrap" hidden>
+              <div class="vx-chapa-t" id="chapaStatusText">Chapa checkout ready</div>
+              <div class="vx-k">Cards, Telebirr &amp; bank apps</div>
+              <div class="vx-bar"><i id="chapaProgressBar" style="width:0%"></i></div>
             </div>
 
             <div id="regFtInputBox">
@@ -9972,6 +10024,10 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                 <button type="button" onclick="vxAccount.view('join')"
                   style="background:#F1F1F1;border:1px solid rgba(15,23,42,0.06);color:#64748B;font-size:11px;font-weight:600;padding:6px 14px;border-radius:9999px;cursor:pointer;transition:all 0.2s">
                   Use a branch code
+                </button>
+                <button type="button" onclick="demoResetFreshUser()" id="btnResetDemo"
+                  style="background:#F1F1F1;border:1px solid rgba(15,23,42,0.06);color:#64748B;font-size:11px;font-weight:600;padding:6px 14px;border-radius:9999px;cursor:pointer;transition:all 0.2s">
+                  Reset Demo
                 </button>
                 <button type="button" onclick="vxAccount.other()" id="btnLoginOther"
                   style="background:#F1F1F1;border:1px solid rgba(15,23,42,0.06);color:#64748B;font-size:11px;font-weight:600;padding:6px 14px;border-radius:9999px;cursor:pointer;transition:all 0.2s">
@@ -10191,14 +10247,14 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                   </div>
 
                   <!-- SACCO CREDIT CAPACITY WIDGET (Vibrant & Full of Life) -->
-                  <div class="sacco-loan-card" onclick="switchDashTab('loans')" style="cursor:pointer"
-                    title="Loans">
+                  <div class="sacco-loan-card" onclick="openLoanModal()" style="cursor:pointer"
+                    title="Tap to Open Credit Calculator">
                     <div class="sacco-loan-main-row">
                       <div class="sacco-loan-info">
                         <div class="sacco-loan-top-row">
                           <span class="sacco-loan-tag">
                             <svg class="vi" width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-bolt"/></svg>
-                            <span id="dashLoanTag">Loans</span>
+                            <span id="dashLoanTag">Credit limit</span>
                           </span>
                         </div>
                         <div class="sacco-loan-val" id="dashLoanLimit"></div>
@@ -10340,7 +10396,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                   <div
                     style="background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.06);border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,0.02)">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                      <span style="font-size:11px;font-weight:600;color:#808D81">Loan balance</span>
+                      <span style="font-size:11px;font-weight:600;color:#808D81">Borrowing Limit</span>
                       <span
                         style="font-size:9.5px;font-weight:600;color:#1B2D1D;background:#EBF4F2;padding:2px 7px;border-radius:9999px" id="loanTabCount"></span>
                     </div>
@@ -10351,12 +10407,12 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                     <div
                       style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#F1F1F1;padding:8px 10px;border-radius:12px;font-size:10px;margin-bottom:12px">
                       <div>
-                        <span style="color:#808D81;display:block">Interest due</span>
-                        <b style="color:#111B12" id="loanTabInterest"></b>
+                        <span style="color:#808D81;display:block">Multiplier:</span>
+                        <b style="color:#111B12" id="loanTabTimes"></b>
                       </div>
                       <div>
-                        <span style="color:#808D81;display:block">Next payment</span>
-                        <b style="color:#1B2D1D" id="loanTabNext"></b>
+                        <span style="color:#808D81;display:block">Loan balance:</span>
+                        <b style="color:#1B2D1D" id="loanTabOwed"></b>
                       </div>
                     </div>
 
@@ -10455,6 +10511,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                       <button type="button" class="pf-btn-primary" onclick="openPassbookModal()"><svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-book"/></svg><span>View E-Passbook</span></button>
                       <button type="button" class="pf-btn-ghost" onclick="lockSessionPrompt()"><svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-lock"/></svg><span>Lock session</span></button>
                       <button type="button" class="pf-btn-link" onclick="vxOpenChat()">Write to my branch</button>
+                      <button type="button" class="pf-btn-link" onclick="demoResetFreshUser()">Reset demo data</button>
                     </div>
                   </div>
 
@@ -10550,7 +10607,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                         </div>
                       </div>
 
-                      <div class="perks-list">
+                      <div class="perks-list" id="profPerks">
                         <div class="perk-item">
                           <span class="perk-item-check"><svg class="vi" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#vi-check"/></svg></span>
                           <span>3× borrowing limit</span>
@@ -10601,6 +10658,33 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
 
                       <!-- LANGUAGE SELECTION (English, Amharic, Oromiffa) -->
                       
+
+                      <!-- LANGUAGE SELECTION (English, Amharic, Oromiffa) -->
+                      <div class="vxset-card" style="display:flex;flex-direction:column">
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                          <span class="setting-title">Language</span>
+                          <span id="activeLangBadge"
+                            style="font-size:9px;font-weight:700;color:#1F7C36;background:rgba(51,199,89,0.12);padding:1.5px 7px;border-radius:9999px;border:0.5px solid rgba(51,199,89,0.22)">English</span>
+                        </div>
+                        <div class="lang-selector-wrap">
+                          <button type="button" class="lang-opt-btn active" id="btnLangEn"
+                            onclick="setAppLanguage('en')">
+                            <span class="lang-opt-flag">🇬🇧</span>
+                            <span class="lang-opt-title">English</span>
+                            <span class="lang-opt-sub">Default</span>
+                          </button>
+                          <button type="button" class="lang-opt-btn" id="btnLangAm" onclick="setAppLanguage('am')">
+                            <span class="lang-opt-flag">🇪🇹</span>
+                            <span class="lang-opt-title">አማርኛ</span>
+                            <span class="lang-opt-sub">Amharic</span>
+                          </button>
+                          <button type="button" class="lang-opt-btn" id="btnLangOm" onclick="setAppLanguage('om')">
+                            <span class="lang-opt-flag">🇪🇹</span>
+                            <span class="lang-opt-title">Oromoo</span>
+                            <span class="lang-opt-sub">Afaan</span>
+                          </button>
+                        </div>
+                      </div>
 
                       <!-- BIOMETRIC TOGGLE -->
                       <div class="vxset-list">
@@ -10816,6 +10900,15 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                       <div class="gateway-name" style="font-size:10.5px">Dashen</div>
                     </button>
                     
+                    <button type="button" class="gateway-opt"
+                      onclick="selectPaymentGateway('deposit', 'Chapa', 'CH', this)"
+                      style="flex-direction:column;justify-content:center;text-align:center;padding:8px 4px;gap:5px;border-radius:14px">
+                      <div class="gateway-badge"
+                        style="background:#fff;padding:3px;border:1px solid rgba(0,0,0,0.06);width:30px;height:30px;border-radius:9px">
+                        <img src="assets/app/png-a9b702fc.png" alt="Chapa" style="width:100%;height:100%;object-fit:contain">
+                      </div>
+                      <div class="gateway-name" style="font-size:10.5px">Chapa</div>
+                    </button>
                   </div>
 
                   <p class="vx-dep-how" id="depHow"></p>
@@ -10831,6 +10924,17 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                   </div>
 
                   
+
+                  <div id="depChapaWrap" hidden
+                    style="background:#F3FCF3;border:1px solid rgba(51,199,89,0.25);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:center">
+                    <div style="font-size:11.5px;font-weight:800;color:#244C2A;margin-bottom:6px" id="depChapaStatus">
+                      Ready</div>
+                    <div style="height:5px;background:rgba(51,199,89,0.16);border-radius:9999px;overflow:hidden">
+                      <div id="depChapaBar"
+                        style="width:0%;height:100%;background:linear-gradient(90deg,#429350,#33C759);border-radius:9999px;transition:width 0.35s ease">
+                      </div>
+                    </div>
+                  </div>
 
                   <div class="video-input-box" id="depFtBox" style="margin-bottom:10px">
                     <input class="video-input-field" id="depFtInput" type="text"
@@ -14650,12 +14754,12 @@ html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#pho
  var d=document.querySelector('#profTabContent_profile .vxp-dials');if(!d)return;
  var el=document.createElement('section');el.id='vxStats';
  el.innerHTML='<div class="l"><div class="row"><b data-t></b><span data-p></span></div><div class="bar"><i data-b></i></div><span data-n></span></div>'+
-  '<div class="s"><b>98</b><span>Credit score</span><div class="bar"><i style="width:98%"></i></div></div>'+
-  '<div class="s"><b>#142</b><span>Member rank</span><div class="bar"><i style="width:98%"></i></div></div>';
+  '<div class="s"><b data-cs>0</b><span>Credit score</span><div class="bar"><i data-csb></i></div></div>'+
+  '<div class="s"><b data-rk></b><span>Member rank</span><div class="bar"><i data-rkb></i></div></div>';
  d.after(el);
  function q(k){return el.querySelector('[data-'+k+']')}
  function sync(){var t=document.getElementById('vxiLv'),m=document.getElementById('vxiLvS');if(!t||!m||!t.textContent)return;
-  var pts=parseInt(m.textContent.replace(/,/g,''),10)||0,T=[['Bronze',0],['Silver',500],['Gold',2000]],i=pts>=2000?2:pts>=500?1:0,n=T[i+1];
+  var c=appState.dashboard.credit||{},T=[['Bronze',0],['Silver',c.silver_from||400],['Gold',c.gold_from||700]],pts=c.points||0,i=pts>=T[2][1]?2:pts>=T[1][1]?1:0,n=T[i+1];
   q('t').textContent=t.textContent;q('p').textContent=pts.toLocaleString('en-US')+' pts';
   q('n').textContent=n?(n[1]-pts).toLocaleString('en-US')+' pts to '+n[0]:'Top level';
   q('b').style.width=(n?Math.max(4,(pts-T[i][1])/(n[1]-T[i][1])*100):100)+'%'}
@@ -14876,7 +14980,7 @@ html body #phoneStage .vx-pat-host>.vx-pat{position:absolute!important;inset:0!i
     }
     return null;
   }
-  [['#dashTabLoans','Loan balance'],['#dashTabAccounts','Monthly Savings'],['#vxStats','Savings and shares']].forEach(function(x){
+  [['#dashTabLoans','Borrowing Limit'],['#dashTabAccounts','Monthly Savings'],['#vxStats','Savings and shares']].forEach(function(x){
     var c=card(x[0],x[1]);if(!c)return;
     var i=document.createElement('span');i.className='vx-pat';i.setAttribute('aria-hidden','true');i.style.setProperty('background-image',img,'important');
     c.classList.add('vx-pat-host');c.appendChild(i);
@@ -16606,6 +16710,7 @@ html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#pho
 <script src="../modules/shared/js/assistant.js"></script>
 <script src="js/customer-account.js"></script>
 <script src="js/customer-home.js"></script>
+<script src="js/customer-verify.js"></script>
 <script src="js/customer-messages.js"></script>
 <script src="js/customer-branches.js"></script>
 <script src="js/customer-future.js"></script>

@@ -48,7 +48,7 @@
     settings = await rpc('app_settings');
     window.vxTerms = settings.terms || {};
     settings.payment_accounts.forEach(a => { VERTEX_BANK_ACCOUNTS[a.provider] = { name: a.name, acc: a.number }; });
-    document.querySelectorAll('.gateway-opt').forEach(b => { const code = (b.getAttribute('onclick') || '').match(/'(\w+)', this\)/)?.[1]; if (code) hide(b, !VERTEX_BANK_ACCOUNTS[code]); });
+    document.querySelectorAll('.gateway-opt').forEach(b => { const code = (b.getAttribute('onclick') || '').match(/'(\w+)', this\)/)?.[1]; if (code) hide(b, code !== 'CH' && !VERTEX_BANK_ACCOUNTS[code]); });
     const least = Number(settings.monthly), chips = [...$('savingsGrid').children];
     m.shares = settings.min_shares; m.monthlySavings = least; m.sharePrice = Number(settings.share_price);
     text('sharePriceLine', `${etb(settings.share_price, 0)} per share. A new member buys at least ${settings.min_shares}.`); text('shareVal', m.shares);
@@ -103,13 +103,14 @@
   };
   window.goToRegistrationPayment = () => {
     m.signname = $('sigInput').value.trim(); text('payRevName', m.fullName); text('payRevTotal', etb(total(), 0)); const some = settings.payment_accounts.length > 0;
-    ['regGatewayGrid', 'bankPayInfoCard', 'regFtInputBox', 'regPayLater'].forEach(id => hide(id, !some));
+    ['bankPayInfoCard', 'regFtInputBox', 'regPayLater'].forEach(id => hide(id, !some)); selectPaymentGateway('reg', '', '', null);
     text('regPayText', some ? 'Pay to this account, then enter the reference.' : `Pay ${etb(total(), 0)} at your branch when you bring your ID.`); text('bankPayAmountBadge', etb(total(), 0));
     const first = some && $('regGatewayGrid').querySelector('.gateway-opt:not(.vx-off)'); if (first) first.click();
     openStepSheet('stepPayment');
   };
   window.processRegistrationPayment = () => {
     m.pay = null;
+    if (selectedGateways.reg.prefix === 'CH') return vxChapa('reg', 'registration', total(), reference => { m.pay = { provider: 'CH', reference }; afterPayment(); });
     if (settings.payment_accounts.length) {
       const ref = $('regPayAccount').value.trim(); if (!mark('regPayErr', ref.replace(/\s/g, '').length < 4)) return;
       m.pay = { provider: selectedGateways.reg.prefix, reference: ref };

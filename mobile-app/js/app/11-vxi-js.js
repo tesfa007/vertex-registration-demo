@@ -7,7 +7,7 @@
   function count(el,to,dec,pre,suf,ms,from){var s=performance.now(),f=from||0;ms=ms||1000;(function st(t){var p=Math.min(1,(t-s)/ms);el.textContent=(pre||'')+fmt(f+(to-f)*ease(p),dec)+(suf||'');if(p<1)requestAnimationFrame(st)})(s)}
 
   /* ================= REAL DATA from appState ================= */
-  var N=56, CLAIM_KEY='vxiClaimed', rate=function(){return (appState.member.savingRate||0)/100};
+  var N=56, CLAIM_KEY=function(){return 'vxiClaimed:'+(appState.member.memberNumber||'')}, rate=function(){return (appState.member.savingRate||0)/100};
   function D(){try{return appState.dashboard}catch(e){return {savingsBalance:0,sharesCount:0,sharePrice:1000,transactions:[]}}}
   function monthly(){return Number(appState.member.monthlySavings)||0}
   var HZ={'1M':{days:30,lab:'1 month'},'3M':{days:91,lab:'3 months'},'6M':{days:182,lab:'6 months'},'1Y':{days:365,lab:'1 year'}};
@@ -28,15 +28,17 @@
     var m={};(D().transactions||[]).filter(function(t){return t.status==='Completed'}).forEach(function(t){var c=CAT[t.category]||'Other';m[c]=(m[c]||0)+Math.abs(+t.amount||0)});
     return Object.keys(m).map(function(k){return[k,m[k]]}).sort(function(a,b){return b[1]-a[1]});
   }
-  /* points & tiers from real balances */
-  var TIERS=[['Bronze',0],['Silver',500],['Gold',2000]];
-  var OFFERS=[{id:'dep',pts:100,t:'First deposit',s:'Savings account funded',ok:function(){return(D().transactions||[]).some(function(t){return t.category==='savings'&&t.status==='Completed'})}},
-              {id:'shr',pts:150,t:'Shareholder',s:'Share capital paid',ok:function(){return(D().sharesCount||0)>=1}}];
-  function claimed(){try{return JSON.parse(localStorage.getItem(CLAIM_KEY)||'[]')}catch(e){return[]}}
-  function saveClaim(a){try{localStorage.setItem(CLAIM_KEY,JSON.stringify(a))}catch(e){}}
+  /* points and levels of the credit score, from my_credit() */
+  function CR(){return D().credit||{points:0,parts:{},full:{}}}
+  var TIERS=[['Bronze',0],['Silver',400],['Gold',700]];
+  var OFFERS=[{id:'dep',part:'start',pts:100,t:'First deposit',s:'Savings account funded',ok:function(){return CR().parts.start>0}},
+              {id:'shr',part:'shares',pts:150,t:'Shareholder',s:'Share capital paid',ok:function(){return CR().parts.shares>0&&CR().parts.shares>=CR().full.shares}}];
+  function claimed(){try{return JSON.parse(localStorage.getItem(CLAIM_KEY())||'[]')}catch(e){return[]}}
+  function saveClaim(a){try{localStorage.setItem(CLAIM_KEY(),JSON.stringify(a))}catch(e){}}
   function points(){
-    var d=D(),base=Math.floor(((d.savingsBalance||0)+(d.sharesCount||0)*(d.sharePrice||1000))/5),c=claimed();
-    return base+OFFERS.reduce(function(s,o){return s+(c.indexOf(o.id)>-1?o.pts:0)},0);
+    var c=CR();TIERS[1][1]=c.silver_from||400;TIERS[2][1]=c.gold_from||700;
+    OFFERS.forEach(function(o){if(c.full[o.part]!=null)o.pts=c.full[o.part]});
+    return c.points||0;
   }
   function tier(p){var i=0;TIERS.forEach(function(t,k){if(p>=t[1])i=k});return i}
 
@@ -57,7 +59,7 @@
   }
   var lastSig='';
   function syncHome(){
-    var d=D(),sig=[d.savingsBalance,d.sharesCount,monthly(),claimed().join(),rate()].join('|');
+    var d=D(),sig=[d.savingsBalance,d.sharesCount,monthly(),claimed().join(),rate(),points(),TIERS.join()].join('|');
     if(sig===lastSig)return;lastSig=sig;
     var s6=series('6M'),end=s6[N-1];
     $('vxiOut').innerHTML='ETB '+fmt(end)+' <em>in 6 mo</em>';
@@ -158,7 +160,7 @@
     var p=points(),ti=tier(p),f=TIERS.map(function(t,i){var lo=t[1],hi=TIERS[i+1]?TIERS[i+1][1]:lo+1;return i<ti?1:i===ti?(i===2?1:(p-lo)/(hi-lo)):0});
     [].forEach.call($('vxiSteps').children,function(x,i){x.style.setProperty('--f',Math.max(0,Math.min(1,f[i])))});
     var nx=TIERS[ti+1];$('vxiTier').textContent=TIERS[ti][0];
-    $('vxiToNext').textContent=nx?fmt(nx[1]-p)+' points to '+nx[0]+' · ends Dec 31':'Top level reached';
+    $('vxiToNext').textContent=nx?fmt(nx[1]-p)+' points to '+nx[0]:'Top level reached';
     [].forEach.call($('vxiCoins').children,function(c,i){c.classList.toggle('big',i===ti)});
   }
   function rwList(){
@@ -171,7 +173,7 @@
   rews.addEventListener('click',function(e){
     var b=e.target.closest('.vxi-claim');if(!b||b.classList.contains('done'))return;
     var o=OFFERS[+b.dataset.r],c=claimed();if(c.indexOf(o.id)>-1||!o.ok())return;
-    var from=points();c.push(o.id);saveClaim(c);b.classList.add('done');b.innerHTML='Claimed '+VXI.icon('check',12);burst(b);
+    var from=Math.max(0,points()-o.pts);c.push(o.id);saveClaim(c);b.classList.add('done');b.innerHTML='Claimed '+VXI.icon('check',12);burst(b);
     var p=points();count($('vxiPts'),p,0,'',' points',900,from);fills();syncHome();
     try{navigator.vibrate&&navigator.vibrate([10,30,10])}catch(_){}
   });
