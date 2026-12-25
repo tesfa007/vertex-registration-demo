@@ -461,7 +461,30 @@
     moneyRules(el, o);
     lateRules(el, o);
     const saving = document.createElement('div'); el.appendChild(saving);
+    shareRules(el, o);
     await savingRules(saving);
+  }
+
+  // Selling, giving and paying back shares.
+  function shareRules(el, o) {
+    const r = o.share_rules, box = document.createElement('form');
+    const n = (name, label, more, hint) => `<label>${label}<input class="pay-input" name="${name}" type="number" min="0" required value="${esc(Number(r[name]))}" ${more}><small>${hint}</small></label>`;
+    const c = (name, label, hint) => `<label class="as-check"><input type="checkbox" name="${name}" ${r[name] ? 'checked' : ''}> <span>${label}<small>${hint}</small></span></label>`;
+    box.style.marginTop = '14px';
+    box.innerHTML = `<p class="as-err" role="alert" hidden></p><section class="as-card"><h2>Share transfers and refunds</h2><div class="as-rules">${c('transfer', 'Members can sell or give shares to another member', 'The branch enters the request and the branch manager approves it.')}${c('refund', 'Vertex pays shares back', 'At the price the member paid. The money goes into the savings account.')}${c('loan_block', 'Not while the member has an open loan', 'Shares stay until the loan is repaid or refused.')}</div>
+      <div class="as-form" style="margin-top:14px">${n('transfer_fee', 'Fee per transfer (ETB)', 'step="0.01"', 'Paid by the member who gives up the shares. 0 means no fee.')}${n('refund_wait', 'Waiting time before a refund (days)', 'max="730"', 'Counted from the request.')}${n('refund_fee', 'Kept back from a refund (%)', 'max="99" step="0.01"', 'Goes to fee income. 0 means the member gets everything.')}</div></section>
+      <button class="as-btn">Save share rules</button>`;
+    el.appendChild(box);
+    const err = box.querySelector('.as-err'), btn = box.querySelector('.as-btn');
+    box.onsubmit = async e => {
+      e.preventDefault(); btn.disabled = true; err.hidden = true;
+      const f = new FormData(box), on = k => box.elements[k].checked;
+      try {
+        await rpc('save_share_rules', { p: { transfer: on('transfer'), refund: on('refund'), loan_block: on('loan_block'), transfer_fee: f.get('transfer_fee'), refund_wait: f.get('refund_wait'), refund_fee: f.get('refund_fee') } });
+        applyOrg(await rpc('org_profile')); say('Share rules saved');
+      } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
+      btn.disabled = false;
+    };
   }
 
   // Share price, interest and time deposits: numbers that management decides.

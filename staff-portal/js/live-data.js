@@ -15,7 +15,7 @@
   const dayOf = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
   const monthOf = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'short', year: 'numeric' });
   const todayIso = () => new Date().toLocaleDateString('en-CA', TZ);
-  const TYPES = [['deposit', 'Deposits'], ['withdrawal', 'Withdrawals'], ['transfer', 'Transfers'], ['share_purchase', 'Share purchases'], ['loan_disbursement', 'Loan payouts'], ['loan_repayment', 'Loan repayments'], ['fee', 'Fees'], ['loan_interest', 'Loan interest'], ['savings_interest', 'Savings interest'], ['dividend', 'Dividends'], ['reversal', 'Reversals']];
+  const TYPES = [['deposit', 'Deposits'], ['withdrawal', 'Withdrawals'], ['transfer', 'Transfers'], ['share_purchase', 'Share purchases'], ['share_refund', 'Shares paid back or sold'], ['loan_disbursement', 'Loan payouts'], ['loan_repayment', 'Loan repayments'], ['fee', 'Fees'], ['loan_interest', 'Loan interest'], ['savings_interest', 'Savings interest'], ['dividend', 'Dividends'], ['reversal', 'Reversals']];
   const typeName = t => (TYPES.find(x => x[0] === t) || [0, nice(t)])[1];
   const CHANNEL = { fayda: 'Fayda ID', phone: 'Mobile app', manual: 'Branch, manual documents' };
   const KYC = { verified: ['Verified', 'ok'], pending: ['Pending', 'wait'], kyc_waiting: ['KYC waiting', 'wait'], rejected: ['Rejected', 'bad'] };
@@ -109,7 +109,7 @@
     loans_past_term: ['Loans past their term', 'Still owed on the last date although the term has ended.', 'to'],
     top_borrowers: ['Largest borrowers', 'The 50 members who owe the most.'],
     tx_deposit: ['Deposits', '', 'range'], tx_withdrawal: ['Withdrawals', '', 'range'], tx_transfer: ['Transfers', '', 'range'],
-    tx_loan_disbursement: ['Loan payouts', '', 'range'], tx_loan_repayment: ['Loan repayments', '', 'range'], tx_share_purchase: ['Share purchases', '', 'range'], tx_fee: ['Fees', '', 'range'], tx_loan_interest: ['Loan interest', '', 'range'], tx_savings_interest: ['Savings interest', '', 'range'], tx_dividend: ['Dividends', '', 'range'], tx_reversal: ['Reversals', 'Corrections of posted transactions, with the reference of the correction.', 'range'],
+    tx_loan_disbursement: ['Loan payouts', '', 'range'], tx_loan_repayment: ['Loan repayments', '', 'range'], tx_share_purchase: ['Share purchases', '', 'range'], tx_share_refund: ['Shares paid back or sold', '', 'range'], tx_fee: ['Fees', '', 'range'], tx_loan_interest: ['Loan interest', '', 'range'], tx_savings_interest: ['Savings interest', '', 'range'], tx_dividend: ['Dividends', '', 'range'], tx_reversal: ['Reversals', 'Corrections of posted transactions, with the reference of the correction.', 'range'],
     tx_not_posted: ['Waiting and rejected transactions', 'Entered but not posted.', 'range'],
     large_cash: ['Large cash transactions', 'Cash of ETB 100,000 or more.', 'range'],
     many_cash: ['Repeated cash deposits', 'Members with three or more cash deposits on one day.', 'range'],
@@ -389,8 +389,8 @@
   const GROUPS = {
     finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_closed', 'loans_past_term', 'top_borrowers'],
     hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['trial', 'cash_channel', 'income'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
-    amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_fee', 'tx_loan_interest', 'tx_savings_interest', 'tx_dividend', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
-    custRep: ['member_gender', 'member_month', 'member_channel', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase'], onboardRep: ['member_month', 'member_channel']
+    amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_share_refund', 'tx_fee', 'tx_loan_interest', 'tx_savings_interest', 'tx_dividend', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
+    custRep: ['member_gender', 'member_month', 'member_channel', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase', 'tx_share_refund'], onboardRep: ['member_month', 'member_channel']
   };
   const GROUP_NOTE = {
     nbeRep: ['National Bank forms', 'These reports hold the figures that go on the official forms.'],
@@ -419,10 +419,10 @@
     finPaneDividends: postings,
     finPaneAssets: registerPane('asset', 'Kept by hand. Depreciation is not posted automatically.'), finPaneIncome: reportPane('income', ['income']),
     finPaneProfitLoss: reportPane('pl', ['income'], { before: note('Profit and loss', 'This is the income side. Expenses are kept outside the system, so no profit is calculated here.') }),
-    finPaneClosing: say2('Closing the day, month or year', 'Periods are not closed in the system. Nothing is locked or carried forward.'),
+    finPaneClosing: box => K.closing(box),
     payPaneOverview: payOverview, payPaneDop: reportPane('dop', ['cash_officer'], { today: true }),
     payPaneBackdate: say2('Back date posting', 'Every transaction is recorded with the time it is entered. To correct one, use Reverse in the transaction list.'),
-    payPaneClaims: say2('Branch claims', 'Claims between branches are not recorded in the system.'),
+    payPaneClaims: box => K.claims(box),
     payPaneMass: say2('Mass transfer', 'Use Transfer for one transfer at a time.'),
     loanPaneOverview: loanOverview, ldCommittee: committee, loanPanePerformance: performance,
     loanPaneCollateral: registerPane('collateral', 'Can be linked to a loan application'), loanPaneColCat: registerPane('collateral_category', ''), loanPaneLoanCat: registerPane('loan_category', ''),

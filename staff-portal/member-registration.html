@@ -389,7 +389,7 @@
             <button type="button" class="pay-sub-btn" data-fin-tab="assets" onclick="openFinTab('assets', this)">Asset Management</button>
             <button type="button" class="pay-sub-btn" data-fin-tab="income" onclick="openFinTab('income', this)">Income Statement</button>
             <button type="button" class="pay-sub-btn" data-fin-tab="profitLoss" onclick="openFinTab('profitLoss', this)">Profit Loss</button>
-            <button type="button" class="pay-sub-btn" data-fin-tab="closing" onclick="openFinTab('closing', this)">Financial Year Closing</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="closing" onclick="openFinTab('closing', this)">Closing</button>
           </div>
 
           <!-- 0. FINANCE OVERVIEW -->
@@ -1711,13 +1711,8 @@
             <div class="pay-sub-bar" id="shareSubBar" style="margin-bottom:14px">
               <button type="button" class="pay-sub-btn active" onclick="filterShareTab('all', this)">SHARES</button>
               <button type="button" class="pay-sub-btn" onclick="filterShareTab('Pending', this)">PENDING SHARES</button>
-              <button type="button" class="pay-sub-btn" onclick="filterShareTab('Upgrade', this)">SHARE UPGRADE REQUESTS</button>
-              <button type="button" class="pay-sub-btn" onclick="filterShareTab('Downgrade', this)">SHARE DOWNGRADE REQUESTS</button>
               <button type="button" class="pay-sub-btn" onclick="filterShareTab('History', this)">HISTORY</button>
-              <button type="button" class="pay-sub-btn" onclick="filterShareTab('NewDividend', this)">NEW DIVIDEND</button>
-              <button type="button" class="pay-sub-btn" onclick="filterShareTab('DivHistory', this)">DIVIDEND HISTORY</button>
-              <button type="button" class="pay-sub-btn" onclick="filterShareTab('ChangeOps', this)">ACCOUNT CHANGE OPERATIONS</button>
-              <button type="button" class="pay-sub-btn" onclick="filterShareTab('ImportShares', this)">IMPORT SHARES</button>
+              <button type="button" class="pay-sub-btn" onclick="filterShareTab('Changes', this)">TRANSFERS AND REFUNDS</button>
             </div>
 
             <div class="dash-card-header" style="margin-bottom:12px;flex-wrap:wrap;gap:10px">
@@ -1868,7 +1863,7 @@
 
   const CBS_ACCOUNTS_DATA = [];
   let accTabFilter = 'all';
-  const NOT_RECORDED = { Change: 'Account changes are listed in the audit log (Admin).', Import: 'Accounts are opened one at a time, under Member Management.', Interest: 'No interest migrations are recorded.', Upgrade: 'No share upgrades are recorded.', Downgrade: 'No share downgrades are recorded.', NewDividend: 'No dividends are recorded.', DivHistory: 'No dividends are recorded.', ChangeOps: 'No share changes are recorded.', ImportShares: 'Shares are registered one member at a time.' };
+  const NOT_RECORDED = { Change: 'Account changes are listed in the audit log (Admin).', Import: 'Accounts are opened one at a time, under Member Management.', Interest: 'No interest migrations are recorded.' };
   const capped = (rows, cols) => rows.length > 300 ? `<tr><td colspan="${cols}" style="text-align:center;color:var(--mut)">Showing the first 300 of ${rows.length.toLocaleString()}. Use the filters or Export for the rest.</td></tr>` : '';
 
   function openAccountsModule() {
@@ -2017,6 +2012,8 @@
 <script src="js/admin-suite.js"></script>
 <script src="js/live-data.js"></script>
 <script src="js/saving-check.js"></script>
+<script src="js/share-changes.js"></script>
+<script src="js/branch-closing.js"></script>
 <script src="js/messaging.js"></script>
 <script src="js/app-access.js"></script>
 <script src="js/member-checks.js"></script>
