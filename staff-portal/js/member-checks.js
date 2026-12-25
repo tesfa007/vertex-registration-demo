@@ -15,9 +15,14 @@
   window.vxApplication = async (id, el) => {
     if (!id || !el) return;
     let m;
-    try { [m] = await rows(sb().from('members').select('application, nominee_name, nominee_relationship, nominee_phone').eq('id', id)); }
+    try { [m] = await rows(sb().from('members').select('application, nominee_name, nominee_relationship, nominee_phone, kind, institution').eq('id', id)); }
     catch (x) { el.innerHTML = `<p class="as-sub">The application form could not be loaded: ${esc(x.message)}</p>`; return; }
     if (!m) return;
+    if (m.kind !== 'individual') {
+      const v = m.institution;
+      el.innerHTML = list([['TIN', v.tin], ['Kind of work', v.sector], ['Workers or members', v.workers], ['Email', v.email], ['Position of the contact person', v.contact_role], ['Second person who signs', [v.signatory_name, v.signatory_role].filter(Boolean).join(', ')]]);
+      return;
+    }
     const a = m.application || {}, both = (...v) => v.filter(Boolean).join(', '), given = v => v === 'Not given' ? '' : v;
     const heirs = a.heirs?.length ? a.heirs : given(m.nominee_name) ? [{ name: m.nominee_name, rel: m.nominee_relationship, phone: given(m.nominee_phone) }] : [];
     const parts = [
@@ -35,6 +40,7 @@
   window.vxMemberCheck = async id => {
     let s; const url = {};
     try { s = await rpc('member_check', { p_member: id }); } catch (x) { return say(x.message, true); }
+    if (s.kind !== 'individual') return window.vxInstitutionCheck(s);
     const paths = Object.values(s.docs);
     if (paths.length) {
       const { data } = await sb().storage.from('member-docs').createSignedUrls(paths, 600);

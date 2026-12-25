@@ -10,7 +10,8 @@
   const share = (a, b) => Number(b) ? Math.round(Number(a) / Number(b) * 100) + '%' : 'None';
   const STATE = { good: ['On track', 'ok'], saving: ['Saving behind', 'wait'], loan: ['Loan late', 'bad'], empty: ['Nothing saved', 'review'] };
   const SORT = { savings: 'Savings', month: 'Saved this month', year: 'Saved in 12 months', share_amount: 'Share capital', owed: 'Loan still owed', behind: 'Saving behind', overdue: 'Loan late' };
-  const state = { branch: '', q: '', show: '', sort: 'savings' };
+  const state = { branch: '', q: '', show: '', sort: 'savings', kind: '' };
+  const KIND = { individual: 'Persons', institution: 'Institutions', mini_sacco: 'Mini-SACCOs' };
   let data = null, branches = null, turn = 0;
 
   const tile = document.createElement('button');
@@ -40,7 +41,7 @@
   }
   function seen() {
     const q = state.q.trim().toLowerCase();
-    return data.rows.filter(r => (!state.show || r.state === state.show) && (!q || [r.full_name, r.member_number, r.phone].some(v => String(v || '').toLowerCase().includes(q)))).sort((a, b) => Number(b[state.sort]) - Number(a[state.sort]) || a.full_name.localeCompare(b.full_name));
+    return data.rows.filter(r => (!state.show || r.state === state.show) && (!state.kind || r.kind === state.kind) && (!q || [r.full_name, r.member_number, r.phone].some(v => String(v || '').toLowerCase().includes(q)))).sort((a, b) => Number(b[state.sort]) - Number(a[state.sort]) || a.full_name.localeCompare(b.full_name));
   }
   const rowsHtml = () => seen().map(r => `<tr><td><b>${esc(r.full_name)}</b><br><span class="cbs-code-chip">${esc(r.member_number || '')}</span></td>${isSuper() ? `<td>${esc(r.branch)}</td>` : ''}
       <td class="ld-r"><b>${num(r.savings)}</b></td><td class="ld-r">${num(r.month)}<br><small>${num(r.year)} in 12 months</small></td><td class="ld-r">${num(r.share_amount)}<br><small>${num(r.shares)} shares</small></td><td class="ld-r">${num(r.owed)}</td>
@@ -54,13 +55,14 @@
         ['Loans still owed', etb(t.owed), `${num(t.borrowers)} borrower${t.borrowers === 1 ? '' : 's'}`], ['Loans late', etb(t.overdue), t.borrowers ? `${num(t.late)} of ${num(t.borrowers)} borrowers` : 'No active loan']])}
       ${K.card('Savings at the end of each month', 'The last 12 months. The current month is until now.', K.bars(data.months.map(m => ({ label: month(m.at, { month: 'long', year: 'numeric' }), short: month(m.at, { month: 'short' }), savings: Math.max(0, Number(m.savings)) })), [{ key: 'savings', name: 'Savings', cls: 'a' }], etb))}
       <div class="as-tools"><label class="ld-f">Show<select class="pay-input" name="show">${opts(Object.entries(STATE).map(([k, v]) => [k, v[0]]), state.show, 'All members')}</select></label>
+      <label class="ld-f">Members<select class="pay-input" name="kind">${opts(Object.entries(KIND), state.kind, 'All')}</select></label>
       <label class="ld-f">Highest first<select class="pay-input" name="sort">${opts(Object.entries(SORT), state.sort)}</select></label>
       ${isSuper() ? `<label class="ld-f">Branch<select class="pay-input" name="branch">${opts(branches.map(b => [b.id, b.name]), state.branch, 'All branches')}</select></label>` : ''}
       <label class="ld-f grow">Search<input class="pay-input" name="q" placeholder="Name, member ID or phone" autocomplete="off" value="${esc(state.q)}"></label><button type="button" class="as-btn alt" data-csv>Export CSV</button></div>
       <div class="as-table-wrap"><table class="dash-table"><thead><tr><th>Member</th>${isSuper() ? '<th>Branch</th>' : ''}<th class="ld-r">Savings (ETB)</th><th class="ld-r">Saved this month</th><th class="ld-r">Share capital</th><th class="ld-r">Loan still owed</th><th>Status</th><th>Last deposit</th></tr></thead><tbody data-members>${rowsHtml()}</tbody></table></div>
       ${data.cut ? '<p class="as-foot">Only the 1,000 members with the highest savings are in the list. The figures above count everybody.</p>' : ''}`;
     const table = () => { pane.querySelector('[data-members]').innerHTML = rowsHtml(); };
-    ['show', 'sort'].forEach(k => { pane.querySelector(`[name=${k}]`).onchange = e => { state[k] = e.target.value; table(); }; });
+    ['show', 'sort', 'kind'].forEach(k => { pane.querySelector(`[name=${k}]`).onchange = e => { state[k] = e.target.value; table(); }; });
     pane.querySelector('[name=q]').oninput = e => { state.q = e.target.value; table(); };
     const b = pane.querySelector('[name=branch]'); if (b) b.onchange = () => { state.branch = b.value; load(); };
     pane.querySelector('[data-csv]').onclick = () => {
