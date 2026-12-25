@@ -205,8 +205,35 @@
     const c = (await summary()).committee;
     box.innerHTML = card('Credit committee', `${c.quorum} approval${c.quorum === 1 ? ' is' : 's are'} needed for each loan`, c.people.length ? `<div class="as-row">${c.people.map(p => pill(p)).join('')}</div>` : '<p class="ld-note">No committee members yet. A Super Admin adds them under Admin, Users.</p>');
   }
+  // Loans with a missed payment, and what was done about them.
+  async function lateLoans(box) {
+    const list = await rpc('late_loans'), rule = window.vxOrg?.loan_late || {}, steps = rule.steps || [];
+    const manager = can('loans.extend');
+    const next = l => [...steps].reverse().find(s => l.late.days >= s[0]);
+    box.innerHTML = card('Late loans', `Loans with a missed payment. Penalty: ${num(rule.penalty || 0)}% of the unpaid loan and interest for each missed month.`, table([['Loan'], ['Member'], ['Late'], ['To pay now (ETB)', 1], ['Step due'], ['Last done'], ['']], list.map(l => {
+      const s = next(l), last = l.steps.at(-1);
+      return [`<span class="cbs-code-chip">${esc(l.number)}</span><br>${esc(l.product)}`, `<b>${esc(l.member)}</b><br>${esc(l.phone || '')}`, `${num(l.late.days)} days<br>${num(l.late.months)} payment${l.late.months === 1 ? '' : 's'}`, `${money(l.late.overdue)}${Number(l.penalty) ? `<br><small>Penalty ${money(l.penalty)}</small>` : ''}`,
+        s ? pill(s[1], l.steps.some(x => x.step === s[1]) ? 'ok' : 'review') : '', last ? `${esc(last.step)}<br>${esc(timeOf(last.at))}` : 'Nothing yet',
+        `<div class="as-row"><button type="button" class="as-btn alt sm" data-late="${l.id}">Record step</button>${manager && l.extensions < rule.extend_times ? `<button type="button" class="as-btn alt sm" data-extend="${l.id}">Extend</button>` : ''}</div>`];
+    }), 'No loan is late.'));
+    box.onclick = e => {
+      const a = e.target.closest('[data-late]'), b = e.target.closest('[data-extend]'), l = list.find(x => x.id === (a?.dataset.late || b?.dataset.extend));
+      if (!l) return;
+      const done = what => { say(what); paintOne('loanPanePerformance'); };
+      if (a) dialog('Late loan ' + l.number, `${l.steps.length ? `<ul class="lv-steps">${l.steps.map(s => `<li><b>${esc(s.step)}</b> ${esc(timeOf(s.at))}, ${esc(s.by || '')}${s.note ? `<br>${esc(s.note)}` : ''}</li>`).join('')}</ul>` : ''}
+        <div class="as-form"><label class="full">What was done<input class="pay-input" name="step" list="lateSteps" required maxlength="60" value="${esc(next(l)?.[1] || '')}"><datalist id="lateSteps">${[...steps.map(s => s[1]), 'Court case'].map(s => `<option value="${esc(s)}">`).join('')}</datalist><small>Choose a step or write your own</small></label><label class="full">Note<textarea class="pay-input" name="note" rows="3" maxlength="300"></textarea></label></div>`, {
+        save: 'Save step', onSave: async (_, d) => { await rpc('add_loan_step', { p_loan: l.id, p_step: d.get('step'), p_note: d.get('note') }); done('Step saved'); }
+      });
+      else dialog('Extend loan ' + l.number, `<div class="as-form"><label>Extra months<input class="pay-input" name="months" type="number" min="1" max="${rule.extend_months}" required><small>Up to ${rule.extend_months} months</small></label><label class="full">Reason<textarea class="pay-input" name="reason" rows="3" minlength="5" maxlength="200" required></textarea></label><label class="as-check full"><input type="checkbox" name="ok" required> <span>The guarantors agree to the extension</span></label></div>`, {
+        save: 'Extend loan', onSave: async (_, d) => { await rpc('extend_loan', { p_loan: l.id, p_months: Number(d.get('months')), p_reason: d.get('reason'), p_guarantors: d.get('ok') === 'on' }); done('Loan extended'); }
+      });
+    };
+  }
   async function performance(box) {
+    const late = document.createElement('div');
+    await lateLoans(late);
     box.innerHTML = card('Loan performance of a member', 'Savings, shares and loan history from the database', `<form class="as-tools"><label class="ld-f grow">Member ID, phone or name<input class="pay-input" name="q" required autocomplete="off"></label><button class="as-btn">Show</button></form><div data-out aria-live="polite"></div>`);
+    box.prepend(late);
     const out = box.querySelector('[data-out]');
     box.querySelector('form').onsubmit = async e => {
       e.preventDefault();
@@ -227,20 +254,29 @@
   /* ---------- lists staff keep ---------- */
   const F = (name, label, more = {}) => ({ name, label, ...more });
   const LISTS = {
-    loan_product: ['Loan products', 'product', [F('category', 'Category', { from: 'loan_category' }), F('rate', 'Interest per year (%)', { num: 1, need: 1 })]],
+    loan_product: ['Loan products', 'product', [F('category', 'Category', { from: 'loan_category' }), F('rate_women', 'Interest per year, women (%)', { num: 1, form: 1, hint: 'Empty: the same as for men' }), F('rate', 'Interest per year, men (%)', { num: 1, need: 1, head: 'Interest (%)', show: d => d.rate == null ? 'Not set' : d.rate_women == null ? num(d.rate) : `Women ${num(d.rate_women)}<br>Men ${num(d.rate)}` }), F('levels', 'Largest loan', { levels: 1 }),
+      F('commission', 'Commission (%)', { num: 1, form: 1 }), F('commission_at_payout', 'Take the commission at payout', { of: ['Yes'], form: 1, hint: 'Yes: this % of the loan is taken when it is paid out. None: only shown to staff' }), F('agreed', 'Interest agreed for each loan', { of: ['Yes'], form: 1, hint: 'Yes: the interest above is the lowest allowed' }), F('staff_only', 'Only for staff of the organization', { of: ['Yes'], form: 1 }), F('used_for', 'Used for', { long: 1, form: 1 }), F('documents', 'Documents, one per line', { long: 1, form: 1 })]],
     loan_category: ['Loan categories', 'category', [F('description', 'Description')]],
-    collateral_category: ['Collateral categories', 'category', [F('max_ltv', 'Largest loan (% of value)', { num: 1 })]],
+    collateral_category: ['Collateral categories', 'category', [F('max_ltv', 'Largest loan (% of value)', { num: 1 }), F('max_loan', 'Largest loan (ETB)', { num: 1, money: 1 }), F('documents', 'What is needed, one per line', { long: 1 })]],
     collateral: ['Collateral', 'collateral', [F('owner', 'Owner', { need: 1 }), F('category', 'Category', { from: 'collateral_category' }), F('estimated', 'Estimated value (ETB)', { num: 1, need: 1, money: 1 }), F('insurance', 'Insurance')], true],
     loan_group: ['Loan groups', 'group', [F('max_members', 'Most members', { num: 1, need: 1 }), F('guarantee', 'Guarantee')], true],
-    charge: ['Charges', 'charge', [F('applies', 'Applies to', { of: ['Deposit', 'Withdrawal', 'Transfer', 'Loan', 'Account', 'Membership'] }), F('type', 'Type', { of: ['Fixed amount', 'Percentage'] }), F('amount', 'Amount', { num: 1, need: 1, money: 1 })]],
+    charge: ['Charges', 'charge', [F('applies', 'Applies to', { of: ['Deposit', 'Withdrawal', 'Transfer', 'Loan', 'Account', 'Membership'] }), F('type', 'Type', { of: ['Fixed amount', 'Percentage'] }), F('amount', 'Amount or %', { num: 1, need: 1, money: 1 }), F('at_payout', 'Taken when a loan is paid out', { of: ['Yes'], hint: 'Only for charges on loans' })]],
     asset: ['Assets', 'asset', [F('opening', 'Opening value (ETB)', { num: 1, need: 1, money: 1 }), F('depreciation', 'Depreciation so far (ETB)', { num: 1, money: 1 }), F('method', 'Method', { of: ['Straight line', 'Declining balance'] }), F('rate', 'Rate per year (%)', { num: 1 })], true]
   };
+  // Levels of a loan product: months saved, savings %, shares %, largest loan, longest term. One level that fits is enough.
+  const LEVEL = [['Saved for (months)', 0], ['Savings (% of loan)', 0], ['Shares (% of loan)', 0], ['Largest loan (ETB)', 1], ['Longest term (months)', 1]];
+  const levelInputs = v => `<fieldset class="full lv-set"><legend>Levels<small>One level that fits is enough. Leave a row empty if it is not used. An empty term means the board sets it.</small></legend>
+    ${[0, 1, 2, 3, 4, 5].slice(0, Math.max(4, v.length)).map(i => `<div class="lv-row">${LEVEL.map(([t, min], n) => `<label>${t}<input class="pay-input" type="number" min="${min}" step="any" name="lv:${i}:${n}" value="${v[i]?.[n] ?? ''}"></label>`).join('')}</div>`).join('')}</fieldset>`;
+  const readLevels = d => [0, 1, 2, 3, 4, 5].map(i => LEVEL.map((_, n) => d.get(`lv:${i}:${n}`) || '')).filter(l => l.some(x => x !== '')).map((l, i) => {
+    if (l[3] === '') throw new Error(`Level ${i + 1}: enter the largest loan`);
+    return l.map((x, n) => x === '' ? (n === 4 ? null : 0) : Number(x));
+  });
   const register = kind => rows(K_sb().from('register_items').select('id, kind, branch_id, code, name, data, status').eq('kind', kind).order('code'));
   function registerPane(kind, sub, paneId) {
     return async box => {
-      const [title, one, fields, own] = LISTS[kind], list = await register(kind), edit = isSuper() || (own && kind !== 'asset' && can('loans.process_branch'));
-      const show = (f, v) => v == null || v === '' ? '' : f.money ? money(v) : f.num ? num(v) : esc(v);
-      box.innerHTML = card(title, sub, table([['Code'], ['Name'], ...fields.map(f => [f.label, f.num]), ...(own && isSuper() ? [['Branch']] : []), ['Status'], ...(edit ? [['']] : [])], list.map(r => [`<span class="cbs-code-chip">${esc(r.code)}</span>`, `<b>${esc(r.name)}</b>`, ...fields.map(f => show(f, r.data[f.name])), ...(own && isSuper() ? [esc(branches.find(b => b.id === r.branch_id)?.name || '')] : []), pill(r.status, r.status === 'Active' ? 'ok' : ''),
+      const [title, one, all, own] = LISTS[kind], fields = all.filter(f => !f.form), list = (await register(kind)).sort((a, b) => (a.status !== 'Active') - (b.status !== 'Active')), edit = isSuper() || (own && kind !== 'asset' && can('loans.process_branch'));
+      const show = (f, v) => v == null || v === '' ? (f.levels ? 'Not set' : '') : f.levels ? v.map(l => `<span style="white-space:nowrap">ETB ${num(l[3])}, ${l[4] ? l[4] + ' months' : 'term set by the board'}</span>`).join('<br>') : f.long ? esc(v).replace(/\n/g, '<br>') : f.money ? money(v) : f.num ? num(v) : esc(v);
+      box.innerHTML = card(title, sub, table([['Code'], ['Name'], ...fields.map(f => [f.head || f.label, f.num]), ...(own && isSuper() ? [['Branch']] : []), ['Status'], ...(edit ? [['']] : [])], list.map(r => [`<span class="cbs-code-chip">${esc(r.code)}</span>`, `<b>${esc(r.name)}</b>`, ...fields.map(f => f.show ? f.show(r.data) : show(f, r.data[f.name])), ...(own && isSuper() ? [esc(branches.find(b => b.id === r.branch_id)?.name || '')] : []), pill(r.status, r.status === 'Active' ? 'ok' : ''),
         ...(edit ? [`<div class="as-row"><button type="button" class="as-btn alt sm" data-edit="${r.id}">Edit</button><button type="button" class="as-btn alt sm" data-flip="${r.id}">${r.status === 'Active' ? 'Switch off' : 'Switch on'}</button></div>`] : [])]), 'Nothing added yet.'), edit ? `<button type="button" class="as-btn" data-edit="">New ${one}</button>` : '');
       box.onclick = async e => {
         const b = e.target.closest('[data-edit]'), flip = e.target.closest('[data-flip]');
@@ -252,10 +288,13 @@
         if (!b) return;
         const r = list.find(x => x.id === b.dataset.edit) || { data: {} };
         const from = {};
-        try { for (const f of fields) if (f.from) from[f.name] = (await register(f.from)).filter(x => x.status === 'Active' || x.name === r.data[f.name]).map(x => [x.name, x.name]); } catch (x) { return say(x.message, true); }
-        const input = f => { const v = r.data[f.name] ?? ''; return `<label>${esc(f.label)}${f.of || f.from ? `<select class="pay-input" name="${f.name}">${opts(f.of ? f.of.map(x => [x, x]) : from[f.name], v, 'None')}</select>` : `<input class="pay-input" name="${f.name}" value="${esc(v)}" ${f.num ? 'type="number" min="0" step="any"' : 'maxlength="100"'} ${f.need ? 'required' : ''}>`}</label>`; };
-        dialog((r.id ? 'Edit ' : 'New ') + one, `<div class="as-form"><label>Code<input class="pay-input" name="code" required maxlength="30" value="${esc(r.code || '')}"></label><label>Name<input class="pay-input" name="name" required maxlength="100" value="${esc(r.name || '')}"></label>${fields.map(input).join('')}${own && isSuper() ? `<label>Branch<select class="pay-input" name="branch_id" required>${opts(branches.map(x => [x.id, x.name]), r.branch_id, 'Choose')}</select></label>` : ''}</div>`, {
-          save: 'Save', onSave: async (_, d) => { await rpc('save_register_item', { p_id: r.id || null, p_kind: kind, p_data: Object.fromEntries(d) }); say('Saved'); paintOne(paneId || box.dataset.pane, kind); }
+        try { for (const f of all) if (f.from) from[f.name] = (await register(f.from)).filter(x => x.status === 'Active' || x.name === r.data[f.name]).map(x => [x.name, x.name]); } catch (x) { return say(x.message, true); }
+        const input = f => { const v = r.data[f.name] ?? ''; if (f.levels) return levelInputs(v || []); if (f.long) return `<label class="full">${esc(f.label)}<textarea class="pay-input" name="${f.name}" rows="${f.name === 'used_for' ? 2 : 6}" maxlength="1500">${esc(v)}</textarea></label>`; return `<label>${esc(f.label)}${f.of || f.from ? `<select class="pay-input" name="${f.name}">${opts(f.of ? f.of.map(x => [x, x]) : from[f.name], v, 'None')}</select>` : `<input class="pay-input" name="${f.name}" value="${esc(v)}" ${f.num ? 'type="number" min="0" step="any"' : 'maxlength="100"'} ${f.need ? 'required' : ''}>`}${f.hint ? `<small>${f.hint}</small>` : ''}</label>`; };
+        dialog((r.id ? 'Edit ' : 'New ') + one, `<div class="as-form"><label>Code<input class="pay-input" name="code" required maxlength="30" value="${esc(r.code || '')}"></label><label>Name<input class="pay-input" name="name" required maxlength="100" value="${esc(r.name || '')}"></label>${all.map(input).join('')}${own && isSuper() ? `<label>Branch<select class="pay-input" name="branch_id" required>${opts(branches.map(x => [x.id, x.name]), r.branch_id, 'Choose')}</select></label>` : ''}</div>`, {
+          save: 'Save', onSave: async (_, d) => {
+            const data = Object.fromEntries([...d].filter(([k]) => !k.startsWith('lv:')));
+            if (kind === 'loan_product') data.levels = readLevels(d);
+            await rpc('save_register_item', { p_id: r.id || null, p_kind: kind, p_data: data }); say('Saved'); paintOne(paneId || box.dataset.pane, kind); }
         });
       };
     };
@@ -267,7 +306,7 @@
       card('Shares by category', 'Approved shares', table([['Category'], ['Shares', 1], ['Amount (ETB)', 1]], s.shares.filter(x => x.status === 'Verified').map(x => [esc(x.category), num(x.shares), money(x.amount)]), 'No approved shares yet.'));
     for (const [i, kind] of ['loan_product', 'charge'].entries()) {
       box.append(parts[i]);
-      await registerPane(kind, kind === 'charge' ? 'A list for reference. Charges are entered by staff.' : 'The loan form offers the active products', 'settingsTabProducts')(parts[i]);
+      await registerPane(kind, kind === 'charge' ? 'Charges marked for loan payout are taken automatically. The others are a list for staff.' : 'The loan form offers the active products', 'settingsTabProducts')(parts[i]);
     }
   }
 
@@ -388,7 +427,7 @@
     loanPaneOverview: loanOverview, ldCommittee: committee, loanPanePerformance: performance,
     loanPaneCollateral: registerPane('collateral', 'Can be linked to a loan application'), loanPaneColCat: registerPane('collateral_category', ''), loanPaneLoanCat: registerPane('loan_category', ''),
     loanPaneGroups: registerPane('loan_group', 'A list only. Loans are given to single members.'), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
-    loanPaneConfig: say2('Loan settings', 'Interest is set per product under Loan Portfolio, Products. The votes needed for each loan are shown under Credit Committee; members are chosen under Admin, Users. The number of votes is fixed, and penalties and grace periods are not used.'),
+    loanPaneConfig: say2('Loan settings', 'Interest is set per product under Loan Portfolio, Products. The levels of a product set the largest loan, the longest term and the savings and shares needed. A Super Admin chooses in Admin, Transactions whether a loan that does not meet them is refused or shown to the committee. The votes needed for each loan are shown under Credit Committee; members are chosen under Admin, Users. The number of votes is fixed. The penalty, the steps for late loans and the extension are set in Admin, Transactions. Late loans are listed under Loan Performance.'),
     loanPaneBatch: say2('Batch jobs', 'No automatic loan jobs run.'),
     loanPaneRequests: say2('Loan requests from the mobile app', 'Loan requests are taken at the branch. Use Create Application for a registered member.'),
     auditPaneOverview: auditOverview, auditPaneList: auditList, repPaneCatalog: reports
@@ -423,11 +462,28 @@
   ['openAccountsModule', 'openSharesModule'].forEach(n => after(n, () => { if (me()) window.vertexSyncFinancialData(); }));
   after('view', v => { if (v === 'dashboard') paint(); });
 
+  // What the loan policy says about the chosen product and guarantee.
+  function loanInfo(p, g) {
+    const box = $id('loanAppInfo'), d = p?.data || {}, lines = t => `<ul>${String(t || '').split('\n').filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    box.hidden = !p;
+    $id('loanAppRateBox').hidden = d.agreed !== 'Yes';
+    if (d.agreed === 'Yes') { $id('loanAppRate').min = d.rate; $id('loanAppRate').placeholder = `${d.rate} or more`; }
+    if (!p) return;
+    const fees = window.vxLoanFees || [];
+    box.innerHTML = `<h4>${esc(p.name)}</h4>${d.used_for ? `<p>${esc(d.used_for)}</p>` : ''}
+      <p><b>Interest per year:</b> ${d.agreed === 'Yes' ? `by agreement, ${d.rate}% or more` : d.rate_women == null ? `${d.rate}%` : `women ${d.rate_women}%, men ${d.rate}%`}${d.commission ? ` <b>Commission:</b> ${d.commission}%${d.commission_at_payout === 'Yes' ? ' of the loan, taken at payout' : ', not taken automatically'}` : ''}</p>
+      ${fees.length ? `<p><b>Taken from the loan at payout:</b> ${fees.map(f => `${esc(f.name)} ${f.data.type === 'Percentage' ? num(f.data.amount) + '%' : 'ETB ' + money(f.data.amount)}`).join(', ')}</p>` : ''}
+      ${d.levels?.length ? `<h5>The member needs ${d.levels.length > 1 ? 'one of these levels' : 'this'}</h5>` + table([['Saved for'], ['Savings', 1], ['Shares', 1], ['Largest loan (ETB)', 1], ['Longest term', 1]], d.levels.map(l => [l[0] ? l[0] + ' months' : 'No minimum', l[1] ? l[1] + '% of loan' : 'No minimum', l[2] ? l[2] + '% of loan' : 'No minimum', num(l[3]), l[4] ? l[4] + ' months' : 'Set by the board'])) : ''}
+      <div class="lv-docs">${d.documents ? `<div><h5>Documents</h5>${lines(d.documents)}</div>` : ''}${g?.data.documents ? `<div><h5>Guarantee: ${esc(g.name)}</h5>${lines(g.data.documents)}</div>` : ''}</div>`;
+  }
   async function loanForm() {
     try {
-      const [p, c] = await Promise.all([register('loan_product'), register('collateral')]), old = [$id('loanAppProd').value, $id('loanAppCol').value];
-      $id('loanAppProd').innerHTML = opts(p.filter(x => x.status === 'Active').map(x => { const t = `${x.name} (${x.data.rate}% p.a.)`; return [t, t]; }), old[0], 'Choose');
+      const [p, c, g, f] = await Promise.all(['loan_product', 'collateral', 'collateral_category', 'charge'].map(register)), old = [$id('loanAppProd').value, $id('loanAppCol').value];
+      $id('loanAppProd').innerHTML = opts(p.filter(x => x.status === 'Active').map(x => [x.name, x.name]), old[0], 'Choose');
       $id('loanAppCol').innerHTML = opts(c.filter(x => x.status === 'Active').map(x => [x.id, `${x.name} (${x.code})`]), old[1], 'None');
+      window.vxLoanFees = f.filter(x => x.status === 'Active' && x.data.at_payout === 'Yes');
+      const info = () => loanInfo(p.find(x => x.status === 'Active' && x.name === $id('loanAppProd').value), g.find(x => x.name === c.find(y => y.id === $id('loanAppCol').value)?.data.category));
+      $id('loanAppProd').onchange = $id('loanAppCol').onchange = info; info();
     } catch (e) { say(e.message, true); }
   }
 

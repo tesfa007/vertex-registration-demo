@@ -12,7 +12,7 @@
     if (!live()) return;
     let data = [];
     for (let from = 0; ; from += 1000) {
-      const r = await sbc().from('loans').select('id, loan_number, product_type, principal, outstanding_balance, term_months, status, created_at, purpose, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)').order('created_at', { ascending: false }).order('id').range(from, from + 999);
+      const r = await sbc().from('loans').select('id, loan_number, product_type, principal, outstanding_balance, term_months, status, created_at, purpose, interest_rate, policy_notes, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)').order('created_at', { ascending: false }).order('id').range(from, from + 999);
       if (r.error) return note('Could not load loans: ' + r.error.message, true);
       data.push(...r.data);
       if (r.data.length < 1000) break;
@@ -25,7 +25,7 @@
         product: l.product_type, reqAmt: Number(l.principal),
         disbursed: ['Active', 'Closed'].includes(l.status) ? Number(l.principal) : 0,
         stage: l.status === 'Pending' ? `Committee Review (${approves} approval${approves === 1 ? '' : 's'})` : (STAGE[l.status] || l.status),
-        status: l.status, _dbId: l.id, _outstanding: Number(l.outstanding_balance), _acct: l.accounts?.account_number, purpose: l.purpose
+        status: l.status, _dbId: l.id, _outstanding: Number(l.outstanding_balance), _acct: l.accounts?.account_number, purpose: l.purpose, rate: Number(l.interest_rate), term: l.term_months, notes: l.policy_notes || []
       };
     });
     LOAN_FILES.splice(0, LOAN_FILES.length, ...rows);
@@ -56,14 +56,24 @@
         tr.appendChild(td);
       });
     }
+    const wait = LOAN_FILES.filter(f => f.status === 'Pending');
+    if (wait.length) [...document.getElementById('loanCommTbody').rows].forEach((tr, i) => {
+      if (wait[i]?.notes.length) tr.cells[4].insertAdjacentHTML('beforeend', `<div style="font-size:11.5px;color:var(--err);margin-top:4px">${wait[i].notes.length} policy condition${wait[i].notes.length === 1 ? '' : 's'} not met</div>`);
+    });
     return r;
+  };
+  const origDetail = window.viewLoanCommDetail;
+  window.viewLoanCommDetail = function (id) {
+    origDetail.apply(this, arguments);
+    const f = LOAN_FILES.find(x => x.id === id), { esc } = window.vxKit;
+    if (f) document.getElementById('detModalBody').insertAdjacentHTML('afterbegin', `<div class="lv-info" style="margin:0"><p><b>Term:</b> ${f.term} months. <b>Interest:</b> ${f.rate}% per year.${f.purpose ? ` <b>Purpose:</b> ${esc(f.purpose)}` : ''}</p>${f.notes.length ? `<h5>Loan policy: conditions not met</h5><ul>${f.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`);
   };
 
   const etb = v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const date = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
   function showPlan(f, p) {
     const { dialog, esc } = window.vxKit;
-    dialog('Repayment schedule ' + f.id, `<div class="as-kv"><div><span>Member</span>${esc(f.customer)}</div><div><span>Each month</span>ETB ${etb(p.payment)}</div><div><span>Loan still owed</span>ETB ${etb(p.outstanding)}</div><div><span>Interest due today</span>ETB ${etb(p.interest_due)}</div></div>
+    dialog('Repayment schedule ' + f.id, `<div class="as-kv"><div><span>Member</span>${esc(f.customer)}</div><div><span>Each month</span>ETB ${etb(p.payment)}</div><div><span>Loan still owed</span>ETB ${etb(p.outstanding)}</div><div><span>Interest due today</span>ETB ${etb(p.interest_due)}</div>${Number(p.penalty_due) ? `<div><span>Penalty</span>ETB ${etb(p.penalty_due)}</div>` : ''}${p.late.days ? `<div><span>Late by ${p.late.days} days, to pay now</span>ETB ${etb(p.late.overdue)}</div>` : ''}</div>
       <p class="as-sub" style="margin:12px 0">${p.started ? `Paid out on ${date(p.started)}.` : 'Not paid out yet, so the dates start from today.'} ${p.interest_on ? `Interest ${Number(p.rate)}% per year on what is still owed.` : 'Without interest.'}</p>
       <div class="as-table-wrap"><table class="dash-table"><thead><tr><th>No.</th><th>Date</th><th class="ld-r">Loan</th><th class="ld-r">Interest</th><th class="ld-r">To pay</th><th class="ld-r">Left</th></tr></thead><tbody>${p.rows.map(r => `<tr><td>${r[0]}</td><td style="white-space:nowrap">${date(r[1])}</td>${r.slice(2).map(v => `<td class="ld-r">${etb(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
   }
@@ -75,7 +85,12 @@
     b.disabled = true;
     try {
       if (b.dataset.vxLoan === 'disburse') {
-        if (!confirm(`Disburse ETB ${f.reqAmt.toLocaleString()} to ${f.customer}'s account?`)) return;
+        const { data: ch, error: cerr } = await sbc().from('register_items').select('kind, name, status, data').order('code');
+        if (cerr) return note(cerr.message, true);
+        const prod = ch.filter(c => c.kind === 'loan_product' && c.name === f.product && c.data.commission && c.data.commission_at_payout === 'Yes').sort((x, y) => x.status.localeCompare(y.status))[0];
+        const fees = [...ch.filter(c => c.kind === 'charge' && c.status === 'Active' && c.data.at_payout === 'Yes'), ...(prod ? [{ name: 'Loan commission', data: { type: 'Percentage', amount: prod.data.commission } }] : [])].map(c => [c.name, Math.round((c.data.type === 'Percentage' ? f.reqAmt * c.data.amount / 100 : Number(c.data.amount)) * 100) / 100]).filter(c => c[1] > 0);
+        const left = f.reqAmt - fees.reduce((a, c) => a + c[1], 0);
+        if (!confirm(`Disburse ETB ${etb(f.reqAmt)} to ${f.customer}'s account?` + (fees.length ? `\n\nTaken from it:\n${fees.map(c => `${c[0]}: ETB ${etb(c[1])}`).join('\n')}\n\nThe member receives ETB ${etb(left)}.` : ''))) return;
         const { error } = await sbc().rpc('disburse_approved_loan', { p_idempotency_key: 'disb-' + f._dbId, p_loan_id: f._dbId, p_gateway: 'Internal' });
         if (error) return note('Disbursement failed: ' + error.message, true);
         note(`${f.id} disbursed to the member's account`);
@@ -83,7 +98,7 @@
         const { data: p, error: perr } = await sbc().rpc('loan_schedule', { p_loan: f._dbId });
         if (perr) return note(perr.message, true);
         if (b.dataset.vxLoan === 'plan') return showPlan(f, p);
-        const v = parseFloat(prompt(`Repayment amount (ETB). To pay in full today: ${etb(Number(p.outstanding) + Number(p.interest_due))}${Number(p.interest_due) ? `, of which interest ${etb(p.interest_due)}` : ''}. Usual monthly payment: ${etb(p.payment)}`) || '');
+        const v = parseFloat(prompt(`Repayment amount (ETB). To pay in full today: ${etb(Number(p.outstanding) + Number(p.interest_due) + Number(p.penalty_due))}${Number(p.interest_due) ? `, of which interest ${etb(p.interest_due)}` : ''}${Number(p.penalty_due) ? `, penalty ${etb(p.penalty_due)}` : ''}.${p.late.days ? ` Late, to pay now: ${etb(p.late.overdue)}.` : ''} Usual monthly payment: ${etb(p.payment)}`) || '');
         if (!(v > 0)) return;
         const { error } = await sbc().rpc('repay_loan', { p_idempotency_key: key('rep'), p_loan_id: f._dbId, p_amount: v });
         if (error) return note('Repayment failed: ' + error.message, true);
@@ -99,10 +114,10 @@
   window.submitLoanApp = async function () {
     if (!live()) return note('Sign in first. Nothing was saved.');
     const q = (document.getElementById('loanAppMem')?.value || '').trim().toLowerCase();
-    const prodTxt = document.getElementById('loanAppProd')?.value || '';
-    if (!prodTxt) return note('Choose a loan product');
-    const prod = prodTxt.split(' (')[0];
-    const rate = parseFloat((prodTxt.match(/(\d+(?:\.\d+)?)%/) || [])[1]) || 0;
+    const prod = document.getElementById('loanAppProd')?.value || '';
+    if (!prod) return note('Choose a loan product');
+    // The database takes the rate from the product. Only an agreed rate is typed in.
+    const rate = document.getElementById('loanAppRateBox').hidden ? null : parseFloat(document.getElementById('loanAppRate').value) || null;
     const amt = parseFloat(document.getElementById('loanAppAmt')?.value) || 0;
     const term = parseInt(document.getElementById('loanAppTerm')?.value, 10) || 0;
     if (!q) return note('Enter the member number, phone or name');
@@ -112,14 +127,14 @@
     const part = REG_CUSTOMERS.filter(c => String(c.id).toLowerCase().includes(q) || c.accounts?.some(a => a.no === q));
     const cust = REG_CUSTOMERS.find(c => [c.id, c.phone, c.name].some(x => String(x || '').toLowerCase() === q)) || (part.length === 1 ? part[0] : null);
     if (!cust) return note('No single member matches that. Enter the full member number.');
-    const { data: accs, error: aerr } = await sbc().from('accounts').select('id, status').eq('member_id', cust._dbId).eq('status', 'Verified').order('created_at').limit(1);
+    const { data: accs, error: aerr } = await sbc().from('accounts').select('id, status').eq('member_id', cust._dbId).eq('status', 'Verified').neq('category', 'Time Deposit').order('created_at').limit(1);
     if (aerr) return note(aerr.message, true);
-    if (!accs || !accs.length) return note('This member has no active (Verified) account to link the loan to.');
-    const { error } = await sbc().rpc('create_loan_application', { p_account_id: accs[0].id, p_product_type: prod, p_principal: amt, p_term_months: term, p_interest_rate: rate,
+    if (!accs || !accs.length) return note('This member has no active (Verified) savings account to link the loan to.');
+    const { data: made, error } = await sbc().rpc('create_loan_application', { p_account_id: accs[0].id, p_product_type: prod, p_principal: amt, p_term_months: term, p_interest_rate: rate,
       p_purpose: (document.getElementById('loanAppPurpose')?.value || '').trim() || null, p_collateral: document.getElementById('loanAppCol')?.value || null });
     if (error) return note('Could not submit application: ' + error.message, true);
-    note(`Application for ${cust.name} submitted to the Credit Committee`);
-    ['loanAppMem', 'loanAppAmt', 'loanAppTerm', 'loanAppPurpose'].forEach(id => { const x = document.getElementById(id); if (x) x.value = ''; });
+    note(`Application for ${cust.name} submitted to the Credit Committee at ${made.rate}% per year` + (made.notes.length ? `. Conditions not met: ${made.notes.length}. The committee will see them` : ''));
+    ['loanAppMem', 'loanAppRate', 'loanAppAmt', 'loanAppTerm', 'loanAppPurpose'].forEach(id => { const x = document.getElementById(id); if (x) x.value = ''; });
     await loadLoans();
     openLoanTab('committee');
   };
