@@ -11,7 +11,7 @@
       const r = await rpc('create_member_link_code', { p_member: id });
       shell(`<p>Give this code to <b>${esc(name)}</b>, only after you checked their ID.</p>
         <p style="font:700 30px/1.4 'Space Grotesk',monospace;letter-spacing:.08em;text-align:center;margin:14px 0" data-code>${esc(r.code)}</p>
-        <p class="as-sub">It works once, until ${esc(when(r.expires_at))}. It is not shown again. In the mobile app the customer creates a sign-in, chooses "I am already a member" and types the code.</p>`);
+        <p class="as-sub">It works once, until ${esc(when(r.expires_at))}. It is not shown again. In the mobile app the customer presses Log In, then Use a branch code, creates a sign-in and types the code.</p>`);
     } catch (x) { say(x.message, true); }
   }
   window.vxAppAccess = async id => {
