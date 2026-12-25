@@ -563,6 +563,20 @@
 
     const views = ['login', 'dashboard', 'regHub', 'mod-accounts', 'mod-shares', 'settingsConfig', 'financeView', 'paymentView', 'loanView', 'auditView', 'reportsView', 'adminView', 'searchView', 'pick', 'main', 'rev'];
     let currentView = 'login';
+    // Lights the menu item of the open page. Member Management also lights its own entry.
+    const NAV_OF = {
+      dashboard: 'cbsNavDashboard', regHub: 'cbsNavRegistration', pick: 'cbsNavRegistration', main: 'cbsNavRegistration', rev: 'cbsNavRegistration', 'mod-accounts': 'cbsNavRegistration', 'mod-shares': 'cbsNavRegistration',
+      settingsConfig: 'cbsNavSettingsConfig', financeView: 'cbsNavFinance', paymentView: 'cbsNavPayment', loanView: 'cbsNavLoan', auditView: 'cbsNavAudit', reportsView: 'cbsNavReports', adminView: 'cbsNavAdmin', searchView: 'cbsNavSearch'
+    };
+    function markNav() {
+      const id = NAV_OF[currentView], sub = { 'mod-accounts': 'cbsNavAccounts', 'mod-shares': 'cbsNavShares' }[currentView] || 'cbsNavRegHub', inMembers = id === 'cbsNavRegistration';
+      document.querySelectorAll('#cbsGlobalNav .cbs-nav-item').forEach(b => {
+        const on = b.id === id || (inMembers && b.id === sub);
+        b.classList.toggle('active', on);
+        if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      });
+      if (inMembers && $('#memberMgmtDropdown')?.hidden) toggleMemberMgmtMenu();
+    }
     const viewHistory = [];
     function view(v, skipHist) {
       if (!skipHist && currentView && currentView !== v && currentView !== 'login') {
@@ -575,7 +589,7 @@
       });
       const isAuth = (v === 'login');
       document.body.classList.toggle('auth-mode', isAuth);
-      document.body.classList.toggle('cbs-wide-mode', v === 'dashboard' || v === 'regHub' || v === 'settingsConfig' || v === 'financeView' || v === 'paymentView' || v === 'loanView' || v === 'auditView' || v === 'reportsView' || v === 'adminView' || v === 'searchView');
+      document.body.classList.toggle('cbs-wide-mode', v === 'dashboard' || v === 'regHub' || v === 'mod-accounts' || v === 'mod-shares' || v === 'settingsConfig' || v === 'financeView' || v === 'paymentView' || v === 'loanView' || v === 'auditView' || v === 'reportsView' || v === 'adminView' || v === 'searchView');
 
       const cbsNav = $('#cbsGlobalNav');
       if (cbsNav) {
@@ -588,27 +602,7 @@
       $('#appTopbar').hidden = (v !== 'main');
       $('#nav').hidden = (v !== 'main');
 
-      // Update CBS Global Navigation active tab state
-      const navDash = $('#cbsNavDashboard'),
-        navReg = $('#cbsNavRegistration'),
-        navSet = $('#cbsNavSettingsConfig'),
-        navFin = $('#cbsNavFinance'),
-        navPay = $('#cbsNavPayment'),
-        navLoan = $('#cbsNavLoan'),
-        navAudit = $('#cbsNavAudit'),
-        navReports = $('#cbsNavReports'),
-        navAdmin = $('#cbsNavAdmin'),
-        navSearch = $('#cbsNavSearch');
-      if (navDash) navDash.classList.toggle('active', v === 'dashboard');
-      if (navReg) navReg.classList.toggle('active', v === 'regHub' || v === 'pick' || v === 'main' || v === 'rev');
-      if (navSet) navSet.classList.toggle('active', v === 'settingsConfig');
-      if (navFin) navFin.classList.toggle('active', v === 'financeView');
-      if (navPay) navPay.classList.toggle('active', v === 'paymentView');
-      if (navLoan) navLoan.classList.toggle('active', v === 'loanView');
-      if (navAudit) navAudit.classList.toggle('active', v === 'auditView');
-      if (navReports) navReports.classList.toggle('active', v === 'reportsView');
-      if (navAdmin) navAdmin.classList.toggle('active', v === 'adminView');
-      if (navSearch) navSearch.classList.toggle('active', v === 'searchView');
+      markNav();
 
       scrollTo(0, 0);
     }
@@ -642,6 +636,10 @@
       } else if (target === 'searchView') {
         view('searchView');
         runGlobalCbsSearch();
+      } else if (target === 'mod-accounts') {
+        openAccountsModule();
+      } else if (target === 'mod-shares') {
+        openSharesModule();
       } else if (target === 'pick' || target === 'reg' || target === 'registration') {
         view('pick');
       }
