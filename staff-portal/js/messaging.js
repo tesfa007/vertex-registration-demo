@@ -58,32 +58,30 @@
       msgBox?.querySelectorAll('[data-tab]').forEach(b => { b.querySelector('.ms-count')?.remove(); const n = ui.counts[b.dataset.tab]; if (n) b.insertAdjacentHTML('beforeend', ` <span class="ms-count">${n}</span>`); });
       if (c.latest && ui.told !== null && ui.told !== c.latest.id && !document.querySelector('dialog[open]')) say(c.latest.title + '. ' + c.latest.body);
       ui.told = c.latest?.id || ui.told || '';
-      if (unread.some(x => x.urgent && !seen.has(x.id)) && !document.querySelector('dialog[open]')) openMessages('notices');
+      if (unread.some(x => x.urgent && !seen.has(x.id)) && !document.querySelector('dialog[open]')) openMessages('notices', null, true);
     } catch (_) { }
   }
 
-  // Messages and Notifications open over the page: their menu item is lit while they are open, then the page's own again.
-  function light(id) {
-    document.querySelectorAll('#cbsGlobalNav .cbs-nav-item.active').forEach(b => b.classList.remove('active'));
-    document.getElementById(id)?.classList.add('active');
-  }
-  function lightUntilClosed(box, id) {
-    box.dataset.nav = id; light(id);
-    box.addEventListener('close', () => { if (!document.querySelector('dialog[open][data-nav]')) window.markNav(); });
+  // Messages and Notifications are pages like the others, so the menu item stays lit until another page is opened.
+  function page(id) {
+    window.view(id);
+    const box = document.createElement('div');
+    document.querySelector(`#${id} [data-page]`).replaceChildren(box);
+    return box;
   }
 
   async function openBell() {
+    const box = page('bellView');
+    box.innerHTML = '<p class="as-empty">Loading</p>';
     let d;
-    light('cbsNavBell');
-    try { d = await rpc('my_notifications'); } catch (x) { window.markNav(); return say(x.message, true); }
+    try { d = await rpc('my_notifications'); } catch (x) { box.innerHTML = `<p class="as-err">${esc(x.message)}</p>`; return; }
     const kinds = KINDS.filter(k => k[2]());
-    const box = dialog('Notifications', `<div data-list>${d.list.map(n => {
+    box.innerHTML = `<div data-list>${d.list.map(n => {
       const go = GO[n.kind], open = go && !document.getElementById(go[0])?.hidden;
       return `<div class="as-notice ${n.read_at ? '' : 'new'}"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><div class="ms-line"><span class="as-sub">${esc(when(n.created_at))}</span>${open ? `<button type="button" class="as-btn alt sm" data-go="${n.kind}">Open</button>` : ''}</div></div>`;
     }).join('') || '<p class="as-empty">No notifications yet. You are told here when work waits for you or a request of yours is answered.</p>'}</div>
-      <details class="as-acc"><summary>Choose what you are told about</summary><div>${kinds.map(k => `<label class="as-check"><input type="checkbox" data-kind="${k[0]}" ${d.muted.includes(k[0]) ? '' : 'checked'}> <span>${esc(k[1])}</span></label>`).join('')}</div></details>`);
-    lightUntilClosed(box, 'cbsNavBell');
-    box.onclick = e => { const b = e.target.closest('[data-go]'); if (b) { box.close(); GO[b.dataset.go][1](); } };
+      <details class="as-acc"><summary>Choose what you are told about</summary><div>${kinds.map(k => `<label class="as-check"><input type="checkbox" data-kind="${k[0]}" ${d.muted.includes(k[0]) ? '' : 'checked'}> <span>${esc(k[1])}</span></label>`).join('')}</div></details>`;
+    box.onclick = e => { const b = e.target.closest('[data-go]'); if (b) GO[b.dataset.go][1](); };
     box.onchange = e => {
       if (!e.target.dataset.kind) return;
       const shown = kinds.map(k => k[0]), off = [...box.querySelectorAll('[data-kind]')].filter(x => !x.checked).map(x => x.dataset.kind);
@@ -94,11 +92,10 @@
   }
 
   let msgBox = null;
-  async function openMessages(tab = 'chats', openId = null) {
-    msgBox?.close();
-    const box = msgBox = dialog('Messages', '<div data-m></div>');
-    box.classList.add('ms-dialog');
-    lightUntilClosed(box, 'cbsNavInbox');
+  // An urgent notice comes up over the work (popup); everything else opens as a page.
+  async function openMessages(tab = 'chats', openId = null, popup = false) {
+    const box = msgBox = popup ? dialog('Messages', '<div data-m></div>') : page('inboxView');
+    if (popup) box.classList.add('ms-dialog'); else box.innerHTML = '<div data-m></div>';
     const root = box.querySelector('[data-m]'), desk = can('messages.customers');
     let list = [], current = openId, timer = null, turn = 0;
     box.addEventListener('close', () => { clearInterval(timer); if (msgBox === box) msgBox = null; check(); });
@@ -162,7 +159,7 @@
       else if (b.dataset.send !== undefined) send();
       else if (b.dataset.new !== undefined) (tab === 'customers' ? newCustomer : newChat)(async id => { current = id; await refresh(); await showChat(); });
     };
-    timer = setInterval(() => { if (current && !document.hidden) pull().catch(() => { }); }, 6000);
+    timer = setInterval(() => { if (!box.isConnected || (!popup && box.closest('[hidden]'))) return clearInterval(timer); if (current && !document.hidden) pull().catch(() => { }); }, 6000);
     await draw();
   }
   async function newChat(done) {

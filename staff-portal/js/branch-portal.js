@@ -561,12 +561,12 @@
 
     /* ===== FLOW: LOGIN → CHANNEL → DETAILS → REVIEW ===== */
 
-    const views = ['login', 'dashboard', 'regHub', 'mod-accounts', 'mod-shares', 'settingsConfig', 'financeView', 'paymentView', 'loanView', 'auditView', 'reportsView', 'adminView', 'searchView', 'pick', 'main', 'rev'];
+    const views = ['login', 'dashboard', 'regHub', 'mod-accounts', 'mod-shares', 'settingsConfig', 'financeView', 'paymentView', 'loanView', 'auditView', 'reportsView', 'adminView', 'searchView', 'inboxView', 'bellView', 'pick', 'main', 'rev'];
     let currentView = 'login';
     // Lights the menu item of the open page. Member Management also lights its own entry.
     const NAV_OF = {
       dashboard: 'cbsNavDashboard', regHub: 'cbsNavRegistration', pick: 'cbsNavRegistration', main: 'cbsNavRegistration', rev: 'cbsNavRegistration', 'mod-accounts': 'cbsNavRegistration', 'mod-shares': 'cbsNavRegistration',
-      settingsConfig: 'cbsNavSettingsConfig', financeView: 'cbsNavFinance', paymentView: 'cbsNavPayment', loanView: 'cbsNavLoan', auditView: 'cbsNavAudit', reportsView: 'cbsNavReports', adminView: 'cbsNavAdmin', searchView: 'cbsNavSearch'
+      settingsConfig: 'cbsNavSettingsConfig', financeView: 'cbsNavFinance', paymentView: 'cbsNavPayment', loanView: 'cbsNavLoan', auditView: 'cbsNavAudit', reportsView: 'cbsNavReports', adminView: 'cbsNavAdmin', searchView: 'cbsNavSearch', inboxView: 'cbsNavInbox', bellView: 'cbsNavBell'
     };
     function markNav() {
       const id = NAV_OF[currentView], sub = { 'mod-accounts': 'cbsNavAccounts', 'mod-shares': 'cbsNavShares' }[currentView] || 'cbsNavRegHub', inMembers = id === 'cbsNavRegistration';
@@ -589,7 +589,7 @@
       });
       const isAuth = (v === 'login');
       document.body.classList.toggle('auth-mode', isAuth);
-      document.body.classList.toggle('cbs-wide-mode', v === 'dashboard' || v === 'regHub' || v === 'mod-accounts' || v === 'mod-shares' || v === 'settingsConfig' || v === 'financeView' || v === 'paymentView' || v === 'loanView' || v === 'auditView' || v === 'reportsView' || v === 'adminView' || v === 'searchView');
+      document.body.classList.toggle('cbs-wide-mode', v === 'dashboard' || v === 'regHub' || v === 'mod-accounts' || v === 'mod-shares' || v === 'settingsConfig' || v === 'financeView' || v === 'paymentView' || v === 'loanView' || v === 'auditView' || v === 'reportsView' || v === 'adminView' || v === 'searchView' || v === 'inboxView' || v === 'bellView');
 
       const cbsNav = $('#cbsGlobalNav');
       if (cbsNav) {
@@ -636,6 +636,10 @@
       } else if (target === 'searchView') {
         view('searchView');
         runGlobalCbsSearch();
+      } else if (target === 'inboxView') {
+        window.vxInbox?.openMessages();
+      } else if (target === 'bellView') {
+        window.vxInbox?.openBell();
       } else if (target === 'mod-accounts') {
         openAccountsModule();
       } else if (target === 'mod-shares') {
