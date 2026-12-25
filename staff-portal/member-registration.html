@@ -1797,7 +1797,7 @@
           <img src="../assets/logo-icon.png" alt="Vertex SACCO" style="height:34px">
           <div>
             <div style="font-size:15px;font-weight:800;color:var(--pri)">VERTEX SACCO LTD</div>
-            <div style="font-size:11px;color:var(--mut)">Official receipt</div>
+            <div style="font-size:11px;color:var(--mut)">Payment request, not a receipt</div>
           </div>
         </div>
         <span class="dash-status-pill ok" id="recStatusPill">COMPLETED</span>
@@ -1823,7 +1823,6 @@
         <span></span>
       </div>
       <div style="display:flex;gap:10px">
-        <button type="button" class="btn p" style="flex:1" onclick="window.print()">Print Receipt</button>
         <button type="button" class="btn"
           onclick="document.getElementById('cbsReceiptModal').hidden=true">Close</button>
       </div>
@@ -1834,7 +1833,7 @@
 
 
 
-<div id="staffAiFab" title="Vertex AI Assistant (Drag to move)">
+<div id="staffAiFab" title="Vertex Assistant" role="button" tabindex="0" aria-label="Vertex Assistant">
   <svg width="30" height="30" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="staffAiGrad" x1="15" y1="12" x2="85" y2="88" gradientUnits="userSpaceOnUse">
@@ -1851,20 +1850,13 @@
 
 <div id="staffAiPanel">
   <div class="sai-head">
-    <div style="font-size:14.5px;font-weight:800;letter-spacing:-0.01em">Vertex Copilot</div>
-    <button type="button" onclick="toggleStaffAi(false)" style="background:rgba(255,255,255,0.14);border:none;color:#fff;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px">&times;</button>
+    <div style="font-size:14.5px;font-weight:800;letter-spacing:-0.01em">Vertex Assistant</div>
+    <button type="button" onclick="toggleStaffAi(false)" style="background:rgba(255,255,255,0.14);border:none;color:#fff;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px" aria-label="Close">&times;</button>
   </div>
-  <div class="sai-msgs" id="staffAiMsgs">
-    <div class="sai-msg bot">How can I help?</div>
-  </div>
-  <div class="sai-chips">
-    <button type="button" class="sai-chip" onclick="askStaffAi('Pending authorizations?')">Pending Auth</button>
-    <button type="button" class="sai-chip" onclick="askStaffAi('Loan committee queue?')">Loan Queue</button>
-    <button type="button" class="sai-chip" onclick="askStaffAi('Members waiting?')">Members Waiting</button>
-    <button type="button" class="sai-chip" onclick="askStaffAi('Cash summary today')">Cash Summary</button>
-  </div>
+  <div class="sai-msgs" id="staffAiMsgs" aria-live="polite"></div>
+  <div class="sai-chips" id="staffAiChips"></div>
   <form class="sai-inp-row" onsubmit="event.preventDefault();sendStaffAi()">
-    <input class="sai-inp" id="staffAiInput" placeholder="Ask CBS Copilot..." autocomplete="off">
+    <input class="sai-inp" id="staffAiInput" placeholder="Ask how something works" aria-label="Your question" maxlength="300" autocomplete="off">
     <button type="submit" class="sai-send" title="Send">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
     </button>
@@ -1883,15 +1875,6 @@
       if (inp) setTimeout(() => inp.focus(), 150);
     }
   }
-
-  function askStaffAi(text) {
-    const inp = document.getElementById('staffAiInput');
-    if (inp) {
-      inp.value = text;
-      sendStaffAi();
-    }
-  }
-
 
   const CBS_ACCOUNTS_DATA = [];
   let accTabFilter = 'all';
@@ -2014,12 +1997,6 @@
     if (chev) chev.textContent = willOpen ? '▴' : '▾';
   }
 
-  (function initStaffAiFab() {
-    const fab = document.getElementById('staffAiFab');
-    if (!fab) return;
-    fab.addEventListener('click', () => toggleStaffAi());
-  })();
-
   (function hookRepOverviewVisuals() {
     const orig = window.openRepTab;
     window.openRepTab = function(tab, btn) {
@@ -2034,12 +2011,16 @@
 <script src="../modules/core-backend/js/auth-rbac.js"></script>
 <script src="js/branch-portal-addon.js"></script>
 <script src="../modules/core-backend/js/financial-sync.js"></script>
+<script src="../modules/shared/js/receipt.js"></script>
 <script src="js/payments-live.js"></script>
 <script src="js/loans-live.js"></script>
 <script src="js/xlsx-lite.js"></script>
 <script src="js/admin-suite.js"></script>
 <script src="js/live-data.js"></script>
+<script src="../modules/shared/js/assistant.js"></script>
+<script src="js/staff-assistant.js"></script>
 <script src="js/saving-check.js"></script>
+<script src="js/member-performance.js"></script>
 <script src="js/share-changes.js"></script>
 <script src="js/branch-closing.js"></script>
 <script src="js/messaging.js"></script>

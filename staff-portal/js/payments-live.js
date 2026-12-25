@@ -64,9 +64,14 @@
   const who = o => `${o.name} (${o.id})`;
   function needAccount(o) {
     if (!o) { note('Please enter Account Number and click Lookup first'); return false; }
+    if (o._acc === undefined) { note('The account is still loading. Try again in a moment.'); return false; }
     if (!o._acc) { note('This customer has no active (Verified) account.'); return false; }
     return true;
   }
+
+  // ---- the receipt of a finished payment ----
+  const receipt = ref => window.vxReceipt.open(ref).catch(e => note('The receipt could not be opened: ' + e.message, true));
+  window.vxShowReceipt = receipt;
 
   // ---- posting ----
   window.submitPayAction = async function (type, isApproved) {
@@ -176,6 +181,9 @@
     document.querySelectorAll('#payTrxnsTbody tr, #payAuthTbody tr').forEach(tr => {
       const t = tr.cells[2] && PAY_TRXNS.find(x => x._dbId && x.ref === tr.cells[0].textContent.trim());
       if (!t) return;
+      if (['Completed', 'Reversed', 'Reversal waiting'].includes(t.status) && tr.cells.length === 6) {
+        const p = document.createElement('button'); p.type = 'button'; p.className = 'btn-table-action'; p.style.marginLeft = '8px'; p.textContent = 'Receipt'; p.onclick = () => receipt(t.ref); tr.cells[5].append(p);
+      }
       if (t.status === 'Completed' && tr.cells.length === 6 && REVERSIBLE.includes(t.type) && window.vxAccess?.permissions?.includes('finance.reverse')) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-table-action'; b.style.marginLeft = '8px'; b.textContent = 'Reverse'; b.onclick = () => askReversal(t); tr.cells[5].append(b);
       }

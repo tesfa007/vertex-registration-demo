@@ -520,27 +520,6 @@
   $id('globalSearchTbody').onclick = e => { const b = e.target.closest('[data-hit]'); if (b) found[b.dataset.hit][5](); };
   $id('globalSearchInput').addEventListener('keydown', e => { if (e.key === 'Enter') window.runGlobalCbsSearch(); });
 
-  /* ---------- assistant: answers from the same data ---------- */
-  async function answer(q) {
-    const l = q.toLowerCase(), key = l.replace(/^(lookup|find|search|member)\s+/, '').trim();
-    const hit = key.length > 2 && REG_CUSTOMERS.filter(c => [c.id, c.phone, c.name].some(x => String(x || '').toLowerCase().includes(key)));
-    if (hit && hit.length) return hit.slice(0, 3).map(c => `${c.name} (${c.id}): ${c.kyc}, ${c.accounts.length} account${c.accounts.length === 1 ? '' : 's'}, balance ${typeof c.totalBalance === 'number' ? etb(c.totalBalance) : 'hidden'}.`).join('\n') + (hit.length > 3 ? `\n${hit.length - 3} more match.` : '');
-    const s = await summary(), w = s.waiting;
-    if (/cash|summary|today/.test(l)) return `Today: ${etb(S.today(s, 'deposit'))} deposited, ${etb(S.today(s, 'withdrawal'))} withdrawn. Savings ${etb(S.savings(s))}, share capital ${etb(S.shares(s))}, loans outstanding ${etb(S.owed(s))}.`;
-    if (/loan|committee/.test(l)) return `${num(S.loans(s, 'Pending'))} loans wait for the committee and ${num(S.loans(s, 'Approved'))} wait for payout. ${num(S.loans(s, 'Active'))} loans are active.`;
-    if (/member|kyc|account|share/.test(l)) return `${num(s.members.total)} members, ${num(s.members.verified)} verified. Waiting: ${num(w.members)} ID checks, ${num(w.accounts)} accounts, ${num(w.shares)} share requests.`;
-    if (/pending|auth|wait/.test(l)) return `${num(w.transactions)} transactions wait for a second person. Open Transaction, Authorize Trxns.`;
-    return 'I can look up a member by ID, phone or name, and tell you what is waiting, the loan queue and the cash summary for today.';
-  }
-  window.sendStaffAi = async () => {
-    const inp = $id('staffAiInput'), box = $id('staffAiMsgs'), q = inp.value.trim();
-    if (!q) return;
-    const add = (cls, text) => { const d = document.createElement('div'); d.className = 'sai-msg ' + cls; d.style.whiteSpace = 'pre-line'; d.textContent = text; box.append(d); box.scrollTop = box.scrollHeight; };
-    inp.value = ''; add('user', q);
-    if (!me()) return add('bot', 'Sign in first.');
-    try { add('bot', await answer(q)); } catch (e) { add('bot', e.message); }
-  };
-
   /* ---------- start ---------- */
   let started = false;
   async function start() {

@@ -91,18 +91,20 @@
         const fees = [...ch.filter(c => c.kind === 'charge' && c.status === 'Active' && c.data.at_payout === 'Yes'), ...(prod ? [{ name: 'Loan commission', data: { type: 'Percentage', amount: prod.data.commission } }] : [])].map(c => [c.name, Math.round((c.data.type === 'Percentage' ? f.reqAmt * c.data.amount / 100 : Number(c.data.amount)) * 100) / 100]).filter(c => c[1] > 0);
         const left = f.reqAmt - fees.reduce((a, c) => a + c[1], 0);
         if (!confirm(`Disburse ETB ${etb(f.reqAmt)} to ${f.customer}'s account?` + (fees.length ? `\n\nTaken from it:\n${fees.map(c => `${c[0]}: ETB ${etb(c[1])}`).join('\n')}\n\nThe member receives ETB ${etb(left)}.` : ''))) return;
-        const { error } = await sbc().rpc('disburse_approved_loan', { p_idempotency_key: 'disb-' + f._dbId, p_loan_id: f._dbId, p_gateway: 'Internal' });
+        const { data: tx, error } = await sbc().rpc('disburse_approved_loan', { p_idempotency_key: 'disb-' + f._dbId, p_loan_id: f._dbId, p_gateway: 'Internal' });
         if (error) return note('Disbursement failed: ' + error.message, true);
         note(`${f.id} disbursed to the member's account`);
+        if (tx) window.vxShowReceipt(tx);
       } else {
         const { data: p, error: perr } = await sbc().rpc('loan_schedule', { p_loan: f._dbId });
         if (perr) return note(perr.message, true);
         if (b.dataset.vxLoan === 'plan') return showPlan(f, p);
         const v = parseFloat(prompt(`Repayment amount (ETB). To pay in full today: ${etb(Number(p.outstanding) + Number(p.interest_due) + Number(p.penalty_due))}${Number(p.interest_due) ? `, of which interest ${etb(p.interest_due)}` : ''}${Number(p.penalty_due) ? `, penalty ${etb(p.penalty_due)}` : ''}.${p.late.days ? ` Late, to pay now: ${etb(p.late.overdue)}.` : ''} Usual monthly payment: ${etb(p.payment)}`) || '');
         if (!(v > 0)) return;
-        const { error } = await sbc().rpc('repay_loan', { p_idempotency_key: key('rep'), p_loan_id: f._dbId, p_amount: v });
+        const { data: tx, error } = await sbc().rpc('repay_loan', { p_idempotency_key: key('rep'), p_loan_id: f._dbId, p_amount: v });
         if (error) return note('Repayment failed: ' + error.message, true);
         note(`Repayment of ETB ${v.toLocaleString()} recorded for ${f.id}`);
+        if (tx) window.vxShowReceipt(tx);
       }
       await loadLoans();
       if (window.vertexFinanceOps?.refresh) window.vertexFinanceOps.refresh();
