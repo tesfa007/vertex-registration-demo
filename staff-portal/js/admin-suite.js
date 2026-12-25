@@ -462,6 +462,7 @@
     };
     moneyRules(el, o);
     institutionRules(el, o);
+    await committeeRules(el);
     lateRules(el, o);
     const saving = document.createElement('div'); el.appendChild(saving);
     shareRules(el, o);
@@ -529,6 +530,24 @@
       e.preventDefault(); btn.disabled = true; err.hidden = true;
       const f = new FormData(box);
       try { await rpc('save_saving_rules', { p: { minimum: f.get('minimum'), from: f.get('from'), grace: f.get('grace'), categories: f.getAll('cat') } }); say('Monthly saving rules saved'); }
+      catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
+      btn.disabled = false;
+    };
+  }
+
+  // How many equal votes decide a loan.
+  async function committeeRules(el) {
+    const [p] = await rows(sb().from('approval_policies').select('required_quorum').eq('policy_key', 'default_high_value'));
+    const n = (await rows(sb().from('committee_members').select('user_id').eq('is_active', true))).length, box = document.createElement('form');
+    box.style.marginTop = '14px';
+    box.innerHTML = `<p class="as-err" role="alert" hidden></p><section class="as-card"><h2>Credit committee</h2><div class="as-form"><label>Votes needed for a decision<input class="pay-input" name="votes" type="number" min="2" max="15" step="1" required value="${esc(p?.required_quorum ?? 2)}"><small>This many equal votes approve or reject a loan. The committee has ${n} member${n === 1 ? '' : 's'} now. The person who entered the loan cannot vote on it.</small></label></div></section>
+      <button class="as-btn">Save committee votes</button>`;
+    el.appendChild(box);
+    const err = box.querySelector('.as-err'), btn = box.querySelector('.as-btn');
+    box.onsubmit = async e => {
+      e.preventDefault(); btn.disabled = true; err.hidden = true;
+      const v = Number(box.elements.votes.value);
+      try { await rpc('save_committee_votes', { p_votes: v }); say(v > n ? `Saved. The committee has only ${n} member${n === 1 ? '' : 's'}, so add members under Users` : 'Committee votes saved'); }
       catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
       btn.disabled = false;
     };
@@ -837,7 +856,7 @@
 
   /* ---------- audit log ---------- */
   let auditTab = 'trail', auditStart = null;
-  const ENTITIES = ['Member', 'KYC document', 'Account', 'Share request', 'Transaction', 'Loan', 'Loan vote', 'Branch', 'User', 'User role', 'User limits', 'Committee membership', 'User settings', 'User group', 'Group permission', 'Calendar rule', 'Branch opening decision', 'Device', 'Organization setting', 'Transaction rule', 'Security setting', 'Staff notice', 'Message template', 'Customer SMS', 'Automatic SMS', 'SMS provider'];
+  const ENTITIES = ['Member', 'KYC document', 'Account', 'Share request', 'Transaction', 'Loan', 'Loan vote', 'Branch', 'User', 'User role', 'User limits', 'Committee membership', 'Committee rule', 'User settings', 'User group', 'Group permission', 'Calendar rule', 'Branch opening decision', 'Device', 'Organization setting', 'Transaction rule', 'Security setting', 'Staff notice', 'Message template', 'Customer SMS', 'Automatic SMS', 'SMS provider'];
   async function auditTabView(el) {
     const start = auditStart; auditStart = null;
     if (start) auditTab = 'trail';
