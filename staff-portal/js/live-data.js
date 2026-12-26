@@ -70,7 +70,7 @@
   const BADGES = {
     transactions: w => [w.transactions + (w.notices || 0), `${w.transactions} for a second person, ${w.notices || 0} payments from the app`],
     notices: w => [w.notices, 'payments from the app to check'],
-    loans: w => [w.loans_committee + w.loans_payout + (w.write_offs || 0), `${w.loans_committee} for the committee, ${w.loans_payout} to pay out, ${w.write_offs || 0} write-offs to approve`],
+    loans: w => [w.loans_committee + w.loans_payout + (w.write_offs || 0), `${w.loans_committee} for the committee, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve`],
     write_offs: w => [w.write_offs, 'write-offs waiting for another person'],
     members: w => [w.members + w.accounts + w.shares, `${w.members} members, ${w.accounts} accounts and ${w.shares} share requests waiting`],
     kyc: w => [w.members, 'members waiting for the ID check'],
@@ -107,6 +107,7 @@
     loan_product: ['Loans by product', 'All loans requested up to the last date.', 'to'],
     loan_gender: ['Loans by gender', 'All loans requested up to the last date.', 'to'],
     loans_active: ['Active loans', 'Paid out and not fully repaid.'],
+    loans_parts: ['Loans paid out in parts', 'Approved money that is still to be paid out now.'],
     loans_closed: ['Closed loans', 'Fully repaid.'],
     loans_written_off: ['Written-off loans', 'What was lost, and what members paid back later.', 'range'],
     loans_past_term: ['Loans past their term', 'Still owed on the last date although the term has ended.', 'to'],
@@ -161,7 +162,7 @@
     const s = await summary(dash.branch), m = s.members, w = s.waiting;
     const pts = s[dash.span === 'days' ? 'days' : 'months'].slice(dash.span === 'half' ? -6 : 0).map(p => ({ ...p, label: dash.span === 'days' ? dayOf(p.at) : monthOf(p.at), short: dash.span === 'days' ? dayOf(p.at).slice(0, 6) : monthOf(p.at).slice(0, 3) }));
     const span = `<div class="ld-seg" role="group" aria-label="Period">${[['days', '7 days'], ['half', '6 months'], ['year', '12 months']].map(([v, l]) => `<button type="button" data-span="${v}" aria-pressed="${v === dash.span}">${l}</button>`).join('')}</div>`;
-    const wait = [['Members waiting for the ID check', w.members], ['Accounts to approve', w.accounts], ['Share requests to approve', w.shares], ['Transactions to authorize', w.transactions], ['Loans for the committee', w.loans_committee], ['Loans to pay out', w.loans_payout]].filter(x => x[1] !== undefined);
+    const wait = [['Members waiting for the ID check', w.members], ['Accounts to approve', w.accounts], ['Share requests to approve', w.shares], ['Transactions to authorize', w.transactions], ['Loans for the committee', w.loans_committee], ['Loans to pay out', w.loans_payout], ['Loans with a part still to pay out', w.loans_parts]].filter(x => x[1] !== undefined);
     box.innerHTML = `${isSuper() ? `<div class="as-tools">${branchPick(dash.branch)}</div>` : ''}` + tiles([
       ['Members', num(m.total), `${num(m.verified)} verified, ${num(m.today)} registered today`],
       ['Savings', etb(S.savings(s)), `${num(S.accounts(s, 'Verified'))} active accounts`],
@@ -202,7 +203,7 @@
   async function loanOverview(box) {
     const s = await summary(), by = {};
     s.loans.forEach(l => { const x = by[l.product] = by[l.product] || { n: 0, principal: 0, out: 0 }; x.n += l.n; x.principal += Number(l.principal); if (l.status === 'Active') x.out += Number(l.outstanding); });
-    box.innerHTML = tiles([['Active loans', num(S.loans(s, 'Active')), `${etb(S.owed(s))} outstanding`], ['For the committee', num(S.loans(s, 'Pending')), etb(sum(s.loans, 'principal', x => x.status === 'Pending'))], ['Approved, not paid out', num(S.loans(s, 'Approved')), etb(sum(s.loans, 'principal', x => x.status === 'Approved'))], ['Fully repaid', num(S.loans(s, 'Closed')), `${num(S.loans(s, 'Rejected'))} rejected, ${num(S.loans(s, 'Written off'))} written off`]]) +
+    box.innerHTML = tiles([['Active loans', num(S.loans(s, 'Active')), `${etb(S.owed(s))} outstanding`], ['For the committee', num(S.loans(s, 'Pending')), etb(sum(s.loans, 'principal', x => x.status === 'Pending'))], ['Approved, not paid out', num(S.loans(s, 'Approved')), etb(sum(s.loans, 'principal', x => x.status === 'Approved')) + (sum(s.loans, 'to_come', x => x.status === 'Active') ? `, and ${etb(sum(s.loans, 'to_come', x => x.status === 'Active'))} in later parts` : '')], ['Fully repaid', num(S.loans(s, 'Closed')), `${num(S.loans(s, 'Rejected'))} rejected, ${num(S.loans(s, 'Written off'))} written off`]]) +
       card('Loans by product', '', table([['Product'], ['Applications', 1], ['Requested (ETB)', 1], ['Outstanding (ETB)', 1]], Object.keys(by).sort().map(p => [esc(p), num(by[p].n), money(by[p].principal), money(by[p].out)]), 'No loan applications yet.'));
   }
   async function committee(box) {
@@ -247,11 +248,11 @@
       const q = e.target.q.value.trim().toLowerCase(), hit = REG_CUSTOMERS.filter(c => [c.id, c.phone, c.name].some(x => String(x || '').toLowerCase().includes(q))), c = hit.find(x => [x.id, x.phone].some(v => String(v).toLowerCase() === q)) || hit[0];
       if (!c) { out.innerHTML = '<p class="as-empty">No member matches that.</p>'; return; }
       try {
-        const loans = await rows(K_sb().from('loans').select('loan_number, product_type, principal, outstanding_balance, term_months, status, created_at').eq('member_id', c._dbId).order('created_at', { ascending: false }));
+        const loans = await rows(K_sb().from('loans').select('loan_number, product_type, principal, paid_out, outstanding_balance, term_months, status, created_at').eq('member_id', c._dbId).order('created_at', { ascending: false }));
         const paid = loans.filter(l => ['Active', 'Closed', 'Written off'].includes(l.status));
         out.innerHTML = `<h3 class="dash-card-title">${esc(c.name)} <span class="cbs-code-chip">${esc(c.id)}</span></h3>${hit.length > 1 ? `<p class="dash-card-sub">${hit.length} members match. Enter the member ID for another one.</p>` : ''}<div style="height:10px"></div>` +
-          tiles([['Savings', typeof c.totalBalance === 'number' ? etb(c.totalBalance) : 'Hidden', `${num(c.accounts.length)} accounts`], ['Shares', num(c.shares), 'Approved'], ['Borrowed', etb(sum(paid, 'principal')), `${num(paid.length)} loans paid out`], ['Still owed', etb(sum(paid, 'outstanding_balance')), `${etb(sum(paid, 'principal') - sum(paid, 'outstanding_balance'))} repaid`]]) +
-          table([['Loan'], ['Product'], ['Applied'], ['Term (months)', 1], ['Amount (ETB)', 1], ['Outstanding (ETB)', 1], ['Status']], loans.map(l => [esc(l.loan_number), esc(l.product_type), esc(timeOf(l.created_at)), num(l.term_months), money(l.principal), money(['Active', 'Closed', 'Written off'].includes(l.status) ? l.outstanding_balance : 0), pill(l.status, l.status === 'Active' ? 'ok' : '')]), 'No loans.');
+          tiles([['Savings', typeof c.totalBalance === 'number' ? etb(c.totalBalance) : 'Hidden', `${num(c.accounts.length)} accounts`], ['Shares', num(c.shares), 'Approved'], ['Borrowed', etb(sum(paid, 'paid_out')), `${num(paid.length)} loans paid out`], ['Still owed', etb(sum(paid, 'outstanding_balance')), `${etb(sum(paid, 'paid_out') - sum(paid, 'outstanding_balance'))} repaid`]]) +
+          table([['Loan'], ['Product'], ['Applied'], ['Term (months)', 1], ['Amount (ETB)', 1], ['Paid out (ETB)', 1], ['Outstanding (ETB)', 1], ['Status']], loans.map(l => [esc(l.loan_number), esc(l.product_type), esc(timeOf(l.created_at)), num(l.term_months), money(l.principal), money(l.paid_out || 0), money(['Active', 'Closed', 'Written off'].includes(l.status) ? l.outstanding_balance : 0), pill(l.status, l.status === 'Active' ? 'ok' : '')]), 'No loans.');
       } catch (x) { out.innerHTML = `<p class="as-err">${esc(x.message)}</p>`; }
     };
   }
@@ -393,7 +394,7 @@
 
   /* ---------- report groups ---------- */
   const GROUPS = {
-    finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_closed', 'loans_past_term', 'loans_written_off', 'top_borrowers'],
+    finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_parts', 'loans_closed', 'loans_past_term', 'loans_written_off', 'top_borrowers'],
     hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['trial', 'cash_channel', 'income'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
     amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_share_refund', 'tx_fee', 'tx_loan_interest', 'tx_savings_interest', 'tx_dividend', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
     custRep: ['member_kind', 'member_gender', 'member_month', 'member_channel', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase', 'tx_share_refund'], onboardRep: ['member_month', 'member_channel']

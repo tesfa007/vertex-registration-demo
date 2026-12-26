@@ -51,7 +51,7 @@
     const LOAN = { Active: 'Active', Closed: 'Paid off', Approved: 'Approved', Pending: 'Pending Review' };
     MOBILE_USER_LOANS.splice(0, Infinity, ...loans.map(l => {
       const extra = l.status === 'Active' ? Number(l.interest_due) + Number(l.penalty_due) : 0, paid = ['Active', 'Closed'].includes(l.status) ? Number(l.principal) - Number(l.outstanding) : 0;
-      return { id: l.number, uid: l.id, purpose: l.product, loaned: Number(l.principal), interest: extra, paid, overdue: Number(l.overdue || 0), due: Number(l.overdue || 0) || extra, dueDate: l.next_due, status: LOAN[l.status] || 'Not accepted' };
+      return { id: l.number, uid: l.id, purpose: l.product, loaned: Number(l.principal), interest: extra, paid, toCome: Number(l.to_come || 0), overdue: Number(l.overdue || 0), due: Number(l.overdue || 0) || extra, dueDate: l.next_due, status: LOAN[l.status] || 'Not accepted' };
     }));
     // Payments that Vertex still checks, or did not accept, stand above the posted transactions.
     d.transactions = notices.filter(n => n.status !== 'accepted').map((n, i) => ({ id: 'P-' + n.reference + '-' + i, ref: n.reference, title: FOR[n.purpose]?.[0] || 'Payment', category: FOR[n.purpose]?.[1] || 'savings', amount: Number(n.amount), at: n.at, time: day(n.at, true), positive: true,
