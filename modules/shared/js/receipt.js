@@ -45,7 +45,8 @@
     add('Reason / type of service', r.note || k[0]);
     if (r.kind === 'loan_repayment') r.lines.forEach(l => add(l.label, money(l.amount) + ' ETB'));
     else {
-      add({ deposit: 'Deposited amount', transfer: 'Transferred amount', withdrawal: 'Withdrawn amount', loan_disbursement: 'Loan amount' }[r.kind] || 'Amount', money(r.amount) + ' ETB');
+      if (r.payout) { add('Approved loan', money(r.payout.approved) + ' ETB'); add('Paid out so far, with this part', money(r.payout.so_far) + ' ETB'); if (Number(r.payout.left)) add('Still to be paid out', money(r.payout.left) + ' ETB'); }
+      add({ deposit: 'Deposited amount', transfer: 'Transferred amount', withdrawal: 'Withdrawn amount', loan_disbursement: r.payout ? `Part ${r.payout.no} of the loan` : 'Loan amount' }[r.kind] || 'Amount', money(r.amount) + ' ETB');
       r.lines.forEach(l => add(l.label, `${Number(l.amount) < 0 ? '- ' : ''}${money(Math.abs(l.amount))} ETB`));
     }
     // No charge and no VAT is taken on these three; a fee is always a payment of its own.

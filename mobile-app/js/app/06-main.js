@@ -1519,6 +1519,7 @@ function renderMobileLoansList() {
     let tone = '', state = ln.status, when = date ? 'Due ' + date : '';
     if (ln.status === 'Approved') { tone = 'good'; state = 'Approved'; }
     else if (ln.status === 'Not accepted') { tone = 'late'; state = 'Not accepted'; }
+    else if (!pending && rem === 0 && ln.toCome) { when = ''; }
     else if (!pending && rem === 0) { tone = 'good'; state = 'Paid off'; when = ''; }
     else if (pending) { tone = 'wait'; state = 'In review'; when = ''; }
     else if (ln.overdue || days < 0 && days !== null) { tone = 'late'; state = 'Overdue'; when = days < 0 ? `${-days} day${days === -1 ? '' : 's'} late` : 'Payment is late'; }
@@ -1531,6 +1532,7 @@ function renderMobileLoansList() {
       </div>
       <div class="vxr-ln-amt">${mask(pending ? ln.loaned : rem)}</div>
       ${when && !pending ? `<div class="vxr-when ${tone}">${when}${ln.interest && rem > 0 ? ' · ' + mask(ln.interest) + ' interest' : ''}</div>` : ''}
+      ${ln.toCome ? `<div class="vxr-when">${mask(ln.toCome)} will still be paid out to you</div>` : ''}
       ${ln.paid > 0 && rem > 0 ? `<div class="vxr-bar"><i style="width:${loanAmountsHidden ? 0 : pct}%"></i></div>` : ''}
       ${rem > 0 && !pending ? `<button type="button" onclick="payMobileLoan(${idx})" class="btn-sheet-submit vxr-pay">Repay</button>` : ''}
     </div>`;
