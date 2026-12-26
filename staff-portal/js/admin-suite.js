@@ -460,6 +460,7 @@
       } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
       btn.disabled = false;
     };
+    window.vxKit.backDays?.(el, o);
     moneyRules(el, o);
     appAccounts(el, o);
     creditRules(el, o);
@@ -1049,7 +1050,7 @@
     if (me()) open(); else root.innerHTML = '<div class="as-card as-empty">Sign in to use the Admin section.</div>';
   };
 
-  window.vxKit = { esc, say, rpc, rows, dialog, download, opts, pill, nice, when, etb, isSuper, can, me, head, tabs, table, act, unwrap, loadBranches, loadGroups, roleName, openAdmin: id => open(id) };
+  window.vxKit = { applyOrg, esc, say, rpc, rows, dialog, download, opts, pill, nice, when, etb, isSuper, can, me, head, tabs, table, act, unwrap, loadBranches, loadGroups, roleName, openAdmin: id => open(id) };
 
   /* ---------- access gate ---------- */
   const MAIL_ERRORS = {

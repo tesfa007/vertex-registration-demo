@@ -68,7 +68,8 @@
 
   /* ---------- menu badges ---------- */
   const BADGES = {
-    transactions: w => [w.transactions + (w.notices || 0), `${w.transactions} for a second person, ${w.notices || 0} payments from the app`],
+    transactions: w => [w.transactions + (w.notices || 0) + (w.transfers || 0), `${w.transactions} for a second person, ${w.notices || 0} payments from the app, ${w.transfers || 0} transfer files`],
+    transfers: w => [w.transfers, 'transfer files waiting for another person'],
     notices: w => [w.notices, 'payments from the app to check'],
     loans: w => [w.loans_committee + w.loans_payout + (w.write_offs || 0), `${w.loans_committee} for the committee, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve`],
     write_offs: w => [w.write_offs, 'write-offs waiting for another person'],
@@ -428,9 +429,9 @@
     finPaneProfitLoss: reportPane('pl', ['income'], { before: note('Profit and loss', 'This is the income side. Interest paid on savings and loan losses are in the trial balance. Other expenses are kept outside the system, so no profit is calculated here.') }),
     finPaneClosing: box => K.closing(box),
     payPaneOverview: payOverview, payPaneDop: reportPane('dop', ['cash_officer'], { today: true }),
-    payPaneBackdate: say2('Back date posting', 'Every transaction is recorded with the time it is entered. To correct one, use Reverse in the transaction list.'),
+    payPaneBackdate: box => K.backDate(box),
     payPaneClaims: box => K.claims(box),
-    payPaneMass: say2('Mass transfer', 'Use Transfer for one transfer at a time.'),
+    payPaneMass: box => K.massTransfer(box),
     loanPaneOverview: loanOverview, ldCommittee: committee, loanPanePerformance: performance,
     loanPaneCollateral: registerPane('collateral', 'Can be linked to a loan application'), loanPaneColCat: registerPane('collateral_category', ''), loanPaneLoanCat: registerPane('loan_category', ''),
     loanPaneGroups: registerPane('loan_group', 'A list only. Loans are given to single members.'), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
