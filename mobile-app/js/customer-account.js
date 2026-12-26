@@ -48,7 +48,7 @@
     settings = await rpc('app_settings');
     window.vxTerms = settings.terms || {};
     settings.payment_accounts.forEach(a => { VERTEX_BANK_ACCOUNTS[a.provider] = { name: a.name, acc: a.number }; });
-    document.querySelectorAll('.gateway-opt').forEach(b => { const code = (b.getAttribute('onclick') || '').match(/'(\w+)', this\)/)?.[1]; if (code) hide(b, code !== 'CH' && !VERTEX_BANK_ACCOUNTS[code] && !(settings.direct_pay && b.closest('#regGatewayGrid'))); });
+    document.querySelectorAll('.gateway-opt').forEach(b => { const code = (b.getAttribute('onclick') || '').match(/'(\w+)', this\)/)?.[1]; if (code) hide(b, code !== 'CH' && !VERTEX_BANK_ACCOUNTS[code] && !settings.direct_pay); });
     const least = Number(settings.monthly), chips = [...$('savingsGrid').children];
     m.shares = settings.min_shares; m.monthlySavings = least; m.sharePrice = Number(settings.share_price);
     text('sharePriceLine', `${etb(settings.share_price, 0)} per share. A new member buys at least ${settings.min_shares}.`); text('shareVal', m.shares);
@@ -167,7 +167,7 @@
   window.openMemberLoginSheet = window.openMemberLoginScreen = () => {
     if (data) return enter().catch(retry);
     const l = last();
-    text('loginName', l ? l.name : 'Vertex SACCO'); document.querySelector('.returning-login-box').dataset.letter = (l ? l.name : 'V').trim()[0].toUpperCase(); text('loginTag', l ? 'Member # ' + l.number : ''); $('loginTag').hidden = !l; $('loginEmailBox').hidden = !!l; $('btnLoginOther').hidden = !l;
+    text('loginName', l ? l.name : 'Vertex SACCO'); text('loginTag', l ? 'Member # ' + l.number : ''); $('loginTag').hidden = !l; $('loginEmailBox').hidden = !!l; $('btnLoginOther').hidden = !l;
     $('loginEmail').value = l ? l.email : email; $('loginPass').value = ''; mark('loginErr', false);
     openStepSheet('stepLogin');
   };

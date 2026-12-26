@@ -28,12 +28,12 @@
   function cannotPay(target) {
     const d = A.data; if (!d?.member) return ['Log in first', 'Please log in to your account.'];
     if (d.member.kyc !== 'verified') return ['ID check first', `${d.member.branch} checks your ID before you can pay in. Bring your ID to the branch if you did not do that yet.`];
-    if (!A.settings().payment_accounts.length) return ['Pay at your branch', 'Paying in from the app is not open yet. Please pay at your branch.'];
+    if (!A.settings().payment_accounts.length && !A.settings().direct_pay) return ['Pay at your branch', 'Paying in from the app is not open yet. Please pay at your branch.'];
     if (!d.accounts.some(a => a.status === OPEN)) return ['No savings account yet', 'Your branch opens your savings account first. After that you can pay in here.', branch];
     if (target === 'savings' && !appState.member.accountId) return ['Not possible for this account', 'You cannot pay into this account at the moment. Please ask your branch.', branch];
   }
   const banks = () => [...document.querySelectorAll('#depositGatewayGrid .gateway-opt:not(.vx-off)')].map(b => {
-    const code = b.getAttribute('onclick').match(/'(\w+)', this\)/)[1], v = VERTEX_BANK_ACCOUNTS[code] || { name: 'Chapa', acc: 'Chapa checkout' }; return { code, name: v.name, acc: v.acc, short: b.textContent.trim(), logo: b.querySelector('img')?.outerHTML || '' };
+    const code = b.getAttribute('onclick').match(/'(\w+)', this\)/)[1], v = VERTEX_BANK_ACCOUNTS[code] || { name: A.payName(code), acc: code === 'CH' ? 'Chapa checkout' : '' }; return { code, name: v.name, acc: v.acc, short: b.textContent.trim(), logo: b.querySelector('img')?.outerHTML || '' };
   });
 
   /* ---------- the figures ---------- */

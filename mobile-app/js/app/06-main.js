@@ -938,12 +938,15 @@
       updateDepositButtonText();
     }
 
+    // No account of Vertex for this bank or wallet yet: the payment runs inside the app (customer-pay.js).
+    const paysInside = code => !!code && !VERTEX_BANK_ACCOUNTS[code]?.acc && !!vxApp.settings()?.direct_pay;
+
     function updateDepositButtonText() {
       if (!window.vxApp) return; // the look scripts call this while the page loads
       const val = parseFloat(document.getElementById('customDepositAmt')?.value) || 0, shares = appState.dashboard.depositTarget === 'shares', price = appState.dashboard.sharePrice;
-      const chapa = selectedGateways.deposit.prefix === 'CH';
-      vxApp.text('btnDepositText', val ? `${chapa ? 'Pay with Chapa' : 'Send reference'} · ETB ${val.toLocaleString()}` : 'Enter amount');
-      vxApp.text('depHow', shares ? `One share is ${vxApp.etb(price, 0)}. Pay for whole shares${chapa ? '' : ', then enter the reference'}.` : chapa ? 'Pay with a card, Telebirr or a bank app.' : 'Pay to this account first, then enter the reference.');
+      const inside = paysInside(selectedGateways.deposit.prefix), chapa = selectedGateways.deposit.prefix === 'CH' || inside;
+      vxApp.text('btnDepositText', val ? `${chapa ? 'Pay with ' + vxApp.payName(selectedGateways.deposit.prefix) : 'Send reference'} · ETB ${val.toLocaleString()}` : 'Enter amount');
+      vxApp.text('depHow', shares ? `One share is ${vxApp.etb(price, 0)}. Pay for whole shares${chapa ? '' : ', then enter the reference'}.` : inside && selectedGateways.deposit.prefix !== 'CH' ? 'Vertex checks the payment, then your balance changes.' : chapa ? 'Pay with a card, Telebirr or a bank app.' : 'Pay to this account first, then enter the reference.');
     }
 
     const customAmtInput = document.getElementById('customDepositAmt');
@@ -961,7 +964,7 @@
       document.querySelectorAll(`#${context === 'reg' ? 'regGatewayGrid' : 'depositGatewayGrid'} .gateway-opt`).forEach(b => b.classList.toggle('active', b === btnEl));
       const info = VERTEX_BANK_ACCOUNTS[prefix] || { name: '', acc: '' }, reg = context === 'reg', chapa = prefix === 'CH', off = chapa || !info.acc;
       vxApp.hide(reg ? 'bankPayInfoCard' : 'depBankInfoCard', off); vxApp.hide(reg ? 'regFtInputBox' : 'depFtBox', off); document.getElementById(reg ? 'chapaProgressWrap' : 'depChapaWrap').hidden = !chapa;
-      if (reg) { const inside = !info.acc && !!prefix && !!vxApp.settings()?.direct_pay; vxApp.text('btnPayAndActivateText', chapa || inside ? 'Pay with ' + name : 'Continue'); vxApp.text('regPayText', info.acc && !chapa ? 'Pay to this account, then enter the reference.' : 'Choose how you pay.'); } else updateDepositButtonText();
+      if (reg) { const inside = paysInside(prefix); vxApp.text('btnPayAndActivateText', chapa || inside ? 'Pay with ' + name : 'Continue'); vxApp.text('regPayText', info.acc && !chapa ? 'Pay to this account, then enter the reference.' : 'Choose how you pay.'); } else updateDepositButtonText();
       vxApp.text(context === 'reg' ? 'bankPayName' : 'depBankName', info.name); vxApp.text(context === 'reg' ? 'bankPayAccNum' : 'depBankAccNum', info.acc);
     }
 
@@ -976,11 +979,12 @@
       const box = document.getElementById('customDepositAmt'), amount = parseFloat(box.value) || 0, reference = document.getElementById('depFtInput').value.trim(), target = appState.dashboard.depositTarget, d = appState.dashboard;
       if (!(amount > 0)) return box.focus();
       if (target === 'shares' && !vxApp.mark('depSendErr', Math.round(amount * 100) % Math.round(d.sharePrice * 100) !== 0, `One share is ${vxApp.etb(d.sharePrice, 0)}. Enter the price of whole shares`)) return;
-      const chapa = selectedGateways.deposit.prefix === 'CH';
-      if (!chapa && !vxApp.mark('depFtErr', reference.replace(/\s/g, '').length < 4)) return;
+      const code = selectedGateways.deposit.prefix, inside = paysInside(code), chapa = code === 'CH';
+      if (!chapa && !inside && !vxApp.mark('depFtErr', reference.replace(/\s/g, '').length < 4)) return;
       const p = { purpose: target === 'shares' ? 'shares' : 'savings', amount, provider: selectedGateways.deposit.prefix, reference };
-      if (chapa) return vxPin(`Deposit ${vxApp.etb(amount, 0)} with Chapa`, () => vxChapa('deposit', p.purpose, amount, () => { closeDepositModal(); vxHome.reload(); }));
+      if (chapa && !inside) return vxPin(`Deposit ${vxApp.etb(amount, 0)} with Chapa`, () => vxChapa('deposit', p.purpose, amount, () => { closeDepositModal(); vxHome.reload(); }));
       if (p.purpose === 'savings') p.account_id = target === 'savings' ? appState.member.accountId : CUSTOM_SAVING_ACCOUNTS.find(a => a.id === target)?.uid;
+      if (inside) return vxPin(`Deposit ${vxApp.etb(amount, 0)} with ${vxApp.payName(code)}`, () => vxPayInside(p, { btn: 'btnDoDeposit', err: 'depSendErr', close: closeDepositModal }));
       vxPin(`Deposit ${vxApp.etb(amount, 0)} via ${selectedGateways.deposit.name}`, () => vxApp.busy(document.getElementById('btnDoDeposit'), 'depSendErr', async () => {
         await vxApp.rpc('send_payment_notice', { p });
         closeDepositModal(); await vxHome.reload();
@@ -1461,7 +1465,7 @@ function payMobileLoan(idx) {
     <div class="sheet-err-msg" id="payLoanErr" role="alert"></div>
   </div>`;
   (document.getElementById('phoneStage') || document.body).appendChild(sheet);
-  syncLoanPay(rem);
+  selectLoanPayBank(sheet.querySelector('#payLoanBankGrid .active'));
 }
 
 function setLoanPay(v, rem) {
@@ -1476,14 +1480,15 @@ function syncLoanPay(rem) {
   const btn = document.getElementById('payLoanBtn');
   const ref = document.getElementById('payLoanFtInp').value.trim();
   document.getElementById('payLoanAfter').textContent = ok ? 'ETB ' + (rem - v).toLocaleString() : '—';
-  const chapa = document.querySelector('#payLoanBankGrid .active')?.dataset.code === 'CH';
+  const code = document.querySelector('#payLoanBankGrid .active')?.dataset.code, chapa = code === 'CH' || paysInside(code);
   btn.disabled = !ok || !ref && !chapa;
-  btn.textContent = ok ? chapa ? 'Pay with Chapa' : (!ref ? 'Pay first, then enter the reference' : `Send reference · ETB ${v.toLocaleString()}`) : v > rem ? `Maximum is ETB ${rem.toLocaleString()}` : 'Enter an amount';
+  btn.textContent = ok ? chapa ? 'Pay with ' + vxApp.payName(code) : (!ref ? 'Pay first, then enter the reference' : `Send reference · ETB ${v.toLocaleString()}`) : v > rem ? `Maximum is ETB ${rem.toLocaleString()}` : 'Enter an amount';
 }
 
 function confirmMobileLoanPay(idx) {
   const ln = MOBILE_USER_LOANS[idx], amount = parseFloat(document.getElementById('payLoanAmtInp').value) || 0, reference = document.getElementById('payLoanFtInp').value.trim();
   const code = document.querySelector('#payLoanBankGrid .active').dataset.code;
+  if (ln && amount > 0 && paysInside(code)) return vxPin(`Repay ${vxApp.etb(amount, 0)} with ${vxApp.payName(code)}`, () => vxPayInside({ purpose: 'loan', loan_id: ln.uid, amount, provider: code }, { btn: 'payLoanBtn', err: 'payLoanErr', close: () => document.getElementById('payLoanSheet')?.remove() }));
   if (ln && amount > 0 && code === 'CH') return vxPin(`Repay ${vxApp.etb(amount, 0)} with Chapa`, () => vxChapa('loan', 'loan', amount, () => vxHome.reload()));
   if (!ln || !(amount > 0) || !vxApp.mark('payLoanErr', reference.replace(/\s/g, '').length < 4, 'Enter the reference of your payment')) return;
   vxPin(`Repay ${vxApp.etb(amount, 0)}`, () => vxApp.busy(document.getElementById('payLoanBtn'), 'payLoanErr', async () => {
@@ -1542,5 +1547,6 @@ function renderMobileLoansList() {
 function selectLoanPayBank(btn) {
   btn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
   const b = vxHome.banks().find(x => x.code === btn.dataset.code);
-  vxApp.text('payLoanBankLabel', b.name); vxApp.text('payLoanAccNum', b.acc); syncLoanPay(Number(document.getElementById('payLoanAmtInp').max));
+  vxApp.text('payLoanBankLabel', b.name); vxApp.text('payLoanAccNum', b.acc);
+  const inside = paysInside(b.code); vxApp.hide(document.querySelector('#payLoanSheet .vxp-acc'), inside); vxApp.hide(document.querySelector('#payLoanSheet .vxr-field'), inside); syncLoanPay(Number(document.getElementById('payLoanAmtInp').max));
 }
