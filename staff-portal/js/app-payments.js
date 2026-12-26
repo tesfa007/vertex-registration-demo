@@ -30,7 +30,7 @@
   const what = r => FOR[r.purpose] + (r.purpose === 'shares' ? `, ${r.shares}` : r.loan ? `, ${r.loan}` : '');
   function draw(list) {
     const n = list.filter(r => r.status === 'waiting').length;
-    pane.innerHTML = `<div class="dash-card"><div class="dash-card-header"><div><h3 class="dash-card-title">Payments sent from the app</h3><p class="dash-card-sub">${n ? `${n} waiting. ` : ''}Look for the reference in the bank or wallet statement of Vertex before you accept a payment.</p></div></div><div data-list></div></div>`;
+    pane.innerHTML = `<div class="dash-card"><div class="dash-card-header"><div><h3 class="dash-card-title">Payments sent from the app</h3><p class="dash-card-sub">${n ? `${n} waiting. ` : ''}Look for the reference in the bank or wallet statement of Vertex before you accept a payment. Payments made inside the app are booked at once, without a bank.</p></div></div><div data-list></div></div>`;
     K.table(pane.querySelector('[data-list]'), list, [
       ['Sent', r => r.at, r => esc(when(r.at))],
       ['Member', r => `${r.member} ${r.number || ''}`, r => `<b>${esc(r.member)}</b><br><small>${esc(r.number || 'New')}, ${esc(r.branch)}</small>`],
@@ -38,7 +38,7 @@
       ['Amount (ETB)', r => r.amount, r => `<b>${esc(Number(r.amount).toLocaleString('en-US', { minimumFractionDigits: 2 }))}</b>`],
       ['Paid to', r => `${NAME[r.provider] || r.provider} ${r.paid_to}`, r => `${esc(NAME[r.provider] || r.provider)}<br><small>${esc(r.direct ? 'Paid in the app, not confirmed by the bank' : r.paid_to)}</small>`],
       ['Reference', r => r.reference, r => `<span class="cbs-code-chip">${esc(r.reference)}</span>`],
-      ['Status', r => STATUS[r.status][0], r => `${pill(...STATUS[r.status])}${r.by ? `<br><small>${esc(r.by)}${r.tx_ref ? ', ' + esc(r.tx_ref) : ''}</small>` : ''}${r.reason ? `<br><small>${esc(r.reason)}</small>` : ''}`]
+      ['Status', r => STATUS[r.status][0], r => `${pill(...STATUS[r.status])}${r.direct && r.status === 'accepted' && !r.by ? `<br><small>Booked by the app, ${esc(r.tx_ref || '')}</small>` : ''}${r.by ? `<br><small>${esc(r.by)}${r.tx_ref ? ', ' + esc(r.tx_ref) : ''}</small>` : ''}${r.reason ? `<br><small>${esc(r.reason)}</small>` : ''}`]
     ], {
       name: 'app-payments', filters: [['statuses', r => STATUS[r.status][0]], ['banks', r => NAME[r.provider] || r.provider]], empty: 'No member has sent a payment from the app yet.',
       actions: r => r.can ? [['yes', 'Accept', ' '], ['no', 'Refuse']] : [],

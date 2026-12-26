@@ -1,7 +1,8 @@
 // Payments inside the app: the "Processing payment" screen and the receipt of the design, for the first payment of a
 // new member (vxFirstPay) and for deposits, shares and loan payments (vxPayInside).
 // Used for a bank or wallet that has no account of Vertex in Admin yet. The payment is then saved with a reference
-// of the app, marked as direct in the database, and staff accept it before it is booked.
+// of the app and marked as direct in the database. No bank confirms it. The first payment waits for the ID check at the
+// branch; the others are booked at once, and the member and the staff get a message.
 // Admin, Transactions has the switch. When a real payment service is connected, turn the switch off there and use
 // vxServices.payWithChapa in customer-verify.js. Load after customer-verify.js.
 (function () {
@@ -75,10 +76,11 @@
   window.vxPayInside = (p, ui) => A.busy($(ui.btn), ui.err, async () => {
     const key = JSON.stringify(p), name = A.payName(p.provider); if (last?.key !== key) last = { key, reference: code() };
     const { reference } = last; await processing(name);
-    try { await A.rpc('send_payment_notice', { p: { ...p, reference, direct: true } }); } catch (e) { if (!/already sent/.test(e.message)) throw e; }
+    const r = await A.rpc('send_payment_notice', { p: { ...p, reference, direct: true } }), done = r.status === 'accepted';
     last = null; ui.close();
-    receipt({ name, reference, id: 'TXN-' + reference.slice(3), at: new Date().toISOString(), sum: p.amount, member: A.data.name, head: 'Payment from the app', what: WHAT[p.purpose], note: 'Vertex checks this payment. After that your account changes.' }, async () => {
+    receipt({ name, reference, id: r.tx_ref || 'TXN-' + reference.slice(3), at: new Date().toISOString(), sum: p.amount, member: A.data.name, head: 'Payment from the app', what: WHAT[p.purpose], note: done ? 'This payment is recorded in your account.' : 'Vertex checks this payment. After that your account changes.' }, async () => {
       await vxHome.reload();
+      if (done) return vxHome.tell('Payment received', `${A.etb(p.amount)} ${p.purpose === 'loan' ? 'was paid on your loan' : p.purpose === 'shares' ? 'was received for your shares. Vertex approves the shares next' : 'is in your account'}. You also find a message in your notifications.`);
       vxHome.tell('Payment saved', `Vertex checks your payment of ${A.etb(p.amount)}. ${p.purpose === 'loan' ? 'The loan changes' : p.purpose === 'shares' ? 'You get the shares' : 'The balance changes'} after that, and you get a message here.`);
     });
   });

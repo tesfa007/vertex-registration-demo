@@ -946,7 +946,7 @@
       const val = parseFloat(document.getElementById('customDepositAmt')?.value) || 0, shares = appState.dashboard.depositTarget === 'shares', price = appState.dashboard.sharePrice;
       const inside = paysInside(selectedGateways.deposit.prefix), chapa = selectedGateways.deposit.prefix === 'CH' || inside;
       vxApp.text('btnDepositText', val ? `${chapa ? 'Pay with ' + vxApp.payName(selectedGateways.deposit.prefix) : 'Send reference'} · ETB ${val.toLocaleString()}` : 'Enter amount');
-      vxApp.text('depHow', shares ? `One share is ${vxApp.etb(price, 0)}. Pay for whole shares${chapa ? '' : ', then enter the reference'}.` : inside && selectedGateways.deposit.prefix !== 'CH' ? 'Vertex checks the payment, then your balance changes.' : chapa ? 'Pay with a card, Telebirr or a bank app.' : 'Pay to this account first, then enter the reference.');
+      vxApp.text('depHow', shares ? `One share is ${vxApp.etb(price, 0)}. Pay for whole shares${chapa ? '' : ', then enter the reference'}.` : inside && selectedGateways.deposit.prefix !== 'CH' ? 'The money goes to your account at once.' : chapa ? 'Pay with a card, Telebirr or a bank app.' : 'Pay to this account first, then enter the reference.');
     }
 
     const customAmtInput = document.getElementById('customDepositAmt');
