@@ -48,7 +48,7 @@
     settings = await rpc('app_settings');
     window.vxTerms = settings.terms || {};
     settings.payment_accounts.forEach(a => { VERTEX_BANK_ACCOUNTS[a.provider] = { name: a.name, acc: a.number }; });
-    document.querySelectorAll('.gateway-opt').forEach(b => { const code = (b.getAttribute('onclick') || '').match(/'(\w+)', this\)/)?.[1]; if (code) hide(b, code !== 'CH' && !VERTEX_BANK_ACCOUNTS[code]); });
+    document.querySelectorAll('.gateway-opt').forEach(b => { const code = (b.getAttribute('onclick') || '').match(/'(\w+)', this\)/)?.[1]; if (code) hide(b, code !== 'CH' && !VERTEX_BANK_ACCOUNTS[code] && !(settings.direct_pay && b.closest('#regGatewayGrid'))); });
     const least = Number(settings.monthly), chips = [...$('savingsGrid').children];
     m.shares = settings.min_shares; m.monthlySavings = least; m.sharePrice = Number(settings.share_price);
     text('sharePriceLine', `${etb(settings.share_price, 0)} per share. A new member buys at least ${settings.min_shares}.`); text('shareVal', m.shares);
@@ -102,14 +102,23 @@
     openStepSheet('stepAuthorize');
   };
   window.goToRegistrationPayment = () => {
-    m.signname = $('sigInput').value.trim(); text('payRevName', m.fullName); text('payRevTotal', etb(total(), 0)); const some = settings.payment_accounts.length > 0;
-    ['bankPayInfoCard', 'regFtInputBox', 'regPayLater'].forEach(id => hide(id, !some)); selectPaymentGateway('reg', '', '', null);
-    text('regPayText', some ? 'Pay to this account, then enter the reference.' : `Pay ${etb(total(), 0)} at your branch when you bring your ID.`); text('bankPayAmountBadge', etb(total(), 0));
+    m.signname = $('sigInput').value.trim(); text('payRevName', m.fullName); text('payRevTotal', etb(total(), 0)); const some = settings.payment_accounts.length > 0 || !!settings.direct_pay;
+    ['bankPayInfoCard', 'regFtInputBox'].forEach(id => hide(id, !some)); hide('regPayLater', !some || paid()); selectPaymentGateway('reg', '', '', null);
+    text('regPayText', some ? 'Choose how you pay.' : `Pay ${etb(total(), 0)} at your branch when you bring your ID.`); text('bankPayAmountBadge', etb(total(), 0));
     const first = some && $('regGatewayGrid').querySelector('.gateway-opt:not(.vx-off)'); if (first) first.click();
     openStepSheet('stepPayment');
   };
+  // A payment that ran inside the app counts as long as the sum stays the same.
+  const paid = () => !!(m.paid?.at && m.paid.sum === total());
   window.processRegistrationPayment = () => {
-    m.pay = null;
+    m.pay = null; mark('regPaySendErr', false); const g = selectedGateways.reg;
+    if (paid() || settings.direct_pay && g.prefix && !VERTEX_BANK_ACCOUNTS[g.prefix]) {
+      if (!paid()) {
+        if (settings.max_deposit && !mark('regPaySendErr', total() > Number(settings.max_deposit), `The app can take up to ${etb(settings.max_deposit, 0)}. Please pay at your branch.`)) return;
+        m.paid = { name: g.name, provider: g.prefix, sum: total(), member: m.fullName };
+      }
+      const p = m.paid; return vxFirstPay(p, () => { m.pay = { provider: p.provider, reference: p.reference, direct: true }; afterPayment(); });
+    }
     if (selectedGateways.reg.prefix === 'CH') return vxChapa('reg', 'registration', total(), reference => { m.pay = { provider: 'CH', reference }; afterPayment(); });
     if (settings.payment_accounts.length) {
       const ref = $('regPayAccount').value.trim(); if (!mark('regPayErr', ref.replace(/\s/g, '').length < 4)) return;
@@ -137,9 +146,9 @@
     nominee_name: m.nomineeName, nominee_relationship: m.nomineeRel, nominee_phone: m.nomineePhone, shares: m.shares, monthly: m.monthlySavings, signname: m.signname });
   async function send(kept) {
     const p = kept?.p || answers(), pay = kept ? kept.pay : m.pay, sum = kept ? kept.sum : total();
-    await rpc('register_as_member', { p }); drop();
-    let paid = '';
-    if (pay) try { await rpc('send_payment_notice', { p: { ...pay, purpose: 'registration', amount: sum } }); paid = ' It also checks your payment.'; } catch (e) { paid = ' Your payment reference was not saved, so please show it at the branch.'; }
+    // One step in the database: the application and its payment are saved together.
+    const r = await rpc('register_and_pay', { p, p_pay: pay ? { ...pay, amount: sum } : null }); drop();
+    const paid = !pay ? '' : !r.paid ? ` Your payment was not saved (${r.why}). Please show the reference ${pay.reference} at the branch.` : pay.direct ? ` Your payment of ${etb(sum, 0)} is saved with the reference ${pay.reference}.` : ' It also checks your payment.';
     await load(); remember(); document.dispatchEvent(new Event('vx:customer'));
     text('passText', `Bring your ID to ${data.member.branch}. The branch checks it and opens your membership.${paid}`);
     text('passName', data.name); text('passAccount', data.member.number); text('passBranch', data.member.branch); text('passCode', p.shares);
@@ -233,7 +242,9 @@
   }
   async function signOut() { try { await auth.signOut(); } catch (_) { } try { sessionStorage.removeItem('vx-customer-auth'); drop(); } catch (_) { } location.replace(location.pathname); }
 
-  window.vxApp = { esc, etb, day, words, run, rpc, text, hide, busy, mark, load, ready, data: null, settings: () => settings, sb };
+  // The name of a bank or wallet as the buttons of the app call it.
+  const payName = code => [...document.querySelectorAll('#regGatewayGrid .gateway-opt')].map(b => (b.getAttribute('onclick') || '').match(/'reg', '([^']+)', '(\w+)'/)).find(x => x?.[2] === code)?.[1] || code;
+  window.vxApp = { payName, esc, etb, day, words, run, rpc, text, hide, busy, mark, load, ready, data: null, settings: () => settings, sb };
   window.vxAccount = { enter: () => enter().catch(retry), signIn: openMemberLoginSheet, signOut, view, other: () => { try { localStorage.removeItem(LAST); } catch (_) { } $('loginEmail').value = email = ''; openMemberLoginSheet(); } };
 
   // A forgotten phone or tab closes by itself after ten minutes.

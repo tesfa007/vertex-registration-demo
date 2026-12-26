@@ -23,8 +23,8 @@ btn.onclick=()=>{
 new MutationObserver(dim).observe(pane,{attributes:true});
 const first=document.getElementById('paneStepChannel');
 new MutationObserver(()=>{if(!first.hidden){set(false);msg.textContent=''}}).observe(first,{attributes:true,attributeFilter:['hidden']});
-/* The texts come from the settings of Vertex. Blank lines make paragraphs. */
-const docs=t=>{const v=String((window.vxTerms||{})[t?'privacy':'rules']||'').trim();return (v||'Please ask your branch for this text before you sign.').split(/\n\s*\n/).map(x=>'<section><p style="white-space:pre-wrap">'+vxApp.esc(x)+'</p></section>').join('')};
+/* The texts come from the settings of Vertex. Blank lines make sections, and a first line like "1. Membership" is the heading. */
+const docs=t=>{const v=String((window.vxTerms||{})[t?'privacy':'rules']||'').trim();return (v||'Please ask your branch for this text before you sign.').split(/\n\s*\n/).map(x=>{const h=x.match(/^\s*(\d+\.\s[^\n]{1,80})\n([\s\S]+)$/);return '<section>'+(h?'<h4>'+vxApp.esc(h[1])+'</h4>':'')+'<p style="white-space:pre-wrap">'+vxApp.esc(h?h[2]:x)+'</p></section>'}).join('')};
 function open(t,from){
   if(document.getElementById('profEditSheet'))return;
   const sh=document.createElement('div');sh.id='profEditSheet';sh.className='vxpw vxag';

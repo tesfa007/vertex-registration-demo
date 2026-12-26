@@ -49,7 +49,8 @@ var stack=[],openers=new Map(),madeInert=new Set(),titleN=0;
 var initial=new WeakSet(all('*',document.body));
 var bio=document.getElementById('modalBiometricPrompt');
 function layers(){return all('.sacco-drawer-backdrop,#sheetBackdrop').concat(bio?[bio]:[])}
-function isOpen(l){if(l.id==='modalBiometricPrompt')return l.classList.contains('active');var s=getComputedStyle(l);return s.display!=='none'&&s.pointerEvents!=='none'}
+/* a window on a page that is not shown covers nothing, so it must not block the page that is shown */
+function isOpen(l){if(!l.getClientRects().length)return false;if(l.id==='modalBiometricPrompt')return l.classList.contains('active');var s=getComputedStyle(l);return s.display!=='none'&&s.pointerEvents!=='none'}
 function isDash(l){var d=document.getElementById('paneStepDashboard');return l.id==='sheetBackdrop'&&d&&!d.hidden&&getComputedStyle(d).display!=='none'}
 function sync(){
  var ls=layers(),open=ls.filter(isOpen);
