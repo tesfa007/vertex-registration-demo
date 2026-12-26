@@ -7,6 +7,7 @@
   const BANK = { TB: 'Telebirr', CBE: 'CBE Birr', CB: 'Commercial Bank of Ethiopia', AW: 'Awash Bank', AM: 'Dashen Amole', BOA: 'Bank of Abyssinia', HB: 'Hibret Bank', ZB: 'Zemen Bank' };
   const FOR = { savings: 'Savings', shares: 'Shares', loan: 'Loan repayment', registration: 'First payment of a new member' }, STATUS = { waiting: ['Waiting', 'wait'], accepted: ['Accepted', 'ok'], refused: ['Refused', 'bad'] };
   window.vxBanks = BANK;
+  const NAME = { ...BANK, CH: 'Chapa' };
 
   const tab = document.createElement('button'), pane = document.createElement('div');
   tab.type = 'button'; tab.className = 'pay-sub-btn'; tab.dataset.payTab = 'app'; tab.innerHTML = 'App Payments <span class="pay-sub-badge" data-ld-badge="notices" hidden></span>';
@@ -35,19 +36,19 @@
       ['Member', r => `${r.member} ${r.number || ''}`, r => `<b>${esc(r.member)}</b><br><small>${esc(r.number || 'New')}, ${esc(r.branch)}</small>`],
       ['For', what, r => `${esc(what(r))}${r.account ? `<br><small>${esc(r.account)}</small>` : ''}`],
       ['Amount (ETB)', r => r.amount, r => `<b>${esc(Number(r.amount).toLocaleString('en-US', { minimumFractionDigits: 2 }))}</b>`],
-      ['Paid to', r => `${BANK[r.provider] || r.provider} ${r.paid_to}`, r => `${esc(BANK[r.provider] || r.provider)}<br><small>${esc(r.paid_to)}</small>`],
+      ['Paid to', r => `${NAME[r.provider] || r.provider} ${r.paid_to}`, r => `${esc(NAME[r.provider] || r.provider)}<br><small>${esc(r.direct ? 'Paid in the app, not confirmed by the bank' : r.paid_to)}</small>`],
       ['Reference', r => r.reference, r => `<span class="cbs-code-chip">${esc(r.reference)}</span>`],
       ['Status', r => STATUS[r.status][0], r => `${pill(...STATUS[r.status])}${r.by ? `<br><small>${esc(r.by)}${r.tx_ref ? ', ' + esc(r.tx_ref) : ''}</small>` : ''}${r.reason ? `<br><small>${esc(r.reason)}</small>` : ''}`]
     ], {
-      name: 'app-payments', filters: [['statuses', r => STATUS[r.status][0]], ['banks', r => BANK[r.provider] || r.provider]], empty: 'No member has sent a payment from the app yet.',
+      name: 'app-payments', filters: [['statuses', r => STATUS[r.status][0]], ['banks', r => NAME[r.provider] || r.provider]], empty: 'No member has sent a payment from the app yet.',
       actions: r => r.can ? [['yes', 'Accept', ' '], ['no', 'Refuse']] : [],
       onAction: (a, r) => decide(r, a === 'yes')
     });
   }
   function decide(r, yes) {
-    const kv = [['Member', `${r.member} ${r.number || ''}`], ['Amount', etb(r.amount)], ['For', what(r)], ['Paid to', `${BANK[r.provider] || r.provider}, ${r.paid_to}`], ['Reference', r.reference]];
+    const kv = [['Member', `${r.member} ${r.number || ''}`], ['Amount', etb(r.amount)], ['For', what(r)], ['Paid to', `${NAME[r.provider] || r.provider}, ${r.paid_to}`], ['Reference', r.reference]];
     dialog(yes ? 'Accept this payment' : 'Refuse this payment', `<div class="as-kv">${kv.map(([k, v]) => `<div><span>${k}</span>${esc(v)}</div>`).join('')}</div>
-      ${yes ? '<div class="as-form" style="margin-top:14px"><label class="as-check full"><input type="checkbox" required> <span>I found this reference and this amount in the statement of Vertex<small>The money is then recorded as a deposit, and the member gets a message.</small></span></label></div>'
+      ${yes ? `<div class="as-form" style="margin-top:14px"><label class="as-check full"><input type="checkbox" required> <span>${r.direct ? 'I checked this payment with the member' : 'I found this reference and this amount in the statement of Vertex'}<small>${r.direct ? `${esc(NAME[r.provider] || r.provider)} is not connected yet, so no bank confirmed this payment. ` : ''}The money is then recorded as a deposit, and the member gets a message.</small></span></label></div>`
         : '<div class="as-form" style="margin-top:14px"><label class="full">Reason<textarea class="pay-input" name="reason" rows="2" minlength="5" maxlength="300" required></textarea><small>The member reads this in the app.</small></label></div>'}`, {
       save: yes ? 'Accept payment' : 'Refuse payment',
       onSave: async (form, f) => {

@@ -961,7 +961,7 @@
       document.querySelectorAll(`#${context === 'reg' ? 'regGatewayGrid' : 'depositGatewayGrid'} .gateway-opt`).forEach(b => b.classList.toggle('active', b === btnEl));
       const info = VERTEX_BANK_ACCOUNTS[prefix] || { name: '', acc: '' }, reg = context === 'reg', chapa = prefix === 'CH', off = chapa || !info.acc;
       vxApp.hide(reg ? 'bankPayInfoCard' : 'depBankInfoCard', off); vxApp.hide(reg ? 'regFtInputBox' : 'depFtBox', off); document.getElementById(reg ? 'chapaProgressWrap' : 'depChapaWrap').hidden = !chapa;
-      if (reg) vxApp.text('btnPayAndActivateText', chapa ? 'Pay with Chapa' : 'Continue'); else updateDepositButtonText();
+      if (reg) { const inside = !info.acc && !!prefix && !!vxApp.settings()?.direct_pay; vxApp.text('btnPayAndActivateText', chapa || inside ? 'Pay with ' + name : 'Continue'); vxApp.text('regPayText', info.acc && !chapa ? 'Pay to this account, then enter the reference.' : 'Choose how you pay.'); } else updateDepositButtonText();
       vxApp.text(context === 'reg' ? 'bankPayName' : 'depBankName', info.name); vxApp.text(context === 'reg' ? 'bankPayAccNum' : 'depBankAccNum', info.acc);
     }
 

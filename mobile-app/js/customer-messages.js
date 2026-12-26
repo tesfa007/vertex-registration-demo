@@ -83,6 +83,7 @@
   document.addEventListener('vx:customer', async () => {
     try { who = await role(); if (who === 'customer') { check(); const r = await rpc('my_notifications', { p_limit: 1 }); document.getElementById('toggleNotifs').checked = !KINDS.every(k => r.muted.includes(k)); } } catch (_) { }
   });
-  window.vxOpenChat = () => { tab = 'chat'; openNotifDrawer(); };
+  // The window belongs to the member pages. Opened from another page it would be invisible and block that page.
+  window.vxOpenChat = () => { if (appState.currentPane !== 'stepDashboard') return; tab = 'chat'; openNotifDrawer(); };
   setInterval(check, 60000);
 })();

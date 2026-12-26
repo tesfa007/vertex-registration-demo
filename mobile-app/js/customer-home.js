@@ -20,7 +20,8 @@
     s.onclick = e => { const go = e.target.closest('[data-go]'); if (e.target === s || go || e.target.closest('[data-x]')) s.remove(); if (go && action) action[1](); };
     $('phoneStage').appendChild(s);
   }
-  const branch = ['Write to my branch', () => vxOpenChat()];
+  // Messages are part of the member pages. Before that, the way to them is to log in.
+  const branch = ['Write to my branch', () => appState.currentPane === 'stepDashboard' ? vxOpenChat() : tell('Log in first', 'Members write to their branch after they log in. You can also call or visit the branch.')];
   const later = what => tell(what, 'This is not open yet. Your branch can help you with it.', branch);
 
   /* ---------- payments ---------- */
@@ -55,7 +56,7 @@
     }));
     // Payments that Vertex still checks, or did not accept, stand above the posted transactions.
     d.transactions = notices.filter(n => n.status !== 'accepted').map((n, i) => ({ id: 'P-' + n.reference + '-' + i, ref: n.reference, title: FOR[n.purpose]?.[0] || 'Payment', category: FOR[n.purpose]?.[1] || 'savings', amount: Number(n.amount), at: n.at, time: day(n.at, true), positive: true,
-      method: VERTEX_BANK_ACCOUNTS[n.provider]?.name || n.provider, account: 'Vertex SACCO', status: n.status === 'waiting' ? 'Vertex checks it' : 'Not accepted', reason: n.reason }))
+      method: A.payName(n.provider), account: 'Vertex SACCO', status: n.status === 'waiting' ? 'Vertex checks it' : 'Not accepted', reason: n.reason }))
       .concat(transactions.map(t => ({ id: t.ref, ref: t.ref, receipt: true, title: t.type === 'transfer' ? (t.into ? 'Transfer received' : 'Transfer sent') : (KIND[t.type] || [t.type])[0], category: (KIND[t.type] || [0, 'savings'])[1], type: t.type, amount: Number(t.amount), at: t.at, time: day(t.at, true),
         positive: t.into, method: t.channel || 'Internal', account: t.account, status: t.status === 'Pending' ? 'Waiting for approval' : t.status })));
     return { m, main, open, own, active, saving, state };
