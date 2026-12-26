@@ -115,7 +115,7 @@
     if (paid() || settings.direct_pay && g.prefix && !VERTEX_BANK_ACCOUNTS[g.prefix]) {
       if (!paid()) {
         if (settings.max_deposit && !mark('regPaySendErr', total() > Number(settings.max_deposit), `The app can take up to ${etb(settings.max_deposit, 0)}. Please pay at your branch.`)) return;
-        m.paid = { name: g.name, provider: g.prefix, sum: total(), member: m.fullName };
+        m.paid = { name: g.name, provider: g.prefix, sum: total(), member: m.fullName, branch: settings.branches.find(b => b.id === m.branch)?.name };
       }
       const p = m.paid; return vxFirstPay(p, () => { m.pay = { provider: p.provider, reference: p.reference, direct: true }; afterPayment(); });
     }
@@ -150,9 +150,11 @@
     const r = await rpc('register_and_pay', { p, p_pay: pay ? { ...pay, amount: sum } : null }); drop();
     const paid = !pay ? '' : !r.paid ? ` Your payment was not saved (${r.why}). Please show the reference ${pay.reference} at the branch.` : pay.direct ? ` Your payment of ${etb(sum, 0)} is saved with the reference ${pay.reference}.` : ' It also checks your payment.';
     await load(); remember(); document.dispatchEvent(new Event('vx:customer'));
-    text('passText', `Bring your ID to ${data.member.branch}. The branch checks it and opens your membership.${paid}`);
+    // The first payment opened the account at once, or the branch opens it after the ID check.
+    text('passText', r.open ? `Your account is open. You have ${p.shares} shares and your first saving of ${etb(p.monthly, 0)}. Please bring your ID to ${data.member.branch} soon: the branch still checks it.` : `Bring your ID to ${data.member.branch}. The branch checks it and opens your membership.${paid}`);
+    const pass = $('paneStepPassbook'), title = r.open ? 'Membership activated' : 'Application sent'; pass.querySelector('h3').textContent = title; pass.querySelector('.vxs-ok').lastChild.textContent = r.open ? 'Active' : 'Waiting';
     text('passName', data.name); text('passAccount', data.member.number); text('passBranch', data.member.branch); text('passCode', p.shares);
-    appState.sheetHistory = []; openStepSheet('stepPassbook');
+    appState.sheetHistory = []; openStepSheet('stepPassbook'); text('sheetTitle', title);
   }
   // While the email waits to be confirmed, the answers stay in this tab only. The password is never kept.
   const DRAFT = 'vx-application';

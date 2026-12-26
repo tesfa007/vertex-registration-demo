@@ -1,0 +1,6 @@
+{
+  "headers": [
+    { "source": "/mobile-app/assets/app/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/modules/shared/assets/receipt/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+  ]
+}

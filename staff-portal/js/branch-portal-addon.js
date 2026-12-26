@@ -61,7 +61,7 @@
 
   /* ---------- customer table ---------- */
   const IN_MODULE = {
-    pending: c => c.status === 'pending', verified: c => c.status === 'verified', kyc_waiting: c => c.status === 'kyc_waiting',
+    pending: c => c.status === 'pending' || c.toCheck, verified: c => c.status === 'verified' && !c.toCheck, kyc_waiting: c => c.status === 'kyc_waiting',
     empty_photo: c => !c.hasPhoto, no_sig: c => !c.hasSig, ready: c => c.status === 'verified' && !accountsByMember().has(c._dbId),
     app: c => c.channel === 'phone'
   };
@@ -70,12 +70,14 @@
   // What kind of members the app brings.
   function appLine() {
     const l = REG_CUSTOMERS.filter(IN_MODULE.app), n = f => l.filter(f).length.toLocaleString();
-    return l.length ? `${n(() => true)} registered in the app: ${n(c => ['pending', 'kyc_waiting'].includes(c.status))} waiting for the ID check, ${n(c => c.status === 'verified')} verified, ${n(c => c.status === 'rejected')} rejected. ${n(c => c.fan)} gave a Fayda number, ${n(c => !accountsByMember().has(c._dbId))} have no account yet.` : 'Nobody has registered in the mobile app yet.';
+    return l.length ? `${n(() => true)} registered in the app: ${n(c => ['pending', 'kyc_waiting'].includes(c.status) || c.toCheck)} waiting for the ID check, ${n(c => c.status === 'verified' && !c.toCheck)} verified, ${n(c => c.status === 'rejected')} rejected. ${n(c => c.fan)} gave a Fayda number, ${n(c => !accountsByMember().has(c._dbId))} have no account yet.` : 'Nobody has registered in the mobile app yet.';
   }
   // Members that already have an account; built once per table refresh.
   let memberIds = null;
   const accountsByMember = () => memberIds || (memberIds = new Set(CBS_ACCOUNTS_DATA.map(a => a.memberId)));
   let visible = [];
+  // The same roles as member_doc_start in the database.
+  const mayAdd = () => window.vxKit?.isSuper() || ['members.create_branch', 'members.update_branch', 'kyc.verify_branch'].some(p => window.vxKit?.can(p));
   const pill = (ok, yes, no) => `<span class="dash-status-pill ${ok ? 'ok' : 'review'}">${ok ? yes : no}</span>`;
   const button = (act, c, text) => `<button type="button" class="btn-table-action" data-vx="${act}" data-id="${esc(c.id)}">${text}</button>`;
 
@@ -90,11 +92,11 @@
     visible = REG_CUSTOMERS.filter(c => (!IN_MODULE[mod] || IN_MODULE[mod](c)) && (mod === 'query' ? matches(c) : !val('regQueryInput') || norm([c.name, c.id, c.phone, c.fan].join(' ')).includes(norm(val('regQueryInput')))));
     const cut = visible.length > 300;
     el('regHubTbody').innerHTML = (visible.slice(0, 300).map(c => {
-      const next = !c.hasPhoto ? button('photo', c, 'Add Photo') : !c.hasSig ? button('sign', c, 'Capture Sign')
-        : c.status !== 'verified' ? button('verify', c, 'Check ID') : !accountsOf(c).length ? button('account', c, 'Create Account') : '';
+      const next = !c.hasPhoto && mayAdd() ? button('photo', c, 'Add Photo') : !c.hasSig && mayAdd() ? button('sign', c, 'Capture Sign')
+        : c.status !== 'verified' || c.toCheck ? button('verify', c, 'Check ID') : !accountsOf(c).length ? button('account', c, 'Create Account') : '';
       return `<tr><td><b>${esc(c.name)}</b>${c.kind === 'institution' ? '<div class="vx-sub">Institution</div>' : c.kind === 'mini_sacco' ? '<div class="vx-sub">Mini-SACCO</div>' : c.employer ? `<div class="vx-sub">${esc(c.employer)}</div>` : ''}<div class="vx-sub">${esc(FROM[c.channel] || c.channel)}${c.usesApp && c.channel !== 'phone' ? ', uses the app' : ''}</div></td><td><span class="cbs-code-chip">${esc(c.id)}</span></td>
         <td><b>${esc(c.phone)}</b><div class="vx-sub">${esc(c.fan)}</div></td>
-        <td>${c.kind && c.kind !== 'individual' ? 'Not needed' : pill(c.hasPhoto, 'Uploaded', 'Missing')}</td><td>${pill(c.hasSig, 'Signed', 'Missing')}</td><td>${pill(c.status === 'verified', esc(c.kyc), esc(c.kyc))}</td>
+        <td>${c.kind && c.kind !== 'individual' ? 'Not needed' : pill(c.hasPhoto, 'Uploaded', 'Missing')}</td><td>${pill(c.hasSig, 'Signed', 'Missing')}</td><td>${pill(c.status === 'verified' && !c.toCheck, esc(c.kyc), esc(c.kyc))}</td>
         <td class="vx-row-actions">${next}${button('inspect', c, 'Inspect')}</td></tr>`;
     }).join('') || `<tr><td colspan="7" class="vx-empty">${REG_CUSTOMERS.length ? 'No matching customers found.' : 'No members registered yet.'}</td></tr>`)
       + (cut ? `<tr><td colspan="7" class="vx-empty">Showing the first 300 of ${visible.length.toLocaleString()}. Search to narrow the list.</td></tr>` : '');

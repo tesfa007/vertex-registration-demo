@@ -27,10 +27,12 @@
   /* ---------- payments ---------- */
   function cannotPay(target) {
     const d = A.data; if (!d?.member) return ['Log in first', 'Please log in to your account.'];
-    if (d.member.kyc !== 'verified') return ['ID check first', `${d.member.branch} checks your ID before you can pay in. Bring your ID to the branch if you did not do that yet.`];
+    // With the switch in Admin the first money that comes in opens the membership and the account.
+    const auto = A.settings().auto && d.member.kyc !== 'rejected' && (d.member.kind || 'individual') === 'individual';
+    if (d.member.kyc !== 'verified' && !auto) return ['ID check first', `${d.member.branch} checks your ID before you can pay in. Bring your ID to the branch if you did not do that yet.`];
     if (!A.settings().payment_accounts.length && !A.settings().direct_pay) return ['Pay at your branch', 'Paying in from the app is not open yet. Please pay at your branch.'];
-    if (!d.accounts.some(a => a.status === OPEN)) return ['No savings account yet', 'Your branch opens your savings account first. After that you can pay in here.', branch];
-    if (target === 'savings' && !appState.member.accountId) return ['Not possible for this account', 'You cannot pay into this account at the moment. Please ask your branch.', branch];
+    if (!d.accounts.some(a => a.status === OPEN) && !auto) return ['No savings account yet', 'Your branch opens your savings account first. After that you can pay in here.', branch];
+    if (target === 'savings' && !appState.member.accountId && !(auto && !d.accounts.some(a => a.status === OPEN))) return ['Not possible for this account', 'You cannot pay into this account at the moment. Please ask your branch.', branch];
   }
   const banks = () => [...document.querySelectorAll('#depositGatewayGrid .gateway-opt:not(.vx-off)')].map(b => {
     const code = b.getAttribute('onclick').match(/'(\w+)', this\)/)[1], v = VERTEX_BANK_ACCOUNTS[code] || { name: A.payName(code), acc: code === 'CH' ? 'Chapa checkout' : '' }; return { code, name: v.name, acc: v.acc, short: b.textContent.trim(), logo: b.querySelector('img')?.outerHTML || '' };
@@ -43,7 +45,7 @@
     d.savingsBalance = Number(main?.balance || 0); d.savingsTotal = sum(open, a => a.balance); d.sharesCount = sum(own, s => s.count); d.sharesTotal = sum(own, s => s.total);
     d.sharePrice = Number(st.share_price) || (d.sharesCount ? d.sharesTotal / d.sharesCount : 0); d.loanBalance = sum(active, l => l.outstanding);
     if (d.activeSavingsId && !open.some(a => a.number === d.activeSavingsId)) d.activeSavingsId = null;
-    Object.assign(appState.member, { fullName: name, email, memberNumber: m.number, phone: m.phone, state: KYC[m.kyc] || m.kyc, accountNumber: main?.number || '', accountId: main?.status === OPEN && !main.matures ? main.id : null,
+    Object.assign(appState.member, { fullName: name, email, memberNumber: m.number, phone: m.phone, state: m.id_waiting ? 'Bring your ID to the branch' : KYC[m.kyc] || m.kyc, accountNumber: main?.number || '', accountId: main?.status === OPEN && !main.matures ? main.id : null,
       savingRate: Number(main?.rate || 0), monthlySavings: Number(saving?.monthly || 0), behind: Number(saving?.behind || 0),
       savingLine: !main ? 'No savings account yet' : Number(saving?.behind) ? `${etb(saving.behind, 0)} monthly saving to pay` : saving ? 'Monthly saving is up to date' : pct(main.rate) + ' a year' });
     const state = a => a.status === OPEN ? 'Active' : a.status === 'New' || a.status === 'Pending' ? 'Waiting' : a.status;
@@ -67,7 +69,7 @@
     const { m, main, open, active, saving, state } = read(), d = appState.dashboard, me = appState.member, words = me.fullName.trim().split(/\s+/), first = words[0] || 'Member', letter = first[0]?.toUpperCase() || '';
     const hour = +new Date().toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', hour12: false });
     text('dashGreetingTime', hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'); text('dashGreetingName', first); text('dashAvatarInitial', letter); text('profAvatarInitial', letter);
-    A.hide(document.querySelector('.sacco-verified-glyph'), m.kyc !== 'verified');
+    A.hide(document.querySelector('.sacco-verified-glyph'), m.kyc !== 'verified' || m.id_waiting);
     if (!photoOf) $('phoneStage').style.setProperty('--vx-me', `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#79FB8F"/><text x="48" y="64" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="700" fill="#0A140B">${esc(letter)}</text></svg>`)}")`);
     window.vxLook?.(m.number);
 
@@ -89,7 +91,7 @@
     // Profile and passbook
     const none = 'Not added', person = !m.kind || m.kind === 'individual';
     text('profName', me.fullName); text('profLocation', [m.subcity, m.city].filter(Boolean).join(', ') || m.branch); text('profCheck', me.state); text('profMemberId', m.number); text('profPhone', m.phone); text('profBranch', m.branch);
-    text('profNominee', m.nominee ? `${m.nominee}${m.nominee_relationship ? ` (${m.nominee_relationship})` : ''}` : none); text('profKyc', m.kyc === 'verified' ? `Checked${m.fan ? ', with Fayda number' : ''}` : me.state);
+    text('profNominee', m.nominee ? `${m.nominee}${m.nominee_relationship ? ` (${m.nominee_relationship})` : ''}` : none); text('profKyc', m.kyc === 'verified' && !m.id_waiting ? `Checked${m.fan ? ', with Fayda number' : ''}` : me.state);
     text('profEmail', me.email); text('profDob', m.dob ? day(m.dob + 'T12:00:00') : none); text('profJob', m.occupation || none); text('profNomPhone', m.nominee_phone || none);
     if (!person) $('profNominee').previousElementSibling.textContent = 'Contact person';
     text('pbBranch', m.branch); text('pbCertNum', day(m.since)); text('pbState', m.kyc === 'verified' ? 'Active' : 'Waiting');
@@ -104,16 +106,17 @@
       || '<p class="vx-p">Ask your branch about our savings accounts.</p>';
     $('savingsPlanList').insertAdjacentHTML('beforeend', `<button type="button" class="vxs-plan" onclick="closeSavingsAccountsModal();openNewSavingSheet()"><span class="vxs-ico">${ic('sparkle', 22)}</span><span class="vxs-mid"><b>New saving account</b><i>For a goal, with a monthly pledge</i></span>${ic('chev-r', 16).replace('class="vi"', 'class="vxs-chev vi"')}</button>`);
 
-    notice(m); refreshDashboardBalances(); window.vxSyncOutlook?.(); history(); credit(); loans().catch(() => { });
+    notice(m); refreshDashboardBalances(); window.vxSyncOutlook?.(); history(); credit(); loans().catch(() => { }); window.vxRecent?.();
   }
 
   /* ---------- credit score, level and borrowing limit ---------- */
   let loanLine = '', photoOf = null;
-  const WHY = c => ({ id: 'Opens after your ID check', late: 'Pay the late loan first', months: `Opens after ${c.min_months} months of saving`, account: 'Opens with your savings account' }[c.reason]) || (Number(c.credit_limit) ? '' : Number(c.owed) ? 'Used by your loan' : 'Save more to raise it');
-  const canBorrow = () => { const v = Number(appState.dashboard.loanLimit || 0); return v >= 500 ? v : 0; };
+  // Instant credit has its own limit, without the committee, as long as it is switched on in Admin.
+  const WHY = c => c.instant ? { id: 'Opens with your first payment', account: 'Opens with your first payment', late: 'Pay the late loan first' }[c.instant.reason] || (Number(c.instant.limit) >= 500 ? '' : 'Used by your loan') : ({ id: 'Opens after your ID check', late: 'Pay the late loan first', months: `Opens after ${c.min_months} months of saving`, account: 'Opens with your savings account' }[c.reason]) || (Number(c.credit_limit) ? '' : Number(c.owed) ? 'Used by your loan' : 'Save more to raise it');
+  const canBorrow = () => { const c = appState.dashboard.credit, v = Number((c?.instant ? c.instant.limit : c?.credit_limit) || 0); return v >= 500 ? v : 0; };
   async function credit() {
     let c; try { c = await rpc('my_credit'); } catch (_) { return; }
-    appState.dashboard.credit = c; appState.dashboard.loanLimit = Number(c?.credit_limit || 0); drawCredit(); refreshDashboardBalances(); window.vxSyncOutlook?.();
+    appState.dashboard.credit = c; appState.dashboard.loanLimit = Math.max(Number(c?.credit_limit || 0), Number(c?.instant?.limit || 0)); drawCredit(); refreshDashboardBalances(); window.vxSyncOutlook?.();
     if (c?.photo && c.photo !== photoOf) try {
       const r = await A.sb().storage.from('member-docs').download(c.photo); if (r.error) return;
       const f = new FileReader(); f.onload = () => { photoOf = c.photo; $('phoneStage').style.setProperty('--vx-me', `url("${f.result}")`); }; f.readAsDataURL(r.data);
@@ -131,14 +134,14 @@
   }
   function explain() {
     const c = appState.dashboard.credit, NAME = { start: 'First deposit', shares: 'Shares', time: 'Time as a saver', regular: 'Saving every month', balance: 'Savings balance', repay: 'Paying loans on time' };
-    tell('How your score is made', `${Object.keys(NAME).map(k => `${NAME[k]}: ${c.parts?.[k] || 0} of ${c.full[k]}`).join('\n')}\n\nMore points give a higher level, and a higher level a higher borrowing limit. The loan committee decides about every loan.`);
+    tell('How your score is made', `${Object.keys(NAME).map(k => `${NAME[k]}: ${c.parts?.[k] || 0} of ${c.full[k]}`).join('\n')}\n\nMore points give a higher level, and a higher level a higher borrowing limit. ${c.instant ? 'Instant credit is paid at once, up to your limit. For the other loans the loan committee decides.' : 'The loan committee decides about every loan.'}`);
   }
 
   // One line at the top while the branch still has to check the member.
   function notice(m) {
     let n = $('vxNote'); if (!n) { n = document.createElement('div'); n.id = 'vxNote'; n.setAttribute('role', 'status'); n.style.cssText = 'margin:0 0 12px;padding:14px 16px;border-radius:18px;background:var(--s,#101312);color:var(--tx,#F4F6F4);font:600 13px/1.45 "Plus Jakarta Sans",sans-serif'; $('dashTabHome').prepend(n); }
     n.hidden = m.kyc === 'verified'; n.style.display = n.hidden ? 'none' : 'block';
-    n.textContent = m.kyc === 'rejected' ? `${m.branch} did not accept your ID check. Please contact the branch.` : `${m.branch} still has to check your ID. Bring it to the branch if you did not do that yet.`;
+    n.textContent = m.kyc === 'rejected' ? `${m.branch} did not accept your ID check. Please contact the branch.` : `${m.branch} still has to check your ID. ${A.settings()?.auto && (m.kind || 'individual') === 'individual' ? 'Your account opens with your first payment: press Deposit.' : 'Bring it to the branch if you did not do that yet.'}`;
   }
   let drawn = '';
   async function history() {

@@ -1011,6 +1011,8 @@
       vxApp.text('calcLoanHeadline', vxHome.canBorrow() ? 'Pre-approved · Disbursed in 30 seconds' : vxHome.whyNot());
       const modal = document.getElementById('modalLoan');
       if (modal) modal.classList.add('active');
+      // The limit may still be on its way right after the sign-in.
+      if (!appState.dashboard.credit) vxHome.credit().then(() => { if (appState.dashboard.credit && modal?.classList.contains('active')) openLoanModal(); });
     }
 
     function closeLoanModal() {
@@ -1054,7 +1056,7 @@
       });
 
       // 4. Cooperative calculations (9.5% p.a. Fixed)
-      const interest = Math.round(amt * 0.095 * (months / 12));
+      const interest = Math.round(amt * Number(appState.dashboard.credit?.instant?.rate ?? 9.5) / 100 * (months / 12));
       const total = amt + interest;
       const monthly = Math.round(total / months);
 
