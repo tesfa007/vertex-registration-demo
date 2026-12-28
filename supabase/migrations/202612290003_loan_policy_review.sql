@@ -61,28 +61,6 @@ begin
     'kinds', coalesce((select jsonb_agg(jsonb_build_object('name', c.name, 'documents', c.data->>'documents', 'max_ltv', (c.data->>'max_ltv')::numeric, 'max_loan', (c.data->>'max_loan')::numeric) order by c.code) from public.register_items c where c.kind = 'collateral_category' and c.status = 'Active'), '[]'));
 end $$;
 
--- Adds, changes or takes away the guarantee of a request that still waits for the committee.
-create or replace function public.set_loan_guarantee(p_loan uuid, p_guarantee uuid) returns jsonb language plpgsql security definer set search_path = public as $$
-declare l public.loans%rowtype; v_old uuid;
-begin
-  perform public.require_staff();
-  select * into l from public.loans where id = p_loan for update;
-  if not found or not (public.is_super_admin() or (public.has_permission('loans.process_branch') and l.branch_id = (select branch_id from public.current_active_profile()))) then
-    raise exception 'Your access does not include the guarantee of this loan' using errcode = '42501'; end if;
-  if l.status <> 'Pending' or l.product_type = 'Instant Credit' then raise exception 'The committee has decided this loan. Its guarantee cannot change any more' using errcode = '22023'; end if;
-  if p_guarantee is not null and not exists (select 1 from public.register_items g where g.id = p_guarantee and g.kind = 'collateral' and g.status = 'Active' and g.branch_id = l.branch_id) then
-    raise exception 'This guarantee is not registered in the branch of the loan' using errcode = '22023'; end if;
-  v_old := l.collateral_id; l.collateral_id := p_guarantee;
-  if v_old is distinct from p_guarantee then
-    update public.loans set collateral_id = p_guarantee, policy_notes = public.loan_policy_now(l) where id = l.id;
-    insert into public.audit_logs(actor_id, actor_name, actor_role, action, entity, record_id, reference, branch_id, changes)
-      select p.id, p.full_name, p.role, case when p_guarantee is null then 'Loan guarantee removed' else 'Loan guarantee linked' end, 'Loan', l.id::text, coalesce(l.loan_number, l.id::text), l.branch_id,
-        jsonb_build_object('guarantee', jsonb_build_array((select code || ', ' || name from public.register_items where id = v_old), (select code || ', ' || name from public.register_items where id = p_guarantee)))
-      from public.profiles p where p.id = auth.uid();
-  end if;
-  return public.loan_policy_state(p_loan);
-end $$;
-
 -- What was missing on the day the committee decided stays with the loan, for the General Manager and the files.
 create or replace function public.keep_policy_at_decision() returns trigger language plpgsql security definer set search_path = public as $$
 begin new.policy_notes := public.loan_policy_now(old); return new; end $$;
@@ -90,5 +68,5 @@ drop trigger if exists trg_policy_at_decision on public.loans;
 create trigger trg_policy_at_decision before update of status on public.loans for each row
   when (old.status = 'Pending' and new.status in ('Approved', 'Rejected') and old.product_type <> 'Instant Credit') execute function public.keep_policy_at_decision();
 
-revoke all on function public.my_approval_limit(text), public.assert_within_approval_limit(text, numeric), public.loan_policy_now(public.loans), public.may_review_loan(uuid), public.keep_policy_at_decision(), public.waiting_loan_policy(), public.loan_policy_state(uuid), public.set_loan_guarantee(uuid, uuid) from public, anon, authenticated;
-grant execute on function public.waiting_loan_policy(), public.loan_policy_state(uuid), public.set_loan_guarantee(uuid, uuid) to authenticated;
+revoke all on function public.my_approval_limit(text), public.assert_within_approval_limit(text, numeric), public.loan_policy_now(public.loans), public.may_review_loan(uuid), public.keep_policy_at_decision(), public.waiting_loan_policy(), public.loan_policy_state(uuid) from public, anon, authenticated;
+grant execute on function public.waiting_loan_policy(), public.loan_policy_state(uuid) to authenticated;
