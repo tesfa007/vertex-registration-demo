@@ -46,7 +46,7 @@
     const p = vxPanel('Ask another member', `<p class="vxi-p">Ask somebody you know well. The member sees your name, the loan and its purpose, and answers in the app.</p>${field('Member', 'data-to placeholder="Full name, member ID or phone" autocomplete="off" maxlength="80"')}<div data-found aria-live="polite" class="vxi-p" style="margin:8px 0 0"></div>
       ${field('Amount to guarantee (ETB)', `data-amt ${money} value="${left}"`)}<p class="vxi-err" role="alert"></p><button type="button" class="vxr-pay" data-ok>Ask this member</button>`);
     const to = p.querySelector('[data-to]'), am = p.querySelector('[data-amt]'), out = p.querySelector('[data-found]');
-    const pick = m => { who = m; out.textContent = `${m.name}, ${m.number}, ${m.branch}`; };
+    const pick = m => { who = m; err(p, ''); out.textContent = `${m.name}, ${m.number}, ${m.branch}`; };
     to.oninput = () => {
       const v = to.value.trim(), mine = ++turn; who = null; out.textContent = ''; clearTimeout(timer); if (v.length < 3) return;
       if (!/^(vtx)?[\d\s+]{7,}$/i.test(v) && !/^\S{2,}(\s+\S{2,})+$/.test(v)) { out.textContent = 'Type the full name, or the whole member ID or phone number.'; return; }
@@ -105,7 +105,7 @@
   function question(g) {
     const enough = s.room >= g.amount;
     const p = vxPanel('Can you guarantee this loan?', `<div class="vxi-row"><span>Member</span><b>${esc(g.from)}<br>${esc(g.number || '')}</b></div><div class="vxi-row"><span>Loan</span><b>${esc(g.product)}<br>${etb(g.loan)}, ${g.months} months</b></div><div class="vxi-row"><span>What it is for</span><b>${esc(g.purpose || '')}</b></div><div class="vxi-row"><span>You guarantee</span><b>${etb(g.amount)}</b></div>
-      <div class="vxg-need"><b>What a yes means</b><ul><li>${etb(g.amount)} of your savings and shares stays with Vertex SACCO until the loan is repaid. It gets less as the loan is paid back.</li><li>If the loan is not repaid, you may have to pay this part.</li><li>You can step back until the loan is approved, not after that.</li></ul></div>
+      <div class="vxg-need"><b>What a yes means</b><ul><li>${etb(g.amount)} of your savings and shares stays with Vertex SACCO until the loan is repaid.</li><li>If the loan is not repaid, you may have to pay this part.</li><li>You can step back until the loan is approved, not after that.</li></ul></div>
       <p class="vxi-err" role="alert">${enough ? '' : `You can guarantee up to ${etb(s.room)} now.`}</p><div class="vxg-two"><button type="button" class="vxi-btn" data-no>No</button><button type="button" class="vxr-pay" data-yes ${enough ? '' : 'disabled'}>Yes, I guarantee</button></div>`);
     const answer = yes => rpc('answer_guarantee', { p_id: g.id, p_yes: yes }).then(() => { p.remove(); vxHome.tell(yes ? 'You guarantee this loan' : 'Answer sent', yes ? `${g.from} gets a message. You find it here under Guarantor.` : `${g.from} gets a message that you do not guarantee the loan.`); openGuarantorModal(); }, e => err(p, A.words(e)));
     p.querySelector('[data-no]').onclick = () => answer(false); p.querySelector('[data-yes]').onclick = () => vxPin(`Guarantee ${etb(g.amount)} for ${g.from}`, () => answer(true));
