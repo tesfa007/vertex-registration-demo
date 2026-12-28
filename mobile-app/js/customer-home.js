@@ -45,7 +45,7 @@
     d.savingsBalance = Number(main?.balance || 0); d.savingsTotal = sum(open, a => a.balance); d.sharesCount = sum(own, s => s.count); d.sharesTotal = sum(own, s => s.total);
     d.sharePrice = Number(st.share_price) || (d.sharesCount ? d.sharesTotal / d.sharesCount : 0); d.loanBalance = sum(active, l => l.outstanding);
     if (d.activeSavingsId && !open.some(a => a.number === d.activeSavingsId)) d.activeSavingsId = null;
-    Object.assign(appState.member, { fullName: name, email, memberNumber: m.number, phone: m.phone, state: m.id_waiting ? 'Bring your ID to the branch' : KYC[m.kyc] || m.kyc, accountNumber: main?.number || '', accountId: main?.status === OPEN && !main.matures ? main.id : null,
+    Object.assign(appState.member, { fullName: name, email, memberNumber: m.number, phone: m.phone, state: m.id_sent ? 'ID check waiting' : m.id_waiting ? 'ID check to do' : KYC[m.kyc] || m.kyc, accountNumber: main?.number || '', accountId: main?.status === OPEN && !main.matures ? main.id : null,
       savingRate: Number(main?.rate || 0), monthlySavings: Number(saving?.monthly || 0), behind: Number(saving?.behind || 0),
       savingLine: !main ? 'No savings account yet' : Number(saving?.behind) ? `${etb(saving.behind, 0)} monthly saving to pay` : saving ? 'Monthly saving is up to date' : pct(main.rate) + ' a year' });
     const state = a => a.status === OPEN ? 'Active' : a.status === 'New' || a.status === 'Pending' ? 'Waiting' : a.status;
@@ -54,7 +54,7 @@
     const LOAN = { Active: 'Active', Closed: 'Paid off', Approved: 'Approved', Pending: 'Pending Review' };
     MOBILE_USER_LOANS.splice(0, Infinity, ...loans.map(l => {
       const extra = l.status === 'Active' ? Number(l.interest_due) + Number(l.penalty_due) : 0, paid = ['Active', 'Closed'].includes(l.status) ? Number(l.principal) - Number(l.outstanding) : 0;
-      return { id: l.number, uid: l.id, purpose: l.product, loaned: Number(l.principal), interest: extra, paid, toCome: Number(l.to_come || 0), overdue: Number(l.overdue || 0), due: Number(l.overdue || 0) || extra, dueDate: l.next_due, status: LOAN[l.status] || 'Not accepted' };
+      return { id: l.number, uid: l.id, purpose: l.product, loaned: Number(l.principal), interest: extra, paid, toCome: Number(l.to_come || 0), overdue: Number(l.overdue || 0), due: Number(l.overdue || 0) || extra, dueDate: l.next_due, stage: l.stage, note: l.note, months: l.months, status: LOAN[l.status] || 'Not accepted' };
     }));
     // Payments that Vertex still checks, or did not accept, stand above the posted transactions.
     d.transactions = notices.filter(n => n.status !== 'accepted').map((n, i) => ({ id: 'P-' + n.reference + '-' + i, ref: n.reference, title: FOR[n.purpose]?.[0] || 'Payment', category: FOR[n.purpose]?.[1] || 'savings', amount: Number(n.amount), at: n.at, time: day(n.at, true), positive: true,
@@ -113,8 +113,8 @@
   let loanLine = '', photoOf = null;
   // Instant credit has its own limit, without the committee, as long as it is switched on in Admin.
   const least = c => Number(c?.instant?.smallest || 500);
-  const WHY = c => c.instant ? { id: 'Opens with your first payment', account: 'Opens with your first payment', late: 'Pay the late loan first' }[c.instant.reason] || (Number(c.instant.limit) >= least(c) ? '' : 'Used by your loan') : ({ id: 'Opens after your ID check', late: 'Pay the late loan first', months: `Opens after ${c.min_months} months of saving`, account: 'Opens with your savings account' }[c.reason]) || (Number(c.credit_limit) ? '' : Number(c.owed) ? 'Used by your loan' : 'Save more to raise it');
-  const canBorrow = () => { const c = appState.dashboard.credit, v = Number((c?.instant ? c.instant.limit : c?.credit_limit) || 0); return v >= least(c) ? v : 0; };
+  const WHY = c => c.instant ? { id: 'Opens with your first payment', account: 'Opens with your first payment', check: 'Opens after your ID check', late: 'Pay the late loan first' }[c.instant.reason] || (c.instant.waiting ? 'Your request is being checked' : Number(c.instant.limit) >= least(c) ? '' : 'Used by your loan') : ({ id: 'Opens after your ID check', late: 'Pay the late loan first', months: `Opens after ${c.min_months} months of saving`, account: 'Opens with your savings account' }[c.reason]) || (Number(c.credit_limit) ? '' : Number(c.owed) ? 'Used by your loan' : 'Save more to raise it');
+  const canBorrow = () => { const c = appState.dashboard.credit, v = c?.instant?.waiting ? 0 : Number((c?.instant ? c.instant.limit : c?.credit_limit) || 0); return v >= least(c) ? v : 0; };
   // The step of the member and what raises the limit.
   const step = () => { const i = appState.dashboard.credit?.instant; if (!i?.step || i.reason) return ''; const n = i.next, num = v => Number(v).toLocaleString('en-US'); return `Step ${i.step} of ${i.steps}. ` + (!n ? 'You have the highest limit.' : n.by === 'repay' ? `Repay ${n.amount ? num(n.amount) + '+' : 'a loan'} on time for ${num(n.limit)}.` : n.points ? `A score of ${Math.ceil(n.points / 10)} opens ${num(n.limit)}.` : 'Pay on time to keep your limit.'); };
   async function credit() {
@@ -137,14 +137,14 @@
   }
   function explain() {
     const c = appState.dashboard.credit, NAME = { start: 'First deposit', shares: 'Shares', time: 'Time as a saver', regular: 'Saving every month', balance: 'Savings balance', repay: 'Paying loans on time' };
-    tell('How your score is made', `${Object.keys(NAME).map(k => `${NAME[k]}: ${c.parts?.[k] || 0} of ${c.full[k]}`).join('\n')}\n\nMore points give a higher level, and a higher level a higher borrowing limit. ${c.instant ? 'Instant credit is paid at once, up to your limit. A loan repaid on time raises the limit, a late one lowers it. ${step()} For the other loans the loan committee decides.' : 'The loan committee decides about every loan.'}`);
+    tell('How your score is made', `${Object.keys(NAME).map(k => `${NAME[k]}: ${c.parts?.[k] || 0} of ${c.full[k]}`).join('\n')}\n\nMore points give a higher level, and a higher level a higher borrowing limit. ${c.instant ? `Instant credit: your branch and Head Office approve it, up to your limit. A loan repaid on time raises the limit, a late one lowers it. ${step()} For the other loans the loan committee decides.` : 'The loan committee decides about every loan.'}`);
   }
 
   // One line at the top while the branch still has to check the member.
   function notice(m) {
-    let n = $('vxNote'); if (!n) { n = document.createElement('div'); n.id = 'vxNote'; n.setAttribute('role', 'status'); n.style.cssText = 'margin:0 0 12px;padding:14px 16px;border-radius:18px;background:var(--s,#101312);color:var(--tx,#F4F6F4);font:600 13px/1.45 "Plus Jakarta Sans",sans-serif'; $('dashTabHome').prepend(n); }
-    n.hidden = m.kyc === 'verified'; n.style.display = n.hidden ? 'none' : 'block';
-    n.textContent = m.kyc === 'rejected' ? `${m.branch} did not accept your ID check. Please contact the branch.` : `${m.branch} still has to check your ID. ${A.settings()?.auto && (m.kind || 'individual') === 'individual' ? 'Your account opens with your first payment: press Deposit.' : 'Bring it to the branch if you did not do that yet.'}`;
+    let n = $('vxNote'); if (!n) { n = document.createElement('div'); n.id = 'vxNote'; n.setAttribute('role', 'status'); n.style.cssText = 'margin:12px 0;padding:14px 16px;border-radius:18px;background:var(--s,#101312);color:var(--tx,#F4F6F4);font:600 13px/1.45 "Plus Jakarta Sans",sans-serif'; $('dashTabHome').prepend(n); }
+    n.hidden = m.kyc === 'verified' && !m.id_waiting; n.onclick = m.kyc === 'rejected' ? null : () => vxId(); n.style.cursor = m.kyc === 'rejected' ? '' : 'pointer'; n.style.display = n.hidden ? 'none' : 'block';
+    n.textContent = m.id_sent ? `${m.branch} is checking your ID. Credit and transfers open after that.` : m.id_waiting ? 'Add your ID to open credit and transfers. Press here.' : m.kyc === 'rejected' ? `${m.branch} did not accept your ID check. Please contact the branch.` : `${m.branch} still has to check your ID. ${A.settings()?.auto && (m.kind || 'individual') === 'individual' ? 'Your account opens with your first payment: press Deposit.' : 'Bring it to the branch if you did not do that yet.'}`;
   }
   let drawn = '';
   async function history() {
@@ -182,5 +182,5 @@
   }]);
 
   try { if (localStorage.getItem('vx-hide-balance')) { $('togglePrivacyMask').checked = true; toggleBalancePrivacy(); } } catch (_) { }
-  window.vxHome = { paint, reload, tell, later, canBorrow, least: () => least(appState.dashboard.credit), step, whyNot: () => appState.dashboard.credit ? WHY(appState.dashboard.credit) : 'Ask your branch', credit, cannotPay, banks, loan, invite, askFreeze, statement };
+  window.vxHome = { ic, paint, reload, tell, later, canBorrow, least: () => least(appState.dashboard.credit), step, whyNot: () => appState.dashboard.credit ? WHY(appState.dashboard.credit) : 'Ask your branch', credit, cannotPay, banks, loan, invite, askFreeze, statement };
 })();

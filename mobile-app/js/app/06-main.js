@@ -1009,8 +1009,8 @@
         maxLabel.previousElementSibling.textContent = vxHome.least().toLocaleString();
       }
       updateLoanCalc();
-      vxApp.text('calcLoanHeadline', vxHome.canBorrow() ? 'Pre-approved · Disbursed in 30 seconds' : vxHome.whyNot());
-      vxApp.text('calcLoanStep', vxHome.step());
+      vxApp.text('calcLoanHeadline', vxHome.canBorrow() ? 'Your branch and Head Office approve it' : vxHome.whyNot());
+      vxApp.text('calcLoanStep', vxHome.canBorrow() ? vxHome.step() : vxHome.whyNot());
       const modal = document.getElementById('modalLoan');
       if (modal) modal.classList.add('active');
       // The limit may still be on its way right after the sign-in.
@@ -1058,9 +1058,10 @@
       });
 
       // 4. Cooperative calculations (9.5% p.a. Fixed)
-      const interest = Math.round(amt * Number(appState.dashboard.credit?.instant?.rate ?? 9.5) / 100 * (months / 12));
-      const total = amt + interest;
-      const monthly = Math.round(total / months);
+      // The same sum as instant_plan() in the database: interest only on what is still owed.
+      const inst = appState.dashboard.credit?.instant, rate = inst?.interest_on === false ? 0 : Number(inst?.rate ?? 9.5) / 1200;
+      const pay = rate ? amt * rate / (1 - Math.pow(1 + rate, -months)) : amt / months;
+      const total = Math.round(pay * months), monthly = Math.round(pay);
 
       const monthlyInst = document.getElementById('calcMonthlyInst');
       if (monthlyInst) {
@@ -1086,7 +1087,9 @@
       // 6. Update CTA button text
       const btn = document.getElementById('btnDisburseLoan');
       if (btn && !btn.disabled) {
-        btn.innerHTML = `<span>Get ETB ${amt.toLocaleString()}</span><svg class="vi" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-chev-r"/></svg>`;
+        // The next window shows the whole plan. Nothing is asked for before that.
+        const inst = appState.dashboard.credit?.instant, first = !inst || vxHome.canBorrow() ? '' : inst.reason === 'check' ? 'Add your ID first' : vxHome.whyNot();
+        btn.innerHTML = `<span>${first || `See the plan for ETB ${amt.toLocaleString()}`}</span><svg class="vi" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-chev-r"/></svg>`;
       }
     }
 
@@ -1540,10 +1543,13 @@ function renderMobileLoansList() {
         ${tone ? `<span class="vxr-state ${tone}">${state}</span>` : ''}
       </div>
       <div class="vxr-ln-amt">${mask(pending ? ln.loaned : rem)}</div>
+      ${pending && ln.stage ? `<div class="vxr-when">${ln.stage === 'branch' ? 'Your branch looks at it first' : 'Your branch approved it. Head Office decides now'}</div>` : ''}
+      ${ln.note ? `<div class="vxr-when">${vxApp.esc(ln.note)}</div>` : ''}
       ${when && !pending ? `<div class="vxr-when ${tone}">${when}${ln.interest && rem > 0 ? ' · ' + mask(ln.interest) + ' interest' : ''}</div>` : ''}
       ${ln.toCome ? `<div class="vxr-when">${mask(ln.toCome)} will still be paid out to you</div>` : ''}
       ${ln.paid > 0 && rem > 0 ? `<div class="vxr-bar"><i style="width:${loanAmountsHidden ? 0 : pct}%"></i></div>` : ''}
       ${rem > 0 && !pending ? `<button type="button" onclick="payMobileLoan(${idx})" class="btn-sheet-submit vxr-pay">Repay</button>` : ''}
+      ${ln.status === 'Not accepted' ? '' : `<button type="button" class="vxr-plan" onclick="vxLoanPlan(${idx})">Payment dates</button>`}
     </div>`;
   }).join('');
 }
