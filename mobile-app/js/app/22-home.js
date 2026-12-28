@@ -1,6 +1,8 @@
-/* Photo and cover of the profile. They stay on this phone, separate for each member. Other details are changed by the branch. */
+/* Photo and cover of the profile. The photo is kept in the database (my_picture, save_my_picture), so it is the same on every
+   phone; this phone keeps a copy. The cover stays on this phone. Other details are changed by the branch. */
 (function(){
-  var KEY='',data={};
+  var KEY='',data={},fetched='';
+  function store(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){return false}}
   function $(id){return document.getElementById(id)}
   function apply(){
     var cover=document.querySelector('#profTabContent_profile .vxp-cover'),stage=$('phoneStage');
@@ -12,7 +14,10 @@
   window.vxLook=function(number){
     KEY='vx-look-'+number;data={};try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
     if(!/^data:image\//.test(data.photo||''))delete data.photo;if(!/^data:image\//.test(data.cover||''))delete data.cover;
-    apply();
+    apply();if(data.photo&&window.vxAccount)vxAccount.face(data.photo,true);
+    if(fetched===number)return;fetched=number;
+    // A photo chosen before it was kept in the database is sent there once.
+    vxApp.rpc('my_picture').then(function(p){if(KEY!=='vx-look-'+number)return;if(p){if(p!==data.photo){data.photo=p;store();apply()}vxAccount.face(p,true)}else if(data.photo)return vxApp.rpc('save_my_picture',{p_photo:data.photo})}).catch(function(){fetched=''});
   };
   function read(file,done,draw){
     if(!file)return;var img=new Image(),url=URL.createObjectURL(file);
@@ -37,8 +42,9 @@
     sh.querySelector('.vxr-close').onclick=function(){sh.remove()};
     $('pfAsk').onclick=function(){sh.remove();vxOpenChat()};
     $('pfSave').onclick=function(){
-      data={photo:photo||undefined,cover:cover||undefined};var saved=true;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){saved=false}
-      apply();sh.remove();showToast(saved?'Profile updated':'Shown now, but the phone has no room to keep it');
+      var btn=this,done=function(){data={photo:photo||undefined,cover:cover||undefined};var kept=store();if(photo)vxAccount.face(photo,true);apply();sh.remove();showToast(kept?'Profile updated':'Saved, but this phone has no room to keep the cover')};
+      if(!photo||photo===data.photo)return done();
+      btn.disabled=true;vxApp.rpc('save_my_picture',{p_photo:photo}).then(done,function(e){btn.disabled=false;showToast(vxApp.words(e))});
     };
   };
   document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.pf-avatar-wrap'))openProfileEdit()});
