@@ -423,7 +423,7 @@
     ldDash: dashboard,
     settingsTabCoa: reportPane('coa', ['trial', 'movement'], { before: note('Ledger accounts', 'The ledger accounts come from the transactions themselves: one per payment channel, account category, loan product and type of income.') }),
     settingsTabProducts: products,
-    settingsTabBatch: say2('Batch jobs', 'No automatic jobs run. Savings interest and dividends are prepared and approved under Finance, Interest and Dividends.'),
+    settingsTabBatch: box => window.vxBatchJobs(box),
     finPaneOverview: finOverview, finPaneTrial: reportPane('trial', ['trial']), finPaneDailyTrial: reportPane('daily', ['movement'], { today: true }), finPaneJournal: reportPane('journal', ['journal']),
     finPaneCashPos: reportPane('cash', ['cash_channel', 'cash_officer']), finPaneGlReports: reportPane('gl', ['movement', 'savings', 'branches']),
     finPaneDividends: postings,
@@ -438,7 +438,6 @@
     loanPaneCollateral: registerPane('collateral', 'Can be linked to a loan application'), loanPaneColCat: registerPane('collateral_category', ''), loanPaneLoanCat: registerPane('loan_category', ''),
     loanPaneGroups: registerPane('loan_group', 'A list only. Loans are given to single members.'), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
     loanPaneConfig: say2('Loan settings', 'Interest is set per product under Loan Portfolio, Products. The levels of a product set the largest loan, the longest term and the savings and shares needed. A Super Admin chooses in Admin, Transactions whether a loan that does not meet them is refused or shown to the committee. The votes needed for each loan are shown under Credit Committee; members are chosen under Admin, Users. The number of votes is fixed. The penalty, the steps for late loans and the extension are set in Admin, Transactions. Late loans are listed under Loan Performance.'),
-    loanPaneBatch: say2('Batch jobs', 'No automatic loan jobs run.'),
     loanPaneRequests: box => window.vxInstantRequests(box), loanPaneSteps: box => window.vxLoanDesk(box),
     auditPaneOverview: auditOverview, auditPaneList: auditList, repPaneCatalog: reports
   };

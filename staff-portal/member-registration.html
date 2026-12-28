@@ -347,7 +347,7 @@
               Accounts (COA)</button>
             <button type="button" class="module-tab-btn" onclick="switchSettingsTab('products', this)">SACCO
               Products</button>
-            <button type="button" class="module-tab-btn" onclick="switchSettingsTab('batch', this)">Batch Job</button>
+            <button type="button" class="module-tab-btn" onclick="switchSettingsTab('batch', this)">Batch Jobs</button>
           </div>
 
           <div id="settingsTabBatch" hidden></div>
@@ -1085,7 +1085,6 @@
             <button type="button" class="pay-sub-btn" data-loan-group="portfolio" onclick="openLoanGroup('portfolio', this)">Loan Portfolio</button>
             <button type="button" class="pay-sub-btn" data-loan-tab="config" onclick="openLoanTab('config', this)">Loan Config</button>
             <button type="button" class="pay-sub-btn" data-loan-tab="committee" onclick="openLoanTab('committee', this)">Credit Committee <span class="pay-sub-badge" id="loanCommCount" hidden>0</span></button>
-            <button type="button" class="pay-sub-btn" data-loan-tab="batch" onclick="openLoanTab('batch', this)">Batch Jobs</button>
             <button type="button" class="pay-sub-btn" data-loan-tab="requests" onclick="openLoanTab('requests', this)">Customer Loan Requests <span class="pay-sub-badge" id="loanReqCount" data-ld-badge="instant" hidden>0</span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="steps" onclick="openLoanTab('steps', this)">Manager and Finance <span class="pay-sub-badge" data-ld-badge="loan_steps" hidden>0</span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="performance" onclick="openLoanTab('performance', this)">Loan Performance</button>
@@ -1171,8 +1170,6 @@
             </div>
           </div>
 
-          <!-- 11. BATCH JOBS -->
-          <div id="loanPaneBatch" class="loan-pane" hidden></div>
 
           <!-- 12. CUSTOMER LOAN REQUESTS -->
           <div id="loanPaneRequests" class="loan-pane" hidden></div>
@@ -2033,6 +2030,7 @@
 <script src="js/branch-closing.js"></script>
 <script src="js/messaging.js"></script>
 <script src="js/loan-panel.js"></script>
+<script src="js/batch-jobs.js"></script>
 <script src="js/app-access.js"></script>
 <script src="js/member-checks.js"></script>
 <script src="js/institutions.js"></script>
