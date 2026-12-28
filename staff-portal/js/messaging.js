@@ -122,7 +122,7 @@
     const refresh = async () => {
       list = (await rpc('chat_list')).filter(c => c.customer === (tab === 'customers'));
       const side = root.querySelector('[data-list]'); if (!side) return;
-      side.innerHTML = list.map(c => `<button type="button" class="ms-item ${c.unread ? 'new' : ''}" data-id="${c.id}" ${c.id === current ? 'aria-current="true"' : ''}><b>${esc(c.title)}</b><span>${esc(c.last)}</span><small>${esc(when(c.last_at))}${c.unread ? (c.customer ? ', needs an answer' : ', new') : ''}</small></button>`).join('')
+      side.innerHTML = list.map(c => `<button type="button" class="ms-item ${c.unread ? 'new' : ''}" data-id="${c.id}" ${c.id === current ? 'aria-current="true"' : ''}><b>${esc(c.title)}</b><span>${c.last_mine ? 'You: ' : c.customer && c.last_ours ? esc(c.last_from) + ': ' : ''}${esc(c.last)}</span><small>${esc(when(c.last_at))}${c.unread ? '<i data-fresh style="font-style:normal;font-weight:700;color:#0B7F5F">, new</i>' : ''}</small></button>`).join('')
         || `<p class="as-empty">${tab === 'customers' ? 'No customer has written yet.' : 'No conversations yet.'}</p>`;
     };
     let last = '';
@@ -140,7 +140,8 @@
       const id = current, r = await rpc('chat_open', { p_thread: id }), log = root.querySelector('[data-log]');
       if (!log || id !== current) return;
       const key = r.messages.at(-1)?.id + r.messages.length; if (key === last) return;
-      const c = list.find(x => x.id === id); if (c && !c.customer) { c.unread = false; root.querySelector(`[data-id="${id}"]`)?.classList.remove('new'); }
+      const c = list.find(x => x.id === id), item = root.querySelector(`[data-id="${id}"]`); if (c) c.unread = false; item?.classList.remove('new'); item?.querySelector('[data-fresh]')?.remove();
+      if (last) { refresh().catch(() => { }); check(); } // something new came in while the chat is open
       last = key;
       root.querySelector('[data-people]').textContent = r.people?.length > 2 ? r.people.join(', ') : '';
       log.innerHTML = r.messages.map(m => `<div class="ms-b ${m.mine ? 'mine' : ''}"><small>${esc(m.mine ? 'You' : m.from)}, ${esc(when(m.at))}</small><p>${esc(m.body)}</p></div>`).join('');
@@ -161,7 +162,8 @@
       else if (b.dataset.send !== undefined) send();
       else if (b.dataset.new !== undefined) (tab === 'customers' ? newCustomer : newChat)(async id => { current = id; await refresh(); await showChat(); });
     };
-    timer = setInterval(() => { if (!box.isConnected || (!popup && box.closest('[hidden]'))) return clearInterval(timer); if (current && !document.hidden) pull().catch(() => { }); }, 6000);
+    let tick = 0;
+    timer = setInterval(() => { if (!box.isConnected || (!popup && box.closest('[hidden]'))) return clearInterval(timer); if (document.hidden) return; if (current) pull().catch(() => { }); if (tab !== 'notices' && ++tick % 5 === 0) refresh().catch(() => { }); }, 6000);
     await draw();
   }
   async function newChat(done) {
