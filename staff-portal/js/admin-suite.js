@@ -560,8 +560,10 @@
   // What the app does without waiting for the staff.
   const autoFields = o => { const c = o.instant_credit, n = (k, l, h, step) => `<label>${l}<input class="pay-input" name="ic_${k}" type="number" min="0" step="${step}" required value="${esc(c[k])}"><small>${h}</small></label>`; return `
       <label class="as-check full" style="margin-bottom:14px"><input type="checkbox" name="auto" ${o.app_auto ? 'checked' : ''}> <span>Serve members without waiting for the branch<small>The first payment opens the membership, the shares and the savings account. The ID check stays on the list of the staff. Members send money to each other, open savings accounts and take instant credit by themselves. Turn it off before real customers use the app.</small></span></label>
-      <label class="as-check full" style="margin-bottom:10px"><input type="checkbox" name="ic_on" ${c.on ? 'checked' : ''}> <span>Instant credit<small>Paid at once, without the credit committee. The limit is the savings of the member times the level of the credit score, less the loans.</small></span></label>
-      <div class="as-form" style="margin-bottom:14px">${n('least', 'Limit for a member who saved little (ETB)', 'Every member can take at least this much.', '1')}${n('most', 'Largest instant credit (ETB)', 'Nobody can take more than this.', '1')}${n('rate', 'Interest a year (%)', 'For new instant credit.', '0.01')}</div>`; };
+      <label class="as-check full" style="margin-bottom:10px"><input type="checkbox" name="ic_on" ${c.on ? 'checked' : ''}> <span>Instant credit<small>Paid at once, without the credit committee. The credit score puts a member on a step, and the step gives the limit, less the loans. A loan repaid on time lifts one step, a late one lowers one.</small></span></label>
+      <div class="as-form" style="margin-bottom:14px">${n('smallest', 'Smallest amount (ETB)', 'In hundreds.', '100')}${n('rise', 'Steps a good payer can rise', 'Above the step of the score.', '1')}${n('start', 'Highest step without a repaid loan', 'The next step opens after a loan of half the limit is repaid on time.', '1')}${n('days', 'Days a loan must run to count', '0 counts it at once. Use 7 or more for real customers.', '1')}${n('rate', 'Interest a year (%)', 'For new instant credit.', '0.01')}</div>
+      <p class="as-sub" style="margin:0 0 8px">Steps of the limit. The score goes from 0 to 1,000 points. Leave both fields empty to remove a step.</p>
+      <div class="as-form" style="margin-bottom:14px">${Array.from({ length: Math.min(10, c.steps.length + 1) }, (_, i) => c.steps[i] || ['', '']).map(([p, l], i) => `<label>Step ${i + 1}, from points<input class="pay-input" name="ic_p" type="number" min="0" max="1000" step="1" value="${esc(p)}"></label><label>Step ${i + 1}, limit (ETB)<input class="pay-input" name="ic_l" type="number" min="0" step="100" value="${esc(l)}"></label>`).join('')}</div>`; };
 
   // The accounts of Vertex that members pay into, as the app shows them.
   function appAccounts(el, o) {
@@ -578,7 +580,7 @@
       e.preventDefault(); btn.disabled = true; err.hidden = true;
       const f = new FormData(box), list = banks.map(([c]) => ({ provider: c, number: f.get('n:' + c).trim(), name: f.get('h:' + c).trim() })).filter(a => a.number);
       try { await rpc('save_payment_accounts', { p: list }); if ('direct_pay' in o) await rpc('save_direct_pay', { p_on: f.has('direct') });
-        if (o.instant_credit) await rpc('save_app_auto', { p_on: f.has('auto'), p_credit: { on: f.has('ic_on'), least: f.get('ic_least'), most: f.get('ic_most'), rate: f.get('ic_rate') } }); applyOrg(await rpc('org_profile')); say(list.length ? 'Payment accounts saved' : 'Saved. Members cannot send payments from the app now'); }
+        if (o.instant_credit) await rpc('save_app_auto', { p_on: f.has('auto'), p_credit: { on: f.has('ic_on'), smallest: f.get('ic_smallest'), rise: f.get('ic_rise'), start: f.get('ic_start'), days: f.get('ic_days'), rate: f.get('ic_rate'), steps: f.getAll('ic_p').map((p, i) => [p, f.getAll('ic_l')[i]]).filter(x => x[0] !== '' || x[1] !== '') } }); applyOrg(await rpc('org_profile')); say(list.length ? 'Payment accounts saved' : 'Saved. Members cannot send payments from the app now'); }
       catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
       btn.disabled = false;
     };

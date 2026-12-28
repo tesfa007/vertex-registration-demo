@@ -1000,15 +1000,17 @@
       const limit = vxHome.canBorrow() || 3000;
       if (range) {
         range.max = limit;
-        range.min = 500;
+        range.min = vxHome.least();
         range.value = Math.min(1500, limit);
       }
       const maxLabel = document.getElementById('calcMaxLimit');
       if (maxLabel) {
         maxLabel.textContent = `${limit.toLocaleString()}`;
+        maxLabel.previousElementSibling.textContent = vxHome.least().toLocaleString();
       }
       updateLoanCalc();
       vxApp.text('calcLoanHeadline', vxHome.canBorrow() ? 'Pre-approved · Disbursed in 30 seconds' : vxHome.whyNot());
+      vxApp.text('calcLoanStep', vxHome.step());
       const modal = document.getElementById('modalLoan');
       if (modal) modal.classList.add('active');
       // The limit may still be on its way right after the sign-in.
