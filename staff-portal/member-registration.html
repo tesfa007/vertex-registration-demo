@@ -1087,6 +1087,7 @@
             <button type="button" class="pay-sub-btn" data-loan-tab="committee" onclick="openLoanTab('committee', this)">Credit Committee <span class="pay-sub-badge" id="loanCommCount" hidden>0</span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="batch" onclick="openLoanTab('batch', this)">Batch Jobs</button>
             <button type="button" class="pay-sub-btn" data-loan-tab="requests" onclick="openLoanTab('requests', this)">Customer Loan Requests <span class="pay-sub-badge" id="loanReqCount" data-ld-badge="instant" hidden>0</span></button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="steps" onclick="openLoanTab('steps', this)">Manager and Finance <span class="pay-sub-badge" data-ld-badge="loan_steps" hidden>0</span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="performance" onclick="openLoanTab('performance', this)">Loan Performance</button>
           </div>
           <div class="pay-sub-bar" id="loanSubGroupCollateral" hidden style="margin-top:-6px;margin-bottom:14px">
@@ -1175,6 +1176,7 @@
 
           <!-- 12. CUSTOMER LOAN REQUESTS -->
           <div id="loanPaneRequests" class="loan-pane" hidden></div>
+          <div id="loanPaneSteps" class="loan-pane" hidden></div>
 
           <!-- 13. LOAN PERFORMANCE -->
           <div id="loanPanePerformance" class="loan-pane" hidden></div>
@@ -2019,6 +2021,7 @@
 <script src="js/confirmations.js"></script>
 <script src="js/live-data.js"></script>
 <script src="js/instant-requests.js"></script>
+<script src="js/loan-desk.js"></script>
 <script src="../modules/shared/js/assistant.js"></script>
 <script src="js/staff-assistant.js"></script>
 <script src="js/saving-check.js"></script>

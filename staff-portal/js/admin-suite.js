@@ -468,6 +468,7 @@
     appTerms(el, o);
     institutionRules(el, o);
     await committeeRules(el);
+    await window.vxGeneralManager?.(el, o);
     lateRules(el, o);
     const saving = document.createElement('div'); el.appendChild(saving);
     shareRules(el, o);
