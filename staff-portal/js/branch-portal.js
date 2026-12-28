@@ -1487,7 +1487,7 @@
       overview: 'loanPaneOverview', create: 'loanPaneCreate', files: 'loanPaneFiles',
       collateral: 'loanPaneCollateral', colCat: 'loanPaneColCat', loanCat: 'loanPaneLoanCat',
       groups: 'loanPaneGroups', products: 'loanPaneProducts', config: 'loanPaneConfig',
-      committee: 'loanPaneCommittee', batch: 'loanPaneBatch', requests: 'loanPaneRequests', steps: 'loanPaneSteps',
+      committee: 'loanPaneCommittee', requests: 'loanPaneRequests', steps: 'loanPaneSteps',
       performance: 'loanPanePerformance'
     };
 
