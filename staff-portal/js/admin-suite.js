@@ -460,9 +460,10 @@
       } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
       btn.disabled = false;
     };
+    window.vxSuperRights?.(el);
     window.vxKit.backDays?.(el, o);
     moneyRules(el, o);
-    appAccounts(el, o); superAlone(el, o);
+    appAccounts(el, o);
     creditRules(el, o);
     appTerms(el, o);
     institutionRules(el, o);
@@ -564,20 +565,6 @@
       <div class="as-form" style="margin-bottom:14px">${n('smallest', 'Smallest amount (ETB)', 'In hundreds.', '100')}${n('rise', 'Steps a good payer can rise', 'Above the step of the score.', '1')}${n('start', 'Highest step without a repaid loan', 'The next step opens after a loan of half the limit is repaid on time.', '1')}${n('days', 'Days a loan must run to count', '0 counts it at once. Use 7 or more for real customers.', '1')}${n('rate', 'Interest a year (%)', 'For new instant credit.', '0.01')}</div>
       <p class="as-sub" style="margin:0 0 8px">Steps of the limit. The score goes from 0 to 1,000 points. Leave both fields empty to remove a step.</p>
       <div class="as-form" style="margin-bottom:14px">${Array.from({ length: Math.min(10, c.steps.length + 1) }, (_, i) => c.steps[i] || ['', '']).map(([p, l], i) => `<label>Step ${i + 1}, from points<input class="pay-input" name="ic_p" type="number" min="0" max="1000" step="1" value="${esc(p)}"></label><label>Step ${i + 1}, limit (ETB)<input class="pay-input" name="ic_l" type="number" min="0" step="100" value="${esc(l)}"></label>`).join('')}</div>`; };
-
-  // Whether a Super Admin may also approve what the same person entered. The database checks it in second_person().
-  function superAlone(el, o) {
-    if (!isSuper() || !('super_admin_alone' in o)) return;
-    const box = document.createElement('section');
-    box.className = 'as-card'; box.style.marginTop = '14px';
-    box.innerHTML = `<h2>Rights of a Super Admin</h2><label class="as-check"><input type="checkbox" name="alone" ${o.super_admin_alone ? 'checked' : ''}> <span>A Super Admin can approve their own work<small>One Super Admin can then finish every task alone: members, payments, shares, loans, closings and lists. Everybody else still needs a second person. The records show who entered and who approved. Turn it off before real customers.</small></span></label>`;
-    el.appendChild(box);
-    box.querySelector('input').onchange = async e => {
-      const on = e.target.checked;
-      if (await window.vxKit.sure(on ? 'Let a Super Admin work alone?' : 'Ask for a second person again?', { yes: on ? 'Yes, turn on' : 'Yes, turn off', text: on ? 'One person can then enter and approve the same money.' : 'A Super Admin can then no longer approve what the same person entered.' }) && await act(() => rpc('save_super_admin_alone', { p_on: on }), 'Setting saved')) applyOrg(await rpc('org_profile'));
-      else e.target.checked = !on;
-    };
-  }
 
   // The accounts of Vertex that members pay into, as the app shows them.
   function appAccounts(el, o) {
