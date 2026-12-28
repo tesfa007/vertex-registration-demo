@@ -115,11 +115,14 @@
   const least = c => Number(c?.instant?.smallest || 500);
   const WHY = c => c.instant ? { id: 'Opens with your first payment', account: 'Opens with your first payment', check: 'Opens after your ID check', late: 'Pay the late loan first' }[c.instant.reason] || (c.instant.waiting ? 'Your request is being checked' : Number(c.instant.limit) >= least(c) ? '' : 'Used by your loan') : ({ id: 'Opens after your ID check', late: 'Pay the late loan first', months: `Opens after ${c.min_months} months of saving`, account: 'Opens with your savings account' }[c.reason]) || (Number(c.credit_limit) ? '' : Number(c.owed) ? 'Used by your loan' : 'Save more to raise it');
   const canBorrow = () => { const c = appState.dashboard.credit, v = c?.instant?.waiting ? 0 : Number((c?.instant ? c.instant.limit : c?.credit_limit) || 0); return v >= least(c) ? v : 0; };
+  // The whole limit, as on the card of the design. What a loan already uses is written under it.
+  const top = () => { const c = appState.dashboard.credit, own = Number(c?.credit_limit || 0); return Math.max(own ? own + Number(c.owed || 0) : 0, Number(c?.instant?.top || 0)); };
+  const left = () => { const c = appState.dashboard.credit, v = Math.max(Number(c?.credit_limit || 0), Number(c?.instant?.limit || 0)); return c && Number(c.owed) > 0 && !c.instant?.reason ? `${etb(v, 0)} left` : ''; };
   // The step of the member and what raises the limit.
   const step = () => { const i = appState.dashboard.credit?.instant; if (!i?.step || i.reason) return ''; const n = i.next, num = v => Number(v).toLocaleString('en-US'); return `Step ${i.step} of ${i.steps}. ` + (!n ? 'You have the highest limit.' : n.by === 'repay' ? `Repay ${n.amount ? num(n.amount) + '+' : 'a loan'} on time for ${num(n.limit)}.` : n.points ? `A score of ${Math.ceil(n.points / 10)} opens ${num(n.limit)}.` : 'Pay on time to keep your limit.'); };
   async function credit() {
     let c; try { c = await rpc('my_credit'); } catch (_) { return; }
-    appState.dashboard.credit = c; appState.dashboard.loanLimit = Math.max(Number(c?.credit_limit || 0), Number(c?.instant?.limit || 0)); drawCredit(); refreshDashboardBalances(); window.vxSyncOutlook?.();
+    appState.dashboard.credit = c; appState.dashboard.loanLimit = top(); drawCredit(); refreshDashboardBalances(); window.vxSyncOutlook?.();
     if (c?.photo && c.photo !== photoOf) try {
       const r = await A.sb().storage.from('member-docs').download(c.photo); if (r.error) return;
       const f = new FileReader(); f.onload = () => { photoOf = c.photo; vxAccount.face(f.result, false); $('phoneStage').style.setProperty('--vx-me', `url("${f.result}")`); }; f.readAsDataURL(r.data);
@@ -127,7 +130,7 @@
   }
   function drawCredit() {
     const c = appState.dashboard.credit, st = $('vxStats'), q = k => st?.querySelector(`[data-${k}]`), why = c ? WHY(c) : 'Ask your branch';
-    text('dashLoanSub', loanLine || why || `${c.level} level · ${+c.times}x savings`); text('loanTabCount', why || `${c.level} level`); text('loanTabTimes', c ? `${+c.times}x Savings` : 'None');
+    text('dashLoanSub', [left(), loanLine].filter(Boolean).join(' · ') || why || `${c.level} level · ${+c.times}x savings`); text('loanTabCount', why || `${c.level} level`); text('loanTabTimes', c ? `${+c.times}x Savings` : 'None');
     if (st) st.style.display = c ? '' : 'none';
     if (!c) return;
     const score = Math.round(c.points / 10);
@@ -137,7 +140,7 @@
   }
   function explain() {
     const c = appState.dashboard.credit, NAME = { start: 'First deposit', shares: 'Shares', time: 'Time as a saver', regular: 'Saving every month', balance: 'Savings balance', repay: 'Paying loans on time' };
-    tell('How your score is made', `${Object.keys(NAME).map(k => `${NAME[k]}: ${c.parts?.[k] || 0} of ${c.full[k]}`).join('\n')}\n\nMore points give a higher level, and a higher level a higher borrowing limit. ${c.instant ? `Instant credit: your branch and Head Office approve it, up to your limit. A loan repaid on time raises the limit, a late one lowers it. ${step()} For the other loans the loan committee decides.` : 'The loan committee decides about every loan.'}`);
+    tell('How your score is made', `${Object.keys(NAME).map(k => `${NAME[k]}: ${c.parts?.[k] || 0} of ${c.full[k]}`).join('\n')}\n\nMore points give a higher level, and a higher level a higher borrowing limit. ${c.instant ? `Instant credit: Vertex SACCO checks every request, up to your limit. A loan repaid on time raises the limit, a late one lowers it. ${step()} We also check every other loan.` : 'We check every loan request.'}`);
   }
 
   // One line at the top while the branch still has to check the member.
@@ -182,5 +185,5 @@
   }]);
 
   try { if (localStorage.getItem('vx-hide-balance')) { $('togglePrivacyMask').checked = true; toggleBalancePrivacy(); } } catch (_) { }
-  window.vxHome = { ic, paint, reload, tell, later, canBorrow, least: () => least(appState.dashboard.credit), step, whyNot: () => appState.dashboard.credit ? WHY(appState.dashboard.credit) : 'Ask your branch', credit, cannotPay, banks, loan, invite, askFreeze, statement };
+  window.vxHome = { ic, paint, reload, tell, later, canBorrow, top: () => top() || 3000, least: () => least(appState.dashboard.credit), step, whyNot: () => appState.dashboard.credit ? WHY(appState.dashboard.credit) : 'Ask your branch', credit, cannotPay, banks, loan, invite, askFreeze, statement };
 })();

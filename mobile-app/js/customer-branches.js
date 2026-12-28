@@ -14,12 +14,18 @@
   const FIELDS = 'id, name, city, region, address, office_type, phones, mobile, email, latitude, longitude, hours_weekdays, hours_saturday, hours_sunday, services, has_atm, has_parking, wheelchair';
   const head = n => `<div class="vxa-head"><div><b>Branches</b>${n ? `<small style="display:block">${n === 1 ? '1 branch' : n + ' branches'}</small>` : ''}</div><button type="button" data-map>Map view</button></div>`;
   // A branch without a saved place (Admin, Branches) is shown at its area, as named on the map of Addis Ababa, and is marked as approximate.
-  const AREAS = { 'bole airport': [850, 890], bole: [720, 575], megenagna: [980, 380], kazanchis: [560, 470], mexico: [250, 620], piass: [230, 250], piazz: [230, 250], 'meskel': [360, 555], 'arat kilo': [520, 215], '4 kilo': [520, 215], lideta: [170, 575], yeka: [930, 210], kirkos: [450, 700], arada: [130, 180], entoto: [450, -10], gul: [20, 40], 'shiro meda': [330, -150],
+  const AREAS = { 'bole airport': [850, 890], 'haya ?hulet': [583, 438], '22 maz': [583, 438], bole: [720, 575], megenagna: [980, 380], kazanchis: [560, 470], mexico: [250, 620], piass: [230, 250], piazz: [230, 250], 'meskel': [360, 555], 'arat kilo': [520, 215], '4 kilo': [520, 215], lideta: [170, 575], yeka: [930, 210], kirkos: [450, 700], arada: [130, 180], entoto: [450, -10], gul: [20, 40], 'shiro meda': [330, -150],
     cmc: [1180, 160], ayat: [1500, 300], gerji: [950, 460], summit: [1300, 480], sarbet: [150, 850], kera: [380, 900], saris: [600, 1100], kality: [420, 1350], 'old airport': [-80, 780], torhailoch: [-240, 520], kolfe: [-330, 230] };
+  // The middle of the larger cities, for a branch there without a saved place.
+  const CITIES = { adama: [8.541, 39.269], nazret: [8.541, 39.269], hawassa: [7.05, 38.476], awassa: [7.05, 38.476], 'bahir ?dar': [11.594, 37.391], mekel: [13.497, 39.475], 'dire ?dawa': [9.601, 41.854], jimma: [7.674, 36.834], 'gond[ae]r': [12.603, 37.467], dess: [11.133, 39.633], 'jig?jiga': [9.35, 42.8], bishoftu: [8.75, 38.983], 'debre ?z': [8.75, 38.983], 'debre ?bir': [9.68, 39.533], 'debre ?mar': [10.35, 37.733], shas: [7.2, 38.6], asel: [7.95, 39.133], harar: [9.312, 42.124], 'arba ?m': [6.033, 37.55], nekem: [9.083, 36.55], ambo: [8.983, 37.85], sebeta: [8.917, 38.617], burayu: [9.083, 38.667], sululta: [9.183, 38.75], soddo: [6.86, 37.76], hosa: [7.55, 37.85], dilla: [6.41, 38.31], gambel: [8.25, 34.583], assosa: [10.067, 34.533], semera: [11.792, 41.005] };
+  const inside = (a, g) => a >= 3 && a <= 15 && g >= 33 && g <= 48;
   const spot = b => {
-    if (b.latitude !== null && b.longitude !== null) return { lat: Number(b.latitude), lng: Number(b.longitude) };
-    if (![b.city, b.region].some(t => /addis|^a\.?a\.?$/i.test((t || '').trim()))) return null;
-    const find = t => Object.keys(AREAS).find(k => new RegExp('\\b' + k, 'i').test(t || '')), k = find(b.address) || find(b.name), [x, y] = AREAS[k] || AREAS.meskel;
+    // A place outside Ethiopia is a typing mistake. The two numbers the wrong way round are put right.
+    if (b.latitude !== null && b.longitude !== null) { const a = Number(b.latitude), g = Number(b.longitude); if (inside(a, g)) return { lat: a, lng: g }; if (inside(g, a)) return { lat: g, lng: a }; }
+    if (![b.city, b.region].some(t => /addis|^a\.?a\.?$/i.test((t || '').trim()))) {
+      const c = Object.keys(CITIES).find(k => [b.city, b.name, b.address].some(t => new RegExp('\\b' + k, 'i').test(t || ''))); return c ? { lat: CITIES[c][0], lng: CITIES[c][1], near: true } : null;
+    }
+    const find = s => { const t = String(s || '').replace(/^\s*22\b/, 'haya hulet'); return AREA(t); }, AREA = t => Object.keys(AREAS).find(k => new RegExp('\\b' + k, 'i').test(t || '')), k = find(b.address) || find(b.name), [x, y] = AREAS[k] || AREAS.meskel;
     return { lat: 9.055 - y / 11100, lng: 38.73 + x / 11000, near: true };
   };
   const search = b => window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(uniq([b.name, b.address, b.city, 'Ethiopia']).join(', ')), '_blank', 'noopener');
@@ -60,7 +66,7 @@
   window.openBranchMap = async k => { try {
     if (!list) await load(); const b = list.find(x => x.id === k) || list[0];
     if (!b) return showToast('No branch is open at the moment');
-    // The drawn map shows Addis Ababa only, so a branch in another city opens in Google Maps.
+    // A branch in a town that is not known here opens in Google Maps.
     if (k ? !VERTEX_BRANCH_COORDINATES[b.id] : !Object.keys(VERTEX_BRANCH_COORDINATES).length) return search(b);
     openMap(k || own);
   } catch (e) { showToast(window.vxApp.words(e)); } };

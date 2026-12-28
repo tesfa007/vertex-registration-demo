@@ -601,7 +601,7 @@
       if (!p || !vxApp.mark('loanSendErr', purpose.length < 5, 'Write what the loan is for')) return;
       vxPin(`Apply for ${p.title}, ${vxApp.etb(amount, 0)}`, () => vxApp.busy(document.getElementById('btnLoanSend'), 'loanSendErr', async () => {
         const r = await vxApp.rpc('customer_loan_request', { p: { product: p.title, amount, months, purpose } });
-        vxApp.text('succLoanRef', 'Waiting for the committee'); vxApp.text('succLoanName', p.title); vxApp.text('succLoanAmt', vxApp.etb(amount, 0));
+        vxApp.text('succLoanRef', 'We are checking it'); vxApp.text('succLoanName', p.title); vxApp.text('succLoanAmt', vxApp.etb(amount, 0));
         vxApp.text('succLoanEmi', `ETB ${Math.round(loanMonthly(p, amount, months)).toLocaleString()} / mo (${months} mo)`);
         showLoanCatalogView('success'); await vxHome.reload();
       }));
@@ -959,13 +959,16 @@
       deposit: { name: 'Telebirr SuperApp', prefix: 'TB' }
     };
 
+    // The account of Vertex at this bank. Without a number in Admin, Transactions the payment runs inside the app.
+    function payCard(num, copy, acc) { num.textContent = acc || 'Pay here, no number needed'; num.style.fontSize = acc ? '' : '15px'; vxApp.hide(copy, !acc); }
+
     function selectPaymentGateway(context, name, prefix, btnEl) {
       selectedGateways[context] = { name, prefix };
       document.querySelectorAll(`#${context === 'reg' ? 'regGatewayGrid' : 'depositGatewayGrid'} .gateway-opt`).forEach(b => b.classList.toggle('active', b === btnEl));
-      const info = VERTEX_BANK_ACCOUNTS[prefix] || { name: '', acc: '' }, reg = context === 'reg', chapa = prefix === 'CH', off = chapa || !info.acc;
-      vxApp.hide(reg ? 'bankPayInfoCard' : 'depBankInfoCard', off); vxApp.hide(reg ? 'regFtInputBox' : 'depFtBox', off); document.getElementById(reg ? 'chapaProgressWrap' : 'depChapaWrap').hidden = !chapa;
+      const info = VERTEX_BANK_ACCOUNTS[prefix] || { name: '', acc: '' }, reg = context === 'reg', chapa = prefix === 'CH', off = chapa || !info.acc, none = chapa || !prefix;
+      vxApp.hide(reg ? 'bankPayInfoCard' : 'depBankInfoCard', none); payCard(document.getElementById(reg ? 'bankPayAccNum' : 'depBankAccNum'), document.getElementById(reg ? 'btnCopyBankAcc' : 'btnCopyDepAcc'), info.acc); vxApp.hide(reg ? 'regFtInputBox' : 'depFtBox', off); document.getElementById(reg ? 'chapaProgressWrap' : 'depChapaWrap').hidden = !chapa;
       if (reg) { const inside = paysInside(prefix); vxApp.text('btnPayAndActivateText', chapa || inside ? 'Pay with ' + name : 'Continue'); vxApp.text('regPayText', info.acc && !chapa ? 'Pay to this account, then enter the reference.' : 'Choose how you pay.'); } else updateDepositButtonText();
-      vxApp.text(context === 'reg' ? 'bankPayName' : 'depBankName', info.name); vxApp.text(context === 'reg' ? 'bankPayAccNum' : 'depBankAccNum', info.acc);
+      vxApp.text(context === 'reg' ? 'bankPayName' : 'depBankName', reg ? info.name || name : [name, info.name].filter(Boolean).join(' · '));
     }
 
     function copyDepBankAcc() {
@@ -997,7 +1000,7 @@
     // --------------------------------------------------------
     function openLoanModal() {
       const range = document.getElementById('loanRangeAmt');
-      const limit = vxHome.canBorrow() || 3000;
+      const limit = vxHome.canBorrow() || vxHome.top();
       if (range) {
         range.max = limit;
         range.min = vxHome.least();
@@ -1009,7 +1012,7 @@
         maxLabel.previousElementSibling.textContent = vxHome.least().toLocaleString();
       }
       updateLoanCalc();
-      vxApp.text('calcLoanHeadline', vxHome.canBorrow() ? 'Your branch and Head Office approve it' : vxHome.whyNot());
+      vxApp.text('calcLoanHeadline', vxHome.canBorrow() ? 'Vertex SACCO checks every request' : vxHome.whyNot());
       vxApp.text('calcLoanStep', vxHome.canBorrow() ? vxHome.step() : vxHome.whyNot());
       const modal = document.getElementById('modalLoan');
       if (modal) modal.classList.add('active');
@@ -1031,7 +1034,7 @@
       const max = parseFloat(rangeAmt.max) || 3000;
       const amt = parseFloat(rangeAmt.value) || 1000;
       const months = rangeMonths ? (parseInt(rangeMonths.value) || 3) : 3;
-      const maxLimit = vxHome.canBorrow() || 3000;
+      const maxLimit = vxHome.canBorrow() || vxHome.top();
 
       // 1. Synchronized liquid slider track fill (follows the thumb position perfectly)
       const pct = Math.max(0, Math.min(100, ((amt - min) / (max - min)) * 100));
@@ -1543,7 +1546,7 @@ function renderMobileLoansList() {
         ${tone ? `<span class="vxr-state ${tone}">${state}</span>` : ''}
       </div>
       <div class="vxr-ln-amt">${mask(pending ? ln.loaned : rem)}</div>
-      ${ln.stage ? `<div class="vxr-when">${{ branch: 'Your branch looks at it first', manager: 'The General Manager decides now', finance: 'Approved. Finance pays it to you next' }[ln.stage] || ''}</div>` : ''}
+      ${ln.stage ? `<div class="vxr-when">${{ branch: 'We are checking your request', manager: 'We are checking your request', finance: 'Approved. The money comes to your account next' }[ln.stage] || ''}</div>` : ''}
       ${ln.note ? `<div class="vxr-when">${vxApp.esc(ln.note)}</div>` : ''}
       ${when && !pending ? `<div class="vxr-when ${tone}">${when}${ln.interest && rem > 0 ? ' · ' + mask(ln.interest) + ' interest' : ''}</div>` : ''}
       ${ln.toCome ? `<div class="vxr-when">${mask(ln.toCome)} will still be paid out to you</div>` : ''}
@@ -1557,6 +1560,6 @@ function renderMobileLoansList() {
 function selectLoanPayBank(btn) {
   btn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
   const b = vxHome.banks().find(x => x.code === btn.dataset.code);
-  vxApp.text('payLoanBankLabel', b.name); vxApp.text('payLoanAccNum', b.acc);
-  const inside = paysInside(b.code); vxApp.hide(document.querySelector('#payLoanSheet .vxp-acc'), inside); vxApp.hide(document.querySelector('#payLoanSheet .vxr-field'), inside); syncLoanPay(Number(document.getElementById('payLoanAmtInp').max));
+  const full = vxApp.payName(b.code); vxApp.text('payLoanBankLabel', b.name === full ? full : `${full} · ${b.name}`); payCard(document.getElementById('payLoanAccNum'), document.querySelector('#payLoanSheet .vxr-copy'), b.acc);
+  const inside = paysInside(b.code); vxApp.hide(document.querySelector('#payLoanSheet .vxp-acc'), b.code === 'CH'); vxApp.hide(document.querySelector('#payLoanSheet .vxr-field'), inside); syncLoanPay(Number(document.getElementById('payLoanAmtInp').max));
 }

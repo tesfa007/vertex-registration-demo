@@ -4,7 +4,7 @@ var reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function set(e,k,v){if(e.getAttribute(k)!==v)e.setAttribute(k,v)}
 function all(s,r){return Array.prototype.slice.call((r||stage).querySelectorAll(s))}
 function clean(t){return (t||'').replace(/\s+/g,' ').trim()}
-var names={fanInput:'Fayda number (FAN)',phoneInput:'Phone number',pass1:'Password',pass2:'Confirm password',loginPass:'Password',regName:'Full name',regGender:'Gender',regDob:'Date of birth',regOcc:'Occupation',regSubcity:'Sub-city or zone',nomName:'Nominee full name',nomRel:'Nominee relationship',nomPhone:'Nominee phone number',customSavingsInput:'Monthly savings in ETB',sigInput:'Signature: type your full name',depFtInput:'Transaction reference',loanRangeAmt:'Loan amount',loanRangeMonths:'Loan term in months',loanAmtSlider:'Loan amount',redeemCouponInput:'Invite code',aiChatInput:'Message to Vertex AI'};
+var names={fanInput:'Fayda number (FAN)',phoneInput:'Phone number',pass1:'6-digit PIN',pass2:'Same PIN again',loginPass:'PIN',regName:'Full name',regGender:'Gender',regDob:'Date of birth',regOcc:'Occupation',regSubcity:'Sub-city or zone',nomName:'Nominee full name',nomRel:'Nominee relationship',nomPhone:'Nominee phone number',customSavingsInput:'Monthly savings in ETB',sigInput:'Signature: type your full name',depFtInput:'Transaction reference',loanRangeAmt:'Loan amount',loanRangeMonths:'Loan term in months',loanAmtSlider:'Loan amount',redeemCouponInput:'Invite code',aiChatInput:'Message to Vertex AI'};
 function labels(){all('input,select,textarea').forEach(function(f){
  if(f.type==='hidden'||f.getAttribute('aria-label')||(f.labels&&f.labels.length))return;
  var n=names[f.id];

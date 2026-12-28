@@ -10,15 +10,13 @@
   const $ = id => document.getElementById(id), A = window.vxApp, nap = ms => new Promise(r => setTimeout(r, ms));
   const code = () => { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return 'VX-' + [...crypto.getRandomValues(new Uint8Array(10))].map(n => L[n % 32]).join(''); };
 
+  // The turning logo of the design, with what happens in words under it.
   async function processing(name) {
-    const stage = $('phoneStage'), light = stage.classList.contains('vx-light') || stage.dataset.theme === 'light', host = document.createElement('div');
-    host.id = 'vxReceiptHost'; host.style.cssText = 'position:absolute;inset:0;z-index:2147483647;border-radius:inherit;overflow:hidden';
-    const r = host.attachShadow({ mode: 'open' });
-    r.innerHTML = `<style>*{box-sizing:border-box;margin:0;font-family:"Space Grotesk",system-ui,sans-serif}.w{height:100%;display:flex;flex-direction:column;padding:56px 22px 26px;background:${light ? '#fff;color:#0F2E2C' : '#070F08;color:#fff'}}
-      .c{margin:auto;text-align:center}.s{width:76px;height:76px;margin:0 auto 22px;border-radius:50%;border:6px solid rgba(98,240,137,.2);border-top-color:#2FBF66;animation:t .8s linear infinite}@keyframes t{to{transform:rotate(360deg)}}
-      h2{font-size:22px}p{font-size:13px;opacity:.65;margin-top:6px}@media(prefers-reduced-motion:reduce){.s{animation-duration:2.4s}}</style><div class="w" role="status"><div class="c"><div class="s"></div><h2>Processing payment</h2><p></p></div></div>`;
-    const say = r.querySelector('p'); say.textContent = `Connecting to ${name}…`; stage.appendChild(host);
-    await nap(1100); say.textContent = 'Checking your payment…'; await nap(1300); host.remove();
+    const box = $('vxLoad'), say = document.createElement('div');
+    say.setAttribute('role', 'status'); say.style.cssText = 'margin-top:26px;text-align:center;font-family:"Space Grotesk",system-ui,sans-serif;color:var(--vxl)';
+    say.innerHTML = '<b style="display:block;font-size:20px">Processing payment</b><small style="display:block;margin-top:6px;font-size:13px;opacity:.75"></small>';
+    const line = say.lastChild; line.textContent = `Connecting to ${name}…`; box.append(say); vxLoader.show();
+    try { await nap(1100); line.textContent = 'Checking your payment…'; await nap(1300); } finally { vxLoader.hide(); setTimeout(() => say.remove(), 200); }
   }
 
   // The receipt of the design. A booked payment comes from the database. Before that (the first payment of an application,

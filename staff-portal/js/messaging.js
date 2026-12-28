@@ -33,7 +33,7 @@
     ['result', 'Answers to my own requests', () => true]
   ];
   const GO = {
-    waiting_tx: ['cbsNavPayment', () => { window.navTo('paymentView'); window.openPayTab('authorize'); }], waiting_loan: ['cbsNavLoan', () => window.navTo('loanView')],
+    waiting_tx: ['cbsNavPayment', () => { window.navTo('paymentView'); window.openPayTab('authorize'); }], waiting_loan: ['cbsNavLoan', () => window.vxLoanPanel ? window.vxLoanPanel() : window.navTo('loanView')],
     mass: ['cbsNavPayment', () => { window.navTo('paymentView'); window.openPayTab('mass'); }],
     app: ['cbsNavPayment', () => { window.navTo('paymentView'); window.openPayTab('app'); }],
     waiting_member: ['cbsNavRegistration', () => window.navTo('regHub')], waiting_account: ['cbsNavRegistration', () => window.openAccountsModule()]

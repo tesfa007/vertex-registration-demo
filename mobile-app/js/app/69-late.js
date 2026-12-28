@@ -8,7 +8,7 @@
   stage.insertAdjacentHTML('beforeend','<i class="fx-wave"></i>');
 
   function xy(k){var c=VERTEX_BRANCH_COORDINATES[k];return [(c.lng-38.73)*11000,(9.055-c.lat)*11100]}
-  var last=null,layer=document.createElementNS(NS,'g'),raf=0,timer=0;g.appendChild(layer);
+  var last=null,layer=document.createElementNS(NS,'g'),raf=0,timer=0;root.querySelector('svg.over g').appendChild(layer);
   function clear(){cancelAnimationFrame(raf);clearTimeout(timer);layer.innerHTML=''}
   function route(a,b){clear();if(!a||a===b||calm)return;
     var p=xy(a),q=xy(b),cx=(p[0]+q[0])/2+(q[1]-p[1])*.28,cy=(p[1]+q[1])/2-(q[0]-p[0])*.28,pts=[];
