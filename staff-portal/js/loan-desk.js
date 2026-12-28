@@ -49,11 +49,11 @@
   window.vxLoanDesk = async box => { const el = document.createElement('div'); el.dataset.desk = ''; await fill(el); box.replaceChildren(el); };
   window.vxLoanDeskPaint = paint;
   // The General Manager needs the Loan menu, also when the role or group of the person has no loan rights.
-  const t = setInterval(async () => {
-    if (!window.vxAccess || !window.vertexAuthProfile) return;
-    clearInterval(t); const nav = document.getElementById('cbsNavLoan');
-    if (nav?.hidden && await rpc('is_general_manager').catch(() => false)) nav.hidden = false;
-  }, 500);
+  // The access check hides the menu whenever it runs, so it is watched and not only set once.
+  const nav = document.getElementById('cbsNavLoan'); let gm = false;
+  const keep = () => { if (gm && nav.hidden) nav.hidden = false; };
+  const ask = async () => { gm = false; if (window.vertexAuthProfile) { gm = !!await rpc('is_general_manager').catch(() => false); keep(); } };
+  if (nav) { new MutationObserver(keep).observe(nav, { attributes: true, attributeFilter: ['hidden'] }); document.addEventListener('vx:access', ask); if (window.vxAccess) ask(); }
 
   /* ---------- Admin, Transactions: who is the General Manager ---------- */
   window.vxGeneralManager = async (el, o) => {
