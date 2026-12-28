@@ -103,13 +103,13 @@
     let p; if (!await A.busy($('btnDisburseLoan'), 'loanPayoutErr', async () => { p = await A.rpc('instant_plan', { p_amount: amount, p_months: months }); }) && !p) return;
     const s = vxPanel('Check your credit', `${line('You get', etb(amount))}${line('Interest', `${etb(p.interest)} (${+p.rate}% a year)`)}${line('You pay back', etb(p.total))}${line('When', often(p.rows))}${line('First payment', date(p.rows[0][1]))}
       <p class="vxi-p" style="margin:14px 0 6px">The dates count from today. If the approval takes longer, they move by the same days.</p>${table(p.rows)}
-      <p class="vxi-p" style="margin-top:14px">${late(p)} You can pay earlier at any time.</p><p class="vxi-p">Your branch looks at the request first, then the General Manager. After both approvals Finance pays the money to your savings account.</p>
+      <p class="vxi-p" style="margin-top:14px">${late(p)} You can pay earlier at any time.</p><p class="vxi-p">We check your request and send you the answer in your messages. After the approval the money comes to your savings account.</p>
       <p class="vxi-err" role="alert"></p><button type="button" class="vxr-pay" id="btnSendCredit">Send request</button>`);
     $('btnSendCredit').onclick = () => vxPin(`Ask for ${etb(amount, 0)}, ${months} month${months > 1 ? 's' : ''}`, async () => {
       const b = $('btnSendCredit'), e = s.querySelector('.vxi-err'); if (!b) return; b.disabled = true; e.textContent = '';
       try { await A.rpc('take_instant_credit', { p: { amount, months, provider: g.prefix, payout: acc, key: key(`c|${amount}|${months}|${g.prefix}|${acc}`) } }); } catch (x) { b.disabled = false; e.textContent = A.words(x); return; }
       last = null; box.value = ''; s.remove(); closeLoanModal();
-      vxHome.tell('Request sent', `Your branch looks at your request of ${etb(amount, 0)} first, then the General Manager. Finance pays it after that. You get a message about every step, and you see it under My loans.`);
+      vxHome.tell('Request sent', `We are checking your request of ${etb(amount, 0)}. You get the answer in your messages, and you see it under My loans.`);
       await vxHome.reload();
     });
   };

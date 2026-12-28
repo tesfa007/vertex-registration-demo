@@ -1,5 +1,5 @@
-// Steps that wait for an outside server: the 6-digit code of Fayda or SMS, the PIN, Chapa and the other languages.
-// They work as designed with the code 123456. Load after customer-home.js and before customer-future.js.
+// Steps that wait for an outside server: the 6-digit code of Fayda or SMS, Chapa and the other languages.
+// They work as designed with the code 123456. The PIN pad asks the database for the PIN of the member (check_my_pin). Load after customer-home.js and before customer-future.js.
 //
 // TO CONNECT THE REAL SERVERS LATER, change only vxServices below:
 //   sendCode(kind, number)         kind is 'fayda' or 'phone'. Ask your server to send the code.
@@ -59,8 +59,9 @@
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'fp'].map(k => k === 'fp' ? `<button type="button" data-k="fp" aria-label="Use fingerprint"><svg width="36" height="36" viewBox="${fp.getAttribute('viewBox')}" ${line} stroke-width="1.8">${fp.innerHTML}</svg></button>`
       : k === 'del' ? `<button type="button" data-k="del" aria-label="Delete"><svg width="30" height="30" viewBox="0 0 24 24" ${line} stroke-width="1.6"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-7-7zM11.5 9.5l5 5M16.5 9.5l-5 5"/></svg></button>` : `<button type="button" data-k="${k}"><b>${k}</b></button>`).join('');
     const d = document.createElement('div'); d.className = 'sacco-drawer-backdrop vxp vxp-lock';
+    const real = !!A.data?.pin, SAY = { wrong: 'Wrong PIN. Try again.', wait: 'Too many wrong tries. Try again in 15 minutes.', closed: 'This PIN is closed after too many wrong tries. Sign out and press Forgot PIN.' };
     d.innerHTML = `<div class="sacco-drawer-sheet"><div class="sacco-drawer-handle"></div><div class="sacco-drawer-title-row"><span class="sacco-drawer-title">Enter your PIN or use a fingerprint</span><button type="button" class="sheet-circle-btn" aria-label="Close">✕</button></div>
-      <p class="vxp-sum"></p><div class="vxp-dots" aria-live="polite">${'<i></i>'.repeat(6)}</div><div class="vxp-pad">${keys}</div><div class="vxp-err" role="alert"></div><div style="text-align:center;margin-top:8px"><em class="vx-demo">Demo ${CODE}</em></div></div>`;
+      <p class="vxp-sum"></p><div class="vxp-dots" aria-live="polite">${'<i></i>'.repeat(6)}</div><div class="vxp-pad">${keys}</div><div class="vxp-err" role="alert"></div>${real ? '' : `<div style="text-align:center;margin-top:8px"><em class="vx-demo">Demo ${CODE}</em></div>`}</div>`;
     $('phoneStage').appendChild(d); requestAnimationFrame(() => d.classList.add('active'));
     const dots = d.querySelector('.vxp-dots'), err = d.querySelector('.vxp-err'); let pin = '', busy = false;
     d.querySelector('.vxp-sum').textContent = summary; d.querySelectorAll('.vxp-pad button').forEach((b, n) => b.style.setProperty('--n', n));
@@ -70,9 +71,11 @@
       if (k === 'fp') { err.textContent = 'Fingerprint is not open yet. Use your PIN.'; return; }
       pin = k === 'del' ? pin.slice(0, -1) : (pin + k).slice(0, 6); paint(); if (pin.length < 6) return;
       busy = true;
-      setTimeout(() => {
-        if (pin === CODE) { dots.classList.add('ok'); return setTimeout(() => { d.remove(); done(); }, 350); }
-        busy = false; pin = ''; paint(); dots.classList.add('bad'); err.textContent = 'Wrong PIN. Try again.';
+      setTimeout(async () => {
+        let r = pin === CODE ? 'ok' : 'wrong'; if (real) try { r = await A.rpc('check_my_pin', { p_pin: pin }); } catch (e) { r = A.words(e); }
+        if (!d.isConnected) return;
+        if (r === 'ok') { dots.classList.add('ok'); return setTimeout(() => { d.remove(); window.vxLoader?.show(900); done(); }, 350); }
+        busy = false; pin = ''; paint(); dots.classList.add('bad'); err.textContent = SAY[r] || r;
       }, 150);
     };
     d.querySelector('.vxp-pad').onclick = e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); };

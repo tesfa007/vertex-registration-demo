@@ -9581,8 +9581,8 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
               <div class="vx-stepno"><b>08</b><span>/ 08</span></div>
               <div class="vx-dashes"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
             </div>
-            <h3 class="vx-h">Set a password</h3>
-            <p class="vx-p">You log in with your email and this password.</p>
+            <h3 class="vx-h">Choose your PIN</h3>
+            <p class="vx-p">You log in with your phone number and this PIN. The email helps when you forget it.</p>
 
             <div class="vx-field" id="regEmailBox">
               <input class="vx-input" id="regEmail" type="email" placeholder="Email" autocomplete="email" autocapitalize="off">
@@ -9590,17 +9590,16 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
             <div class="sheet-err-msg" id="regEmailErr">Enter a valid email</div>
 
             <div class="vx-field">
-              <input class="vx-input" id="pass1" type="password" maxlength="72" placeholder="Password, 8 or more characters" autocomplete="new-password">
+              <input class="vx-input" id="pass1" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" autocomplete="off">
               <button type="button" class="vx-eye" onclick="vxToggleEye('pass1', this)" aria-label="Show password"><svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-eye"/></svg></button>
             </div>
-            <div class="sheet-err-msg" id="pass1Err">Use 8 or more characters</div>
-            <div class="vx-meter" id="vxMeter"><i></i><i></i><i></i><i></i><span id="vxMeterLbl"></span></div>
+            <div class="sheet-err-msg" id="pass1Err">Use 6 digits</div>
 
             <div class="vx-field">
-              <input class="vx-input" id="pass2" type="password" maxlength="72" placeholder="Confirm password" autocomplete="new-password">
+              <input class="vx-input" id="pass2" type="password" inputmode="numeric" maxlength="6" placeholder="Same PIN again" autocomplete="off">
               <button type="button" class="vx-eye" onclick="vxToggleEye('pass2', this)" aria-label="Show password"><svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-eye"/></svg></button>
             </div>
-            <div class="sheet-err-msg" id="pass2Err">Passwords don't match</div>
+            <div class="sheet-err-msg" id="pass2Err">The PINs don't match</div>
 
             <button type="button" class="btn-sheet-submit" id="btnRegSend" onclick="savePasswordStep()">Send application</button>
             <div class="sheet-err-msg" id="regSendErr" role="alert"></div>
@@ -9966,14 +9965,15 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
               <div class="member-tag" id="loginTag" hidden></div>
 
               <div class="video-input-box" id="loginEmailBox" style="border:0!important;background:none!important;box-shadow:none!important;width:100%;max-width:320px;margin-bottom:12px">
-                <input class="video-input-field" id="loginEmail" type="email" placeholder="Email" autocomplete="username" autocapitalize="off"
+                <input class="video-input-field" id="loginEmail" type="text" placeholder="Phone or member number" autocomplete="username" autocapitalize="off"
                   style="text-align:center;padding:16px 18px;font-size:16px">
               </div>
 
               <div class="video-input-box" style="width:100%;max-width:320px;margin-bottom:18px">
-                <input class="video-input-field" id="loginPass" type="password" placeholder="Password" autocomplete="current-password"
+                <input class="video-input-field" id="loginPass" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" autocomplete="off"
                   style="text-align:center;padding:16px 18px;font-size:16px">
                 <div class="sheet-err-msg" id="loginErr" role="alert" style="text-align:center"></div>
+                <p id="loginHint" hidden style="margin:10px 0 0;font-size:12.5px;line-height:1.45;text-align:center;color:#8C948E"></p>
               </div>
 
               <button type="button" class="btn-sheet-submit" id="btnLogin" onclick="authReturningMember()"
@@ -10014,9 +10014,13 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
               </div>
 
               <div style="margin-top:20px">
-                <button type="button" onclick="vxAccount.view('forgot')"
+                <button type="button" onclick="vxAccount.forgot()" id="btnLoginForgot"
                   style="background:#F1F1F1;border:1px solid rgba(15,23,42,0.06);color:#64748B;font-size:11px;font-weight:600;padding:6px 14px;border-radius:9999px;cursor:pointer;transition:all 0.2s">
-                  Forgot password
+                  Forgot PIN
+                </button>
+                <button type="button" onclick="vxAccount.mode()" id="btnLoginMode"
+                  style="background:#F1F1F1;border:1px solid rgba(15,23,42,0.06);color:#64748B;font-size:11px;font-weight:600;padding:6px 14px;border-radius:9999px;cursor:pointer;transition:all 0.2s">
+                  No PIN yet? Use email
                 </button>
                 <button type="button" onclick="vxAccount.view('join')"
                   style="background:#F1F1F1;border:1px solid rgba(15,23,42,0.06);color:#64748B;font-size:11px;font-weight:600;padding:6px 14px;border-radius:9999px;cursor:pointer;transition:all 0.2s">
@@ -10258,7 +10262,7 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                         <div class="sacco-loan-sub" id="dashLoanSub"></div>
                       </div>
                       <button type="button" class="sacco-btn-apply-loan" aria-label="Apply for a loan"
-                        onclick="event.stopPropagation();openLoanCatalogModal()">
+                        onclick="event.stopPropagation();openLoanModal()">
                         <span>Apply</span>
                         <svg class="vi" width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-chev-r"/></svg>
                       </button>
@@ -10724,8 +10728,8 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                       <!-- CHANGE PASSWORD -->
                       <div class="setting-row-item" id="rowChangePassword" role="button" tabindex="0" onclick="openChangePassword()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChangePassword()}" style="background:transparent!important;border-radius:0!important;cursor:pointer"><span class="vxset-ic" aria-hidden="true" style="background:transparent!important;border:0!important;box-shadow:none!important"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="fill:currentColor;stroke:none"><path d="M12 2a5 5 0 0 0-5 5v2.5A2.5 2.5 0 0 0 4.5 12v7A2.5 2.5 0 0 0 7 21.500h10a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 17 9.500V7a5 5 0 0 0-5-5zm-3 7.500V7a3 3 0 0 1 6 0v2.500zm3 4a1.800 1.800 0 0 1 .9 3.350V18.500a.9.9 0 0 1-1.800 0v-1.650A1.800 1.800 0 0 1 12 13.500z"/></svg></span>
                         <div class="setting-label-wrap">
-                          <span class="setting-title">Change password</span>
-                          <span class="setting-desc">Update your login password</span>
+                          <span class="setting-title">Change PIN</span>
+                          <span class="setting-desc">Update your 6-digit PIN</span>
                         </div>
                       </div>
 
@@ -11317,7 +11321,7 @@ html body #phoneStage#phoneStage#phoneStage[data-theme] #modalCalc #lcSched td:l
                   <!-- HERO AMOUNT DISPLAY WITH LIVE ANIMATION -->
                   <div class="loan-hero-display">
                     <div class="loan-hero-amt" id="calcAmtLabel">ETB 1,500</div>
-                    <div class="loan-hero-sub" id="calcLoanHeadline">Your branch and Head Office approve it</div>
+                    <div class="loan-hero-sub" id="calcLoanHeadline">Vertex SACCO checks every request</div>
                   </div>
 
                   <!-- CUSTOM APPLE LIQUID SLIDER -->
@@ -11631,7 +11635,7 @@ html body #phoneStage#phoneStage#phoneStage[data-theme] #modalCalc #lcSched td:l
                       <div class="vx-done">
                         <div class="vx-done-ico"><svg class="vi" width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-check"/></svg></div>
                         <h3 class="vx-h">Application sent</h3>
-                        <p class="vx-p">The credit committee decides, and the answer comes here.</p>
+                        <p class="vx-p">We check your request, and the answer comes here.</p>
                       </div>
                       <div class="vx-sum">
                         <div class="vx-r"><span>Reference</span><b id="succLoanRef"></b></div>

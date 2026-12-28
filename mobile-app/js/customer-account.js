@@ -34,6 +34,19 @@
   const hide = (e, off) => { if (typeof e === 'string') e = $(e); if (!e) return; e.classList.toggle('vx-off', !!off); if (off) e.style.setProperty('display', 'none', 'important'); else if (e.style.display === 'none') e.style.removeProperty('display'); };
   const mark = (id, bad, say) => { const e = $(id); if (say) e.textContent = say; e.classList.toggle('show', !!bad); return !bad; };
   const m = appState.member;
+  /* ---------- the PIN: 6 digits, kept only as a hash in the database ---------- */
+  const weak = p => !/^\d{6}$/.test(p) || /^(.)\1{5}$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p), WEAK = 'Use 6 digits that are not easy to guess, so not 123456 or 111111';
+  const digits = e => { e.addEventListener('input', () => { const v = e.value.replace(/\D/g, '').slice(0, 6); if (v !== e.value) e.value = v; }); return e; };
+  const CLOSED = { wrong: 'The number or the PIN is not correct. No PIN yet? Sign in with your email once.', wait: 'Too many wrong tries. Try again in 15 minutes, or press Forgot PIN.', closed: 'This PIN is closed after too many wrong tries. Press Forgot PIN.', off: 'This sign-in is switched off. Please contact your branch.' };
+  // Supabase still needs a password. The app makes one that nobody has to know; the member only uses the PIN.
+  const secret = () => 'Vx1!' + [...crypto.getRandomValues(new Uint8Array(24))].map(n => n.toString(16).padStart(2, '0')).join('');
+  const savePin = async (pin, old) => { const r = await rpc('set_my_pin', { p_pin: pin, p_old: old || null }); if (r.ok && data) { data.pin = true; if (data.member) remember(); } return r; };
+  async function pinIn(login, pin) {
+    const r = await rpc('pin_sign_in', { p_login: login, p_pin: pin }); if (!r.ok) throw new Error(r.state === 'wrong' && last()?.pin ? 'The PIN is not correct.' : CLOSED[r.state] || CLOSED.wrong);
+    await run(auth.signIn(r.email, r.pass)); email = r.email;
+    await rpc('pin_signed_in').catch(() => rpc('pin_signed_in').catch(() => { }));
+  }
+  let fresh = null; // a sign-in made just now, whose email still has to be opened
   let data = null, settings = null, email = '', now = null, sending = false;
 
   // One request at a time. The button waits, and a problem is shown in the red line next to it.
@@ -133,11 +146,12 @@
   window.savePasswordStep = () => {
     if (data) return busy($('btnRegSend'), 'regSendErr', send);
     email = $('regEmail').value.trim().toLowerCase(); const pw = $('pass1').value;
-    const ok = [mark('regEmailErr', !/^\S+@\S+\.\S+$/.test(email)), mark('pass1Err', pw.length < 8), mark('pass2Err', pw !== $('pass2').value)].every(Boolean);
+    const ok = [mark('regEmailErr', !/^\S+@\S+\.\S+$/.test(email)), mark('pass1Err', weak(pw), WEAK), mark('pass2Err', pw !== $('pass2').value)].every(Boolean);
     if (ok) busy($('btnRegSend'), 'regSendErr', async () => {
-      const r = await run(auth.signUp(email, pw, m.fullName));
-      if (!r.session) { keep(); return view('sent'); }
+      const pass = secret(), r = await run(auth.signUp(email, pass, m.fullName));
+      if (!r.session) { keep(); fresh = { email, pass, pin: pw }; return view('sent'); }
       if (!await load()) throw new Error('The sign-in could not be opened. Please log in.');
+      await savePin(pw).catch(() => { }); // not saved: the app asks for it before the member page opens
       $('regEmailBox').hidden = true; ['pass1', 'pass2'].forEach(i => { $(i).value = ''; $(i).parentElement.hidden = true; });
       await send();
     });
@@ -165,7 +179,7 @@
   /* ---------- log in ---------- */
   const LAST = 'vx-last-member';
   const last = () => { try { return JSON.parse(localStorage.getItem(LAST)); } catch (_) { return null; } };
-  const remember = () => { const l = last(), same = l?.number === data.member.number; try { localStorage.setItem(LAST, JSON.stringify({ name: data.name, number: data.member.number, email: data.email, photo: same ? l.photo : undefined, own: same ? l.own : undefined })); } catch (_) { } };
+  const remember = () => { const l = last(), same = l?.number === data.member.number; try { localStorage.setItem(LAST, JSON.stringify({ name: data.name, number: data.member.number, email: data.email, pin: !!data.pin, photo: same ? l.photo : undefined, own: same ? l.own : undefined })); } catch (_) { } };
   // The sign-in page shows the photo of the member this phone remembers: the chosen one, or else the photo at Vertex.
   // Nobody is signed in there, so it comes from the phone and never from the database.
   const face = (src, own) => { const l = last(); if (!data?.member || l?.number !== data.member.number || (l.own && !own) || !/^data:image\//.test(src || '')) return; const i = new Image(); i.onload = () => { const c = document.createElement('canvas'), k = Math.min(i.width, i.height); c.width = c.height = 224; c.getContext('2d').drawImage(i, (i.width - k) / 2, (i.height - k) / 2, k, k, 0, 0, 224, 224);
@@ -175,15 +189,32 @@
     if (l && !/^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(p || '')) p = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#79FB8F"/><text x="48" y="64" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="700" fill="#0A140B">${esc((l.name || '').trim()[0]?.toUpperCase() || '')}</text></svg>`);
     const box = document.querySelector('#paneStepLogin .returning-login-box'); box.classList.toggle('vx-face', !!l); if (l) box.style.setProperty('--vx-face', `url("${p}")`); else box.style.removeProperty('--vx-face');
   };
+  // 'pin' = phone or member number and PIN. 'mail' = email and password, only until the member has a PIN.
+  let mode = 'pin';
+  function draw(to) {
+    mode = to; const l = last(), id = $('loginEmail'), pw = $('loginPass'), mail = mode === 'mail';
+    id.type = mail ? 'email' : 'text'; id.placeholder = mail ? 'Email' : 'Phone or member number'; id.setAttribute('aria-label', id.placeholder); id.value = mail ? l?.email || email : '';
+    pw.placeholder = mail ? 'Password' : '6-digit PIN'; pw.setAttribute('aria-label', pw.placeholder); pw.maxLength = mail ? 72 : 6; pw.inputMode = mail ? 'text' : 'numeric'; pw.autocomplete = mail ? 'current-password' : 'off'; pw.value = '';
+    text('btnLoginForgot', mail ? 'Forgot password' : 'Forgot PIN'); text('btnLoginMode', mail ? 'Use my PIN' : 'No PIN yet? Use email'); $('btnLoginMode').hidden = !!l && l.pin && !mail; mark('loginErr', false);
+    text('loginHint', mail ? 'Sign in with your password once. Then you choose a 6-digit PIN.' : ''); $('loginHint').hidden = !mail;
+  }
+  $('loginPass').addEventListener('input', e => { if (mode === 'pin') { const v = e.target.value.replace(/\D/g, ''); if (v !== e.target.value) e.target.value = v; } });
+  ['pass1', 'pass2'].forEach(i => digits($(i)));
   window.openMemberLoginSheet = window.openMemberLoginScreen = () => {
     if (data) return enter().catch(retry);
     const l = last(); showFace(l);
     text('loginName', l ? l.name : 'Vertex SACCO'); text('loginTag', l ? 'Member # ' + l.number : ''); $('loginTag').hidden = !l; $('loginEmailBox').hidden = !!l; $('btnLoginOther').hidden = !l;
-    $('loginEmail').value = l ? l.email : email; $('loginPass').value = ''; mark('loginErr', false);
+    draw(l && !l.pin ? 'mail' : 'pin');
     openStepSheet('stepLogin');
   };
   window.authReturningMember = () => {
-    email = $('loginEmail').value.trim().toLowerCase(); const pw = $('loginPass').value;
+    const pw = $('loginPass').value;
+    if (mode === 'pin') {
+      const id = last()?.number || $('loginEmail').value.trim();
+      if (!mark('loginErr', !id || pw.length < 6, id ? 'Enter the 6 digits of your PIN' : 'Enter your phone or member number')) return;
+      return busy($('btnLogin'), 'loginErr', async () => { try { await pinIn(id, pw); } finally { $('loginPass').value = ''; } await enter(); });
+    }
+    email = $('loginEmail').value.trim().toLowerCase();
     if (!mark('loginErr', !email || !pw, email ? 'Enter your password' : 'Enter your email and password')) return;
     busy($('btnLogin'), 'loginErr', async () => {
       try { await run(auth.signIn(email, pw)); } catch (e) { if (e.code === 'email_not_confirmed') { view('sent'); return; } throw e; } finally { $('loginPass').value = ''; }
@@ -191,7 +222,7 @@
     });
   };
   ['loginPass', 'loginEmail'].forEach(i => $(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); authReturningMember(); } }));
-  window.triggerFingerprintAuth = () => showToast('Fingerprint is not open yet. Use your password');
+  window.triggerFingerprintAuth = () => showToast('Fingerprint is not open yet. Use your PIN');
   window.lockSessionPrompt = () => signOut();
 
   /* ---------- password help and connecting an existing member ---------- */
@@ -200,13 +231,22 @@
   const link = (v, t) => `<button type="button" class="vx-textbtn" data-go="${v}">${t}</button>`;
   const opt = (v, icon, t, s) => `<button type="button" class="vx-opt" data-go="${v}"><div class="vx-opt-ico"><svg class="vi" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#vi-${icon}"/></svg></div><div class="vx-opt-txt"><b>${t}</b><span>${s}</span></div></button>`;
   const NEWPW = 'type="password" required minlength="8" maxlength="72" autocomplete="new-password"';
+  const PINS = 'type="password" inputmode="numeric" required minlength="6" maxlength="6" pattern="[0-9]{6}" autocomplete="off"';
   const same = f => { if (f.pw !== f.pw2) throw new Error("Passwords don't match"); };
+  const samePin = f => { if (weak(f.pw)) throw new Error(WEAK); if (f.pw !== f.pw2) throw new Error("The PINs don't match"); };
+  const pins = `${fld('pw', PINS + ' placeholder="New 6-digit PIN" aria-label="New 6-digit PIN"')}${fld('pw2', PINS + ' placeholder="Same PIN again" aria-label="Same PIN again"')}`;
   const VIEWS = {
-    sent: { title: 'Check your email', html: () => `<h3 class="vx-h">Open the email</h3><p class="vx-p">We sent a link to ${esc(email)}. Open it, then log in here. Nothing there? Look in the spam folder.</p><button type="button" class="btn-sheet-submit" data-go="login">Log in</button><button type="button" class="vx-textbtn" data-again>Send the email again</button>`,
-      open() { pane.querySelector('[data-again]').onclick = e => busy(e.target, 'accErr', async () => { await run(sb().auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin + location.pathname } })); showToast('Email sent again'); }); } },
-    join: { title: 'Create your sign-in', back: 'login', html: () => `<h3 class="vx-h">Your details</h3><p class="vx-p">For members who have a code from their branch.</p>${fld('name', 'required minlength="3" maxlength="120" autocomplete="name" placeholder="Full name" aria-label="Full name"')}${fld('email', 'type="email" required placeholder="Email" aria-label="Email" autocomplete="username"')}${fld('pw', NEWPW + ' placeholder="Password" aria-label="Password"')}${fld('pw2', NEWPW + ' placeholder="Confirm password" aria-label="Confirm password"')}${go('Next')}`,
-      async send(f) { same(f); email = f.email.trim().toLowerCase(); const r = await run(auth.signUp(email, f.pw, f.name.trim())); if (!r.session) return view('sent'); await enter(); if (!data?.member) view('code'); } },
-    forgot: { title: 'New password', back: 'login', html: () => `<h3 class="vx-h">Forgot password</h3><p class="vx-p">We send you a link to choose a new one.</p>${fld('email', `type="email" required placeholder="Email" aria-label="Email" autocomplete="username" value="${esc($('loginEmail').value || email)}"`)}${go('Send the link')}`,
+    sent: { title: 'Check your email', html: () => `<h3 class="vx-h">Open the email</h3><p class="vx-p">We sent a link to ${esc(email)}. Open it, then go on here. Nothing there? Look in the spam folder.</p><button type="button" class="btn-sheet-submit" data-next>I opened the link</button><button type="button" class="vx-textbtn" data-again>Send the email again</button>`,
+      open() { pane.querySelector('[data-next]').onclick = e => { if (!fresh) return openMemberLoginSheet(); busy(e.target, 'accErr', async () => { await run(auth.signIn(fresh.email, fresh.pass)); if (await load()) await savePin(fresh.pin).catch(() => { }); fresh = null; await enter(); }); };
+        pane.querySelector('[data-again]').onclick = e => busy(e.target, 'accErr', async () => { await run(sb().auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin + location.pathname } })); showToast('Email sent again'); }); } },
+    join: { title: 'Create your sign-in', back: 'login', html: () => `<h3 class="vx-h">Your details</h3><p class="vx-p">For members who have a code from their branch.</p>${fld('name', 'required minlength="3" maxlength="120" autocomplete="name" placeholder="Full name" aria-label="Full name"')}${fld('email', 'type="email" required placeholder="Email" aria-label="Email" autocomplete="username"')}${pins}${go('Next')}`,
+      async send(f) { samePin(f); email = f.email.trim().toLowerCase(); const pass = secret(), r = await run(auth.signUp(email, pass, f.name.trim())); if (!r.session) { fresh = { email, pass, pin: f.pw }; return view('sent'); } if (await load()) await savePin(f.pw).catch(() => { }); await enter(); if (!data?.member) view('code'); } },
+    pin: { title: 'Your PIN', html: () => `<h3 class="vx-h">Choose your PIN</h3><p class="vx-p">6 digits that only you know. From now on you sign in with this PIN, and confirm your payments with it.</p>${pins}${go('Save PIN')}`,
+      async send(f) { samePin(f); const r = await savePin(f.pw); if (!r.ok) throw new Error(r.error); showToast('PIN saved'); await enter(); } },
+    forgotPin: { title: 'Forgot PIN', back: 'login', html: () => `<h3 class="vx-h">Make a new PIN</h3><p class="vx-p">Choose how you show that it is you.</p>${opt('pinCode', 'badge-check', 'Code from my branch', 'Bring your ID to the branch')}${opt('forgot', 'user', 'Link by email', 'We send it to the email of your account')}` },
+    pinCode: { title: 'New PIN', back: 'forgotPin', html: () => `<h3 class="vx-h">Code from your branch</h3><p class="vx-p">The code works once, for 24 hours.</p>${fld('login', `required placeholder="Phone or member number" aria-label="Phone or member number" autocomplete="username" value="${esc(last()?.number || '')}"`)}${fld('code', 'required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" aria-label="Code from your branch"', 'code')}${pins}${go('Save PIN')}`,
+      async send(f) { samePin(f); const r = await rpc('pin_from_code', { p_login: f.login, p_code: f.code, p_pin: f.pw }); if (!r.ok) throw new Error(r.error); await pinIn(f.login, f.pw); showToast('PIN saved'); await enter(); } },
+    forgot: { title: 'New sign-in link', back: 'login', html: () => `<h3 class="vx-h">Link by email</h3><p class="vx-p">Open the link on this phone and choose your new PIN.</p>${fld('email', `type="email" required placeholder="Email" aria-label="Email" autocomplete="username" value="${esc(last()?.email || email)}"`)}${go('Send the link')}`,
       async send(f) { email = f.email.trim(); await run(sb().auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })); view('forgotSent'); } },
     forgotSent: { title: 'Check your email', back: 'login', html: () => `<h3 class="vx-h">Check your email</h3><p class="vx-p">If ${esc(email)} has a sign-in, a link is on its way. Open it on this phone.</p>${link('login', 'Back to log in')}` },
     newpw: { title: 'New password', html: () => `<h3 class="vx-h">Set a new password</h3><p class="vx-p">Use 8 or more characters.</p>${fld('pw', NEWPW + ' placeholder="New password" aria-label="New password"')}${fld('pw2', NEWPW + ' placeholder="Confirm password" aria-label="Confirm password"')}${go('Save password')}`,
@@ -222,7 +262,7 @@
     if (name === 'apply') { appState.sheetHistory = []; return openStepSheet('stepChannel'); }
     const v = VIEWS[name]; now = name;
     pane.innerHTML = (v.send ? `<form>${v.html()}</form>` : v.html()) + '<div class="sheet-err-msg" id="accErr" role="alert"></div>';
-    pane.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => view(b.dataset.go); });
+    pane.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => view(b.dataset.go); }); pane.querySelectorAll('[inputmode=numeric]').forEach(digits);
     const f = pane.querySelector('form');
     if (f) f.onsubmit = e => { e.preventDefault(); busy(f.querySelector('.btn-sheet-submit'), 'accErr', () => v.send(Object.fromEntries(new FormData(f)))); };
     appState.sheetHistory = []; openStepSheet('stepAccount');
@@ -239,7 +279,7 @@
     if (!s?.session) { data = null; return null; }
     const d = await rpc('my_account');
     if (d.role !== 'customer') { data = null; await auth.signOut(); throw new Error('This is a staff account. Please use the staff portal.'); }
-    d.email = s.session.user.email; return data = window.vxApp.data = d;
+    d.email = s.session.user.email; d.pin = data?.pin; return data = window.vxApp.data = d;
   }
   async function enter() {
     if (!await load()) return openMemberLoginSheet();
@@ -249,14 +289,17 @@
       if (d) await busy(null, 'accErr', () => send(d));
       return;
     }
-    remember(); await ready().catch(() => { }); openDashboardSheet();
+    // Whoever has no PIN yet chooses one now. It is asked for only once.
+    const p = await rpc('my_pin').catch(() => null); data.pin = !!p?.set; remember();
+    if (p && !p.set) return view('pin');
+    await ready().catch(() => { }); openDashboardSheet();
   }
   async function signOut() { try { await auth.signOut(); } catch (_) { } try { sessionStorage.removeItem('vx-customer-auth'); drop(); } catch (_) { } location.replace(location.pathname); }
 
   // The name of a bank or wallet as the buttons of the app call it.
   const payName = code => [...document.querySelectorAll('#regGatewayGrid .gateway-opt')].map(b => (b.getAttribute('onclick') || '').match(/'reg', '([^']+)', '(\w+)'/)).find(x => x?.[2] === code)?.[1] || code;
   window.vxApp = { payName, esc, etb, day, words, run, rpc, text, hide, busy, mark, load, ready, data: null, settings: () => settings, sb };
-  window.vxAccount = { face, enter: () => enter().catch(retry), signIn: openMemberLoginSheet, signOut, view, other: () => { try { localStorage.removeItem(LAST); } catch (_) { } $('loginEmail').value = email = ''; openMemberLoginSheet(); } };
+  window.vxAccount = { face, enter: () => enter().catch(retry), signIn: openMemberLoginSheet, signOut, view, savePin, forgot: () => view(mode === 'pin' ? 'forgotPin' : 'forgot'), isMail: () => mode === 'mail', mode: () => draw(mode === 'pin' ? 'mail' : 'pin'), other: () => { try { localStorage.removeItem(LAST); } catch (_) { } $('loginEmail').value = email = ''; openMemberLoginSheet(); } };
 
   // A forgotten phone or tab closes by itself after ten minutes.
   let seen = Date.now(); ['pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, () => { seen = Date.now(); }, { passive: true }));
@@ -271,7 +314,7 @@
     if (l.error) { openMemberLoginSheet(); return mark('loginErr', true, 'This link does not work any more. Log in, or ask for a new link.'); }
     try {
       const { data: s } = await sb().auth.getSession(); if (!s?.session) return void ready().catch(() => { });
-      if (l.type === 'recovery') return view('newpw');
+      if (l.type === 'recovery') return view((await load())?.member ? 'pin' : 'newpw');
       await enter();
     } catch (e) { retry(e); }
   });
