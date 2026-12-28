@@ -1,4 +1,4 @@
-// Windows of the design whose service opens later: scan, Win & Earn, guarantors, fingerprint.
+// Windows of the design whose service opens later: scan, Win & Earn, fingerprint.
 // They open and react as designed. The last button never moves money: it says that the service is not open yet.
 // When a service is built, replace its "later" line here. Load after customer-home.js.
 (function(){

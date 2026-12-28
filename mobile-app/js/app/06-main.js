@@ -603,6 +603,7 @@
         const r = await vxApp.rpc('customer_loan_request', { p: { product: p.title, amount, months, purpose } });
         vxApp.text('succLoanRef', 'We are checking it'); vxApp.text('succLoanName', p.title); vxApp.text('succLoanAmt', vxApp.etb(amount, 0));
         vxApp.text('succLoanEmi', `ETB ${Math.round(loanMonthly(p, amount, months)).toLocaleString()} / mo (${months} mo)`);
+        const g = document.getElementById('succGuarBtn'), need = (r.notes || []).some(t => /^No guarantee/.test(t)); g.hidden = document.getElementById('succGuar').hidden = !need; g.onclick = () => { closeLoanCatalogModal(); vxLoanGuarantee(r.id); };
         showLoanCatalogView('success'); await vxHome.reload();
       }));
     }
@@ -1552,6 +1553,7 @@ function renderMobileLoansList() {
       ${ln.toCome ? `<div class="vxr-when">${mask(ln.toCome)} will still be paid out to you</div>` : ''}
       ${ln.paid > 0 && rem > 0 ? `<div class="vxr-bar"><i style="width:${loanAmountsHidden ? 0 : pct}%"></i></div>` : ''}
       ${rem > 0 && !pending ? `<button type="button" onclick="payMobileLoan(${idx})" class="btn-sheet-submit vxr-pay">Repay</button>` : ''}
+      ${ln.asks ? `<button type="button" class="vxr-plan" onclick="vxLoanGuarantee('${ln.uid}')">Guarantee</button>` : ''}
       ${ln.status === 'Not accepted' ? '' : `<button type="button" class="vxr-plan" onclick="vxLoanPlan(${idx})">Payment dates</button>`}
     </div>`;
   }).join('');
