@@ -1,8 +1,8 @@
 // Payments inside the app: the "Processing payment" screen and the receipt of the design, for the first payment of a
 // new member (vxFirstPay) and for deposits, shares and loan payments (vxPayInside).
 // Used for a bank or wallet that has no account of Vertex in Admin yet. The payment is then saved with a reference
-// of the app and marked as direct in the database. No bank confirms it. The first payment waits for the ID check at the
-// branch; the others are booked at once, and the member and the staff get a message.
+// of the app and marked as direct in the database. No bank confirms it. All of them are booked at once, and the member and
+// the staff get a message. The first payment opens the account, or waits for the ID check when that is switched off in Admin.
 // Admin, Transactions has the switch. When a real payment service is connected, turn the switch off there and use
 // vxServices.payWithChapa in customer-verify.js. Load after customer-verify.js.
 (function () {
@@ -21,16 +21,11 @@
     await nap(1100); say.textContent = 'Checking your payment…'; await nap(1300); host.remove();
   }
 
-  // The receipt as a picture. It says that the branch still confirms the payment.
-  function picture(p) {
-    const c = document.createElement('canvas'), g = c.getContext('2d'), rows = [['Member', p.member], ['For', p.what], ['Paid with', p.name], ['Reference', p.reference], ['Time', A.day(p.at, true)], ['Paid to', 'Vertex SACCO']];
-    c.width = 900; c.height = 420 + rows.length * 78; const font = (w, s) => { g.font = `${w} ${s}px "Space Grotesk", system-ui, sans-serif`; };
-    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#154F4B'; g.fillRect(0, 0, c.width, 120);
-    g.fillStyle = '#fff'; font(700, 40); g.fillText('Vertex SACCO', 50, 76); g.fillStyle = '#0F2E2C'; font(600, 28); g.fillText(p.head, 50, 185); font(700, 56); g.fillText(A.etb(p.sum), 50, 252);
-    rows.forEach(([k, v], i) => { const y = 330 + i * 78; g.strokeStyle = '#DDE6E2'; g.beginPath(); g.moveTo(50, y - 44); g.lineTo(850, y - 44); g.stroke(); g.fillStyle = '#5B706C'; font(500, 26); g.textAlign = 'left'; g.fillText(k, 50, y); g.fillStyle = '#0F2E2C'; font(700, 26); g.textAlign = 'right'; g.fillText(v, 850, y, 600); g.textAlign = 'left'; });
-    g.fillStyle = '#5B706C'; font(500, 24); g.fillText(p.note, 50, c.height - 46);
-    c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `Vertex-${p.reference}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
-  }
+  // The receipt of the design. A booked payment comes from the database. Before that (the first payment of an application,
+  // or a payment that staff still check) the app draws it with what it knows.
+  const KIND = { savings: 'deposit', shares: 'share_purchase', loan: 'loan_repayment' };
+  const paper = p => p.tx ? vxReceipt.open(p.tx) : vxReceipt.show({ kind: KIND[p.purpose] || 'first', org: { ...A.settings().org }, member: p.member, number: A.data?.member?.number, branch: p.branch || A.data?.member?.branch, at: p.at, ref: p.reference, channel: p.name,
+    amount: p.sum, total: p.sum, in: p.purpose !== 'loan', lines: p.purpose === 'loan' ? [{ label: 'Loan payment', amount: p.sum }] : [], waiting: !!p.wait });
 
   function receipt(p, next) {
     const sheet = $('modalReceipt'), account = $('recAccount'), label = account.previousElementSibling, open = $('recOpen'), old = { parent: sheet.parentNode, after: sheet.nextSibling, z: sheet.style.zIndex, label: label.textContent, close: window.closeTxReceipt, download: window.downloadReceipt, style: open.getAttribute('style') };
@@ -46,7 +41,7 @@
       sheet.classList.remove('active'); fit.remove(); bar.before(open); bar.remove(); open.setAttribute('style', old.style || ''); label.textContent = old.label; sheet.style.zIndex = old.z; old.parent.insertBefore(sheet, old.after);
       window.closeTxReceipt = old.close; window.downloadReceipt = old.download; next();
     };
-    window.closeTxReceipt = go.onclick = done; window.downloadReceipt = () => picture(p); sheet.classList.add('active');
+    window.closeTxReceipt = go.onclick = done; window.downloadReceipt = () => paper(p).catch(e => showToast(A.words(e))); sheet.classList.add('active');
   }
 
   // The banks stand in one row that a finger moves. The wheel of a mouse moves it too, so all of them can be reached on a computer.
@@ -65,7 +60,7 @@
         await processing(p.name); p.reference = code(); p.id = 'TXN-' + p.reference.slice(3); p.at = new Date().toISOString();
         if (chapa) { bar.style.width = '100%'; A.text('chapaStatusText', 'Payment confirmed'); }
       }
-      A.hide('regPayLater', true); receipt({ ...p, head: 'First payment', what: 'Membership registration', note: 'Your branch confirms this payment when it checks your ID.' }, next);
+      A.hide('regPayLater', true); receipt({ ...p, wait: !A.settings()?.auto, what: 'Membership registration' }, next);
     } finally { busy = false; }
   };
 
@@ -78,9 +73,9 @@
     const { reference } = last; await processing(name);
     const r = await A.rpc('send_payment_notice', { p: { ...p, reference, direct: true } }), done = r.status === 'accepted';
     last = null; ui.close();
-    receipt({ name, reference, id: r.tx_ref || 'TXN-' + reference.slice(3), at: new Date().toISOString(), sum: p.amount, member: A.data.name, head: 'Payment from the app', what: WHAT[p.purpose], note: done ? 'This payment is recorded in your account.' : 'Vertex checks this payment. After that your account changes.' }, async () => {
+    receipt({ name, reference, id: r.tx_ref || 'TXN-' + reference.slice(3), at: new Date().toISOString(), sum: p.amount, member: A.data.name, what: WHAT[p.purpose], purpose: p.purpose, tx: done && r.tx_ref, wait: !done }, async () => {
       await vxHome.reload();
-      if (done) return vxHome.tell('Payment received', `${A.etb(p.amount)} ${p.purpose === 'loan' ? 'was paid on your loan' : p.purpose === 'shares' ? 'was received for your shares. Vertex approves the shares next' : 'is in your account'}. You also find a message in your notifications.`);
+      if (done) return vxHome.tell('Payment received', `${A.etb(p.amount)} ${p.purpose === 'loan' ? 'was paid on your loan' : p.purpose === 'shares' ? A.settings().auto ? 'was paid for your shares. They are in your account' : 'was received for your shares. Vertex approves the shares next' : 'is in your account'}. You also find a message in your notifications.`);
       vxHome.tell('Payment saved', `Vertex checks your payment of ${A.etb(p.amount)}. ${p.purpose === 'loan' ? 'The loan changes' : p.purpose === 'shares' ? 'You get the shares' : 'The balance changes'} after that, and you get a message here.`);
     });
   });

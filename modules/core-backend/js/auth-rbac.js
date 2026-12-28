@@ -96,12 +96,14 @@
             if (!data || data.length < 1000) return out;
           }
         };
-        let data, kd, inst;
+        let data, kd, inst, fromApp = new Set();
         try {
           [data, kd, inst] = await Promise.all([
             all(() => sb.from('members').select('id, member_number, channel, fan, fin, id_type, full_name, gender, date_of_birth, phone, kyc_status, city, subcity, woreda, occupation, nominee_name, nominee_phone, created_at, kind, employer_id, user_id, branches(name)').order('created_at', { ascending: false }).order('id')),
             all(() => sb.from('kyc_documents').select('member_id, doc_type, storage_path, created_at').in('doc_type', ['photo', 'signature']).order('created_at', { ascending: false }).order('id')),
-            sb.rpc('institution_names').then(r => r.data || [])
+            sb.rpc('institution_names').then(r => r.data || []),
+            // Opened by the app with the first payment. The ID check is still to do.
+            sb.from('members').select('id').not('app_opened_at', 'is', null).limit(1000).then(r => { fromApp = new Set((r.data || []).map(x => x.id)); })
           ]);
         } catch (e) { if (typeof showToast === 'function') showToast('Could not load members: ' + e.message, true); return; }
 
@@ -129,7 +131,7 @@
             region: m.city, woreda: m.woreda || '', address: [m.subcity, m.woreda, m.city].filter(given).join(', '), occupation: m.occupation || '',
             nominee: [m.nominee_name, m.nominee_phone].filter(given).join(', '),
             kind: m.kind || 'individual', employer: employers.get(m.employer_id) || '',
-            status: m.kyc_status, kyc: KYC[m.kyc_status] || m.kyc_status,
+            status: m.kyc_status, toCheck: fromApp.has(m.id), kyc: fromApp.has(m.id) ? 'Opened in the app, check the ID' : KYC[m.kyc_status] || m.kyc_status,
             hasPhoto: !!photo || (m.kind || 'individual') !== 'individual', photo: urlByPath[photo] || '', hasSig: !!sig, signature: urlByPath[sig] || ''
           });
         });
@@ -156,11 +158,14 @@
         return { error: err };
       }
       const ext = ({ 'image/png': 'png', 'image/webp': 'webp' })[file.type] || 'jpg';
-      const path = `${c._dbId}/${docType}-${Date.now()}.${ext}`;
+      const fail = e => { if (typeof showToast === 'function') showToast('Upload failed: ' + e.message, true); return { error: e }; };
+      // The database first says whether this person may add this document, in plain words, and gives the place for the file.
+      const { data: path, error } = await sb.rpc('member_doc_start', { p_member: c._dbId, p_type: docType, p_ext: ext });
+      if (error) return fail(error);
       const up = await sb.storage.from('member-docs').upload(path, file, { contentType: file.type || 'image/jpeg', upsert: false });
-      if (up.error) { if (typeof showToast === 'function') showToast('Upload failed: ' + up.error.message, true); return { error: up.error }; }
-      const ins = await sb.from('kyc_documents').insert({ member_id: c._dbId, doc_type: docType, storage_path: path, status: 'pending' });
-      if (ins.error) { if (typeof showToast === 'function') showToast('Could not record document: ' + ins.error.message, true); return { error: ins.error }; }
+      if (up.error) return fail(up.error);
+      const ins = await sb.rpc('member_doc_save', { p_path: path });
+      if (ins.error) return fail(ins.error);
       if (typeof showToast === 'function') showToast(`${{ photo: 'Photo', signature: 'Signature' }[docType] || window.vxInstitutionDocs?.[docType] || 'ID scan'} saved to database`);
       return { path };
     }

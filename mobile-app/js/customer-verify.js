@@ -118,6 +118,12 @@
     $('newSavBtn').onclick = () => {
       const n = id => parseFloat($(id).value) || 0, name = $('newSavTypeInp').value, first = n('newSavAmtInp'), month = n('newSavPledgeInp');
       if (!A.mark('newSavErr', !(first > 0) && !(month > 0) || first < 0 || month < 0, 'Enter the first deposit or the monthly pledge')) return;
+      if (A.settings()?.auto && A.data.member?.kyc === 'verified') return vxPin('Open ' + name, () => A.busy($('newSavBtn'), 'newSavErr', async () => {
+        // A goal such as Wedding is a Voluntary Saving with this wish; the kinds of Vertex keep their name.
+        const kind = ['Compulsory Saving', 'Voluntary Saving', 'Regular Saving', 'Kids Saving', 'Time Deposit'].find(k => k === name) || (/kid|child/i.test(name) ? 'Kids Saving' : 'Voluntary Saving');
+        const r = await A.rpc('open_saving_account', { p_category: kind, p_wish: `${name}. First deposit ${A.etb(first)}, monthly ${A.etb(month)}.` });
+        s.remove(); await vxHome.reload(); vxHome.tell('Account opened', `${kind}, account ${r.number}. Make your first deposit to start saving.`, ['Deposit', () => openDepositModal(r.number)]);
+      }));
       vxPin('Ask for ' + name, () => A.busy($('newSavBtn'), 'newSavErr', async () => {
         await A.rpc('write_to_branch', { p_body: `Please open a savings account for me: ${name}. First deposit: ${A.etb(first)}. Monthly pledge: ${A.etb(month)}.` });
         s.remove(); vxHome.tell('Request sent', 'Your branch opens the account and tells you when it is ready.');

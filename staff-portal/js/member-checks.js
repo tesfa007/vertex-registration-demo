@@ -46,7 +46,8 @@
       const { data } = await sb().storage.from('member-docs').createSignedUrls(paths, 600);
       (data || []).forEach(x => { if (x?.signedUrl) url[x.path] = x.signedUrl; });
     }
-    const verified = s.status === 'verified', edit = s.can_edit && !verified, ready = !verified && s.can_verify && !s.blocked && !s.missing.length;
+    // Opened by the app with the first payment: the member is active, and the ID check is still to do.
+    const verified = s.status === 'verified' && !s.app_opened, edit = s.can_edit && !verified, ready = !verified && s.can_verify && !s.blocked && !s.missing.length;
     const doc = (k, label) => {
       const p = s.docs[k], u = url[p];
       return `<div><span>${label}</span>${!p ? pill('Missing', 'wait') : u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${label}" style="display:block;max-width:100%;max-height:150px;border-radius:8px;border:1px solid rgba(21,79,75,.2)"></a>` : 'On file, but the picture could not be opened'}</div>`;
@@ -54,6 +55,7 @@
     const kv = (l, v) => `<div><span>${l}</span>${esc(v || 'Not recorded')}</div>`;
     const type = TYPES.includes(s.id_type) ? s.id_type : '';
     const notes = [
+      s.app_opened ? 'The app opened this member and the savings account with the first payment. Check the ID, photo and signature now.' : '',
       s.missing.length && !verified ? `Still missing: ${s.missing.join(', ')}.` : '',
       !verified && s.blocked ? s.blocked + '.' : '',
       s.changed_by ? `Details were last changed by ${s.changed_by}.` : ''
@@ -74,8 +76,9 @@
     {
       save: ready ? 'Verify member' : undefined,
       onSave: async () => {
-        await rows(sb().from('members').update({ kyc_status: 'verified' }).eq('id', id).select('id')).then(r => { if (!r.length) throw new Error('You are not allowed to update this member'); });
-        say(`${s.name} is verified and ready for account creation`); done();
+        if (s.app_opened) await rpc('confirm_app_member', { p_member: id });
+        else await rows(sb().from('members').update({ kyc_status: 'verified' }).eq('id', id).select('id')).then(r => { if (!r.length) throw new Error('You are not allowed to update this member'); });
+        say(s.app_opened ? `The ID of ${s.name} is checked` : `${s.name} is verified and ready for account creation`); done();
       },
       onOpen: (form, close) => {
         window.vxApplication(id, form.querySelector('[data-application]'));

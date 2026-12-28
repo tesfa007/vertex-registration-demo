@@ -46,7 +46,7 @@
     return data.rows.filter(r => (!state.show || r.state === state.show) && (!state.kind || r.kind === state.kind) && (!q || [r.full_name, r.member_number, r.phone].some(v => String(v || '').toLowerCase().includes(q)))).sort((a, b) => Number(b[state.sort]) - Number(a[state.sort]) || a.full_name.localeCompare(b.full_name));
   }
   const rowsHtml = () => seen().map(r => `<tr><td><b>${esc(r.full_name)}</b><br><span class="cbs-code-chip">${esc(r.member_number || '')}</span></td>${isSuper() ? `<td>${esc(r.branch)}</td>` : ''}
-      <td class="ld-r"><b>${num(r.savings)}</b></td><td class="ld-r">${r.credit ? `<b>${Math.round(r.points / 10)}</b> of 100<br><small>${esc(r.credit.level)}, ${WHY[r.credit.reason] || 'up to ' + etb(r.credit.credit_limit)}</small>` : 'None'}</td><td class="ld-r">${num(r.month)}<br><small>${num(r.year)} in 12 months</small></td><td class="ld-r">${num(r.share_amount)}<br><small>${num(r.shares)} shares</small></td><td class="ld-r">${num(r.owed)}</td>
+      <td class="ld-r"><b>${num(r.savings)}</b></td><td class="ld-r">${r.credit ? `<b>${Math.round(r.points / 10)}</b> of 100<br><small>${esc(r.credit.level)}, ${WHY[r.credit.reason] || 'up to ' + etb(r.credit.credit_limit)}${r.credit.instant ? `<br>Instant ${r.credit.instant.reason ? 'closed' : etb(r.credit.instant.limit)}, step ${r.credit.instant.step} of ${r.credit.instant.steps}` : ''}</small>` : 'None'}</td><td class="ld-r">${num(r.month)}<br><small>${num(r.year)} in 12 months</small></td><td class="ld-r">${num(r.share_amount)}<br><small>${num(r.shares)} shares</small></td><td class="ld-r">${num(r.owed)}</td>
       <td>${K.pill(...STATE[r.state])}${Number(r.overdue) ? `<br><small>${etb(r.overdue)} late, ${num(r.late_days)} days</small>` : ''}${Number(r.behind) ? `<br><small>${etb(r.behind)} saving missing</small>` : ''}</td><td>${day(r.last) || 'None in 12 months'}</td></tr>`).join('')
     || '<tr><td colspan="9" class="as-empty">No member matches that.</td></tr>';
   function draw() {
@@ -69,8 +69,8 @@
     const b = pane.querySelector('[name=branch]'); if (b) b.onchange = () => { state.branch = b.value; load(); };
     pane.querySelector('[data-csv]').onclick = () => {
       const l = seen(); if (!l.length) return say('There is nothing to export', true);
-      download('member-performance', ['Member', 'Member ID', 'Branch', 'Savings', 'Saved this month', 'Saved in 12 months', 'Shares', 'Share capital', 'Loan still owed', 'Loan late', 'Days late', 'Saving behind', 'Credit points (of 1,000)', 'Level', 'Borrowing limit', 'Status', 'Last deposit'],
-        l.map(r => [r.full_name, r.member_number, r.branch, r.savings, r.month, r.year, r.shares, r.share_amount, r.owed, r.overdue, r.late_days, r.behind, r.credit?.points ?? '', r.credit?.level ?? '', r.credit?.credit_limit ?? '', STATE[r.state][0], day(r.last)]));
+      download('member-performance', ['Member', 'Member ID', 'Branch', 'Savings', 'Saved this month', 'Saved in 12 months', 'Shares', 'Share capital', 'Loan still owed', 'Loan late', 'Days late', 'Saving behind', 'Credit points (of 1,000)', 'Level', 'Borrowing limit', 'Instant credit limit', 'Instant credit step', 'Status', 'Last deposit'],
+        l.map(r => [r.full_name, r.member_number, r.branch, r.savings, r.month, r.year, r.shares, r.share_amount, r.owed, r.overdue, r.late_days, r.behind, r.credit?.points ?? '', r.credit?.level ?? '', r.credit?.credit_limit ?? '', r.credit?.instant?.limit ?? '', r.credit?.instant?.step ?? '', STATE[r.state][0], day(r.last)]));
     };
   }
 })();
