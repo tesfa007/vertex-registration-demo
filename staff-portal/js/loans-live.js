@@ -14,7 +14,7 @@
     if (!live()) return;
     let data = [];
     for (let from = 0; ; from += 1000) {
-      const r = await sbc().from('loans').select('id, loan_number, product_type, principal, paid_out, payout_ended_on, outstanding_balance, term_months, status, created_at, purpose, interest_rate, policy_notes, from_app, branch_approved_at, gm_approved_at, approved_by, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)').order('created_at', { ascending: false }).order('id').range(from, from + 999);
+      const r = await sbc().from('loans').select('id, loan_number, product_type, principal, paid_out, payout_ended_on, outstanding_balance, term_months, status, created_at, purpose, interest_rate, policy_notes, from_app, branch_approved_at, gm_approved_at, gm_needed, approved_by, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)').order('created_at', { ascending: false }).order('id').range(from, from + 999);
       if (r.error) return note('Could not load loans: ' + r.error.message, true);
       data.push(...r.data);
       if (r.data.length < 1000) break;
@@ -32,7 +32,7 @@
         disbursed: ['Active', 'Closed', 'Written off'].includes(l.status) ? Number(l.paid_out ?? l.principal) : 0,
         // Approved money that finance can still pay out.
         toCome: l.status === 'Approved' ? Number(l.principal) : l.status === 'Active' && !l.payout_ended_on ? Math.round((l.principal - (l.paid_out ?? l.principal)) * 100) / 100 : 0,
-        stage: ask ? (!l.branch_approved_at ? 'Waiting for the branch' : l.gm_approved_at ? STAGE.Approved : 'Waiting for the General Manager') : l.status === 'Pending' ? `Committee Review (${approves} approval${approves === 1 ? '' : 's'})` : l.status === 'Approved' && !l.gm_approved_at ? 'Waiting for the General Manager' : l.status === 'Rejected' && l.approved_by ? 'Refused by the General Manager' : l.status === 'Active' && !l.payout_ended_on && Number(l.paid_out ?? l.principal) < Number(l.principal) ? 'Partly disbursed' : (STAGE[l.status] || l.status),
+        stage: ask ? (!l.branch_approved_at ? 'Waiting for the branch manager' : l.gm_approved_at || l.gm_needed === false ? STAGE.Approved : 'Waiting for the General Manager') : l.status === 'Pending' ? `Committee Review (${approves} approval${approves === 1 ? '' : 's'})` : l.status === 'Approved' && !l.gm_approved_at ? 'Waiting for the General Manager' : l.status === 'Rejected' && l.approved_by ? 'Refused by the General Manager' : l.status === 'Active' && !l.payout_ended_on && Number(l.paid_out ?? l.principal) < Number(l.principal) ? 'Partly disbursed' : (STAGE[l.status] || l.status),
         status: ask ? 'Requested' : l.status, ready: !!l.gm_approved_at, _dbId: l.id, _outstanding: Number(l.outstanding_balance), _acct: l.accounts?.account_number, purpose: l.purpose, app: l.from_app, rate: Number(l.interest_rate), term: l.term_months, notes: today[l.id] || l.policy_notes || []
       };
     });
