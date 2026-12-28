@@ -30,7 +30,7 @@
   const KINDS = [
     ['waiting_tx', 'Transactions waiting for approval', () => can('branch.approve')], ['waiting_member', 'New members to verify', () => can('kyc.verify_branch')],
     ['waiting_account', 'Accounts and shares waiting for approval', () => can('branch.approve')], ['waiting_loan', 'Loans waiting for a decision or payout', () => can('finance.disburse_loan') || !!me().committee_members?.is_active],
-    ['result', 'Answers to my own requests', () => true]
+    ['result', 'Answers to my own requests, and summaries', () => true]
   ];
   const GO = {
     waiting_tx: ['cbsNavPayment', () => { window.navTo('paymentView'); window.openPayTab('authorize'); }], waiting_loan: ['cbsNavLoan', () => window.vxLoanPanel ? window.vxLoanPanel() : window.navTo('loanView')],

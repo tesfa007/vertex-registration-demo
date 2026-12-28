@@ -7,18 +7,24 @@
   const { esc, rpc, say, when, dialog, pill, opts } = K;
   const css = document.createElement('style');
   css.textContent = `.bj-sub{margin:0;font-size:13px;line-height:1.5;color:var(--mut)}.bj-start{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-top:14px}.bj-start button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;cursor:pointer;padding:14px 16px;border-radius:12px;border:1px solid rgba(21,79,75,.2);background:#fff}.bj-start button:hover{border-color:var(--pri);background:#F1FAF6}.bj-start button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-    .bj-start b{display:block;font-size:14px}.bj-start small{display:block;margin-top:4px;font-size:12.5px;line-height:1.45;color:var(--mut)}.bj-table{min-width:680px}.bj-table td{vertical-align:top}.bj-table small{line-height:1.45;color:var(--mut)}.bj-table .as-row{flex-wrap:wrap}.bj-say{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:#F1FAF6;font-size:13px;line-height:1.5}
+    .bj-start b{display:block;font-size:14px}.bj-start small{display:block;margin-top:4px;font-size:12.5px;line-height:1.45;color:var(--mut)}.bj-table{min-width:680px}.bj-table td{vertical-align:top}.bj-table small{line-height:1.45;color:var(--mut)}.bj-table .as-row{flex-wrap:wrap}.bj-words{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--mut)}.bj-like{margin:0;padding:12px 14px;border-radius:10px;border:1px solid rgba(21,79,75,.16);background:#fff;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.bj-like small{display:block;color:var(--mut);margin-bottom:4px}.bj-like b{display:block}.bj-say{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:#F1FAF6;font-size:13px;line-height:1.5}
     .vx-off{display:none!important}`;
   document.head.appendChild(css);
   const DAYS = [[1, 'Monday'], [2, 'Tuesday'], [3, 'Wednesday'], [4, 'Thursday'], [5, 'Friday'], [6, 'Saturday'], [7, 'Sunday']];
+  // What the system can fill in, with an example. Which of them fit a job is said by the database (batch_words).
+  const FILL = { first_name: ['First name', 'Abebe'], name: ['Full name', 'Abebe Kebede'], amount: ['Amount', 'ETB 1,250.00'], date: ['Payment date', '5 Jan 2027'], days: ['Days late', '12 days'], loan: ['Loan number', 'LN-000123'], branch: ['Branch', 'Bole'] };
   // days / every: [label, first value]. branch: can be for one branch only.
   const KINDS = {
     loan_due: { group: 'Members', name: 'Remind members before a loan payment', help: 'Each payment is reminded once. Late loans have their own job.', days: ['Days before the payment', 3], branch: true, start: { pattern: 'daily', time: '08:00' } },
     loan_late: { group: 'Members', name: 'Remind members with a late loan', help: 'The message says how many days late and how much is due.', days: ['Start after this many days late', 1], every: ['Days between two reminders', 7], branch: true, start: { pattern: 'daily', time: '09:00' } },
     saving_behind: { group: 'Members', name: 'Remind members of the monthly saving', help: 'Only members who are behind get it.', every: ['Days between two reminders', 14], branch: true, start: { pattern: 'monthly', month_day: 25, time: '08:00' } },
-    member_message: { group: 'Members', name: 'Send a message to all members', help: 'The same text to every approved member.', message: true, branch: true, start: { pattern: 'once', time: '08:00' } },
+    birthday: { group: 'Members', name: 'Wish members a happy birthday', help: 'Every member gets it once a year, on the date of birth in the registration.', only: 'daily', branch: true, start: { pattern: 'daily', time: '08:00' } },
+    member_message: { group: 'Members', name: 'Send a message to all members', help: 'The same text to every approved member.', never: 'daily', branch: true, start: { pattern: 'once', time: '08:00' } },
     staff_late: { group: 'Staff', name: 'Tell staff about late loans', help: 'Each branch hears about its own loans. Super Admins hear about all.', days: ['Days late or more', 1], branch: true, start: { pattern: 'weekly', week_day: 1, time: '08:00' } },
     staff_work: { group: 'Staff', name: 'Tell staff about work that waits', help: 'Transactions, members, accounts, shares and loans that wait for an approval.', days: ['Waiting longer than (days)', 1], branch: true, start: { pattern: 'daily', time: '08:00' } },
+    day_summary: { group: 'Staff', name: 'Send a summary to managers', help: 'Deposits, withdrawals, loans, new members and waiting work, by the day they were entered. Each branch gets its own figures, Super Admins get the total. A job before 12:00 counts up to yesterday, a later one includes today.', days: ['Days to add up', 1], branch: true, start: { pattern: 'daily', time: '08:00' } },
+    quiet_accounts: { group: 'Staff', name: 'Tell staff about accounts without activity', help: 'Interest, dividends and fees do not count as activity.', days: ['No activity for (days)', 180], branch: true, start: { pattern: 'monthly', month_day: 1, time: '08:00' } },
+    staff_message: { group: 'Staff', name: 'Send a message to staff', help: 'It arrives under Messages, in your name.', branch: true, start: { pattern: 'weekly', week_day: 1, time: '08:00' } },
     savings_interest: { group: 'Finance', name: 'Prepare the savings interest of last month', help: 'Only prepares the list. No money moves until the list is approved under Finance, Interest and Dividends.', start: { pattern: 'monthly', month_day: 1, time: '06:00' } },
     backup_reminder: { group: 'System', name: 'Remind Super Admins of the backup', help: 'Only when the last backup is too old.', days: ['Last backup older than (days)', 7], start: { pattern: 'weekly', week_day: 5, time: '15:00' } },
     tidy: { group: 'System', name: 'Remove old codes and read notifications', help: 'Removes codes that no longer work and notifications that were read. Accounts, transactions and the audit log are never touched.', days: ['Keep read notifications for (days)', 180], start: { pattern: 'monthly', month_day: 1, time: '02:00' } }
@@ -34,7 +40,7 @@
   function draw() {
     const { jobs, runs, can_edit: edit, clock } = data, used = new Set(jobs.map(j => j.kind)), left = Object.entries(KINDS).filter(([k]) => !used.has(k));
     const clockText = (clock.on ? 'Looks for work every 10 minutes.' : 'Jobs that are due run while someone is signed in to the staff portal.') + (clock.last ? ` Last look ${esc(when(clock.last))}.` : '');
-    const row = j => `<tr><td><b>${esc(j.name)}</b><br><small>${esc([KINDS[j.kind]?.name !== j.name && (KINDS[j.kind]?.name || j.kind), KINDS[j.kind]?.branch && (j.branch || 'All branches')].filter(Boolean).join(', '))}</small></td><td>${esc(often(j))}</td><td>${pill(...STATE[j.status])}<br><small>${j.next ? 'Next ' + esc(when(j.next)) : ''}</small></td>
+    const row = j => `<tr><td><b>${esc(j.name)}</b><br><small>${esc([KINDS[j.kind]?.name !== j.name && (KINDS[j.kind]?.name || j.kind), KINDS[j.kind]?.branch && (j.branch || 'All branches'), j.params?.title && data.words[j.kind]?.title && 'own wording'].filter(Boolean).join(', '))}</small></td><td>${esc(often(j))}</td><td>${pill(...STATE[j.status])}<br><small>${j.next ? 'Next ' + esc(when(j.next)) : ''}</small></td>
       <td>${j.last ? `${pill(j.last.status, RUN[j.last.status] || '')}<br><small>${esc(j.last.text)}<br>${esc(when(j.last.at))}</small>` : '<small>Has not run yet</small>'}</td>
       ${edit ? `<td><div class="as-row"><button type="button" class="as-btn alt sm" data-do="run" data-id="${esc(j.id)}">Run now</button><button type="button" class="as-btn alt sm" data-do="edit" data-id="${esc(j.id)}">Edit</button>${j.status === 'Finished' ? '' : `<button type="button" class="as-btn alt sm" data-do="${j.status === 'Active' ? 'pause' : 'start'}" data-id="${esc(j.id)}">${j.status === 'Active' ? 'Pause' : 'Start'}</button>`}<button type="button" class="as-btn alt sm" data-do="remove" data-id="${esc(j.id)}">Remove</button></div></td>` : ''}</tr>`;
     home.innerHTML = card('Batch jobs', `Work the system does by itself at the time you choose. ${clockText}`,
@@ -54,6 +60,7 @@
       ${f('full', 'Name', `<input class="pay-input" name="name" required minlength="3" maxlength="80" value="${esc(j.name || '')}">`)}
       ${f('x-days', '<span data-dl></span>', '<input class="pay-input" name="days" type="number" min="1" inputmode="numeric" required>')}${f('x-every', '<span data-el></span>', '<input class="pay-input" name="every" type="number" min="1" max="90" inputmode="numeric" required>')}
       ${f('full x-msg', 'Title', `<input class="pay-input" name="title" minlength="3" maxlength="80" required value="${esc(j.params?.title || '')}">`)}${f('full x-msg', 'Message', `<textarea class="pay-input" name="text" rows="3" minlength="5" maxlength="500" required>${esc(j.params?.text || '')}</textarea>`)}
+      <div class="full x-msg"><div class="bj-words" data-words></div><div class="bj-like" style="margin-top:10px" data-like></div></div>
       ${f('full x-branch', 'Branch', `<select class="pay-input" name="branch">${opts(branches.map(b => [b.id, b.name]), j.branch_id, 'All branches')}</select>`)}
       ${f('', 'How often', `<select class="pay-input" name="pattern">${opts([['once', 'Once'], ['daily', 'Every day'], ['weekly', 'Every week'], ['monthly', 'Every month']], j.pattern)}</select>`)}${f('', 'Time', '<input class="pay-input" name="time" type="time" required>', 'Addis Ababa time')}
       ${f('x-week', 'Day of the week', `<select class="pay-input" name="week_day">${opts(DAYS, j.week_day || 1)}</select>`)}${f('x-month', 'Day of the month', `<select class="pay-input" name="month_day">${opts(Array.from({ length: 31 }, (_, i) => [i + 1, i === 30 ? '31 (last day)' : String(i + 1)]), j.month_day || 1)}</select>`, 'A shorter month uses its last day')}
@@ -65,12 +72,25 @@
     const read = () => Object.fromEntries([...el].filter(e => e.name && !e.disabled).map(e => [e.name, e.value]));
     let auto = isNew && !j.name;
     const show = (cls, on) => d.querySelectorAll('.' + cls).forEach(l => { l.classList.toggle('vx-off', !on); l.querySelectorAll('input,select,textarea').forEach(i => { i.disabled = !on; }); });
+    // Own words: the last field the person wrote in gets the word that is pressed.
+    let into = el.text; [el.title, el.text].forEach(i => { i.onfocus = () => { into = i; }; i.oninput = () => like(); });
+    const words = () => data.words[el.kind.value];
+    const like = () => { const w = words(); if (!w) return; const fill = t => t.replace(/\{([^{}]*)\}/g, (a, k) => w.fields.includes(k) ? FILL[k][1] : a); d.querySelector('[data-like]').innerHTML = `<small>${el.kind.value === 'staff_message' ? 'Staff will read' : 'Example of what a member will read'}</small><b>${esc(fill(el.title.value))}</b>${esc(fill(el.text.value))}`; };
+    const chips = () => {
+      const w = words(), box = d.querySelector('[data-words]'); if (!w) return;
+      box.innerHTML = (w.fields.length ? `Add to the message: ${w.fields.map(k => `<button type="button" class="as-btn alt sm" data-word="${k}">${FILL[k][0]}</button>`).join('')}` : '') + (w.title ? '<button type="button" class="as-btn alt sm" data-standard>Standard wording</button>' : ''); box.hidden = !box.innerHTML;
+    };
+    d.querySelector('[data-words]').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.word) { const t = `{${b.dataset.word}}`; if (into.value.length + t.length <= into.maxLength) into.setRangeText(t, into.selectionStart, into.selectionEnd, 'end'); into.focus(); } else { el.title.value = words().title; el.text.value = words().text; }
+      like();
+    };
     const set = first => {
-      const k = KINDS[el.kind.value], p = el.pattern.value;
+      const k = KINDS[el.kind.value];
       d.querySelector('[data-help]').textContent = k.help;
-      show('x-days', !!k.days); show('x-every', !!k.every); show('x-msg', !!k.message); show('x-branch', !!k.branch);
+      show('x-days', !!k.days); show('x-every', !!k.every); show('x-msg', !!words()); if (words() && first) { el.title.value = j.params?.title || words().title || ''; el.text.value = j.params?.text || words().text || ''; } chips(); like(); show('x-branch', !!k.branch);
       if (k.days) { d.querySelector('[data-dl]').textContent = k.days[0]; if (first) el.days.value = j.params?.days || k.days[1]; } if (k.every) { d.querySelector('[data-el]').textContent = k.every[0]; if (first) el.every.value = j.params?.every || k.every[1]; }
-      const daily = el.pattern.querySelector('[value=daily]'); daily.disabled = !!k.message; if (k.message && p === 'daily') el.pattern.value = 'once';
+      [...el.pattern.options].forEach(o => { o.disabled = o.value === k.never || (!!k.only && o.value !== k.only); }); if (el.pattern.selectedOptions[0].disabled) el.pattern.value = k.only || 'once';
       show('x-week', el.pattern.value === 'weekly'); show('x-month', el.pattern.value === 'monthly'); show('x-end', el.pattern.value !== 'once'); d.querySelector('[data-sl]').textContent = el.pattern.value === 'once' ? 'Day' : 'First day';
       box.hidden = true;
     };
