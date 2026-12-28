@@ -194,11 +194,14 @@
   window.decideLoanApp = async function (id, approve) {
     const f = LOAN_FILES.find(x => x.id === id);
     if (!live() || !f) return note('Reload the page and try again. Nothing was saved.');
-    let comment = null;
-    if (!approve) { comment = (prompt('Reason for rejecting (optional):') || '').trim() || null; }
+    const said = await window.vxKit.sure(approve ? 'Vote to approve this loan?' : 'Vote to refuse this loan?', {
+      list: [['Loan', f.id], ['Member', f.customer], ['Amount', 'ETB ' + etb(f.reqAmt)]], text: 'A vote cannot be changed later.', yes: approve ? 'Yes, approve' : 'Refuse', red: !approve, reason: approve ? undefined : 'The other committee members read this.', optional: true
+    });
+    if (!said) return;
+    const comment = said.note || null;
     const { data, error } = await sbc().rpc('cast_loan_committee_vote', { p_loan_id: f._dbId, p_vote: approve ? 'approve' : 'reject', p_comment: comment });
     if (error) return note(/duplicate|unique/i.test(error.message) ? 'You have already voted on this application.' : error.message, true);
-    note(data === 'Approved' ? `${id} approved by the committee. Finance can now disburse it.` : data === 'Rejected' ? `${id} rejected by the committee.` : `Your vote on ${id} is recorded. More committee votes are needed.`);
+    window.vxKit.finished(data === 'Approved' ? 'Loan approved' : data === 'Rejected' ? 'Loan refused' : 'Vote recorded', data === 'Approved' ? `The committee approved ${id}. Finance can pay it out now.` : data === 'Rejected' ? `The committee refused ${id}.` : `Your vote on ${id} is recorded. More committee votes are needed.`, { no: data === 'Rejected' });
     await loadLoans();
   };
 

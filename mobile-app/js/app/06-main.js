@@ -1202,7 +1202,7 @@
 
     function openBranchGps(branchKey) {
       const b = VERTEX_BRANCH_COORDINATES[branchKey];
-      if (b) window.open(`https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}`, '_blank', 'noopener');
+      if (b) window.open(`https://www.google.com/maps/search/?api=1&query=${b.near ? encodeURIComponent(`${b.name}, ${b.place.split(' · ')[0]}, Ethiopia`) : `${b.lat},${b.lng}`}`, '_blank', 'noopener');
     }
 
 

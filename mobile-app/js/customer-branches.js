@@ -12,14 +12,24 @@
   about.classList.add('vxa'); about.style.setProperty('padding', '18px', 'important');
   const ic = n => `<svg class="vi" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#vi-${n}"/></svg>`, tel = v => String(v).replace(/[^\d+]/g, ''), uniq = l => l.filter((x, i) => x && l.indexOf(x) === i);
   const FIELDS = 'id, name, city, region, address, office_type, phones, mobile, email, latitude, longitude, hours_weekdays, hours_saturday, hours_sunday, services, has_atm, has_parking, wheelchair';
-  const head = map => `<div class="vxa-head"><div><b>Branches</b></div>${map ? '<button type="button" data-map>Map view</button>' : ''}</div>`;
+  const head = n => `<div class="vxa-head"><div><b>Branches</b>${n ? `<small style="display:block">${n === 1 ? '1 branch' : n + ' branches'}</small>` : ''}</div><button type="button" data-map>Map view</button></div>`;
+  // A branch without a saved place (Admin, Branches) is shown at its area, as named on the map of Addis Ababa, and is marked as approximate.
+  const AREAS = { 'bole airport': [850, 890], bole: [720, 575], megenagna: [980, 380], kazanchis: [560, 470], mexico: [250, 620], piass: [230, 250], piazz: [230, 250], 'meskel': [360, 555], 'arat kilo': [520, 215], '4 kilo': [520, 215], lideta: [170, 575], yeka: [930, 210], kirkos: [450, 700], arada: [130, 180], entoto: [450, -10], gul: [20, 40], 'shiro meda': [330, -150],
+    cmc: [1180, 160], ayat: [1500, 300], gerji: [950, 460], summit: [1300, 480], sarbet: [150, 850], kera: [380, 900], saris: [600, 1100], kality: [420, 1350], 'old airport': [-80, 780], torhailoch: [-240, 520], kolfe: [-330, 230] };
+  const spot = b => {
+    if (b.latitude !== null && b.longitude !== null) return { lat: Number(b.latitude), lng: Number(b.longitude) };
+    if (![b.city, b.region].some(t => /addis|^a\.?a\.?$/i.test((t || '').trim()))) return null;
+    const find = t => Object.keys(AREAS).find(k => new RegExp('\\b' + k, 'i').test(t || '')), k = find(b.address) || find(b.name), [x, y] = AREAS[k] || AREAS.meskel;
+    return { lat: 9.055 - y / 11100, lng: 38.73 + x / 11000, near: true };
+  };
+  const search = b => window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(uniq([b.name, b.address, b.city, 'Ethiopia']).join(', ')), '_blank', 'noopener');
 
   function card(b, mine) {
-    const phones = uniq([b.mobile, ...(b.phones || [])]), map = b.latitude !== null && b.longitude !== null;
+    const phones = uniq([b.mobile, ...(b.phones || [])]);
     const rows = [['Weekdays', b.hours_weekdays], ['Saturday', b.hours_saturday], ['Sunday', b.hours_sunday], ['Phone', phones.join(', ')], ['Email', b.email], ['Services', (b.services || []).join(', ')], ['Also here', [b.has_atm && 'ATM', b.has_parking && 'Parking', b.wheelchair && 'Wheelchair access'].filter(Boolean).join(', ')]].filter(r => r[1]);
     return `<details><summary class="vxa-row"><i>${ic('bank')}</i><span><strong>${esc(b.name)}</strong><small>${mine ? 'My branch · ' : ''}${esc(uniq([b.address, b.city, b.region]).join(', '))}</small></span><em aria-hidden="true">›</em></summary><div class="d">
       ${rows.length ? `<dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '<div class="s">No phone number or opening hours recorded yet.</div>'}
-      ${phones.length || map ? `<div class="vxa-act">${phones.length ? `<a href="tel:${esc(tel(phones[0]))}">Call</a>` : ''}${map ? `<a href="#" data-pin="${esc(b.id)}">On the map</a>` : ''}</div>` : ''}</div></details>`;
+      <div class="vxa-act">${phones.length ? `<a href="tel:${esc(tel(phones[0]))}">Call</a>` : ''}<a href="#" data-pin="${esc(b.id)}">On the map</a></div></div></details>`;
   }
   let list = null, own = null;
   async function load() {
@@ -28,14 +38,14 @@
     own = m.data?.branch_id; appState.member.branchId = own;
     list = l.data.sort((a, b) => (b.id === own) - (a.id === own) || (b.office_type === 'Head Office') - (a.office_type === 'Head Office'));
     Object.keys(VERTEX_BRANCH_COORDINATES).forEach(k => delete VERTEX_BRANCH_COORDINATES[k]);
-    list.filter(b => b.latitude !== null && b.longitude !== null).forEach(b => { VERTEX_BRANCH_COORDINATES[b.id] = { lat: Number(b.latitude), lng: Number(b.longitude), name: b.name, short: b.name.replace(/\s*branch$/i, ''), place: uniq([b.address, b.city]).join(', ') }; });
+    list.forEach(b => { const s = spot(b); if (s) VERTEX_BRANCH_COORDINATES[b.id] = { ...s, name: b.name, short: b.name.replace(/\s*branch$/i, ''), place: uniq([b.address, b.city]).join(', ') + (s.near ? ' · Approximate place' : '') }; });
   }
   async function show() {
     if (!wrap.children.length) wrap.innerHTML = head() + '<div class="s">Loading</div>';
     wrap.id = 'vxBranches';
     try {
       await load();
-      wrap.innerHTML = head(Object.keys(VERTEX_BRANCH_COORDINATES).length) + (list.length > 6 ? '<input class="vxs-in" type="search" aria-label="Find a branch" placeholder="Find a branch or city">' : '') + '<div class="vxa-list"></div>';
+      wrap.innerHTML = head(list.length) + (list.length > 6 ? '<input class="vxs-in" type="search" aria-label="Find a branch" placeholder="Find a branch or city">' : '') + '<div class="vxa-list"></div>';
       const draw = q => { const f = list.filter(b => [b.name, b.city, b.region, b.address].join(' ').toLowerCase().includes(q)); wrap.querySelector('.vxa-list').innerHTML = f.map(b => card(b, b.id === own)).join('') || `<div class="s">${q ? 'No branch matches.' : 'No branch is open at the moment.'}</div>`; };
       draw(''); const i = wrap.querySelector('input'); if (i) i.oninput = () => draw(i.value.trim().toLowerCase());
     } catch (_) { wrap.innerHTML = head() + '<div class="s" role="alert">The branches could not be loaded. Check your internet.</div><div class="vxa-act"><a href="#" data-again>Try again</a></div>'; }
@@ -47,7 +57,13 @@
   });
   // The map asks for the branches when it opens before the About page did.
   const openMap = window.openBranchMap;
-  window.openBranchMap = async k => { try { if (!list) await load(); openMap(k || own); } catch (e) { showToast(window.vxApp.words(e)); } };
+  window.openBranchMap = async k => { try {
+    if (!list) await load(); const b = list.find(x => x.id === k) || list[0];
+    if (!b) return showToast('No branch is open at the moment');
+    // The drawn map shows Addis Ababa only, so a branch in another city opens in Google Maps.
+    if (k ? !VERTEX_BRANCH_COORDINATES[b.id] : !Object.keys(VERTEX_BRANCH_COORDINATES).length) return search(b);
+    openMap(k || own);
+  } catch (e) { showToast(window.vxApp.words(e)); } };
 
   async function contacts() {
     const r = await window.vxApp.sb().rpc('org_contact'), o = r.data || {}, st = window.vxApp.settings(), phone = (o.phones || [])[0];
