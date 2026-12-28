@@ -71,8 +71,9 @@
     transactions: w => [w.transactions + (w.notices || 0) + (w.transfers || 0), `${w.transactions} for a second person, ${w.notices || 0} payments from the app, ${w.transfers || 0} transfer files`],
     transfers: w => [w.transfers, 'transfer files waiting for another person'],
     notices: w => [w.notices, 'payments from the app to check'],
-    loans: w => [w.loans_committee + w.loans_payout + (w.write_offs || 0) + (w.instant || 0), `${w.loans_committee} for the committee, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve`],
+    loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0), `${w.loans_committee || 0} for the committee, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve`],
     write_offs: w => [w.write_offs, 'write-offs waiting for another person'],
+    loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
     instant: w => [w.instant, 'instant credit requests waiting for you'],
     members: w => [w.members + w.accounts + w.shares, `${w.members} members, ${w.accounts} accounts and ${w.shares} share requests waiting`],
     kyc: w => [w.members, 'members waiting for the ID check'],
@@ -164,7 +165,7 @@
     const s = await summary(dash.branch), m = s.members, w = s.waiting;
     const pts = s[dash.span === 'days' ? 'days' : 'months'].slice(dash.span === 'half' ? -6 : 0).map(p => ({ ...p, label: dash.span === 'days' ? dayOf(p.at) : monthOf(p.at), short: dash.span === 'days' ? dayOf(p.at).slice(0, 6) : monthOf(p.at).slice(0, 3) }));
     const span = `<div class="ld-seg" role="group" aria-label="Period">${[['days', '7 days'], ['half', '6 months'], ['year', '12 months']].map(([v, l]) => `<button type="button" data-span="${v}" aria-pressed="${v === dash.span}">${l}</button>`).join('')}</div>`;
-    const wait = [['Members waiting for the ID check', w.members], ['Accounts to approve', w.accounts], ['Share requests to approve', w.shares], ['Transactions to authorize', w.transactions], ['Loans for the committee', w.loans_committee], ['Instant credit requests', w.instant], ['Loans to pay out', w.loans_payout], ['Loans with a part still to pay out', w.loans_parts]].filter(x => x[1] !== undefined);
+    const wait = [['Members waiting for the ID check', w.members], ['Accounts to approve', w.accounts], ['Share requests to approve', w.shares], ['Transactions to authorize', w.transactions], ['Loans for the committee', w.loans_committee], ['Loans for the General Manager', w.loans_manager], ['Instant credit requests', w.instant], ['Loans to pay out', w.loans_payout], ['Loans with a part still to pay out', w.loans_parts]].filter(x => x[1] !== undefined);
     box.innerHTML = `${isSuper() ? `<div class="as-tools">${branchPick(dash.branch)}</div>` : ''}` + tiles([
       ['Members', num(m.total), `${num(m.verified)} verified, ${num(m.today)} registered today`],
       ['Savings', etb(S.savings(s)), `${num(S.accounts(s, 'Verified'))} active accounts`],
@@ -438,7 +439,7 @@
     loanPaneGroups: registerPane('loan_group', 'A list only. Loans are given to single members.'), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
     loanPaneConfig: say2('Loan settings', 'Interest is set per product under Loan Portfolio, Products. The levels of a product set the largest loan, the longest term and the savings and shares needed. A Super Admin chooses in Admin, Transactions whether a loan that does not meet them is refused or shown to the committee. The votes needed for each loan are shown under Credit Committee; members are chosen under Admin, Users. The number of votes is fixed. The penalty, the steps for late loans and the extension are set in Admin, Transactions. Late loans are listed under Loan Performance.'),
     loanPaneBatch: say2('Batch jobs', 'No automatic loan jobs run.'),
-    loanPaneRequests: box => window.vxInstantRequests(box),
+    loanPaneRequests: box => window.vxInstantRequests(box), loanPaneSteps: box => window.vxLoanDesk(box),
     auditPaneOverview: auditOverview, auditPaneList: auditList, repPaneCatalog: reports
   };
   const turns = {};

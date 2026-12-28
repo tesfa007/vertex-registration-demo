@@ -1543,7 +1543,7 @@ function renderMobileLoansList() {
         ${tone ? `<span class="vxr-state ${tone}">${state}</span>` : ''}
       </div>
       <div class="vxr-ln-amt">${mask(pending ? ln.loaned : rem)}</div>
-      ${pending && ln.stage ? `<div class="vxr-when">${ln.stage === 'branch' ? 'Your branch looks at it first' : 'Your branch approved it. Head Office decides now'}</div>` : ''}
+      ${ln.stage ? `<div class="vxr-when">${{ branch: 'Your branch looks at it first', manager: 'The General Manager decides now', finance: 'Approved. Finance pays it to you next' }[ln.stage] || ''}</div>` : ''}
       ${ln.note ? `<div class="vxr-when">${vxApp.esc(ln.note)}</div>` : ''}
       ${when && !pending ? `<div class="vxr-when ${tone}">${when}${ln.interest && rem > 0 ? ' · ' + mask(ln.interest) + ' interest' : ''}</div>` : ''}
       ${ln.toCome ? `<div class="vxr-when">${mask(ln.toCome)} will still be paid out to you</div>` : ''}

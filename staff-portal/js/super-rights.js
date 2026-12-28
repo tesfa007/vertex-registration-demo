@@ -9,8 +9,8 @@
     ['Members', 'Whoever registered a member or changed the details cannot approve that member.'],
     ['Accounts and shares', 'Whoever opened an account or entered shares cannot approve them.'],
     ['Money', 'Another person authorizes withdrawals, reversals, large deposits and transfer files.'],
-    ['Loans', 'The committee gives its full number of votes. Whoever entered the application cannot vote on it or pay it out.'],
-    ['Instant credit', 'After the approval of the branch, another Super Admin gives the second one.'],
+    ['Loans', 'The committee gives its full number of votes. Whoever entered the application cannot vote on it. The General Manager approves next, and only Finance pays out.'],
+    ['Instant credit', 'The branch approves first, then the General Manager, and only Finance pays out. A Super Admin does not take these last two steps.'],
     ['Write-offs, share changes, branch payments, closings, interest and dividends', 'Another person approves what one person prepared.'],
     ['Audit', 'Another person checks the paper tickets.'],
     ['Own member account', 'Another officer enters and approves everything on it.']

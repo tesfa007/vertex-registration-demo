@@ -6,7 +6,7 @@
   const live = () => !!(sbc() && window.vertexAuthProfile);
   const note = (m, bad) => { try { if (typeof showModuleNotice === 'function') return showModuleNotice(m); } catch (_) {} if (typeof showToast === 'function') showToast(m, !!bad); };
   const key = p => p + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
-  const STAGE = { Pending: 'Committee Review', Approved: 'Approved, awaiting disbursement', Active: 'Disbursed', Rejected: 'Committee Rejected', Closed: 'Fully repaid', 'Written off': 'Written off' };
+  const STAGE = { Pending: 'Committee Review', Approved: 'Ready for Finance to pay out', Active: 'Disbursed', Rejected: 'Committee Rejected', Closed: 'Fully repaid', 'Written off': 'Written off' };
 
   const kit = p => !!window.vxKit && (window.vxKit.isSuper() || window.vxKit.can(p));
 
@@ -14,14 +14,14 @@
     if (!live()) return;
     let data = [];
     for (let from = 0; ; from += 1000) {
-      const r = await sbc().from('loans').select('id, loan_number, product_type, principal, paid_out, payout_ended_on, outstanding_balance, term_months, status, created_at, purpose, interest_rate, policy_notes, from_app, branch_approved_at, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)').order('created_at', { ascending: false }).order('id').range(from, from + 999);
+      const r = await sbc().from('loans').select('id, loan_number, product_type, principal, paid_out, payout_ended_on, outstanding_balance, term_months, status, created_at, purpose, interest_rate, policy_notes, from_app, branch_approved_at, gm_approved_at, approved_by, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)').order('created_at', { ascending: false }).order('id').range(from, from + 999);
       if (r.error) return note('Could not load loans: ' + r.error.message, true);
       data.push(...r.data);
       if (r.data.length < 1000) break;
     }
     const rows = (data || []).map(l => {
       const approves = (l.loan_committee_votes || []).filter(v => v.vote === 'approve').length;
-      // Instant credit from the app is decided by the branch and a Super Admin, not by the committee.
+      // Instant credit from the app is decided by the branch, not by the committee. After that both kinds go to the General Manager and to Finance.
       const ask = l.status === 'Pending' && l.from_app && l.product_type === 'Instant Credit';
       return {
         id: l.loan_number || 'LN-' + String(l.id).slice(0, 8).toUpperCase(),
@@ -30,8 +30,8 @@
         disbursed: ['Active', 'Closed', 'Written off'].includes(l.status) ? Number(l.paid_out ?? l.principal) : 0,
         // Approved money that finance can still pay out.
         toCome: l.status === 'Approved' ? Number(l.principal) : l.status === 'Active' && !l.payout_ended_on ? Math.round((l.principal - (l.paid_out ?? l.principal)) * 100) / 100 : 0,
-        stage: ask ? (l.branch_approved_at ? 'Waiting for a Super Admin' : 'Waiting for the branch') : l.status === 'Pending' ? `Committee Review (${approves} approval${approves === 1 ? '' : 's'})` : l.status === 'Active' && !l.payout_ended_on && Number(l.paid_out ?? l.principal) < Number(l.principal) ? 'Partly disbursed' : (STAGE[l.status] || l.status),
-        status: ask ? 'Requested' : l.status, _dbId: l.id, _outstanding: Number(l.outstanding_balance), _acct: l.accounts?.account_number, purpose: l.purpose, app: l.from_app, rate: Number(l.interest_rate), term: l.term_months, notes: l.policy_notes || []
+        stage: ask ? (!l.branch_approved_at ? 'Waiting for the branch' : l.gm_approved_at ? STAGE.Approved : 'Waiting for the General Manager') : l.status === 'Pending' ? `Committee Review (${approves} approval${approves === 1 ? '' : 's'})` : l.status === 'Approved' && !l.gm_approved_at ? 'Waiting for the General Manager' : l.status === 'Rejected' && l.approved_by ? 'Refused by the General Manager' : l.status === 'Active' && !l.payout_ended_on && Number(l.paid_out ?? l.principal) < Number(l.principal) ? 'Partly disbursed' : (STAGE[l.status] || l.status),
+        status: ask ? 'Requested' : l.status, ready: !!l.gm_approved_at, _dbId: l.id, _outstanding: Number(l.outstanding_balance), _acct: l.accounts?.account_number, purpose: l.purpose, app: l.from_app, rate: Number(l.interest_rate), term: l.term_months, notes: l.policy_notes || []
       };
     });
     LOAN_FILES.splice(0, LOAN_FILES.length, ...rows);
@@ -56,7 +56,7 @@
         if (!f) return;
         if (f.app) tr.cells[0].insertAdjacentHTML('beforeend', '<div style="font-size:11.5px;color:var(--mut)">From the app</div>');
         const td = document.createElement('td'); td.style.textAlign = 'right';
-        if (f && f.status === 'Approved') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="disburse" data-lid="${f._dbId}">Disburse</button> <button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button>`;
+        if (f && f.status === 'Approved') td.innerHTML = `<button type="button" class="btn-table-action" onclick="openLoanTab('steps')">${f.ready ? 'Pay Out' : 'Open'}</button> <button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button>`;
         else if (f && ['Active', 'Written off'].includes(f.status)) td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="repay" data-lid="${f._dbId}">Record Repayment</button> <button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button> ${f.toCome ? `${kit('finance.disburse_loan') ? `<button type="button" class="btn-table-action" data-vx-loan="disburse" data-lid="${f._dbId}">Pay Next Part</button> ` : ''}${kit('finance.disburse_loan') || kit('loans.extend') ? `<button type="button" class="btn-table-action" data-vx-loan="end" data-lid="${f._dbId}">End Payout</button> ` : ''}` : ''}<div style="font-size:11px;color:var(--mut);margin-top:4px">${f.toCome ? `Still to pay out: ETB ${f.toCome.toLocaleString()}. ` : ''}Owed: ETB ${(f._outstanding || 0).toLocaleString()}</div>`;
         else if (f && f.status === 'Closed') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button>`;
         else if (f.status === 'Requested') td.innerHTML = '<button type="button" class="btn-table-action" onclick="openLoanTab(\'requests\')">Open Request</button>';
@@ -128,11 +128,12 @@
       onSave: async (_, d) => {
         const v = Number(d.get('amount')), tx = await window.vxKit.rpc('pay_loan_part', { p_idempotency_key: id, p_loan_id: f._dbId, p_amount: v, p_paid_before: paid, p_gateway: 'Internal' });
         note(v < f.toCome ? `ETB ${etb(v)} of ${f.id} paid to the member's account` : `${f.id} disbursed to the member's account`);
-        await afterMoney();
+        await afterMoney(); window.vxLoanDeskPaint?.();
         if (tx) window.vxShowReceipt(tx);
       }
     });
   }
+  window.vxLoanPayout = openPayout;
   function openEnd(f) {
     window.vxKit.dialog('End the payout of loan ' + f.id, `<p class="as-sub" style="margin-bottom:12px">ETB ${etb(f.disbursed)} is paid out. The remaining ETB ${etb(f.toCome)} will not be paid out any more, and the member does not owe it. This cannot be taken back. For more money the member needs a new loan application.</p>
       <div class="as-form"><label class="full">Reason<textarea class="pay-input" name="reason" rows="3" minlength="5" maxlength="200" required></textarea></label></div>`, {
@@ -201,7 +202,7 @@
     const comment = said.note || null;
     const { data, error } = await sbc().rpc('cast_loan_committee_vote', { p_loan_id: f._dbId, p_vote: approve ? 'approve' : 'reject', p_comment: comment });
     if (error) return note(/duplicate|unique/i.test(error.message) ? 'You have already voted on this application.' : error.message, true);
-    window.vxKit.finished(data === 'Approved' ? 'Loan approved' : data === 'Rejected' ? 'Loan refused' : 'Vote recorded', data === 'Approved' ? `The committee approved ${id}. Finance can pay it out now.` : data === 'Rejected' ? `The committee refused ${id}.` : `Your vote on ${id} is recorded. More committee votes are needed.`, { no: data === 'Rejected' });
+    window.vxKit.finished(data === 'Approved' ? 'Loan approved' : data === 'Rejected' ? 'Loan refused' : 'Vote recorded', data === 'Approved' ? `The committee approved ${id}. The General Manager decides now, then Finance pays it out.` : data === 'Rejected' ? `The committee refused ${id}.` : `Your vote on ${id} is recorded. More committee votes are needed.`, { no: data === 'Rejected' });
     await loadLoans();
   };
 
