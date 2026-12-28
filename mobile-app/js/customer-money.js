@@ -1,5 +1,5 @@
 // Money that a member moves without the branch: a transfer to another member, instant credit and a new savings account.
-// All of it runs in the database (find_member, send_to_member, take_instant_credit, open_saving_account), with its limits.
+// All of it runs in the database (find_member, send_to_member, take_instant_credit, open_saving_account), with its limits. Instant credit is a request that two people approve.
 // The switch is in Admin, Transactions, "Serve members without waiting for the branch". When it is off, the windows open
 // as designed and say that the service is not open yet. Load after customer-pay.js.
 (function () {
@@ -23,6 +23,7 @@
   function transfer(known) {
     const d = document.createElement('div'), bal = appState.dashboard.savingsBalance, from = appState.member.accountId; let picked = null, timer = 0, turn = 0, sending = false;
     if (on() && !from) return vxHome.tell(...PAY_FIRST);
+    if (A.data.member.id_waiting) return vxId();
     d.className = 'sacco-drawer-backdrop vxp vxt';
     d.innerHTML = '<div class="sacco-drawer-sheet"><div class="sacco-drawer-handle"></div><div class="sacco-drawer-title-row"><span class="sacco-drawer-title">Transfer</span><button type="button" class="sheet-circle-btn" aria-label="Close">✕</button></div><input class="vxp-to" placeholder="Name, member ID or account number" aria-label="Recipient" autocomplete="off"><vxt-found aria-live="polite"></vxt-found><input class="vxp-amt" inputmode="decimal" maxlength="12" placeholder="Amount (ETB)" aria-label="Amount"><p class="vxp-sum"></p><div class="vxp-err" role="alert"></div><button type="button" class="vxp-go">Transfer</button></div>';
     $('modalReceipt').parentElement.appendChild(d);
@@ -84,16 +85,40 @@
     e.preventDefault(); e.stopImmediatePropagation(); transfer(people[b.dataset.i]);
   }, true);
 
-  /* ---------- instant credit ---------- */
-  window.executeLoanDisbursement = () => {
-    if (!A.data.member || !appState.dashboard.credit?.instant) { closeLoanModal(); return vxHome.later('Instant credit'); }
+  /* ---------- instant credit: the whole plan first, then the request. The branch and a Super Admin approve it ---------- */
+  const date = d => A.day(d + 'T12:00:00'), nth = d => { const n = +d.slice(8); return n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'); };
+  const line = (l, v) => `<div class="vxi-row"><span>${l}</span><b>${A.esc(v)}</b></div>`;
+  // rows: [number, date, loan, interest, to pay, left]. Paid rows are those that the open balance has already passed.
+  const table = (rows, owed) => `<table class="vxi-t"><thead><tr><th>Date</th><th>Loan</th><th>Interest</th><th>To pay</th></tr></thead><tbody>${rows.map(r => { const paid = owed != null && Number(r[5]) >= owed - 0.005; return `<tr${paid ? ' class="paid"' : ''}><td>${date(r[1])}${paid ? ' ✓' : ''}</td>${[2, 3, 4].map(n => `<td>${Number(r[n]).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>`).join('')}</tr>`; }).join('')}</tbody></table>`;
+  const often = rows => rows.length === 1 ? `1 payment on ${date(rows[0][1])}` : `${rows.length} payments, one every month${rows.every(r => r[1].slice(8) === rows[0][1].slice(8)) ? ` on the ${nth(rows[0][1])}` : ''}`;
+  const late = p => Number(p.penalty) ? `A late payment costs a penalty of ${+p.penalty}% of the late amount for each month, closes instant credit until it is paid, and lowers your limit.` : 'A late payment closes instant credit until it is paid, and lowers your limit.';
+
+  window.executeLoanDisbursement = async () => {
+    const c = appState.dashboard.credit?.instant; if (!A.data.member || !c) { closeLoanModal(); return vxHome.later('Instant credit'); }
     const err = $('loanPayoutErr'), box = $('loanPayoutAcc'), g = selectedGateways.loan || { prefix: 'TB', name: 'Telebirr SuperApp' }, bank = g.prefix === 'CB', acc = box.value.trim();
     const amount = Math.round(Number($('loanRangeAmt').value)), months = parseInt($('loanRangeMonths').value, 10) || 3; err.textContent = '';
-    if (!vxHome.canBorrow()) { closeLoanModal(); const why = vxHome.whyNot(); return /first payment/.test(why) ? vxHome.tell(...PAY_FIRST) : vxHome.tell('Instant credit', why); }
+    if (c.reason === 'check') { closeLoanModal(); return vxId(); }
+    if (!vxHome.canBorrow()) { closeLoanModal(); const why = vxHome.whyNot(); return /first payment/.test(why) ? vxHome.tell(...PAY_FIRST) : vxHome.tell('Instant credit', c.waiting ? 'Your last request still waits for a decision. You see it under My loans, and you get a message about every step.' : why); }
     if (!(bank ? /^\d{13}$/ : /^0[79]\d{8}$/).test(acc)) { err.textContent = bank ? 'Enter the 13-digit account number' : 'Enter a 10-digit number starting 09 or 07'; return box.focus(); }
-    vxPin(`Send ${etb(amount, 0)} to ${acc}`, () => A.busy($('btnDisburseLoan'), 'loanPayoutErr', async () => {
-      const r = await A.rpc('take_instant_credit', { p: { amount, months, provider: g.prefix, payout: acc, key: key(`c|${amount}|${months}|${g.prefix}|${acc}`) } });
-      box.value = ''; closeLoanModal(); await finish(r.tx_ref, 'Transaction Successful');
-    }));
+    let p; if (!await A.busy($('btnDisburseLoan'), 'loanPayoutErr', async () => { p = await A.rpc('instant_plan', { p_amount: amount, p_months: months }); }) && !p) return;
+    const s = vxPanel('Check your credit', `${line('You get', etb(amount))}${line('Interest', `${etb(p.interest)} (${+p.rate}% a year)`)}${line('You pay back', etb(p.total))}${line('When', often(p.rows))}${line('First payment', date(p.rows[0][1]))}
+      <p class="vxi-p" style="margin:14px 0 6px">The dates count from today. If the approval takes longer, they move by the same days.</p>${table(p.rows)}
+      <p class="vxi-p" style="margin-top:14px">${late(p)} You can pay earlier at any time.</p><p class="vxi-p">Your branch looks at the request first, then Head Office. After both approvals the money comes to your savings account.</p>
+      <p class="vxi-err" role="alert"></p><button type="button" class="vxr-pay" id="btnSendCredit">Send request</button>`);
+    $('btnSendCredit').onclick = () => vxPin(`Ask for ${etb(amount, 0)}, ${months} month${months > 1 ? 's' : ''}`, async () => {
+      const b = $('btnSendCredit'), e = s.querySelector('.vxi-err'); if (!b) return; b.disabled = true; e.textContent = '';
+      try { await A.rpc('take_instant_credit', { p: { amount, months, provider: g.prefix, payout: acc, key: key(`c|${amount}|${months}|${g.prefix}|${acc}`) } }); } catch (x) { b.disabled = false; e.textContent = A.words(x); return; }
+      last = null; box.value = ''; s.remove(); closeLoanModal();
+      vxHome.tell('Request sent', `Your branch looks at your request of ${etb(amount, 0)} first, then Head Office. You get a message about every step, and you see it under My loans.`);
+      await vxHome.reload();
+    });
+  };
+
+  // The payment dates of a loan of the member.
+  window.vxLoanPlan = async i => {
+    const l = MOBILE_USER_LOANS[i]; let p; if (!l) return; try { p = await A.rpc('my_loan_plan', { p_loan: l.uid }); } catch (e) { return showToast(A.words(e)); }
+    const open = l.status === 'Active', owed = l.status === 'Paid off' ? 0 : open ? Number(p.outstanding) : null, next = open && p.rows.find(r => Number(r[5]) < owed - 0.005), sum = p.rows.reduce((n, r) => n + Number(r[4]), 0);
+    vxPanel(l.purpose, `${line('Loan', etb(l.loaned))}${line('Interest', p.interest_on ? `${+p.rate}% a year` : 'None')}${line('All payments together', etb(sum))}${line('When', often(p.rows))}${open ? line('Still to pay', etb(owed)) : ''}${next ? line('Next payment', `${etb(next[4])} on ${date(next[1])}`) : ''}${Number(p.late?.overdue) ? line('Late now', etb(p.late.overdue)) : ''}
+      ${p.started ? '' : '<p class="vxi-p" style="margin:14px 0 6px">Not paid out yet. The dates count from the day you get the money.</p>'}${table(p.rows, owed)}${open ? `<p class="vxi-p" style="margin-top:14px">${late(p)}</p>` : ''}`);
   };
 })();

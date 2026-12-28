@@ -14,13 +14,15 @@
     if (!live()) return;
     let data = [];
     for (let from = 0; ; from += 1000) {
-      const r = await sbc().from('loans').select('id, loan_number, product_type, principal, paid_out, payout_ended_on, outstanding_balance, term_months, status, created_at, purpose, interest_rate, policy_notes, from_app, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)').order('created_at', { ascending: false }).order('id').range(from, from + 999);
+      const r = await sbc().from('loans').select('id, loan_number, product_type, principal, paid_out, payout_ended_on, outstanding_balance, term_months, status, created_at, purpose, interest_rate, policy_notes, from_app, branch_approved_at, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)').order('created_at', { ascending: false }).order('id').range(from, from + 999);
       if (r.error) return note('Could not load loans: ' + r.error.message, true);
       data.push(...r.data);
       if (r.data.length < 1000) break;
     }
     const rows = (data || []).map(l => {
       const approves = (l.loan_committee_votes || []).filter(v => v.vote === 'approve').length;
+      // Instant credit from the app is decided by the branch and a Super Admin, not by the committee.
+      const ask = l.status === 'Pending' && l.from_app && l.product_type === 'Instant Credit';
       return {
         id: l.loan_number || 'LN-' + String(l.id).slice(0, 8).toUpperCase(),
         customer: `${l.members?.full_name || 'Member'} (${l.members?.member_number || ''})`,
@@ -28,8 +30,8 @@
         disbursed: ['Active', 'Closed', 'Written off'].includes(l.status) ? Number(l.paid_out ?? l.principal) : 0,
         // Approved money that finance can still pay out.
         toCome: l.status === 'Approved' ? Number(l.principal) : l.status === 'Active' && !l.payout_ended_on ? Math.round((l.principal - (l.paid_out ?? l.principal)) * 100) / 100 : 0,
-        stage: l.status === 'Pending' ? `Committee Review (${approves} approval${approves === 1 ? '' : 's'})` : l.status === 'Active' && !l.payout_ended_on && Number(l.paid_out ?? l.principal) < Number(l.principal) ? 'Partly disbursed' : (STAGE[l.status] || l.status),
-        status: l.status, _dbId: l.id, _outstanding: Number(l.outstanding_balance), _acct: l.accounts?.account_number, purpose: l.purpose, app: l.from_app, rate: Number(l.interest_rate), term: l.term_months, notes: l.policy_notes || []
+        stage: ask ? (l.branch_approved_at ? 'Waiting for a Super Admin' : 'Waiting for the branch') : l.status === 'Pending' ? `Committee Review (${approves} approval${approves === 1 ? '' : 's'})` : l.status === 'Active' && !l.payout_ended_on && Number(l.paid_out ?? l.principal) < Number(l.principal) ? 'Partly disbursed' : (STAGE[l.status] || l.status),
+        status: ask ? 'Requested' : l.status, _dbId: l.id, _outstanding: Number(l.outstanding_balance), _acct: l.accounts?.account_number, purpose: l.purpose, app: l.from_app, rate: Number(l.interest_rate), term: l.term_months, notes: l.policy_notes || []
       };
     });
     LOAN_FILES.splice(0, LOAN_FILES.length, ...rows);
@@ -57,6 +59,7 @@
         if (f && f.status === 'Approved') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="disburse" data-lid="${f._dbId}">Disburse</button> <button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button>`;
         else if (f && ['Active', 'Written off'].includes(f.status)) td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="repay" data-lid="${f._dbId}">Record Repayment</button> <button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button> ${f.toCome ? `${kit('finance.disburse_loan') ? `<button type="button" class="btn-table-action" data-vx-loan="disburse" data-lid="${f._dbId}">Pay Next Part</button> ` : ''}${kit('finance.disburse_loan') || kit('loans.extend') ? `<button type="button" class="btn-table-action" data-vx-loan="end" data-lid="${f._dbId}">End Payout</button> ` : ''}` : ''}<div style="font-size:11px;color:var(--mut);margin-top:4px">${f.toCome ? `Still to pay out: ETB ${f.toCome.toLocaleString()}. ` : ''}Owed: ETB ${(f._outstanding || 0).toLocaleString()}</div>`;
         else if (f && f.status === 'Closed') td.innerHTML = `<button type="button" class="btn-table-action" data-vx-loan="plan" data-lid="${f._dbId}">Schedule</button>`;
+        else if (f.status === 'Requested') td.innerHTML = '<button type="button" class="btn-table-action" onclick="openLoanTab(\'requests\')">Open Request</button>';
         else td.textContent = '—';
         tr.appendChild(td);
       });
@@ -90,6 +93,8 @@
       <p class="as-sub" style="margin:12px 0">${p.started ? `${p.parts.length > 1 ? 'First paid' : 'Paid'} out on ${date(p.started)}.` : 'Not paid out yet, so the dates start from today.'} ${p.interest_on ? `Interest ${Number(p.rate)}% per year on what is still owed.` : 'Without interest.'}</p>
       <div class="as-table-wrap"><table class="dash-table"><thead><tr><th>No.</th><th>Date</th><th class="ld-r">Loan</th><th class="ld-r">Interest</th><th class="ld-r">To pay</th><th class="ld-r">Left</th></tr></thead><tbody>${p.rows.map(r => `<tr><td>${r[0]}</td><td style="white-space:nowrap">${date(r[1])}</td>${r.slice(2).map(v => `<td class="ld-r">${etb(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
   }
+  // The same window for the page of the instant credit requests.
+  window.vxLoanSchedule = async f => showPlan(f, await window.vxKit.rpc('loan_schedule', { p_loan: f._dbId }));
   async function afterMoney() {
     await loadLoans();
     if (window.vertexFinanceOps?.refresh) window.vertexFinanceOps.refresh();

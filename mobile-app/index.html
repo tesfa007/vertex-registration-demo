@@ -9756,7 +9756,8 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
 
             <div class="vx-sum">
               <div class="vx-r"><span>Shares (<span id="cbsSharesCount">–</span>)</span><b id="cbsSharesAmount">–</b></div>
-                            <div class="vx-r"><span>First month savings</span><b id="cbsSavingsAmount">–</b></div>
+              <div class="vx-r" id="cbsFeeRow"><span>Registration fee</span><b id="cbsFeeAmount">–</b></div>
+              <div class="vx-r"><span>First month savings</span><b id="cbsSavingsAmount">–</b></div>
               <div class="vx-r vx-t"><span>Total</span><b id="cbsGrandTotal">–</b></div>
             </div>
 
@@ -11316,7 +11317,7 @@ html body #phoneStage#phoneStage#phoneStage[data-theme] #modalCalc #lcSched td:l
                   <!-- HERO AMOUNT DISPLAY WITH LIVE ANIMATION -->
                   <div class="loan-hero-display">
                     <div class="loan-hero-amt" id="calcAmtLabel">ETB 1,500</div>
-                    <div class="loan-hero-sub" id="calcLoanHeadline">Pre-approved · Disbursed in 30 seconds</div>
+                    <div class="loan-hero-sub" id="calcLoanHeadline">Your branch and Head Office approve it</div>
                   </div>
 
                   <!-- CUSTOM APPLE LIQUID SLIDER -->
@@ -16707,6 +16708,7 @@ html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#pho
 <script src="js/customer-home.js"></script>
 <script src="js/customer-verify.js"></script>
 <script src="js/customer-pay.js"></script>
+<script src="js/customer-id.js"></script>
 <script src="js/customer-money.js"></script>
 <script src="js/customer-messages.js"></script>
 <script src="js/customer-branches.js"></script>
@@ -16869,6 +16871,7 @@ addEventListener('load',function(){
   if(!st)return;
   function paint(){
     var light=st.classList.contains('vx-light');
+    if(!light&&!st.querySelector('[data-vx-teal]'))return; // nothing to do in dark: do not measure the page on every change
     var h=document.querySelector('vxd-hero'),g=h?getComputedStyle(h).backgroundImage:'';
     if(g.indexOf('linear-gradient')!==0)g='linear-gradient(165deg,#24625C 0%,#154F4B 55%,#10423F 100%)';
     document.querySelectorAll(SEL).forEach(function(c){

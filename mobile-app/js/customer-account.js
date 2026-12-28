@@ -59,7 +59,7 @@
   }
 
   /* ---------- application, step by step ---------- */
-  const total = () => m.shares * m.sharePrice + Number(m.monthlySavings);
+  const fee = () => Number(settings?.reg_fee || 0), total = () => m.shares * m.sharePrice + fee() + Number(m.monthlySavings);
   window.proceedToVerification = async () => {
     try { await ready(); } catch (e) { return showToast(words(e)); }
     if (!settings.branches.length) return showToast('No branch is open for applications at the moment');
@@ -92,7 +92,7 @@
     calcCBS(); openStepSheet('stepShares');
   };
   window.alterShares = d => { m.shares = Math.min(100000, Math.max(settings?.min_shares || 1, m.shares + d)); text('shareVal', m.shares); calcCBS(); };
-  window.calcCBS = () => { text('cbsSharesCount', m.shares); text('cbsSharesAmount', etb(m.shares * m.sharePrice, 0)); text('cbsSavingsAmount', etb(m.monthlySavings, 0)); text('cbsGrandTotal', etb(total(), 0)); };
+  window.calcCBS = () => { text('cbsSharesCount', m.shares); text('cbsSharesAmount', etb(m.shares * m.sharePrice, 0)); text('cbsFeeAmount', etb(fee(), 0)); hide('cbsFeeRow', !fee()); text('cbsSavingsAmount', etb(m.monthlySavings, 0)); text('cbsGrandTotal', etb(total(), 0)); };
   window.pickSavings = (v, el) => { $('savingsGrid').querySelectorAll('.vx-chip').forEach(c => c.classList.toggle('active', c === el)); $('customSavingsInput').value = v; mark('customSavingsErr', false); m.monthlySavings = v; calcCBS(); };
   window.setCustomSavings = v => { $('savingsGrid').querySelectorAll('.vx-chip').forEach(c => c.classList.remove('active')); m.monthlySavings = Number(v) || 0; mark('customSavingsErr', v !== '' && low()); calcCBS(); };
   const low = () => m.monthlySavings < Number(settings?.monthly || 0) && ($('customSavingsErr').textContent = `The least is ${etb(settings.monthly, 0)}`);
@@ -151,7 +151,7 @@
     const paid = !pay ? '' : !r.paid ? ` Your payment was not saved (${r.why}). Please show the reference ${pay.reference} at the branch.` : pay.direct ? ` Your payment of ${etb(sum, 0)} is saved with the reference ${pay.reference}.` : ' It also checks your payment.';
     await load(); remember(); document.dispatchEvent(new Event('vx:customer'));
     // The first payment opened the account at once, or the branch opens it after the ID check.
-    text('passText', r.open ? `Your account is open. You have ${p.shares} shares and your first saving of ${etb(p.monthly, 0)}. Please bring your ID to ${data.member.branch} soon: the branch still checks it.` : `Bring your ID to ${data.member.branch}. The branch checks it and opens your membership.${paid}`);
+    text('passText', r.open ? `Your account is open. You have ${p.shares} shares and your first saving of ${etb(p.monthly, 0)}. Next, add your ID in the app. Credit and transfers open after ${data.member.branch} has checked it.` : `Bring your ID to ${data.member.branch}. The branch checks it and opens your membership.${paid}`);
     const pass = $('paneStepPassbook'), title = r.open ? 'Membership activated' : 'Application sent'; pass.querySelector('h3').textContent = title; pass.querySelector('.vxs-ok').lastChild.textContent = r.open ? 'Active' : 'Waiting';
     text('passName', data.name); text('passAccount', data.member.number); text('passBranch', data.member.branch); text('passCode', p.shares);
     appState.sheetHistory = []; openStepSheet('stepPassbook'); text('sheetTitle', title);
