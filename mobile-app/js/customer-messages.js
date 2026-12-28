@@ -8,6 +8,9 @@
 #cmRoot .t button[aria-selected=true]{background:var(--tx,#F4F6F4);color:var(--s,#101312)}#cmRoot .l{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px}#cmRoot .n{background:var(--h,rgba(255,255,255,.08));border:1px solid transparent;border-radius:18px;padding:12px 14px}#cmRoot .n.new{border-color:var(--gn,#53FE7A)}
 #cmRoot p{margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}#cmRoot small{color:var(--mu,#8C948E);font-size:11.5px}#cmRoot .b{align-self:flex-start;max-width:82%}#cmRoot .b p{background:var(--h,rgba(255,255,255,.08));border-radius:16px;padding:9px 13px}#cmRoot .b.me{align-self:flex-end;text-align:right}#cmRoot .b.me p{background:#53FE7A;color:#081109;text-align:left}
 #cmRoot textarea{width:100%;box-sizing:border-box;border:1px solid var(--h,rgba(255,255,255,.08));border-radius:16px;padding:12px 14px;font-size:16px;font-family:inherit;margin-top:10px;background:var(--h,rgba(255,255,255,.08));color:inherit;resize:none}#cmRoot .go{width:100%;min-height:48px;margin-top:8px;border:0;border-radius:99px;background:#53FE7A;color:#081109;font-weight:700;font-size:14px;font-family:inherit}#cmRoot .go:disabled{opacity:.5}#cmRoot .e{color:#FF6B6B;margin:0 0 8px}#cmRoot .x{padding:22px 8px;text-align:center;color:var(--mu,#8C948E)}`;
+  // The dark look sets every text to white, also on the green message of the member. Dark text on green can be read.
+  const G = 'html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage #cmRoot ';
+  css.textContent += `${G}.b.me p,${G}.go{color:#081109!important;-webkit-text-fill-color:#081109!important}`;
   document.head.appendChild(css);
   const sb = () => window.vertexSupabase;
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

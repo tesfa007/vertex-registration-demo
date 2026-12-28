@@ -74,6 +74,7 @@
   window.vxShowReceipt = receipt;
 
   // ---- posting ----
+  const etbOf = n => 'ETB ' + Number(n).toLocaleString(), askFirst = (title, list, yes, text) => window.vxKit.sure(title, { list, yes, text });
   window.submitPayAction = async function (type, isApproved) {
     if (!live()) return note('Sign in first. Nothing was saved.');
     if (type === 'Deposit') {
@@ -84,6 +85,7 @@
       const ch = document.getElementById('depCh')?.value || 'Cash';
       const gref = document.getElementById('depRef')?.value.trim() || null;
       if (!gref && window.vxOrg?.reference_required) return note('Enter the reference number');
+      if (!await askFirst('Record this deposit?', [['Member', who(o)], ['Account', o._acc.account_number], ['Amount', etbOf(amt)], ['Paid with', ch], ['Reference', gref]], 'Record deposit')) return;
       const prev = await freshBalance(o);
       const { data, error } = await post({ p_type: 'deposit', p_key: key('dep'), p_account_id: o._acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref, p_note: text('depDesc') });
       if (error) return note('Deposit failed: ' + error.message, true);
@@ -106,6 +108,7 @@
       if (!gref && window.vxOrg?.reference_required) return note('Enter the reference number');
       const prev = await freshBalance(o);
       if (amt > prev) return note(`Insufficient balance (Available: ETB ${prev.toLocaleString()})`);
+      if (!await askFirst('Request this withdrawal?', [['Member', who(o)], ['Account', o._acc.account_number], ['Amount', etbOf(amt)], ['Balance now', etbOf(prev)], ['Paid with', ch], ['Reference', gref]], 'Send request', 'Another officer must authorize it before the money is paid.')) return;
       const { data, error } = await post({ p_type: 'withdrawal', p_key: key('wd'), p_account_id: o._acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref, p_note: text('wdDesc') });
       if (error) return note('Withdrawal request failed: ' + error.message, true);
       const t = { ref: data.tx_ref, type: 'Withdraw', member: who(o), ch: gw(ch), amt, status: 'Needs Auth', _dbId: data.id, gref, note: data.narration };
@@ -126,6 +129,7 @@
     if (amt <= 0) return note('Enter a valid transfer amount');
     const prev = await freshBalance(s);
     if (amt > prev) return note('Insufficient sender balance');
+    if (!await askFirst('Transfer this money?', [['From', who(s)], ['From account', s._acc.account_number], ['To', who(r)], ['To account', r._acc.account_number], ['Amount', etbOf(amt)]], 'Transfer now', 'The money moves at once.')) return;
     const { data, error } = await post({ p_type: 'transfer', p_key: key('trf'), p_account_id: s._acc.id, p_to_account_id: r._acc.id, p_amount: amt, p_note: text('trNote') });
     if (error) return note('Transfer failed: ' + error.message, true);
     const ref = data.tx_ref;
@@ -141,8 +145,12 @@
   window.authorizePayTrxn = async function (ref, approve) {
     const t = PAY_TRXNS.find(x => x.ref === ref);
     if (!live() || !t) return note('Reload the page and try again. Nothing was saved.');
-    let reason = null;
-    if (!approve) { reason = (prompt('Reason for rejection (required):') || '').trim(); if (!reason) return note('A rejection reason is required'); }
+    const said = await window.vxKit.sure(approve ? 'Authorize this transaction?' : 'Refuse this transaction?', {
+      list: [['Reference', t.ref], ['Type', t.type], ['Member', t.member], ['Amount', 'ETB ' + Number(t.amt).toLocaleString()], ['Channel', t.ch]],
+      text: approve ? 'The money is booked at once.' : 'Nothing is booked.', yes: approve ? 'Yes, authorize' : 'Refuse', red: !approve, reason: approve ? undefined : 'The person who entered it reads this.'
+    });
+    if (!said) return;
+    const reason = approve ? null : said.note;
     const { error } = await sbc().rpc('review_pending_transaction', { p_tx_id: t._dbId, p_decision: approve ? 'approve' : 'reject', p_reason: reason });
     if (error) return note(error.message, true);
     t.status = approve ? 'Completed' : 'Rejected';

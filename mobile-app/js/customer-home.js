@@ -122,7 +122,7 @@
     appState.dashboard.credit = c; appState.dashboard.loanLimit = Math.max(Number(c?.credit_limit || 0), Number(c?.instant?.limit || 0)); drawCredit(); refreshDashboardBalances(); window.vxSyncOutlook?.();
     if (c?.photo && c.photo !== photoOf) try {
       const r = await A.sb().storage.from('member-docs').download(c.photo); if (r.error) return;
-      const f = new FileReader(); f.onload = () => { photoOf = c.photo; $('phoneStage').style.setProperty('--vx-me', `url("${f.result}")`); }; f.readAsDataURL(r.data);
+      const f = new FileReader(); f.onload = () => { photoOf = c.photo; vxAccount.face(f.result, false); $('phoneStage').style.setProperty('--vx-me', `url("${f.result}")`); }; f.readAsDataURL(r.data);
     } catch (_) { }
   }
   function drawCredit() {

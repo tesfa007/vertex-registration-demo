@@ -105,28 +105,27 @@
   window.vxInstitutionCheck = async s => {
     const url = {}, paths = Object.values(s.docs), v = s.institution, need = [...new Set([...s.needs, 'signature', ...Object.keys(s.docs)])];
     if (paths.length) (((await sb().storage.from('member-docs').createSignedUrls(paths, 600)).data) || []).forEach(x => { if (x?.signedUrl) url[x.path] = x.signedUrl; });
-    const verified = s.status === 'verified', ready = !verified && s.can_verify && !s.blocked && !s.missing.length;
+    const verified = s.status === 'verified';
     const kv = pairs => `<div class="as-kv">${pairs.filter(p => p[1]).map(([l, x]) => `<div><span>${l}</span>${esc(x)}</div>`).join('')}</div>`;
-    const doc = k => { const u = url[s.docs[k]]; return `<div><span>${DOCS[k] || k}</span>${!s.docs[k] ? pill('Missing', 'wait') : u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${DOCS[k] || k}" style="display:block;max-width:100%;max-height:130px;border-radius:8px;border:1px solid rgba(21,79,75,.2)"></a>` : 'On file, but the picture could not be opened'}
-      ${s.can_edit && DOCS[k] ? `<button type="button" class="as-btn alt" data-doc="${k}" style="display:block;margin-top:6px">${s.docs[k] ? 'Replace' : 'Add picture'}</button>` : ''}</div>`; };
+    const doc = k => `<div><span>${DOCS[k] || k}</span>${s.docs[k] ? K.pic(url[s.docs[k]], DOCS[k] || k) : pill('Missing', 'wait')}
+      ${s.can_edit && DOCS[k] ? `<button type="button" class="as-btn alt" data-doc="${k}" style="display:block;margin-top:6px">${s.docs[k] ? 'Replace' : 'Add picture'}</button>` : ''}</div>`;
     const signer = [v.signatory_name, v.signatory_role].filter(Boolean).join(', ');
-    const notes = [s.missing.length && !verified ? `Still missing: ${s.missing.join(', ')}.` : '', !verified && s.blocked ? s.blocked + '.' : '', s.changed_by ? `Details were last changed by ${s.changed_by}.` : '', verified && s.can_edit ? 'After a new picture or a change, another person must check again.' : ''].filter(Boolean);
+    const notes = [s.changed_by ? `Details were last changed by ${s.changed_by}.` : '', verified && s.can_edit ? 'After a new picture or a change, another person must check again.' : ''].filter(Boolean);
     dialog(s.name, `<div class="as-row" style="margin-bottom:10px">${pill(...STATUS[s.status])}${pill(KIND[s.kind], 'review')}</div>
       ${kv([['Member number', s.number], [s.id_type, s.id_number], ['Licence ends', v.licence_expiry], ['TIN', v.tin], ['Kind of work', v.sector], ['Office phone', s.phone], ['Email', v.email], ['Address', [s.subcity, s.woreda && 'Woreda ' + s.woreda, s.city].filter(Boolean).join(', ')],
         ['Contact person', `${v.contact_name}, ${v.contact_role}`], ['Contact mobile', v.contact_phone], ['Contact ID number', v.contact_id], ['Second person who signs', signer], ['Shares they want', s.application?.purchased], ['Monthly saving', s.application?.monthly && 'ETB ' + num(s.application.monthly)], ['Registered by', s.registered_by || 'Not recorded']])}
       <div class="as-kv" style="margin-top:12px">${need.map(doc).join('')}</div>
       ${s.matches.length ? `<div class="as-notice" data-matches style="margin-top:12px"><b>Possible duplicate</b>${s.matches.map(m => `<div class="as-sub">Same ${esc(m.same.join(', '))}: ${esc(m.name || 'member')} ${esc(m.number || '')}, ${esc(m.branch)}</div>`).join('')}</div>` : ''}
       ${notes.map(n => `<p class="as-sub" data-note>${esc(n)}</p>`).join('')}
-      <div class="as-row" style="margin-top:12px">${s.can_edit ? '<button type="button" class="as-btn alt" data-edit>Change details</button>' : ''}<button type="button" class="as-btn alt" data-people>Workers</button></div>
-      ${ready ? '<label class="as-check" style="margin-top:10px"><input type="checkbox" name="seen" required> <span>I compared the details, the documents and the signature with the originals.</span></label>' : ''}`,
+      <div class="as-row" style="margin-top:12px">${s.can_edit ? '<button type="button" class="as-btn alt" data-edit>Change details</button>' : ''}<button type="button" class="as-btn alt" data-people>Workers</button></div>`,
     {
-      save: ready ? 'Verify institution' : undefined,
-      onSave: async () => {
-        if (!(await rows(sb().from('members').update({ kyc_status: 'verified' }).eq('id', s.id).select('id'))).length) throw new Error('You are not allowed to update this member');
-        say(`${s.name} is verified and ready for account creation`); refresh();
-      },
       onOpen: (f, close) => {
-        const err = f.querySelector('.as-err'), edit = f.querySelector('[data-edit]');
+        const err = f.querySelector('.as-err'), edit = f.querySelector('[data-edit]'); K.watchPics(f);
+        if (!verified) K.approveBar(f, {
+          s, close, done: refresh, docs: need.filter(k => s.docs[k]).map(k => [k, DOCS[k] || k]),
+          approve: async () => { if (!(await rows(sb().from('members').update({ kyc_status: 'verified' }).eq('id', s.id).select('id'))).length) throw new Error('You are not allowed to update this member'); },
+          after: [`${s.name} is approved.`, 'Next step: open the account under Registration.']
+        });
         if (edit) edit.onclick = () => { close(); form(s); };
         f.querySelector('[data-people]').onclick = () => { close(); workers(s); };
         f.querySelectorAll('[data-doc]').forEach(b => {

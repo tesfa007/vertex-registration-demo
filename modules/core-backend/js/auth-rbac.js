@@ -157,12 +157,19 @@
         if (typeof showToast === 'function') showToast(err.message, true);
         return { error: err };
       }
-      const ext = ({ 'image/png': 'png', 'image/webp': 'webp' })[file.type] || 'jpg';
       const fail = e => { if (typeof showToast === 'function') showToast('Upload failed: ' + e.message, true); return { error: e }; };
+      // Saved as a JPG of a normal size, so every browser can open it. A file that is not a picture is refused here.
+      try {
+        const img = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        if (img.width < 40 || img.height < 20) return fail(new Error('This picture is too small to read'));
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        file = new Blob([Uint8Array.from(atob(c.toDataURL('image/jpeg', .88).split(',')[1]), b => b.charCodeAt(0))], { type: 'image/jpeg' });
+      } catch (_) { return fail(new Error('This picture cannot be read. Choose a JPG or PNG picture')); }
       // The database first says whether this person may add this document, in plain words, and gives the place for the file.
-      const { data: path, error } = await sb.rpc('member_doc_start', { p_member: c._dbId, p_type: docType, p_ext: ext });
+      const { data: path, error } = await sb.rpc('member_doc_start', { p_member: c._dbId, p_type: docType, p_ext: 'jpg' });
       if (error) return fail(error);
-      const up = await sb.storage.from('member-docs').upload(path, file, { contentType: file.type || 'image/jpeg', upsert: false });
+      const up = await sb.storage.from('member-docs').upload(path, file, { contentType: 'image/jpeg', upsert: false });
       if (up.error) return fail(up.error);
       const ins = await sb.rpc('member_doc_save', { p_path: path });
       if (ins.error) return fail(ins.error);

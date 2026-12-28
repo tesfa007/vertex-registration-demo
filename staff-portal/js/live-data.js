@@ -348,7 +348,7 @@
         (r.members > lines.length ? `<p class="as-foot">The ${lines.length} largest of ${num(r.members)} are shown.</p>` : '') + (r.can_review && r.own ? '<p class="as-sub">You prepared this list, so another Super Admin must approve it.</p>' : '') + (review ? '<button type="button" class="as-btn alt" data-no style="margin-top:12px">Refuse</button>' : ''), review ? {
         save: 'Approve and pay', onSave: async () => { await rpc('review_posting', { p_run: r.id, p_approve: true }); say('Paid into the accounts'); paintOne('finPaneDividends'); } } : {});
       const no = d.querySelector('[data-no]');
-      if (no) no.onclick = async () => { no.disabled = true; try { await rpc('review_posting', { p_run: r.id, p_approve: false }); d.close(); say('The list was refused'); paintOne('finPaneDividends'); } catch (x) { no.disabled = false; say(x.message, true); } };
+      if (no) no.onclick = async () => { if (!await window.vxKit.sure('Refuse this list?', { yes: 'Refuse', red: true, text: `Nothing is paid. The list for ${period(r)} must be prepared again.` })) return; no.disabled = true; try { await rpc('review_posting', { p_run: r.id, p_approve: false }); d.close(); say('The list was refused'); paintOne('finPaneDividends'); } catch (x) { no.disabled = false; say(x.message, true); } };
     };
   }
 

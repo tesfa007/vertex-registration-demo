@@ -165,10 +165,19 @@
   /* ---------- log in ---------- */
   const LAST = 'vx-last-member';
   const last = () => { try { return JSON.parse(localStorage.getItem(LAST)); } catch (_) { return null; } };
-  const remember = () => { try { localStorage.setItem(LAST, JSON.stringify({ name: data.name, number: data.member.number, email: data.email })); } catch (_) { } };
+  const remember = () => { const l = last(), same = l?.number === data.member.number; try { localStorage.setItem(LAST, JSON.stringify({ name: data.name, number: data.member.number, email: data.email, photo: same ? l.photo : undefined, own: same ? l.own : undefined })); } catch (_) { } };
+  // The sign-in page shows the photo of the member this phone remembers: the chosen one, or else the photo at Vertex.
+  // Nobody is signed in there, so it comes from the phone and never from the database.
+  const face = (src, own) => { const l = last(); if (!data?.member || l?.number !== data.member.number || (l.own && !own) || !/^data:image\//.test(src || '')) return; const i = new Image(); i.onload = () => { const c = document.createElement('canvas'), k = Math.min(i.width, i.height); c.width = c.height = 224; c.getContext('2d').drawImage(i, (i.width - k) / 2, (i.height - k) / 2, k, k, 0, 0, 224, 224);
+    const now = last(); if (now?.number !== l.number || (now.own && !own)) return; try { localStorage.setItem(LAST, JSON.stringify({ ...now, photo: c.toDataURL('image/jpeg', .85), own: !!own })); } catch (_) { } }; i.src = src; };
+  const showFace = l => {
+    let p = l?.photo; if (l) try { p = JSON.parse(localStorage.getItem('vx-look-' + l.number))?.photo || p; } catch (_) { }
+    if (l && !/^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(p || '')) p = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#79FB8F"/><text x="48" y="64" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="700" fill="#0A140B">${esc((l.name || '').trim()[0]?.toUpperCase() || '')}</text></svg>`);
+    const box = document.querySelector('#paneStepLogin .returning-login-box'); box.classList.toggle('vx-face', !!l); if (l) box.style.setProperty('--vx-face', `url("${p}")`); else box.style.removeProperty('--vx-face');
+  };
   window.openMemberLoginSheet = window.openMemberLoginScreen = () => {
     if (data) return enter().catch(retry);
-    const l = last();
+    const l = last(); showFace(l);
     text('loginName', l ? l.name : 'Vertex SACCO'); text('loginTag', l ? 'Member # ' + l.number : ''); $('loginTag').hidden = !l; $('loginEmailBox').hidden = !!l; $('btnLoginOther').hidden = !l;
     $('loginEmail').value = l ? l.email : email; $('loginPass').value = ''; mark('loginErr', false);
     openStepSheet('stepLogin');
@@ -247,7 +256,7 @@
   // The name of a bank or wallet as the buttons of the app call it.
   const payName = code => [...document.querySelectorAll('#regGatewayGrid .gateway-opt')].map(b => (b.getAttribute('onclick') || '').match(/'reg', '([^']+)', '(\w+)'/)).find(x => x?.[2] === code)?.[1] || code;
   window.vxApp = { payName, esc, etb, day, words, run, rpc, text, hide, busy, mark, load, ready, data: null, settings: () => settings, sb };
-  window.vxAccount = { enter: () => enter().catch(retry), signIn: openMemberLoginSheet, signOut, view, other: () => { try { localStorage.removeItem(LAST); } catch (_) { } $('loginEmail').value = email = ''; openMemberLoginSheet(); } };
+  window.vxAccount = { face, enter: () => enter().catch(retry), signIn: openMemberLoginSheet, signOut, view, other: () => { try { localStorage.removeItem(LAST); } catch (_) { } $('loginEmail').value = email = ''; openMemberLoginSheet(); } };
 
   // A forgotten phone or tab closes by itself after ten minutes.
   let seen = Date.now(); ['pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, () => { seen = Date.now(); }, { passive: true }));

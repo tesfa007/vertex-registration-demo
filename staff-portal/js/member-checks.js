@@ -47,17 +47,15 @@
       (data || []).forEach(x => { if (x?.signedUrl) url[x.path] = x.signedUrl; });
     }
     // Opened by the app with the first payment: the member is active, and the ID check is still to do.
-    const verified = s.status === 'verified' && !s.app_opened, edit = s.can_edit && !verified, ready = !verified && s.can_verify && !s.blocked && !s.missing.length;
+    const verified = s.status === 'verified' && !s.app_opened, edit = s.can_edit && !verified;
     const doc = (k, label) => {
-      const p = s.docs[k], u = url[p];
-      return `<div><span>${label}</span>${!p ? pill('Missing', 'wait') : u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${label}" style="display:block;max-width:100%;max-height:150px;border-radius:8px;border:1px solid rgba(21,79,75,.2)"></a>` : 'On file, but the picture could not be opened'}</div>`;
+      const p = s.docs[k];
+      return `<div><span>${label}</span>${p ? K.pic(url[p], label) : pill('Missing', 'wait')}</div>`;
     };
     const kv = (l, v) => `<div><span>${l}</span>${esc(v || 'Not recorded')}</div>`;
     const type = TYPES.includes(s.id_type) ? s.id_type : '';
     const notes = [
       s.app_opened ? 'The app opened this member and the savings account with the first payment. Check the ID, photo and signature now.' : '',
-      s.missing.length && !verified ? `Still missing: ${s.missing.join(', ')}.` : '',
-      !verified && s.blocked ? s.blocked + '.' : '',
       s.changed_by ? `Details were last changed by ${s.changed_by}.` : ''
     ].filter(Boolean);
 
@@ -71,17 +69,18 @@
       ${edit ? `<div class="as-form" style="margin-top:12px">
         <label>ID type<select class="pay-input" name="id_type"><option value="">Choose</option>${opts(TYPES.map(t => [t, t]), type)}</select></label>
         <label>ID number<input class="pay-input" name="id_number" maxlength="40" value="${esc(s.fan || s.id_number || '')}"></label>
-        <div class="full as-row"><button type="button" class="as-btn alt" data-id>Save ID number</button><button type="button" class="as-btn alt" data-scan>${s.docs.scan ? 'Add a new ID scan' : 'Add ID scan'}</button></div></div>` : ''}
-      ${ready ? '<label class="as-check"><input type="checkbox" name="seen" required> <span>I compared the ID, photo and signature with the customer.</span></label>' : ''}`,
+        <div class="full as-row"><button type="button" class="as-btn alt" data-id>Save ID number</button><button type="button" class="as-btn alt" data-scan>${s.docs.scan ? 'Add a new ID scan' : 'Add ID scan'}</button></div></div>` : ''}`,
     {
-      save: ready ? 'Verify member' : undefined,
-      onSave: async () => {
-        if (s.app_opened) await rpc('confirm_app_member', { p_member: id });
-        else await rows(sb().from('members').update({ kyc_status: 'verified' }).eq('id', id).select('id')).then(r => { if (!r.length) throw new Error('You are not allowed to update this member'); });
-        say(s.app_opened ? `The ID of ${s.name} is checked` : `${s.name} is verified and ready for account creation`); done();
-      },
       onOpen: (form, close) => {
-        window.vxApplication(id, form.querySelector('[data-application]'));
+        window.vxApplication(id, form.querySelector('[data-application]')); K.watchPics(form);
+        if (!verified) K.approveBar(form, {
+          s, close, done, docs: [['photo', 'Photo'], ['scan', 'ID scan'], ['signature', 'Signature']].filter(([k]) => s.docs[k]),
+          approve: async () => {
+            if (s.app_opened) return rpc('confirm_app_member', { p_member: id });
+            if (!(await rows(sb().from('members').update({ kyc_status: 'verified' }).eq('id', id).select('id'))).length) throw new Error('You are not allowed to update this member');
+          },
+          after: [`${s.name} is approved.`, s.app_opened ? 'Credit, transfers and withdrawals are open now, and the member gets a message.' : 'Next step: open the account under Registration.']
+        });
         const err = form.querySelector('.as-err'), show = m => { err.textContent = m; err.hidden = false; };
         const details = form.querySelector('[data-details]');
         if (details) details.onclick = () => { close(); window.vxMemberEdit(id); };

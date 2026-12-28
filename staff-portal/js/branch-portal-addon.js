@@ -229,9 +229,12 @@
 
   // Change account status in the database first (when the row is a real account), then update the screen.
   async function setAccStatus(a, status, okMsg, bad) {
+    const [title, yes, text] = { Verified: a.status === 'Pending' ? ['Approve this account?', 'Yes, approve', 'The member can use the account at once.'] : ['Activate this account?', 'Yes, activate', 'Money can move on this account again.'],
+      Suspended: ['Suspend this account?', 'Suspend', 'No money can move on it until it is activated again.'], Closed: ['Close this account?', 'Close account', 'A closed account cannot be used any more.'] }[status];
+    if (!await window.vxKit.sure(title, { yes, text, red: !!bad, list: [['Member', a.name], ['Account', a.accNo], ['Category', a.cat], ['Balance (ETB)', String(a.balance ?? '')]] })) return;
     const r = await window.vertexFinanceOps.setAccountStatus(a._dbId, status);
     if (r.error) return toast(r.error, true);
-    toast(okMsg, bad); await window.vertexFinanceOps.refresh();
+    window.vxKit.finished({ Verified: 'Account is active', Suspended: 'Account suspended', Closed: 'Account closed' }[status], okMsg, { no: !!bad }); await window.vertexFinanceOps.refresh();
   }
 
   const baseAccounts = window.renderAccountsTable;
@@ -448,10 +451,12 @@
   };
 
   async function reviewShareUi(s, decision) {
+    const yes = decision === 'approve';
+    if (!await window.vxKit.sure(yes ? 'Approve these shares?' : 'Refuse these shares?', { yes: yes ? 'Yes, approve' : 'Refuse', red: !yes, text: yes ? 'The amount is taken from the account at once.' : 'No money is taken.', list: [['Member', s.name], ['Account', s.accNo], ['Shares', String(s.shares)], ['Amount (ETB)', String(s.amt)]] })) return;
     const r = await window.vertexFinanceOps.reviewShare(s._dbId, decision);
     if (r.error) return toast(r.error, true);
     await window.vertexFinanceOps.refresh();
-    toast(decision === 'approve' ? `Share ${s.accNo} (${s.name}) verified and paid from the account` : `Share request for ${s.name} rejected`, decision !== 'approve');
+    window.vxKit.finished(yes ? 'Shares approved' : 'Shares refused', yes ? `${s.name} has ${s.shares} more shares, paid from account ${s.accNo}.` : `The request of ${s.name} was refused.`, { no: !yes });
     if (typeof renderSharesTable === 'function') renderSharesTable();
     if (typeof renderAccountsTable === 'function') window.renderAccountsTable();
   }
