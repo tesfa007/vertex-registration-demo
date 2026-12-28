@@ -16,7 +16,7 @@
   // days / every: [label, first value]. branch: can be for one branch only.
   const KINDS = {
     loan_due: { group: 'Members', name: 'Remind members before a loan payment', help: 'Each payment is reminded once. Late loans have their own job.', days: ['Days before the payment', 3], branch: true, start: { pattern: 'daily', time: '08:00' } },
-    loan_late: { group: 'Members', name: 'Remind members with a late loan', help: 'The message says how many days late and how much is due.', days: ['Start after this many days late', 1], every: ['Days between two reminders', 7], branch: true, start: { pattern: 'daily', time: '09:00' } },
+    loan_late: { group: 'Members', name: 'Remind members with a late loan', help: 'The standard message says how many days late and how much is due.', days: ['Start after this many days late', 1], every: ['Days between two reminders', 7], branch: true, start: { pattern: 'daily', time: '09:00' } },
     saving_behind: { group: 'Members', name: 'Remind members of the monthly saving', help: 'Only members who are behind get it.', every: ['Days between two reminders', 14], branch: true, start: { pattern: 'monthly', month_day: 25, time: '08:00' } },
     birthday: { group: 'Members', name: 'Wish members a happy birthday', help: 'Every member gets it once a year, on the date of birth in the registration.', only: 'daily', branch: true, start: { pattern: 'daily', time: '08:00' } },
     member_message: { group: 'Members', name: 'Send a message to all members', help: 'The same text to every approved member.', never: 'daily', branch: true, start: { pattern: 'once', time: '08:00' } },
