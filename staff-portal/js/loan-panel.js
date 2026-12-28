@@ -10,7 +10,7 @@
   css.textContent = `.lp-list{display:grid;gap:10px}.lp-one{border:1px solid rgba(21,79,75,.16);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}.lp-one.mine{border-color:var(--pri);background:#F1FAF6}
     .lp-one b{font-size:14px;overflow-wrap:anywhere}.lp-one small{display:block;font-size:12.5px;line-height:1.45;color:var(--mut)}.lp-sum{text-align:right;font-weight:700;font-size:14px;white-space:nowrap}
     .lp-steps{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;padding:0;list-style:none;font-size:12px}.lp-steps li{padding:3px 10px;border-radius:99px;background:rgba(21,79,75,.07);color:var(--mut)}.lp-steps .ok{background:#E3F7EC;color:#0B6638}.lp-steps .now{background:#154F4B;color:#fff;font-weight:600}
-    .lp-who{grid-column:1}.lp-one .as-btn{grid-column:2;justify-self:end}.lp-head{margin:14px 0 8px;font-size:13px;font-weight:600}.lp-head:first-child{margin-top:0}@media(max-width:520px){.lp-one{grid-template-columns:1fr}.lp-sum{text-align:left}.lp-who,.lp-one .as-btn{grid-column:1;justify-self:start}}`;
+    .lp-who{grid-column:1}.lp-one .as-btn{grid-column:2;justify-self:end}.lp-note{position:fixed;right:18px;bottom:92px;z-index:900;width:min(330px,calc(100vw - 36px));box-sizing:border-box;padding:14px 16px;border-radius:14px;background:#fff;border:1px solid rgba(21,79,75,.2);box-shadow:0 14px 40px -12px rgba(8,40,36,.45);font-size:13px;line-height:1.45}.lp-note b{display:block;font-size:14px}.lp-note div{display:flex;gap:8px;margin-top:10px}.lp-head{margin:14px 0 8px;font-size:13px;font-weight:600}.lp-head:first-child{margin-top:0}@media(max-width:520px){.lp-one{grid-template-columns:1fr}.lp-sum{text-align:left}.lp-who,.lp-one .as-btn{grid-column:1;justify-self:start}}`;
   document.head.appendChild(css);
   const NAME = { committee: 'Credit committee', branch: 'Branch', manager: 'General Manager', finance: 'Finance pays out' };
   let data = null, timer = 0, busy = false;
@@ -57,14 +57,22 @@
     const w = document.querySelector('dialog.lp-window [data-lp]'); if (w) w.innerHTML = parts();
     return data;
   }
-  // Opens once for a request at a step, and never over other work.
+  // On another page a small notice in the corner, so nobody is stopped in the middle of their work.
+  function corner(l) {
+    document.querySelector('.lp-note')?.remove();
+    const n = document.createElement('div'); n.className = 'lp-note'; n.setAttribute('role', 'status');
+    n.innerHTML = `<b>${l.length === 1 ? 'A loan request waits for you' : l.length + ' loan requests wait for you'}</b>${esc(l[0].member)}, ETB ${Number(l[0].amount).toLocaleString('en-US')}${l.length > 1 ? ' and others' : ''}<div><button type="button" class="as-btn sm" data-see>See</button><button type="button" class="as-btn alt sm" data-later>Later</button></div>`;
+    n.querySelector('[data-see]').onclick = () => { n.remove(); panel(); }; n.querySelector('[data-later]').onclick = () => n.remove(); document.body.appendChild(n);
+  }
+  const shown = id => !!document.getElementById(id)?.offsetWidth;
+  // The window opens once for a request at a step, only on the dashboard and never over other work.
   async function check() {
     if (busy || document.hidden || !me() || window.vxAccess?.mode === 'blocked' || window.vxAccess?.must_change_password) return;
     busy = true;
     try {
       await load(); if (!data.on) return clearInterval(timer);
       const now = data.list.filter(r => r.can).map(r => r.id + r.stage), old = told();
-      if (now.some(x => !old.includes(x)) && !document.querySelector('dialog[open]')) { localStorage.setItem(KEY, JSON.stringify({ who: stamp(), list: now })); panel(); }
+      if (now.some(x => !old.includes(x)) && !document.querySelector('dialog[open]')) { localStorage.setItem(KEY, JSON.stringify({ who: stamp(), list: now })); shown('ldDash') ? panel() : shown('loanView') || corner(data.list.filter(r => r.can)); }
     } catch (_) { } finally { busy = false; }
   }
   const start = () => { clearInterval(timer); data = null; if (!me()) return; timer = setInterval(check, 45000); setTimeout(check, 1200); };
