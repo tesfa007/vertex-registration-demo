@@ -70,7 +70,7 @@
       try {
         await find(); if (!acc) throw new Error('This account was not found');
         const r = await rpc('request_back_dated', { p_type: E.type.value, p_key: key, p_account_id: acc.id, p_amount: Number(E.amount.value), p_day: E.day.value, p_gateway: E.channel.value, p_gateway_ref: E.ref.value.trim() || null, p_reason: E.reason.value });
-        say(`${TYPE[E.type.value]} ${r.tx_ref} for ${day(E.day.value)} waits for a second person`); window.vertexSyncFinancialData?.(); window.vxRefreshBadges?.(); window.renderAllFinanceModules();
+        say(`${TYPE[E.type.value]} ${r.tx_ref} for ${day(E.day.value)} waits for approval under Authorize Trxns`); window.vertexSyncFinancialData?.(); window.vxRefreshBadges?.(); window.renderAllFinanceModules();
       } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); btn.disabled = false; }
     };
   };

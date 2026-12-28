@@ -95,7 +95,7 @@
       renderPayTables(); lookupPayAccount('depMem', 'depAcctPreview');
       if (gref) document.getElementById('depRef').value = '';
       if (document.getElementById('depDesc')) document.getElementById('depDesc').value = '';
-      note(waits ? `Deposit ${ref} waits for a second person. The balance has not changed yet.` : `Deposit (${ref}): Completed`);
+      note(waits ? `Deposit ${ref} waits for approval under Authorize Trxns. The balance has not changed yet.` : `Deposit (${ref}): Completed`);
       return showPayReceipt({ ref, type: 'Deposit', member: who(o), ch: gw(ch), amt, status, prevBal: prev, newBal: next, ...more });
     }
     if (type === 'Withdraw') {
@@ -115,7 +115,7 @@
       PAY_TRXNS.unshift(t);
       pendingWdTrxn = { ...t, prevBal: prev, newBal: prev };
       const btn = document.getElementById('btnWdRequest');
-      if (btn) { btn.disabled = true; btn.textContent = 'Waiting for Authorization (another officer must approve)'; btn.style.background = '#F59E0B'; btn.style.color = '#fff'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Waiting for approval under Authorize Trxns'; btn.style.background = '#F59E0B'; btn.style.color = '#fff'; }
       renderPayTables();
       if (gref) document.getElementById('wdRef').value = '';
       note(`Withdrawal ${t.ref} sent for authorization`);
@@ -177,7 +177,7 @@
       save: 'Send for approval', onSave: async (_, f) => {
         const { data, error } = await sbc().rpc('request_reversal', { p_tx: t._dbId, p_reason: f.get('reason') });
         if (error) throw new Error(error.message);
-        note(`Reversal ${data.tx_ref} waits for a second person. The balance has not changed yet.`); loadLedger();
+        note(`Reversal ${data.tx_ref} waits for approval under Authorize Trxns. The balance has not changed yet.`); loadLedger();
       }
     });
   }
