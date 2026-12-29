@@ -86,7 +86,7 @@
               <rect x="2" y="5" width="20" height="14" rx="2" />
               <line x1="2" y1="10" x2="22" y2="10" />
             </svg>
-            <span>Finance</span>
+            <span>Finance</span><span class="cbs-nav-badge" data-ld-badge="finance" hidden></span>
           </button>
           <button type="button" class="cbs-nav-item" id="cbsNavPayment" onclick="navTo('paymentView')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
@@ -385,10 +385,11 @@
             <button type="button" class="pay-sub-btn" data-fin-tab="journal" onclick="openFinTab('journal', this)">Posting Journal</button>
             <button type="button" class="pay-sub-btn" data-fin-tab="cashPos" onclick="openFinTab('cashPos', this)">Cash Position</button>
             <button type="button" class="pay-sub-btn" data-fin-tab="glReports" onclick="openFinTab('glReports', this)">GL Reports</button>
-            <button type="button" class="pay-sub-btn" data-fin-tab="dividends" onclick="openFinTab('dividends', this)">Interest &amp; Dividends</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="dividends" onclick="openFinTab('dividends', this)">Interest &amp; Dividends <span class="pay-sub-badge" data-ld-badge="postings" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="assets" onclick="openFinTab('assets', this)">Asset Management</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="costs" onclick="openFinTab('costs', this)">Running Costs <span class="pay-sub-badge" data-ld-badge="costs" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="income" onclick="openFinTab('income', this)">Income Statement</button>
-            <button type="button" class="pay-sub-btn" data-fin-tab="profitLoss" onclick="openFinTab('profitLoss', this)">Profit Loss</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="profitLoss" onclick="openFinTab('profitLoss', this)">Profit Loss <span class="pay-sub-badge" data-ld-badge="reserves" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="closing" onclick="openFinTab('closing', this)">Closing</button>
           </div>
 
@@ -415,6 +416,9 @@
 
           <!-- 7. ASSET MANAGEMENT -->
           <div id="finPaneAssets" class="fin-pane" hidden></div>
+
+          <!-- 7b. RUNNING COSTS -->
+          <div id="finPaneCosts" class="fin-pane" hidden></div>
 
           <!-- 8. INCOME STATEMENT -->
           <div id="finPaneIncome" class="fin-pane" hidden></div>
@@ -2029,6 +2033,7 @@
 <script src="js/write-offs.js"></script>
 <script src="js/share-changes.js"></script>
 <script src="js/branch-closing.js"></script>
+<script src="js/costs.js"></script>
 <script src="js/messaging.js"></script>
 <script src="js/loan-panel.js"></script>
 <script src="js/batch-jobs.js"></script>
