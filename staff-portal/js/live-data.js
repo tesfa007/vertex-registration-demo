@@ -71,8 +71,8 @@
     transactions: w => [w.transactions + (w.notices || 0) + (w.transfers || 0), `${w.transactions} for a second person, ${w.notices || 0} payments from the app, ${w.transfers || 0} transfer files`],
     transfers: w => [w.transfers, 'transfer files waiting for another person'],
     notices: w => [w.notices, 'payments from the app to check'],
-    loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collections || 0), `${w.loans_committee || 0} for the committee, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${w.guarantees || 0} collateral to check, ${w.collections || 0} times savings or shares to use for a late loan`],
-    write_offs: w => [(w.write_offs || 0) + (w.collections || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings or shares to use for a late loan`],
+    loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.loans_committee || 0} for the committee, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${w.guarantees || 0} collateral to check, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
+    write_offs: w => [(w.write_offs || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
     reports: w => [(w.reports_mine || 0) + (w.reports_check || 0), `${w.reports_mine || 0} of my daily reports to submit, ${w.reports_check || 0} to approve`],
     loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
     guarantees: w => [w.guarantees, 'collateral from the app to check'],
@@ -263,10 +263,11 @@
       const s = next(l), last = l.steps.at(-1);
       return [`<span class="cbs-code-chip">${esc(l.number)}</span><br>${esc(l.product)}`, `<b>${esc(l.member)}</b><br>${esc(l.phone || '')}`, `${num(l.late.days)} days<br>${num(l.late.months)} payment${l.late.months === 1 ? '' : 's'}`, `${money(l.late.overdue)}${Number(l.penalty) ? `<br><small>Penalty ${money(l.penalty)}</small>` : ''}`,
         s ? pill(s[1], l.steps.some(x => x.step === s[1]) ? 'ok' : 'review') : '', last ? `${esc(last.step)}<br>${esc(timeOf(last.at))}` : 'Nothing yet',
-        `<div class="as-row">${works ? `<button type="button" class="as-btn alt sm" data-late="${l.id}">Record step</button>` : ''}${manager && l.extensions < rule.extend_times ? `<button type="button" class="as-btn alt sm" data-extend="${l.id}">Extend</button>` : ''}${(works || can('finance.disburse_loan')) && l.late.days >= (window.vxOrg?.loan_collect?.days || 90) ? `<button type="button" class="as-btn alt sm" data-use="${l.id}">Use savings or shares</button>` : ''}${asked.has(l.id) ? pill('Write-off asked', 'review') : works || can('finance.disburse_loan') ? `<button type="button" class="as-btn alt sm" data-writeoff="${l.id}">Write off</button>` : ''}</div>`];
+        `<div class="as-row">${works ? `<button type="button" class="as-btn alt sm" data-late="${l.id}">Record step</button>` : ''}${manager && l.extensions < rule.extend_times ? `<button type="button" class="as-btn alt sm" data-extend="${l.id}">Extend</button>` : ''}${(works || can('finance.disburse_loan')) && l.late.days >= (window.vxOrg?.loan_collect?.days || 90) ? `<button type="button" class="as-btn alt sm" data-use="${l.id}">Use savings or shares</button>` : ''}${(works || can('finance.disburse_loan')) && l.collateral && window.vxOrg?.collateral_recovery?.on !== false && l.late.days >= (window.vxOrg?.collateral_recovery?.days || 90) ? `<button type="button" class="as-btn alt sm" data-col="${l.id}">Use collateral</button>` : ''}${asked.has(l.id) ? pill('Write-off asked', 'review') : works || can('finance.disburse_loan') ? `<button type="button" class="as-btn alt sm" data-writeoff="${l.id}">Write off</button>` : ''}</div>`];
     }), 'No loan is late.'));
     box.onclick = e => {
       const u = e.target.closest('[data-use]'); if (u) return window.vxUseSavings(u.dataset.use, () => paintOne('loanPanePerformance'));
+      const col = e.target.closest('[data-col]'); if (col) return window.vxUseCollateral(col.dataset.col, () => paintOne('loanPanePerformance'));
       const a = e.target.closest('[data-late]'), b = e.target.closest('[data-extend]'), c = e.target.closest('[data-writeoff]'), l = list.find(x => x.id === (a?.dataset.late || b?.dataset.extend || c?.dataset.writeoff));
       if (!l) return;
       const done = what => { say(what); paintOne('loanPanePerformance'); };
@@ -283,10 +284,11 @@
   async function performance(box) {
     const late = document.createElement('div');
     const used = document.createElement('div'); await window.vxCollections(used, () => paintOne('loanPanePerformance'));
+    const sold = document.createElement('div'); await window.vxRecoveries(sold, () => paintOne('loanPanePerformance'));
     const offs = document.createElement('div'), asked = await window.vxWriteOffs(offs, () => paintOne('loanPanePerformance'));
     await lateLoans(late, new Set(asked.filter(w => w.status === 'Pending').map(w => w.loan_id)));
     box.innerHTML = card('Loan performance of a member', 'Savings, shares and loan history from the database', `<form class="as-tools"><label class="ld-f grow">Member ID, phone or name<input class="pay-input" name="q" required autocomplete="off"></label><button class="as-btn">Show</button></form><div data-out aria-live="polite"></div>`);
-    box.prepend(late, used, offs);
+    box.prepend(late, used, sold, offs);
     const out = box.querySelector('[data-out]');
     box.querySelector('form').onsubmit = async e => {
       e.preventDefault();
