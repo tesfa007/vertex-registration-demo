@@ -1665,7 +1665,7 @@
               <button type="button" class="pay-sub-btn active" onclick="filterAccTab('all', this)">QUERY ACCOUNTS</button>
               <button type="button" class="pay-sub-btn" onclick="filterAccTab('all', this)">ALL ACCOUNTS</button>
               <button type="button" class="pay-sub-btn" onclick="filterAccTab('New', this)">NEW ACCOUNT</button>
-              <button type="button" class="pay-sub-btn" onclick="filterAccTab('Pending', this)">PENDING</button>
+              <button type="button" class="pay-sub-btn" onclick="filterAccTab('Pending', this)">PENDING <span class="pay-sub-badge" data-ld-badge="accounts" hidden></span></button>
               <button type="button" class="pay-sub-btn" onclick="filterAccTab('Verified', this)">VERIFIED</button>
               <div style="position:relative;display:inline-block">
                 <button type="button" class="pay-sub-btn" onclick="const m=document.getElementById('suspSubMenu');m.hidden=!m.hidden;filterAccTab('Suspended', this)">SUSPENSION ▾</button>
@@ -1683,6 +1683,7 @@
               <button type="button" class="pay-sub-btn" onclick="filterAccTab('Interest', this)">INTEREST MIGRATION</button>
             </div>
 
+            <div class="ld-waiting" id="accWaiting" role="status" hidden></div>
             <div id="accFilterPanel">
             <h3 class="dash-card-title" style="margin-bottom:12px">Filter Accounts</h3>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px">
@@ -1741,9 +1742,9 @@
           <div class="dash-card" style="margin-bottom:14px">
             <div class="pay-sub-bar" id="shareSubBar" style="margin-bottom:14px">
               <button type="button" class="pay-sub-btn active" onclick="filterShareTab('all', this)">SHARES</button>
-              <button type="button" class="pay-sub-btn" onclick="filterShareTab('Pending', this)">PENDING SHARES</button>
+              <button type="button" class="pay-sub-btn" onclick="filterShareTab('Pending', this)">PENDING SHARES <span class="pay-sub-badge" data-ld-badge="shares_new" hidden></span></button>
               <button type="button" class="pay-sub-btn" onclick="filterShareTab('History', this)">HISTORY</button>
-              <button type="button" class="pay-sub-btn" onclick="filterShareTab('Changes', this)">TRANSFERS AND REFUNDS</button>
+              <button type="button" class="pay-sub-btn" onclick="filterShareTab('Changes', this)">TRANSFERS AND REFUNDS <span class="pay-sub-badge" data-ld-badge="share_changes" hidden></span></button>
             </div>
 
             <div class="dash-card-header" style="margin-bottom:12px;flex-wrap:wrap;gap:10px">
@@ -1910,19 +1911,17 @@
   function renderAccountsTable() {
     const tbody = document.getElementById('accTableBody');
     if (!tbody) return;
-    const off = (document.getElementById('accOffice')?.value || 'all');
-    const cat = (document.getElementById('accCat')?.value || 'all');
-    const st = (document.getElementById('accStatus')?.value || 'all');
-    const qNo = (document.getElementById('accNo')?.value || '').trim().toLowerCase();
-    const qCust = (document.getElementById('accCustNo')?.value || '').trim().toLowerCase();
-    const qPhone = (document.getElementById('accPhone')?.value || '').trim().toLowerCase();
-    const qName = (document.getElementById('accName')?.value || '').trim().toLowerCase();
+    // The filters belong to Query Accounts. The other tabs show everything with their status.
+    const filtering = !document.getElementById('accFilterPanel')?.hidden;
+    const field = id => (filtering && document.getElementById(id)?.value) || '';
+    const off = field('accOffice') || 'all', cat = field('accCat') || 'all', st = field('accStatus') || 'all';
+    const [qNo, qCust, qPhone, qName] = ['accNo', 'accCustNo', 'accPhone', 'accName'].map(id => field(id).trim().toLowerCase());
 
     const norm = s => (s || '').toLowerCase().replace(/-/g, '');
     const nNo = norm(qNo);
     const nCust = norm(qCust);
     const rows = CBS_ACCOUNTS_DATA.filter(r => {
-      if (accTabFilter !== 'all' && r.status !== accTabFilter) return false;
+      if (accTabFilter !== 'all' && r.status !== accTabFilter && !(accTabFilter === 'Pending' && r.status === 'New')) return false;
       if (off !== 'all' && r.office !== off) return false;
       if (cat !== 'all' && r.cat !== cat) return false;
       if (st !== 'all' && r.status !== st) return false;
@@ -1930,7 +1929,7 @@
       if (nCust && !norm(r.custNo).includes(nCust) && !norm(r.accNo).includes(nCust)) return false;
       if (qPhone && !r.phone.toLowerCase().includes(qPhone)) return false;
       if (qName && !r.name.toLowerCase().includes(qName)) return false;
-      const day = r.date || '', from = document.getElementById('accFrom')?.value, to = document.getElementById('accTo')?.value;
+      const day = r.date || '', from = field('accFrom'), to = field('accTo');
       if ((from && day < from) || (to && day > to)) return false;
       return true;
     });
