@@ -80,7 +80,7 @@
     guarantees: w => [w.guarantees, 'collateral from the app to check'],
     instant: w => [w.instant, 'instant credit requests waiting for you'],
     members: w => [(w.members || 0) + (w.accounts || 0) + (w.shares || 0) + (w.exits || 0), `${w.members || 0} members, ${w.accounts || 0} accounts, ${w.shares || 0} share requests and ${w.exits || 0} leaving members waiting`],
-    exits: w => [w.exits, 'leaving members to decide or pay'],
+    exits: w => [w.exits, 'leaving members to check, decide or pay'],
     kyc: w => [w.members, 'members waiting for the ID check'],
     accounts: w => [w.accounts, 'accounts waiting for approval'],
     shares: w => [w.shares, 'share requests waiting for approval'],
@@ -170,7 +170,7 @@
     many_cash: ['Repeated cash deposits', 'Members with three or more cash deposits on one day.', 'range'],
     tx_member: ['Activity per member', '', 'range'], tx_day: ['Activity per day', '', 'range'],
     member_gender: ['Members by gender', ''], member_kind: ['Persons and institutions', 'Persons, workers of member institutions, institutions and mini-SACCOs.'], unchecked_accounts: ['Accounts without an approved ID check', 'Check the ID of these members, or close the account.'], member_month: ['New members per month', ''], member_channel: ['Members by registration channel', ''],
-    members_left: ['Members who left', 'Membership ended, or the member died, and what was paid.', 'range'],
+    members_left: ['Members who left', 'Members who are inactive now, why, and what was paid.', 'range'],
     shareholders: ['Shareholders', 'Approved shares per member.']
   };
   const cell = (v, type) => v == null || v === '' ? '' : type === 'money' ? money(v) : type === 'num' ? num(v) : type === 'time' ? esc(timeOf(v)) : type === 'date' ? esc(dayOf(v)) : type === 'month' ? esc(monthOf(v)) : esc(v);

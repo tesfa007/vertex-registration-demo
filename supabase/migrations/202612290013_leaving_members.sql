@@ -1,12 +1,12 @@
--- Leaving members: a member ends the membership, or a member died and the heirs are paid.
--- Asked by the branch or in the app, agreed by the branch manager (large amounts by the General Manager), paid by Finance.
--- At the payment the system repays the loans from the savings and shares, pays the shares back, closes the accounts and keeps the history.
--- Sample rules, all of them settings: 30 days notice, more than ETB 50,000 goes to the General Manager, no fee.
-alter table public.org_settings add column if not exists exit_rules jsonb not null default '{"notice":30,"gm_above":50000,"fee":0}'::jsonb;
+-- Leaving members: a member ends the membership, Vertex ends it, or a member died and the heirs are paid.
+-- Several people share it: the branch records it, others check savings, loans and money, the General Manager decides, and Finance pays.
+-- The member becomes inactive. Nothing is deleted: the details, accounts, transactions, shares and loans stay for later.
+-- Sample rules, all of them settings: 30 days notice, no fee, and three checks before the decision.
+alter table public.org_settings add column if not exists exit_rules jsonb not null default '{"notice":30,"fee":0,"checks":["savings","loans","money"]}'::jsonb;
 alter table public.members add column if not exists left_at timestamptz;
 alter table public.members add column if not exists left_how text;
 alter table public.members drop constraint if exists members_left_check;
-alter table public.members add constraint members_left_check check ((left_at is null and left_how is null) or (left_at is not null and left_how in ('left', 'died')));
+alter table public.members add constraint members_left_check check ((left_at is null and left_how is null) or (left_at is not null and left_how in ('left', 'died', 'removed')));
 create index if not exists idx_members_left on public.members(left_at) where left_at is not null;
 
 create table if not exists public.member_exits (
@@ -14,7 +14,7 @@ create table if not exists public.member_exits (
   number text not null unique default 'LEV-' || upper(substr(gen_random_uuid()::text, 1, 8)),
   member_id uuid not null references public.members(id) on delete restrict,
   branch_id uuid not null references public.branches(id) on delete restrict,
-  kind text not null check (kind in ('left', 'died')),
+  kind text not null check (kind in ('left', 'died', 'removed')),
   reason text not null,
   -- Only after a death: the day, and the number of the death certificate or court paper.
   died_on date,
@@ -27,6 +27,8 @@ create table if not exists public.member_exits (
   -- Who gets the money: name, rel, share, amount, and after the payment id_paper, channel, reference, tx, at, by.
   heirs jsonb not null default '[]'::jsonb,
   figures jsonb,
+  -- Who checked what: {savings: {ok, note, by, at}, loans: ..., money: ...}
+  checks jsonb not null default '{}'::jsonb,
   account_id uuid references public.accounts(id) on delete restrict,
   asked_by uuid references public.profiles(id) on delete set null,
   asked_at timestamptz not null default now(),
@@ -49,6 +51,22 @@ revoke all on public.member_exits from public, anon, authenticated;
 grant all on public.member_exits to service_role;
 drop trigger if exists trg_audit on public.member_exits;
 create trigger trg_audit after insert or update on public.member_exits for each row execute function public.write_audit_log('Leaving member');
+
+-- Rights for the user groups. Groups and roles that already do this kind of work get the checks. The decision is given to nobody here:
+-- the General Manager of a branch has it, and a Super Admin can give it to a group.
+do $$
+begin
+  if not exists (select 1 from public.permission_catalog where permission = 'exit.decide') then
+    insert into public.permission_catalog (permission, module, label, sort) values
+      ('exit.check_savings', 'Leaving members', 'Check the person, savings and deposits of a leaving member', 90),
+      ('exit.check_loans', 'Leaving members', 'Check the loans and guarantees of a leaving member', 91),
+      ('exit.check_money', 'Leaving members', 'Check the shares and the money to pay out to a leaving member', 92),
+      ('exit.decide', 'Leaving members', 'General Manager: decide who leaves or comes back, and close accounts for good', 93);
+    insert into public.role_permissions (role, permission) values ('branch_manager', 'exit.check_savings'), ('customer_service_officer', 'exit.check_savings'), ('loan_officer', 'exit.check_loans'), ('finance_officer', 'exit.check_money') on conflict do nothing;
+    insert into public.user_group_permissions (group_id, permission)
+      select distinct g.group_id, x.new from public.user_group_permissions g join (values ('members.update_branch', 'exit.check_savings'), ('branch.approve', 'exit.check_savings'), ('loans.process_branch', 'exit.check_loans'), ('finance.disburse_loan', 'exit.check_money')) x(old, new) on x.old = g.permission on conflict do nothing;
+  end if;
+end $$;
 
 -- 1. After a member has left, and as soon as a death is recorded, nothing new starts for that person.
 create or replace function public.guard_left_member() returns trigger language plpgsql security definer set search_path = public as $$
@@ -99,9 +117,48 @@ end $$;
 create or replace function public.may_ask_exit(p_branch uuid) returns boolean language sql stable security definer set search_path = public as $$
   select public.is_super_admin() or (p_branch = public.my_branch() and (public.has_permission('members.create_branch') or public.has_permission('members.update_branch') or public.has_permission('branch.approve')));
 $$;
-create or replace function public.may_decide_exit(p_branch uuid, p_gm boolean) returns boolean language sql stable security definer set search_path = public as $$
-  select public.is_super_admin() or p_branch = any(public.my_gm_branches()) or (not p_gm and public.has_permission('branch.approve') and p_branch = public.my_branch());
+-- Who has a right for this branch. A branch without such a person is served by the head office.
+create or replace function public.exit_people(p_perm text, p_branch uuid) returns uuid[] language sql stable security definer set search_path = public as $$
+  with f as (select p.id, p.branch_id = p_branch as here, b.office_type = 'Head Office' as head from public.profiles p left join public.branches b on b.id = p.branch_id
+    where p.account_status = 'active' and p.role not in ('customer', 'super_admin') and public.staff_base_permission(p.id, p_perm))
+  select coalesce(array_agg(id), '{}') from f where here or (head and not exists (select 1 from f x where x.here));
 $$;
+create or replace function public.exit_deciders(p_branch uuid) returns uuid[] language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(distinct x), '{}') from unnest(public.exit_people('exit.decide', p_branch) || public.general_manager_of(p_branch)) x where x is not null;
+$$;
+-- The Super Admin stands in while that switch is on, and where nobody else can do the step.
+create or replace function public.may_check_exit(p_part text, p_branch uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select public.super_stands_in() or (public.has_permission('exit.check_' || p_part) and auth.uid() = any(public.exit_people('exit.check_' || p_part, p_branch)))
+    or (public.is_super_admin() and cardinality(public.exit_people('exit.check_' || p_part, p_branch)) = 0);
+$$;
+create or replace function public.may_decide_exit(p_branch uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select public.super_stands_in() or p_branch = any(public.my_gm_branches()) or (public.has_permission('exit.decide') and auth.uid() = any(public.exit_people('exit.decide', p_branch)))
+    or (public.is_super_admin() and cardinality(public.exit_deciders(p_branch)) = 0);
+$$;
+create or replace function public.exit_part_name(p text) returns text language sql immutable as $$
+  select case p when 'savings' then 'Person, savings and deposits' when 'loans' then 'Loans and guarantees' when 'money' then 'Shares and money to pay out' end;
+$$;
+-- The checks that are asked for, in the same order everywhere.
+create or replace function public.exit_parts() returns text[] language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(p order by n), '{}') from public.org_settings o, unnest(array['savings', 'loans', 'money']) with ordinality z(p, n) where o.id and o.exit_rules->'checks' ? p;
+$$;
+create or replace function public.exit_unchecked(e public.member_exits) returns text[] language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(p order by n), '{}') from unnest(public.exit_parts()) with ordinality z(p, n) where not coalesce((e.checks->p->>'ok')::boolean, false);
+$$;
+-- One person does one thing: who recorded the request does not check it, one person gives one check, and who checked does not decide.
+create or replace function public.exit_took_part(e public.member_exits, p_part text default null) returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(public.second_person() is not null and (e.asked_by = public.second_person() or exists (select 1 from jsonb_each(e.checks) c where c.key is distinct from p_part and (c.value->>'by')::uuid = public.second_person())), false);
+$$;
+-- What the signed-in person can do now: check, decide, pay or nothing.
+create or replace function public.exit_step(e public.member_exits) returns text language plpgsql stable security definer set search_path = public as $$
+declare v_open text[];
+begin
+  if e.status in ('Approved', 'Paying') then return case when e.pay_from <= public.business_today() and public.may_pay_loan(e.branch_id) and e.decided_by is distinct from public.second_person() then 'pay' end; end if;
+  if e.status <> 'Waiting' then return null; end if;
+  v_open := public.exit_unchecked(e);
+  if cardinality(v_open) = 0 then return case when not public.exit_took_part(e) and public.may_decide_exit(e.branch_id) then 'decide' end; end if;
+  return case when exists (select 1 from unnest(v_open) p where not public.exit_took_part(e, p) and public.may_check_exit(p, e.branch_id)) then 'check' end;
+end $$;
 
 -- 3. The figures and what must be settled first.
 -- Interest of the months that no list has paid yet, up to yesterday. Same rule as the monthly list.
@@ -117,7 +174,7 @@ begin
 end $$;
 
 create or replace function public.exit_facts(p_member uuid, p_kind text) returns jsonb language plpgsql stable security definer set search_path = public as $$
-declare m public.members%rowtype; r record; b text[] := '{}'; v_save numeric; v_int numeric; v_n integer; v_worth numeric; v_owed numeric; v_fee numeric; v_net numeric; v_loans jsonb; v_rules jsonb; v_no text; v_today date := public.business_today();
+declare m public.members%rowtype; r record; b text[] := '{}'; b_loans text[] := '{}'; b_money text[] := '{}'; v_save numeric; v_int numeric; v_n integer; v_worth numeric; v_owed numeric; v_fee numeric; v_net numeric; v_loans jsonb; v_rules jsonb; v_no text; v_today date := public.business_today();
 begin
   select * into m from public.members where id = p_member;
   select exit_rules into v_rules from public.org_settings where id;
@@ -129,14 +186,14 @@ begin
   v_fee := case when p_kind = 'left' then least(greatest(v_net, 0), coalesce((v_rules->>'fee')::numeric, 0)) else 0 end;
 
   if m.kyc_status <> 'verified' then b := b || 'The ID check is not approved yet'::text; elsif m.app_opened_at is not null then b := b || 'The ID check is not finished yet'::text; end if;
-  if v_net < 0 then b := b || format('The savings and shares do not cover the loans. ETB %s must be paid first', to_char(-v_net, 'FM999,999,999,990.00')); end if;
+  if v_net < 0 then b_loans := b_loans || format('The savings and shares do not cover the loans. ETB %s must be paid first', to_char(-v_net, 'FM999,999,999,990.00')); end if;
   for r in select l.*, public.loan_to_come(l) as more from public.loans l where l.member_id = m.id and l.status in ('Pending', 'Approved', 'Active') loop
     v_no := coalesce(r.loan_number, 'LN-' || upper(left(r.id::text, 8)));
-    if r.status <> 'Active' then b := b || format('Loan request %s is still open. Refuse it or finish it first', v_no);
-    elsif r.more > 0 then b := b || format('Loan %s still has parts to pay out. End the payout first', v_no); end if;
+    if r.status <> 'Active' then b_loans := b_loans || format('Loan request %s is still open. Refuse it or finish it first', v_no);
+    elsif r.more > 0 then b_loans := b_loans || format('Loan %s still has parts to pay out. End the payout first', v_no); end if;
   end loop;
   if exists (select 1 from public.loan_guarantees x join public.loans l on l.id = x.loan_id where x.guarantor_id = m.id and x.member_id <> m.id and x.status = 'Accepted' and l.status in ('Pending', 'Approved', 'Active', 'Written off')) then
-    b := b || 'The savings and shares guarantee the loan of another member. That loan must be repaid or get another guarantee'::text; end if;
+    b_loans := b_loans || 'The savings and shares guarantee the loan of another member. That loan must be repaid or get another guarantee'::text; end if;
   for r in select * from public.accounts where member_id = m.id and status not in ('Verified', 'New', 'Pending', 'Closed') order by account_number loop
     b := b || format('Account %s is not open (%s). Open it again first', r.account_number, r.status); end loop;
   if p_kind = 'left' then
@@ -144,17 +201,26 @@ begin
       b := b || format('Time deposit %s is locked until %s', r.account_number, to_char(r.matures_on, 'DD Mon YYYY')); end loop;
   end if;
   if exists (select 1 from public.transactions where member_id = m.id and status = 'Pending') or exists (select 1 from public.payment_notices where member_id = m.id and status = 'waiting') then b := b || 'A payment is still waiting for a decision'::text; end if;
-  if exists (select 1 from public.shares where member_id = m.id and status = 'Pending') or exists (select 1 from public.share_requests where status = 'Pending' and (member_id = m.id or to_member_id = m.id)) then b := b || 'A share request is still waiting for a decision'::text; end if;
+  if exists (select 1 from public.shares where member_id = m.id and status = 'Pending') or exists (select 1 from public.share_requests where status = 'Pending' and (member_id = m.id or to_member_id = m.id)) then b_money := b_money || 'A share request is still waiting for a decision'::text; end if;
   if exists (select 1 from public.loan_collections c where c.member_id = m.id and c.status = 'Waiting') or exists (select 1 from public.collateral_recoveries c where c.member_id = m.id and c.status in ('Waiting', 'Approved'))
-     or exists (select 1 from public.loan_write_offs w where w.member_id = m.id and w.status = 'Pending') then b := b || 'A request about the late loan is still open. Finish it first'::text; end if;
-  return jsonb_build_object('savings', v_save, 'interest', v_int, 'shares', v_n, 'share_amount', v_worth, 'loans', v_loans, 'owed', v_owed, 'fee', v_fee, 'pays', greatest(v_net - v_fee, 0), 'gm', v_save + v_int + v_worth > (v_rules->>'gm_above')::numeric, 'blockers', to_jsonb(b));
+     or exists (select 1 from public.loan_write_offs w where w.member_id = m.id and w.status = 'Pending') then b_loans := b_loans || 'A request about the late loan is still open. Finish it first'::text; end if;
+  return jsonb_build_object('savings', v_save, 'interest', v_int, 'shares', v_n, 'share_amount', v_worth, 'loans', v_loans, 'owed', v_owed, 'fee', v_fee, 'pays', greatest(v_net - v_fee, 0), 'blockers', to_jsonb(b || b_loans || b_money), 'parts', jsonb_build_object('savings', b, 'loans', b_loans, 'money', b_money));
 end $$;
 
--- Who hears about a new request.
-create or replace function public.exit_ask_people(e public.member_exits, p_name text, p_gm boolean) returns void language sql security definer set search_path = public as $$
-  select public.notify_users(case when p_gm then array[public.general_manager_of(e.branch_id)] || array(select id from public.profiles where role = 'super_admin' and account_status = 'active') else public.staff_who_can('branch.approve', e.branch_id) end,
-    'waiting_member', 'Leaving member to decide', p_name || case e.kind when 'died' then ' died, and the heirs ask for the money' else ' wants to leave' end || ' (' || e.number || '). Open Member Management, Leaving Members.', e.id);
-$$;
+-- Who hears about a request: first the people who check, and after the last check who decides.
+create or replace function public.exit_tell_next(e public.member_exits) returns void language plpgsql security definer set search_path = public as $$
+declare v_open text[] := public.exit_unchecked(e); v_who uuid[]; p text; v_name text := (select full_name from public.members where id = e.member_id); v_what text := case e.kind when 'died' then ' died' when 'removed' then ': Vertex ends the membership' else ' wants to leave' end || ' (' || e.number || ').';
+begin
+  if cardinality(v_open) = 0 then
+    v_who := public.exit_deciders(e.branch_id);
+    perform public.notify_users(case when cardinality(v_who) = 0 then public.super_admins() else v_who end, 'waiting_member', 'Leaving member to decide', v_name || v_what || ' Every check is done. Open Member Management, Leaving Members.', e.id);
+    return;
+  end if;
+  foreach p in array v_open loop
+    v_who := public.exit_people('exit.check_' || p, e.branch_id);
+    perform public.notify_users(case when cardinality(v_who) = 0 then public.super_admins() else array_remove(v_who, e.asked_by) end, 'waiting_member', 'Leaving member to check', v_name || v_what || ' To check: ' || lower(public.exit_part_name(p)) || '. Open Member Management, Leaving Members.', e.id);
+  end loop;
+end $$;
 
 -- 4. Asking.
 create or replace function public.exit_check(p_member uuid) returns jsonb language plpgsql stable security definer set search_path = public as $$
@@ -164,7 +230,7 @@ begin
   select * into m from public.members where id = p_member;
   if m.id is null or not public.may_ask_exit(m.branch_id) then raise exception 'The branch of the member does this' using errcode = '42501'; end if;
   return jsonb_build_object('id', m.id, 'name', m.full_name, 'number', m.member_number, 'person', m.kind = 'individual', 'left_at', m.left_at, 'open', exists (select 1 from public.member_exits where member_id = m.id and status in ('Waiting', 'Approved', 'Paying')),
-    'left', public.exit_facts(m.id, 'left'), 'died', public.exit_facts(m.id, 'died'), 'notice', (v_rules->>'notice')::integer, 'today', public.business_today(),
+    'left', public.exit_facts(m.id, 'left'), 'died', public.exit_facts(m.id, 'died'), 'removed', public.exit_facts(m.id, 'removed'), 'notice', (v_rules->>'notice')::integer, 'today', public.business_today(),
     'heirs', case when jsonb_typeof(m.application->'heirs') = 'array' and jsonb_array_length(m.application->'heirs') > 0 then (select jsonb_agg(jsonb_build_object('name', h->>'name', 'rel', h->>'rel', 'share', h->>'share')) from jsonb_array_elements(m.application->'heirs') h)
       when coalesce(m.nominee_name, 'Not given') <> 'Not given' then jsonb_build_array(jsonb_build_object('name', m.nominee_name, 'rel', m.nominee_relationship, 'share', '100')) else '[]' end);
 end $$;
@@ -177,7 +243,7 @@ begin
   if m.id is null or not public.may_ask_exit(m.branch_id) then raise exception 'The branch of the member does this' using errcode = '42501'; end if;
   if m.left_at is not null then raise exception 'This member has already left' using errcode = '22023'; end if;
   if exists (select 1 from public.member_exits where member_id = m.id and status in ('Waiting', 'Approved', 'Paying')) then raise exception 'There is already an open request for this member' using errcode = '22023'; end if;
-  if v_kind is null or v_kind not in ('left', 'died') then raise exception 'Choose why the membership ends' using errcode = '22023'; end if;
+  if v_kind is null or v_kind not in ('left', 'died', 'removed') then raise exception 'Choose why the membership ends' using errcode = '22023'; end if;
   if v_kind = 'died' then
     if m.kind <> 'individual' then raise exception 'This is only for a person' using errcode = '22023'; end if;
     if coalesce(p->>'died_on', '') !~ '^\d{4}-\d\d-\d\d$' then raise exception 'Enter the day of the death' using errcode = '22023'; end if;
@@ -195,11 +261,11 @@ begin
   else v_heirs := jsonb_build_array(jsonb_build_object('name', m.full_name, 'rel', '', 'share', 100)); end if;
   if length(v_why) not between 5 and 300 then raise exception 'Write the reason, 5 to 300 characters' using errcode = '22023'; end if;
   insert into public.member_exits(member_id, branch_id, kind, reason, died_on, paper, pay_from, heirs, asked_by)
-  values (m.id, m.branch_id, v_kind, v_why, v_day, v_paper, v_today + case v_kind when 'left' then (select (exit_rules->>'notice')::integer from public.org_settings where id) else 0 end, v_heirs, auth.uid()) returning * into e;
+  values (m.id, m.branch_id, v_kind, v_why, v_day, v_paper, v_today + case v_kind when 'died' then 0 else (select (exit_rules->>'notice')::integer from public.org_settings where id) end, v_heirs, auth.uid()) returning * into e;
   f := public.exit_facts(m.id, v_kind);
-  perform public.exit_ask_people(e, m.full_name, (f->>'gm')::boolean);
+  perform public.exit_tell_next(e);
   if v_kind = 'left' then perform public.tell_member(m.user_id, 'account', 'Your request to leave is recorded', 'Your branch recorded that you want to leave Vertex SACCO. You get an answer here.', e.id); end if;
-  return jsonb_build_object('id', e.id, 'number', e.number, 'pay_from', e.pay_from, 'gm', f->'gm', 'blockers', f->'blockers');
+  return jsonb_build_object('id', e.id, 'number', e.number, 'pay_from', e.pay_from, 'checks', cardinality(public.exit_unchecked(e)), 'blockers', f->'blockers');
 end $$;
 
 -- In the app.
@@ -211,7 +277,7 @@ begin
   if m.id is null then raise exception 'You are not a member yet' using errcode = '22023'; end if;
   select * into e from public.member_exits where member_id = m.id order by asked_at desc limit 1;
   select exit_rules, channels into o from public.org_settings where id;
-  return public.exit_facts(m.id, 'left') - 'gm' || jsonb_build_object('notice', (o.exit_rules->>'notice')::integer, 'channels', to_jsonb(o.channels),
+  return public.exit_facts(m.id, 'left') - 'parts' || jsonb_build_object('notice', (o.exit_rules->>'notice')::integer, 'channels', to_jsonb(o.channels),
     'request', case when e.id is not null and e.kind = 'left' then jsonb_build_object('id', e.id, 'status', e.status, 'at', e.asked_at, 'pay_from', e.pay_from, 'note', case when e.status = 'Refused' then e.note end) end);
 end $$;
 
@@ -227,8 +293,35 @@ begin
   if length(v_wish) > 120 then raise exception 'Write a shorter answer' using errcode = '22023'; end if;
   insert into public.member_exits(member_id, branch_id, kind, reason, wish, from_app, pay_from, heirs)
   values (m.id, m.branch_id, 'left', v_why, v_wish, true, public.business_today() + (select (exit_rules->>'notice')::integer from public.org_settings where id), jsonb_build_array(jsonb_build_object('name', m.full_name, 'rel', '', 'share', 100))) returning * into e;
-  perform public.exit_ask_people(e, m.full_name, (public.exit_facts(m.id, 'left')->>'gm')::boolean);
+  perform public.exit_tell_next(e);
   return public.my_exit();
+end $$;
+
+-- 5a. One check. A problem can be written down, and the same part is checked again after it is solved.
+create or replace function public.check_exit(p_id uuid, p_part text, p_ok boolean, p_note text default null) returns jsonb language plpgsql security definer set search_path = public as $$
+declare e public.member_exits%rowtype; v_note text := nullif(btrim(coalesce(p_note, '')), ''); f jsonb; v_name text; v_left text[];
+begin
+  perform public.require_staff();
+  select * into e from public.member_exits where id = p_id for update;
+  if e.id is null then raise exception 'This request was not found' using errcode = '22023'; end if;
+  if p_part is null or not p_part = any(public.exit_parts()) then raise exception 'This check is not asked for' using errcode = '22023'; end if;
+  if not public.may_check_exit(p_part, e.branch_id) then raise exception 'Your user group does not have the right for this check' using errcode = '42501'; end if;
+  if e.status <> 'Waiting' then raise exception 'This request is not waiting for a check' using errcode = '22023'; end if;
+  perform public.not_my_guarantee(array[e.member_id]);
+  if e.asked_by = public.second_person() then raise exception 'You recorded this request, so another person must check it' using errcode = '42501'; end if;
+  if public.exit_took_part(e, p_part) then raise exception 'You already did another check of this request, so another person must do this one' using errcode = '42501'; end if;
+  if length(v_note) > 300 then raise exception 'The note can have up to 300 characters' using errcode = '22023'; end if;
+  if coalesce(p_ok, false) then
+    f := public.exit_facts(e.member_id, e.kind)->'parts'->p_part;
+    if jsonb_array_length(f) > 0 then raise exception '%', f->>0 using errcode = '22023'; end if;
+  elsif v_note is null or length(v_note) < 5 then raise exception 'Write what is wrong' using errcode = '22023'; end if;
+  update public.member_exits set checks = checks || jsonb_build_object(p_part, jsonb_build_object('ok', coalesce(p_ok, false), 'note', v_note, 'by', auth.uid(), 'at', now())) where id = e.id returning * into e;
+  select full_name into v_name from public.members where id = e.member_id;
+  v_left := public.exit_unchecked(e);
+  if not coalesce(p_ok, false) then
+    perform public.notify_users(array_remove(case when e.asked_by is null then public.exit_people('exit.check_savings', e.branch_id) else array[e.asked_by] end, auth.uid()), 'result', 'Problem with a leaving member', v_name || ' (' || e.number || '), ' || lower(public.exit_part_name(p_part)) || ': ' || v_note || '. Open Member Management, Leaving Members.', e.id);
+  elsif cardinality(v_left) = 0 then perform public.exit_tell_next(e); end if;
+  return jsonb_build_object('left', cardinality(v_left));
 end $$;
 
 -- 5. Deciding, refusing and taking back. An approved request can still be stopped until the money is settled.
@@ -240,8 +333,7 @@ begin
   if e.id is null then raise exception 'This request was not found' using errcode = '22023'; end if;
   select * into m from public.members where id = e.member_id for update; f := public.exit_facts(m.id, e.kind);
   v_own := e.asked_by = auth.uid() and e.status = 'Waiting';
-  if not (public.may_decide_exit(e.branch_id, (f->>'gm')::boolean) or (v_own and not coalesce(p_yes, false))) then
-    raise exception '%', case when (f->>'gm')::boolean then 'The General Manager decides about this amount' else 'The branch manager decides about this' end using errcode = '42501'; end if;
+  if not (public.may_decide_exit(e.branch_id) or (v_own and not coalesce(p_yes, false))) then raise exception 'The General Manager decides about this' using errcode = '42501'; end if;
   perform public.not_my_guarantee(array[m.id]);
   if e.status not in ('Waiting', 'Approved') or (p_yes and e.status <> 'Waiting') then raise exception 'This request is not waiting for a decision' using errcode = '22023'; end if;
   if length(v_note) > 300 then raise exception 'The note can have up to 300 characters' using errcode = '22023'; end if;
@@ -252,13 +344,14 @@ begin
     if e.asked_by is distinct from auth.uid() then perform public.notify_users(array_remove(array[e.asked_by], null), 'result', 'Leaving member refused', m.full_name || ' (' || e.number || '): ' || v_note, e.id); end if;
     return jsonb_build_object('status', e.status);
   end if;
-  if e.asked_by = public.second_person() then raise exception 'You recorded this request, so another person must approve it' using errcode = '42501'; end if;
+  if public.exit_took_part(e) then raise exception 'You recorded or checked this request, so another person must approve it' using errcode = '42501'; end if;
+  if cardinality(public.exit_unchecked(e)) > 0 then raise exception 'Not checked yet: %', (select string_agg(lower(public.exit_part_name(p)), '; ') from unnest(public.exit_unchecked(e)) p) using errcode = '22023'; end if;
   if jsonb_array_length(f->'blockers') > 0 then raise exception '%', f->'blockers'->>0 using errcode = '22023'; end if;
   v_from := coalesce(p_from, e.pay_from, v_today);
   if v_from < v_today then v_from := v_today; end if;
   if v_from > v_today + 730 then raise exception 'Choose a day within two years' using errcode = '22023'; end if;
   update public.member_exits set status = 'Approved', decided_by = auth.uid(), decided_at = now(), note = v_note, pay_from = v_from where id = e.id returning * into e;
-  if e.kind = 'left' then perform public.tell_member(m.user_id, 'account', 'Your request to leave is approved', 'About ETB ' || to_char((f->>'pays')::numeric, 'FM999,999,999,990.00') || ' can be paid to you from ' || to_char(v_from, 'DD Mon YYYY') || '. Your branch tells you how.', e.id); end if;
+  if e.kind <> 'died' then perform public.tell_member(m.user_id, 'account', case e.kind when 'left' then 'Your request to leave is approved' else 'Your membership ends' end, 'About ETB ' || to_char((f->>'pays')::numeric, 'FM999,999,999,990.00') || ' can be paid to you from ' || to_char(v_from, 'DD Mon YYYY') || '. Your branch tells you how.', e.id); end if;
   perform public.notify_users(array_remove(public.loan_payers(e.branch_id), auth.uid()), 'waiting_member', 'Leaving member to pay', m.full_name || ', about ETB ' || to_char((f->>'pays')::numeric, 'FM999,999,999,990.00') || ' from ' || to_char(v_from, 'DD Mon YYYY') || ' (' || e.number || '). Open Member Management, Leaving Members.', e.id);
   if e.asked_by is distinct from auth.uid() then perform public.notify_users(array_remove(array[e.asked_by], null), 'result', 'Leaving member approved', m.full_name || ' (' || e.number || ')', e.id); end if;
   return jsonb_build_object('status', e.status, 'pay_from', v_from);
@@ -313,9 +406,6 @@ begin
   if e.status = 'Approved' then
     f := public.exit_facts(m.id, e.kind);
     if jsonb_array_length(f->'blockers') > 0 then raise exception '%', f->'blockers'->>0 using errcode = '22023'; end if;
-    -- More money came in since the approval, and now it is an amount for the General Manager.
-    if (f->>'gm')::boolean and not exists (select 1 from public.profiles where id = e.decided_by and role = 'super_admin') and e.decided_by is distinct from public.general_manager_of(e.branch_id) then
-      raise exception 'The amount is now so large that the General Manager must agree. Stop this request and record it again' using errcode = '42501'; end if;
     select x.id into v_main from public.accounts x where x.member_id = m.id and x.status = 'Verified'
       order by exists (select 1 from public.loans q where q.account_id = x.id and q.status in ('Active', 'Written off')) desc, x.category = 'Time Deposit', x.created_at, x.id limit 1;
     if v_main is null and (f->>'savings')::numeric + (f->>'share_amount')::numeric > 0 then raise exception 'This member has no open account' using errcode = '22023'; end if;
@@ -351,7 +441,7 @@ begin
     end loop;
     update public.accounts set status = 'Closed', updated_at = now() where member_id = m.id and id is distinct from v_main and status <> 'Closed';
     update public.loan_guarantees set status = 'Withdrawn', note = 'The member leaves', decided_at = now() where guarantor_id = m.id and member_id <> m.id and status = 'Asked';
-    e.account_id := v_main; e.settled_by := auth.uid(); e.settled_at := now(); e.figures := f - 'blockers' - 'gm' || jsonb_build_object('pays', v_total); e.status := 'Paying';
+    e.account_id := v_main; e.settled_by := auth.uid(); e.settled_at := now(); e.figures := f - 'blockers' - 'parts' || jsonb_build_object('pays', v_total); e.status := 'Paying';
     update public.members set left_at = now(), left_how = e.kind where id = m.id;
   end if;
 
@@ -374,7 +464,7 @@ begin
     e.heirs := jsonb_set(e.heirs, array[v_i::text], h || jsonb_strip_nulls(jsonb_build_object('id_paper', nullif(btrim(coalesce(l->>'id_paper', '')), ''), 'channel', l->>'channel', 'reference', btrim(l->>'reference'), 'tx', v_tx, 'by', auth.uid(), 'at', now())));
   end loop;
   select count(*) into v_open from jsonb_array_elements(e.heirs) x where not (x ? 'at') and (x->>'amount')::numeric > 0;
-  if e.kind = 'left' and v_open > 0 then raise exception 'Enter how the member is paid' using errcode = '22023'; end if;
+  if e.kind <> 'died' and v_open > 0 then raise exception 'Enter how the member is paid' using errcode = '22023'; end if;
   if v_open > 0 and cardinality(v_seen) = 0 then raise exception 'Choose who is paid' using errcode = '22023'; end if;
   if v_open = 0 then
     update public.accounts set status = 'Closed', updated_at = now() where id = e.account_id and status <> 'Closed';
@@ -392,9 +482,9 @@ declare e public.member_exits%rowtype; m public.members%rowtype; v_note text := 
 begin
   perform public.require_staff();
   select * into e from public.member_exits where id = p_id for update;
-  if e.id is null or not public.may_decide_exit(e.branch_id, false) then raise exception 'The branch manager does this' using errcode = '42501'; end if;
+  if e.id is null or not public.may_decide_exit(e.branch_id) then raise exception 'The General Manager decides who comes back' using errcode = '42501'; end if;
   select * into m from public.members where id = e.member_id for update;
-  if e.kind <> 'left' or e.status <> 'Done' or e.returned_at is not null or m.left_at is null then raise exception 'Only a member who left can come back' using errcode = '22023'; end if;
+  if e.kind = 'died' or e.status <> 'Done' or e.returned_at is not null or m.left_at is null then raise exception 'Only a member who left can come back' using errcode = '22023'; end if;
   perform public.not_my_guarantee(array[m.id]);
   if length(v_note) not between 5 and 300 then raise exception 'Write the reason, 5 to 300 characters' using errcode = '22023'; end if;
   perform set_config('vertex.exit', m.id::text, true);
@@ -410,20 +500,24 @@ create or replace function public.exit_list(p_branch uuid default null) returns 
 declare b uuid := p_branch; v_mine uuid[] := public.my_gm_branches(); v_super boolean := public.is_super_admin(); v_my uuid := public.my_branch(); v_see boolean; v_today date := public.business_today(); v_me uuid := public.second_person(); v_year date := public.report_start('year', public.business_today()); r jsonb; o record;
 begin
   perform public.require_staff();
-  v_see := public.has_permission('members.view_branch') or public.has_permission('finance.disburse_loan');
+  v_see := public.has_permission('members.view_branch') or public.has_permission('finance.disburse_loan') or public.has_permission('exit.decide') or public.has_permission('exit.check_savings') or public.has_permission('exit.check_loans') or public.has_permission('exit.check_money');
   if not (v_super or v_see or cardinality(v_mine) > 0) then raise exception 'Your access does not include members' using errcode = '42501'; end if;
   select exit_rules, channels into o from public.org_settings where id;
-  with q as (select e.*, m.full_name, m.member_number, m.phone, m.left_at as m_left, m.user_id as m_user, br.name as branch, case when e.status in ('Waiting', 'Approved') then public.exit_facts(e.member_id, e.kind) else e.figures end as f, public.may_pay_loan(e.branch_id) as pays
+  with q as (select e.*, e as x, public.exit_step(e) as step, public.may_decide_exit(e.branch_id) as rules_it, m.full_name, m.member_number, m.phone, m.left_at as m_left, m.user_id as m_user, br.name as branch, case when e.status in ('Waiting', 'Approved') then public.exit_facts(e.member_id, e.kind) else e.figures end as f, public.may_pay_loan(e.branch_id) as pays
       from public.member_exits e join public.members m on m.id = e.member_id join public.branches br on br.id = e.branch_id
-      where (b is null or e.branch_id = b) and (v_super or (v_see and e.branch_id = v_my) or e.branch_id = any(v_mine) or public.may_pay_loan(e.branch_id)))
+      where (b is null or e.branch_id = b) and (v_super or (v_see and e.branch_id = v_my) or e.branch_id = any(v_mine) or public.may_pay_loan(e.branch_id) or public.may_decide_exit(e.branch_id) or public.exit_step(e) is not null))
   select jsonb_build_object('rows', coalesce((select jsonb_agg(jsonb_build_object('id', q.id, 'number', q.number, 'member_id', q.member_id, 'name', q.full_name, 'member', q.member_number, 'phone', q.phone, 'branch', q.branch, 'kind', q.kind, 'reason', q.reason, 'died_on', q.died_on, 'paper', q.paper, 'wish', q.wish, 'app', q.from_app,
         'status', q.status, 'pay_from', q.pay_from, 'ready', q.pay_from <= v_today, 'at', q.asked_at, 'by', a.full_name, 'decided_at', q.decided_at, 'decider', d.full_name, 'note', q.note, 'done_at', q.done_at, 'payer', s.full_name, 'returned_at', q.returned_at, 'return_note', q.return_note, 'facts', q.f,
         'heirs', (select jsonb_agg(h - 'tx' - 'by' order by n) from jsonb_array_elements(q.heirs) with ordinality z(h, n)),
-        'own', q.asked_by = auth.uid(), 'blocked', case when q.status = 'Waiting' then q.asked_by = v_me else q.decided_by = v_me end,
-        'can_decide', q.status in ('Waiting', 'Approved') and public.may_decide_exit(q.branch_id, coalesce((q.f->>'gm')::boolean, false)), 'can_pay', q.status in ('Approved', 'Paying') and q.pays,
-        'can_return', q.kind = 'left' and q.status = 'Done' and q.returned_at is null and q.m_left is not null and public.may_decide_exit(q.branch_id, false)) order by q.status in ('Waiting', 'Approved', 'Paying') desc, q.asked_at desc)
+        'own', q.asked_by = auth.uid(), 'blocked', case when q.status = 'Waiting' then public.exit_took_part(q.x) else q.decided_by = v_me end, 'step', q.step,
+        'checks', (select jsonb_agg(jsonb_build_object('part', p, 'name', public.exit_part_name(p), 'ok', q.checks->p->'ok', 'note', q.checks->p->>'note', 'at', q.checks->p->>'at', 'by', (select full_name from public.profiles where id = (q.checks->p->>'by')::uuid), 'stops', case when q.status = 'Waiting' then q.f->'parts'->p end,
+            'can', q.status = 'Waiting' and not coalesce((q.checks->p->>'ok')::boolean, false) and not public.exit_took_part(q.x, p) and public.may_check_exit(p, q.branch_id)) order by n)
+          from unnest(array['savings', 'loans', 'money']) with ordinality c(p, n) where q.checks ? p or (q.status = 'Waiting' and p = any(public.exit_parts()))),
+        'deciders', case when q.status = 'Waiting' then (select string_agg(full_name, ', ' order by full_name) from public.profiles where id = any(public.exit_deciders(q.branch_id))) end,
+        'can_decide', q.status in ('Waiting', 'Approved') and q.rules_it, 'can_pay', q.status in ('Approved', 'Paying') and q.pays,
+        'can_return', q.kind <> 'died' and q.status = 'Done' and q.returned_at is null and q.m_left is not null and q.rules_it) order by q.status in ('Waiting', 'Approved', 'Paying') desc, q.asked_at desc)
       from q left join public.profiles a on a.id = q.asked_by left join public.profiles d on d.id = q.decided_by left join public.profiles s on s.id = q.settled_by), '[]'),
-    'left_year', (select count(*) from q where kind = 'left' and settled_at >= v_year and returned_at is null), 'died_year', (select count(*) from q where kind = 'died' and settled_at >= v_year),
+    'left_year', (select count(*) from q where kind <> 'died' and settled_at >= v_year and returned_at is null), 'died_year', (select count(*) from q where kind = 'died' and settled_at >= v_year),
     'paid_year', (select coalesce(sum((h->>'amount')::numeric), 0) from q, jsonb_array_elements(q.heirs) h where h ? 'at' and (h->>'at')::timestamptz >= v_year)) into r;
   return r || jsonb_build_object('can_ask', v_super or public.may_ask_exit(v_my), 'can_choose', v_super or cardinality(v_mine) > 1, 'today', v_today, 'rules', o.exit_rules, 'channels', to_jsonb(o.channels));
 end $$;
@@ -432,9 +526,50 @@ create or replace function public.save_exit_rules(p jsonb) returns void language
 begin
   if not public.is_super_admin() then raise exception 'Only a Super Admin can change these settings' using errcode = '42501'; end if;
   if coalesce(p->>'notice', '') !~ '^[0-9]{1,3}$' or (p->>'notice')::integer > 365 then raise exception 'The notice can be 0 to 365 days' using errcode = '22023'; end if;
-  if coalesce(p->>'gm_above', '') !~ '^[0-9]{1,11}(\.[0-9]{1,2})?$' then raise exception 'Enter from which amount the General Manager decides' using errcode = '22023'; end if;
+  if jsonb_typeof(p->'checks') is distinct from 'array' or exists (select 1 from jsonb_array_elements_text(p->'checks') x where x not in ('savings', 'loans', 'money')) then raise exception 'Choose the checks' using errcode = '22023'; end if;
   if coalesce(p->>'fee', '') !~ '^[0-9]{1,7}(\.[0-9]{1,2})?$' then raise exception 'Enter the fee, 0 or more' using errcode = '22023'; end if;
-  update public.org_settings set exit_rules = jsonb_build_object('notice', (p->>'notice')::integer, 'gm_above', (p->>'gm_above')::numeric, 'fee', (p->>'fee')::numeric), updated_by = auth.uid(), updated_at = now() where id;
+  update public.org_settings set exit_rules = jsonb_build_object('notice', (p->>'notice')::integer, 'fee', (p->>'fee')::numeric, 'checks', p->'checks'), updated_by = auth.uid(), updated_at = now() where id;
+end $$;
+
+-- For the screen: may the signed-in person end memberships and accounts?
+create or replace function public.ends_for_good() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.branches where public.may_decide_exit(id));
+$$;
+-- Everything that is stored about one member, for a later question, an investigation or a return.
+create or replace function public.member_history(p_member uuid, p_max integer default 200) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare m public.members%rowtype; v_max integer := least(greatest(coalesce(p_max, 200), 1), 20000);
+begin
+  perform public.require_staff();
+  select * into m from public.members where id = p_member;
+  if m.id is null or not (public.is_super_admin() or m.branch_id = any(public.my_gm_branches()) or (m.branch_id = public.my_branch() and (public.has_permission('members.view_branch') or public.has_permission('audit.read_only')))
+     or public.may_decide_exit(m.branch_id) or public.may_check_exit('savings', m.branch_id) or public.may_check_exit('loans', m.branch_id) or public.may_check_exit('money', m.branch_id)) then raise exception 'Your access does not include this member' using errcode = '42501'; end if;
+  return jsonb_build_object('name', m.full_name, 'number', m.member_number, 'phone', m.phone, 'joined', m.created_at, 'left_at', m.left_at, 'left_how', m.left_how, 'branch', (select name from public.branches where id = m.branch_id),
+    'accounts', coalesce((select jsonb_agg(jsonb_build_object('number', account_number, 'category', category, 'status', status, 'balance', balance, 'opened', created_at) order by created_at, account_number) from public.accounts where member_id = m.id), '[]'),
+    'loans', coalesce((select jsonb_agg(jsonb_build_object('number', coalesce(loan_number, 'LN-' || upper(left(id::text, 8))), 'product', product_type, 'amount', principal, 'owed', outstanding_balance, 'status', status, 'at', created_at) order by created_at) from public.loans where member_id = m.id), '[]'),
+    'shares', coalesce((select jsonb_agg(jsonb_build_object('count', shares_count, 'price', unit_price, 'status', status, 'at', created_at) order by created_at, id) from public.shares where member_id = m.id), '[]'),
+    'requests', coalesce((select jsonb_agg(jsonb_build_object('number', number, 'kind', kind, 'status', status, 'reason', reason, 'at', asked_at, 'settled_at', settled_at, 'returned_at', returned_at) order by asked_at) from public.member_exits where member_id = m.id), '[]'),
+    'count', (select count(*) from public.transactions where member_id = m.id),
+    'transactions', coalesce((select jsonb_agg(jsonb_build_object('at', t.created_at, 'ref', t.tx_ref, 'account', t.account_number, 'type', t.tx_type, 'amount', t.amount, 'before', t.balance_before, 'after', t.balance_after, 'status', t.status, 'channel', t.payment_gateway, 'text', t.narration) order by t.created_at desc, t.tx_ref)
+      from (select x.*, a.account_number from public.transactions x left join public.accounts a on a.id = x.account_id where x.member_id = m.id order by x.created_at desc, x.tx_ref limit v_max) t), '[]'));
+end $$;
+
+-- Closing an account that was in use is for good, so the General Manager decides, and only when it is empty. Refusing a new account stays with the branch.
+create or replace function public.manage_account_status(p_account_id uuid, p_new_status text) returns void language plpgsql security definer set search_path = public as $$
+declare a public.accounts%rowtype; v_end boolean;
+begin
+  select * into a from public.accounts where id = p_account_id for update;
+  v_end := p_new_status = 'Closed' and a.status not in ('New', 'Pending', 'Closed');
+  if not (public.is_super_admin() or public.has_permission('branch.approve') or (coalesce(v_end, false) and public.may_decide_exit(a.branch_id))) then raise exception 'Insufficient permissions to change account status' using errcode = '42501'; end if;
+  if a.id is null then raise exception 'Account not found'; end if;
+  if v_end then
+    if not public.may_decide_exit(a.branch_id) then raise exception 'The General Manager decides about closing an account for good' using errcode = '42501'; end if;
+    perform public.not_my_guarantee(array[a.member_id]);
+    if a.balance <> 0 then raise exception 'Account % still has ETB %. Pay it out or move it first', a.account_number, to_char(a.balance, 'FM999,999,999,990.00') using errcode = '22023'; end if;
+    if exists (select 1 from public.loans where account_id = a.id and status in ('Pending', 'Approved', 'Active', 'Written off')) then raise exception 'A loan still uses account %', a.account_number using errcode = '22023'; end if;
+    if exists (select 1 from public.transactions where account_id = a.id and status = 'Pending') then raise exception 'A payment on account % is still waiting for a decision', a.account_number using errcode = '22023'; end if;
+  elsif not public.is_super_admin() and a.branch_id is distinct from (select branch_id from public.current_active_profile()) then raise exception 'Cross-branch account modification denied' using errcode = '42501'; end if;
+  if a.status = 'Closed' and p_new_status <> 'Closed' then raise exception 'Closed accounts cannot be reopened' using errcode = '22023'; end if;
+  update public.accounts set status = p_new_status, approved_by = case when p_new_status = 'Verified' then auth.uid() else approved_by end, updated_at = now() where id = a.id;
 end $$;
 
 -- 9. Older functions that must know about members who left.
@@ -977,7 +1112,7 @@ begin
     select jsonb_agg(jsonb_build_array(k, n, v, w, u) order by k desc), jsonb_build_array('Total', sum(n), sum(v), sum(w), sum(u)) into r, tot from q;
   elsif p_id = 'members_left' then
     c := '[["Left on","date"],["Number","text"],["Member","text"],["Member number","text"],["Branch","text"],["Why","text"],["Savings and shares (ETB)","money"],["Loans repaid (ETB)","money"],["Fee (ETB)","money"],["For the member or heirs (ETB)","money"],["Paid so far (ETB)","money"]]';
-    with q as (select (e.settled_at at time zone 'Africa/Addis_Ababa')::date as day, e.number, m.full_name, m.member_number, br.name, case when e.kind = 'died' then 'Died' when e.returned_at is not null then 'Left, came back' else 'Left' end as why,
+    with q as (select (e.settled_at at time zone 'Africa/Addis_Ababa')::date as day, e.number, m.full_name, m.member_number, br.name, case when e.kind = 'died' then 'Died' when e.returned_at is not null then 'Left, came back' when e.kind = 'removed' then 'Ended by Vertex' else 'Left' end as why,
         (e.figures->>'savings')::numeric + (e.figures->>'interest')::numeric + (e.figures->>'share_amount')::numeric as had, (e.figures->>'owed')::numeric as owed, (e.figures->>'fee')::numeric as fee, (e.figures->>'pays')::numeric as pays,
         (select coalesce(sum((h->>'amount')::numeric), 0) from jsonb_array_elements(e.heirs) h where h ? 'at') as paid
       from public.member_exits e join public.members m on m.id = e.member_id join public.branches br on br.id = e.branch_id where e.settled_at >= a and e.settled_at < z and (b is null or e.branch_id = b))
@@ -1021,8 +1156,7 @@ begin
       + (select count(*) from public.unit_reports u where u.status = 'Submitted' and public.may_check_unit(u)));
   v_steps := v_reports || jsonb_build_object(
     'collections', (select count(*) from public.loan_collections c where c.status = 'Waiting' and c.take_from <= public.business_today() and public.may_decide_collection(c.branch_id)),
-    'exits', (select count(*) from public.member_exits e where (e.status = 'Waiting' and (public.is_super_admin() or e.branch_id = any(v_mine) or (e.branch_id = public.my_branch() and public.has_permission('branch.approve') and not (public.exit_facts(e.member_id, e.kind)->>'gm')::boolean)))
-      or (e.status in ('Approved', 'Paying') and e.pay_from <= public.business_today() and public.may_pay_loan(e.branch_id))),
+    'exits', (select count(*) from public.member_exits e where e.status in ('Waiting', 'Approved', 'Paying') and public.exit_step(e) is not null),
     'costs', (select count(*) from public.branch_costs c where (c.status = 'Pending' or (c.status = 'Completed' and c.cancel_at is not null)) and public.may_review_cost(c.branch_id, c.amount)),
     'reserves', case when public.is_super_admin() then (select count(*) from public.year_reserves where status = 'Pending') else 0 end,
     'postings', case when public.is_super_admin() then (select count(*) from public.posting_runs where status = 'Pending') else 0 end,
@@ -1032,7 +1166,7 @@ begin
     'loans_payout', (select count(*) from public.loans where status = 'Approved' and gm_approved_at is not null and public.may_pay_loan(branch_id)),
     'instant', (select count(*) from public.loans where status = 'Pending' and from_app and product_type = 'Instant Credit' and case when branch_approved_at is null then public.super_stands_in() or public.decides_for_branch(branch_id)
       when gm_needed and gm_approved_at is null then branch_id = any(v_mine) or public.super_stands_in() else public.may_pay_loan(branch_id) end));
-  if not public.is_super_admin() and not public.has_permission('members.view_branch') then return case when cardinality(v_mine) > 0 or public.has_permission('finance.disburse_loan') or public.has_permission('branch.approve') then v_steps else v_reports end; end if;
+  if not public.is_super_admin() and not public.has_permission('members.view_branch') then return case when cardinality(v_mine) > 0 or public.has_permission('finance.disburse_loan') or public.has_permission('branch.approve') or public.has_permission('exit.decide') or public.has_permission('exit.check_savings') or public.has_permission('exit.check_loans') or public.has_permission('exit.check_money') then v_steps else v_reports end; end if;
   b := public.report_scope(null);
   return jsonb_build_object(
     'transactions', (select count(*) from public.transactions where status = 'Pending' and (b is null or branch_id = b)),
@@ -1048,6 +1182,6 @@ begin
     'loans_parts', (select count(*) from public.loans l where l.status = 'Active' and public.loan_to_come(l) > 0 and (b is null or l.branch_id = b))) || v_steps;
 end; $function$;
 
-revoke all on function public.guard_left_member(), public.keep_left_member(), public.may_ask_exit(uuid), public.may_decide_exit(uuid, boolean), public.exit_interest(public.accounts), public.exit_facts(uuid, text), public.exit_ask_people(public.member_exits, text, boolean), public.exit_check(uuid), public.ask_exit(jsonb), public.my_exit(), public.ask_my_exit(text, text), public.review_exit(uuid, boolean, text, date), public.take_back_my_exit(),
+revoke all on function public.guard_left_member(), public.keep_left_member(), public.may_ask_exit(uuid), public.may_decide_exit(uuid), public.exit_people(text, uuid), public.exit_deciders(uuid), public.may_check_exit(text, uuid), public.exit_part_name(text), public.exit_parts(), public.exit_unchecked(public.member_exits), public.exit_took_part(public.member_exits, text), public.exit_step(public.member_exits), public.check_exit(uuid, text, boolean, text), public.member_history(uuid, integer), public.ends_for_good(), public.exit_interest(public.accounts), public.exit_facts(uuid, text), public.exit_tell_next(public.member_exits), public.exit_check(uuid), public.ask_exit(jsonb), public.my_exit(), public.ask_my_exit(text, text), public.review_exit(uuid, boolean, text, date), public.take_back_my_exit(),
   public.exit_entry(public.member_exits, uuid, text, boolean, numeric, text, text, text, text), public.exit_move(public.member_exits, uuid, uuid, numeric, text), public.pay_exit(jsonb), public.return_member(uuid, text), public.exit_list(uuid), public.save_exit_rules(jsonb) from public, anon, authenticated;
-grant execute on function public.exit_check(uuid), public.ask_exit(jsonb), public.my_exit(), public.ask_my_exit(text, text), public.review_exit(uuid, boolean, text, date), public.take_back_my_exit(), public.pay_exit(jsonb), public.return_member(uuid, text), public.exit_list(uuid), public.save_exit_rules(jsonb) to authenticated;
+grant execute on function public.check_exit(uuid, text, boolean, text), public.member_history(uuid, integer), public.ends_for_good(), public.exit_check(uuid), public.ask_exit(jsonb), public.my_exit(), public.ask_my_exit(text, text), public.review_exit(uuid, boolean, text, date), public.take_back_my_exit(), public.pay_exit(jsonb), public.return_member(uuid, text), public.exit_list(uuid), public.save_exit_rules(jsonb) to authenticated;

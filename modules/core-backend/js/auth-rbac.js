@@ -133,7 +133,7 @@
             region: m.city, woreda: m.woreda || '', address: [m.subcity, m.woreda, m.city].filter(given).join(', '), occupation: m.occupation || '',
             nominee: [m.nominee_name, m.nominee_phone].filter(given).join(', '),
             kind: m.kind || 'individual', employer: employers.get(m.employer_id) || '',
-            status: m.kyc_status, toCheck: fromApp.has(m.id), leftAt: left.get(m.id)?.left_at || '', kyc: left.has(m.id) ? (left.get(m.id).left_how === 'died' ? 'Died' : 'Left') : fromApp.has(m.id) ? 'Opened in the app, check the ID' : KYC[m.kyc_status] || m.kyc_status,
+            status: m.kyc_status, toCheck: fromApp.has(m.id), leftAt: left.get(m.id)?.left_at || '', kyc: left.has(m.id) ? (left.get(m.id).left_how === 'died' ? 'Inactive, died' : 'Inactive, left') : fromApp.has(m.id) ? 'Opened in the app, check the ID' : KYC[m.kyc_status] || m.kyc_status,
             hasPhoto: !!photo || (m.kind || 'individual') !== 'individual', photo: urlByPath[photo] || '', hasSig: !!sig, signature: urlByPath[sig] || ''
           });
         });
