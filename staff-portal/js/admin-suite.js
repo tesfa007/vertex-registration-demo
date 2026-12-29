@@ -1168,7 +1168,11 @@
     if (isSuper() || (!a.group && a.mode === 'normal')) return;
     const any = (...p) => p.some(can);
     show('cbsNavSettingsConfig', false);
-    show('cbsNavFinance', any('branch.reports'));
+    // Who approves or records costs needs Finance too. Without the right to branch reports only Running Costs opens there.
+    const reports = any('branch.reports', 'audit.read_only');
+    show('cbsNavFinance', reports || any('branch.approve', 'finance.costs'));
+    document.querySelectorAll('#finSubBar [data-fin-tab]').forEach(b => { b.hidden = !reports && b.dataset.finTab !== 'costs'; if (!reports) b.classList.toggle('active', b.dataset.finTab === 'costs'); });
+    if (!reports) Object.values(FIN_PANES).forEach(id => { document.getElementById(id).hidden = id !== FIN_PANES.costs; });
     show('cbsNavPayment', any('finance.deposit', 'finance.withdrawal', 'finance.transfer', 'finance.fee', 'branch.approve'));
     show('cbsNavLoan', any('loans.process_branch', 'loans.extend', 'finance.disburse_loan') || !!me().committee_members?.is_active);
     show('cbsNavAudit', any('audit.read_only'));
@@ -1205,6 +1209,7 @@
     rpc('org_profile').then(applyOrg).catch(() => { }).finally(() => idle(a.idle_minutes || window.vxOrg?.idle_minutes));
     if (a.must_change_password) firstPassword();
   }
+  window.vxApplyMenu = () => { if (me() && window.vxAccess) applyMenu(access()); };
   document.addEventListener('vx:access', onAccess);
   if (window.vxAccess !== undefined) onAccess();
 })();
