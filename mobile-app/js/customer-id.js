@@ -32,6 +32,7 @@
     const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); return jpg(c, .85);
   }
+  window.vxSmallPicture = small;
   async function save(type, blob) {
     const path = await rpc('member_doc_start', { p_member: await mine(), p_type: type, p_ext: 'jpg' });
     const up = await A.sb().storage.from('member-docs').upload(path, blob, { contentType: 'image/jpeg', upsert: false }); if (up.error) throw new Error('The picture could not be saved. ' + up.error.message);

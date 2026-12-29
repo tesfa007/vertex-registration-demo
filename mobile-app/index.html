@@ -11013,6 +11013,12 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                       </div>
                       <div style="font-size:10.5px;font-weight:700;color:#122214;white-space:nowrap">Insurance</div>
                     </button>
+<button type="button" onclick="openGuarantorModal()"
+                      style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 2px;border-radius:18px;border:1px solid rgba(47,78,51,0.08);background:#fff;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(22,37,23,0.04)">
+                      <div style="width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff;display:flex;align-items:center;justify-content:center">
+                        <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-shield-check"/></svg>
+                      </div>
+                      <div style="font-size:10.5px;font-weight:700;color:#122214;white-space:nowrap">Guarantor</div></button>
 </div>
 <div style="font-size:12px;font-weight:700;color:#819082;margin:14px 2px 7px">Pay</div>
 <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch">
@@ -11084,14 +11090,6 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                         <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-graduation"/></svg>
                       </div>
                       <div style="font-size:10.5px;font-weight:700;color:#122214;white-space:nowrap">School Fees</div>
-                    <div style="font-size:8.5px;font-weight:600;color:#64748B">Soon</div></button>
-
-<button type="button" onclick="showToast('Guarantor is coming soon')"
-                      style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 2px;border-radius:18px;border:1px solid rgba(47,78,51,0.08);background:#fff;text-align:center;cursor:pointer;opacity:.6;box-shadow:0 3px 10px rgba(22,37,23,0.04)">
-                      <div style="width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff;display:flex;align-items:center;justify-content:center">
-                        <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-shield-check"/></svg>
-                      </div>
-                      <div style="font-size:10.5px;font-weight:700;color:#122214;white-space:nowrap">Guarantor</div>
                     <div style="font-size:8.5px;font-weight:600;color:#64748B">Soon</div></button>
 
 <button type="button" onclick="showToast('Vote is coming soon')"
@@ -11498,13 +11496,16 @@ html body #phoneStage#phoneStage#phoneStage[data-theme] #modalCalc #lcSched td:l
                     </div>
                     <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-top:4px">
                       <span style="color:var(--ink-sub)">Active Guarantees:</span>
-                      <b>0 Members</b>
+                      <b id="guarActive">0 Members</b>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-top:4px">
+                      <span style="color:var(--ink-sub)">Held for open loans:</span>
+                      <b id="guarHeld">ETB 0.00</b>
                     </div>
                   </div>
 
-                  <button type="button" class="btn-sheet-submit"
-                    onclick="closeGuarantorModal();vxLater('Asking another member to guarantee')"
-                    style="padding:11px">
+                  <div id="guarBox" style="margin-bottom:12px"></div>
+                  <button type="button" class="btn-sheet-submit" id="guarAsk" style="padding:11px">
                     <span>Invite / request peer guarantor</span>
                   </button>
                 </div>
@@ -11643,7 +11644,8 @@ html body #phoneStage#phoneStage#phoneStage[data-theme] #modalCalc #lcSched td:l
                         <div class="vx-r"><span>Amount</span><b id="succLoanAmt"></b></div>
                         <div class="vx-r"><span>Monthly</span><b id="succLoanEmi"></b></div>
                       </div>
-                      <button type="button" class="btn-sheet-submit" onclick="closeLoanCatalogModal()"><span>Done</span></button>
+                      <p class="vx-p" id="succGuar" hidden style="text-align:center">This loan needs a guarantee. You can add it now or later.</p>
+                      <div style="display:flex;gap:8px"><button type="button" class="btn-sheet-submit" onclick="closeLoanCatalogModal()"><span>Done</span></button><button type="button" class="btn-sheet-submit" id="succGuarBtn" hidden><span>Add a guarantee</span></button></div>
                     </div>
 
                   </div>
@@ -16718,6 +16720,7 @@ html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#pho
 <script src="js/customer-messages.js"></script>
 <script src="js/customer-branches.js"></script>
 <script src="js/customer-future.js"></script>
+<script src="js/customer-guarantee.js"></script>
 <script id="people-photos">(function(){var M=window.VX_PH={"Aster": "assets/app/jpg-34273217.jpg", "Hana": "assets/app/jpg-a77e564a.jpg", "Dawit": "assets/app/jpg-e5642ab2.jpg", "Kebede": "assets/app/jpg-6757048e.jpg"};function ap(){document.querySelectorAll("#vxQuick img.vx-av").forEach(function(i){var u=M[(i.alt||"").trim()];if(u&&i.getAttribute("src")!==u)i.src=u})}var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(ap,30)}).observe(document.body,{childList:true,subtree:true});ap()})();</script>
 <script id="fi-photos2">Object.assign(window.VX_PH=window.VX_PH||{},{"Ephrem": "assets/app/jpg-d9ea3eb7.jpg", "Yared": "assets/app/jpg-c63982c6.jpg"});</script>
 <script id="fi-photos">(function(){var map={"Abel K.":"Kebede","Blen M.":"Hana","Kidus T.":"Dawit","Ephrem A.":"Ephrem","Yared D.":"Yared"};function go(){var M=window.VX_PH;if(!M)return;document.querySelectorAll(".vx-fi").forEach(function(r){var b=r.querySelector("b"),a=r.querySelector(".vx-av");if(!b||!a)return;var k=map[b.textContent.trim()];if(k&&M[k]){a.style.backgroundImage="url("+M[k]+")";a.classList.add("ph")}})}

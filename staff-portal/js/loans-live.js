@@ -14,11 +14,13 @@
     if (!live()) return;
     let data = [];
     for (let from = 0; ; from += 1000) {
-      const r = await sbc().from('loans').select('id, loan_number, product_type, principal, paid_out, payout_ended_on, outstanding_balance, term_months, status, created_at, purpose, interest_rate, policy_notes, from_app, branch_approved_at, gm_approved_at, approved_by, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)').order('created_at', { ascending: false }).order('id').range(from, from + 999);
+      const r = await sbc().from('loans').select('id, loan_number, product_type, principal, paid_out, payout_ended_on, outstanding_balance, term_months, status, created_at, purpose, interest_rate, policy_notes, from_app, branch_approved_at, gm_approved_at, gm_needed, approved_by, members(full_name, member_number), accounts(account_number), loan_committee_votes(vote)').order('created_at', { ascending: false }).order('id').range(from, from + 999);
       if (r.error) return note('Could not load loans: ' + r.error.message, true);
       data.push(...r.data);
       if (r.data.length < 1000) break;
     }
+    // What is missing today, not what was missing when the member asked.
+    const today = data.some(l => l.status === 'Pending') ? await window.vxKit.rpc('waiting_loan_policy').catch(() => null) || {} : {};
     const rows = (data || []).map(l => {
       const approves = (l.loan_committee_votes || []).filter(v => v.vote === 'approve').length;
       // Instant credit from the app is decided by the branch, not by the committee. After that both kinds go to the General Manager and to Finance.
@@ -30,8 +32,8 @@
         disbursed: ['Active', 'Closed', 'Written off'].includes(l.status) ? Number(l.paid_out ?? l.principal) : 0,
         // Approved money that finance can still pay out.
         toCome: l.status === 'Approved' ? Number(l.principal) : l.status === 'Active' && !l.payout_ended_on ? Math.round((l.principal - (l.paid_out ?? l.principal)) * 100) / 100 : 0,
-        stage: ask ? (!l.branch_approved_at ? 'Waiting for the branch' : l.gm_approved_at ? STAGE.Approved : 'Waiting for the General Manager') : l.status === 'Pending' ? `Committee Review (${approves} approval${approves === 1 ? '' : 's'})` : l.status === 'Approved' && !l.gm_approved_at ? 'Waiting for the General Manager' : l.status === 'Rejected' && l.approved_by ? 'Refused by the General Manager' : l.status === 'Active' && !l.payout_ended_on && Number(l.paid_out ?? l.principal) < Number(l.principal) ? 'Partly disbursed' : (STAGE[l.status] || l.status),
-        status: ask ? 'Requested' : l.status, ready: !!l.gm_approved_at, _dbId: l.id, _outstanding: Number(l.outstanding_balance), _acct: l.accounts?.account_number, purpose: l.purpose, app: l.from_app, rate: Number(l.interest_rate), term: l.term_months, notes: l.policy_notes || []
+        stage: ask ? (!l.branch_approved_at ? 'Waiting for the branch manager' : l.gm_approved_at || l.gm_needed === false ? STAGE.Approved : 'Waiting for the General Manager') : l.status === 'Pending' ? `Committee Review (${approves} approval${approves === 1 ? '' : 's'})` : l.status === 'Approved' && !l.gm_approved_at ? 'Waiting for the General Manager' : l.status === 'Rejected' && l.approved_by ? 'Refused by the General Manager' : l.status === 'Active' && !l.payout_ended_on && Number(l.paid_out ?? l.principal) < Number(l.principal) ? 'Partly disbursed' : (STAGE[l.status] || l.status),
+        status: ask ? 'Requested' : l.status, ready: !!l.gm_approved_at, _dbId: l.id, _outstanding: Number(l.outstanding_balance), _acct: l.accounts?.account_number, purpose: l.purpose, app: l.from_app, rate: Number(l.interest_rate), term: l.term_months, notes: today[l.id] || l.policy_notes || []
       };
     });
     LOAN_FILES.splice(0, LOAN_FILES.length, ...rows);
@@ -67,7 +69,7 @@
     const wait = LOAN_FILES.filter(f => f.status === 'Pending');
     if (wait.length) [...document.getElementById('loanCommTbody').rows].forEach((tr, i) => {
       if (wait[i]?.app) tr.cells[0].insertAdjacentHTML('beforeend', '<div style="font-size:11.5px;color:var(--mut)">From the app</div>');
-      if (wait[i]?.notes.length) tr.cells[4].insertAdjacentHTML('beforeend', `<div style="font-size:11.5px;color:var(--err);margin-top:4px">${wait[i].notes.length} policy condition${wait[i].notes.length === 1 ? '' : 's'} not met</div>`);
+      if (wait[i]) tr.cells[4].insertAdjacentHTML('beforeend', `<div style="margin-top:4px"><button type="button" class="pol-link${wait[i].notes.length ? '' : ' ok'}" data-policy="${wait[i]._dbId}">${wait[i].notes.length ? `${wait[i].notes.length} policy condition${wait[i].notes.length === 1 ? '' : 's'} not met. What to do` : 'Loan policy met'}</button></div>`);
     });
     return r;
   };
@@ -75,7 +77,7 @@
   window.viewLoanCommDetail = function (id) {
     origDetail.apply(this, arguments);
     const f = LOAN_FILES.find(x => x.id === id), { esc } = window.vxKit;
-    if (f) document.getElementById('detModalBody').insertAdjacentHTML('afterbegin', `<div class="lv-info" data-loan="${esc(f._dbId)}" style="margin:0"><p><b>Term:</b> ${f.term} months. <b>Interest:</b> ${f.rate}% per year.${f.purpose ? ` <b>Purpose:</b> ${esc(f.purpose)}` : ''}</p>${f.notes.length ? `<h5>Loan policy: conditions not met</h5><ul>${f.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`);
+    if (f) document.getElementById('detModalBody').insertAdjacentHTML('afterbegin', `<div class="lv-info" data-loan="${esc(f._dbId)}" style="margin:0"><p><b>Term:</b> ${f.term} months. <b>Interest:</b> ${f.rate}% per year.${f.purpose ? ` <b>Purpose:</b> ${esc(f.purpose)}` : ''}</p>${f.notes.length ? `<h5>Loan policy: conditions not met</h5><ul>${f.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}${f.status === 'Pending' ? `<button type="button" class="as-btn alt sm" data-policy="${esc(f._dbId)}">Loan policy and guarantee</button>` : ''}</div>`);
     if (f?._dbId) window.vxKit.rpc('loan_credit', { p_loan: f._dbId }).then(c => {
       const at = document.querySelector('#detModalBody .lv-info'); if (!c || !at || at.dataset.loan !== f._dbId) return;
       const why = { id: 'no limit, the ID is not checked', late: 'no limit, a loan is late', months: 'no limit yet, a saver for too short' }[c.reason] || `borrowing limit ETB ${etb(c.credit_limit)}`;
@@ -196,7 +198,9 @@
     const f = LOAN_FILES.find(x => x.id === id);
     if (!live() || !f) return note('Reload the page and try again. Nothing was saved.');
     const said = await window.vxKit.sure(approve ? 'Vote to approve this loan?' : 'Vote to refuse this loan?', {
-      list: [['Loan', f.id], ['Member', f.customer], ['Amount', 'ETB ' + etb(f.reqAmt)]], text: 'A vote cannot be changed later.', yes: approve ? 'Yes, approve' : 'Refuse', red: !approve, reason: approve ? undefined : 'The other committee members read this.', optional: true
+      list: [['Loan', f.id], ['Member', f.customer], ['Amount', 'ETB ' + etb(f.reqAmt)]], text: 'A vote cannot be changed later.',
+      html: approve && f.notes.length ? `<p style="margin-top:12px"><b>Loan policy: not met yet</b></p><ul style="margin:4px 0 0;padding-left:18px">${f.notes.map(n => `<li>${window.vxKit.esc(n)}</li>`).join('')}</ul>` : '',
+      check: approve && f.notes.length ? 'I know this and approve the loan as an exception.' : undefined, yes: approve ? 'Yes, approve' : 'Refuse', red: !approve, reason: approve ? undefined : 'The other committee members read this.', optional: true
     });
     if (!said) return;
     const comment = said.note || null;

@@ -124,7 +124,7 @@
   const roleName = r => (ROLES.find(x => x[0] === r) || [0, nice(r)])[1];
 
   async function usersTab(el) {
-    const [profiles, extra, settings, groups, limits, committee, branches, devices, policy] = await Promise.all([
+    const [profiles, extra, settings, groups, limits, committee, branches, devices, policy, org] = await Promise.all([
       rows(sb().from('profiles').select('id, role, branch_id, staff_code, full_name, phone, account_status, created_at').neq('role', 'customer').order('created_at', { ascending: false })),
       rows(sb().from('employee_roles').select('user_id, role')),
       rows(sb().from('staff_settings').select('user_id, login, group_id, member_id, must_change_password, email_confirmed_at')),
@@ -133,33 +133,35 @@
       rows(sb().from('committee_members').select('user_id, is_active')),
       loadBranches(),
       rows(sb().from('staff_devices').select('user_id, last_seen')),
-      rows(sb().from('org_settings').select('staff_email_check, general_manager'))
+      rows(sb().from('org_settings').select('staff_email_check')),
+      rpc('org_profile')
     ]);
     const by = (list, id) => list.find(x => x.user_id === id) || {};
     const users = profiles.map(p => {
       const s = by(settings, p.id), seen = devices.filter(d => d.user_id === p.id).map(d => d.last_seen).sort().pop();
-      return { ...p, gm: policy[0]?.general_manager === p.id, roles: [...new Set([p.role, ...extra.filter(x => x.user_id === p.id).map(x => x.role)])], login: s.login || '', group_id: s.group_id, member_id: s.member_id,
+      return { ...p, gm: branches.filter(b => org.general_managers?.[b.id] === p.id).map(b => b.id), gmOther: org.general_manager === p.id, roles: [...new Set([p.role, ...extra.filter(x => x.user_id === p.id).map(x => x.role)])], login: s.login || '', group_id: s.group_id, member_id: s.member_id,
         group: groups.find(g => g.id === s.group_id)?.name || '', branch: branches.find(b => b.id === p.branch_id)?.name || 'Head office',
         unconfirmed: !!policy[0]?.staff_email_check && p.role !== 'super_admin' && (s.login || '').includes('@') && !s.email_confirmed_at,
         limits: by(limits, p.id), committee: !!by(committee, p.id).is_active, seen };
     });
-    const ctx = { gm: users.find(u => u.gm), groups: groups.filter(g => g.status === 'Active'), branches: branches.filter(b => b.is_active) };
+    const gmText = u => [...u.gm.map(id => branches.find(b => b.id === id).name), ...(u.gmOther ? ['other branches'] : [])].join(', ');
+    const ctx = { gmOf: id => users.find(u => u.gm.includes(id)), groups: groups.filter(g => g.status === 'Active'), branches: branches.filter(b => b.is_active) };
     el.innerHTML = head(`Users (${users.length})`, 'Staff who can sign in to this portal.', '<button type="button" class="as-btn" data-new>Register user</button>') + '<div class="as-card" data-t></div>';
     el.querySelector('[data-new]').onclick = () => userDialog(null, ctx);
     table(el.querySelector('[data-t]'), users, [
       ['Name', u => u.full_name, u => `<b>${esc(u.full_name)}</b><div class="as-sub">${esc([u.staff_code, u.phone].filter(Boolean).join(', '))}</div>`],
-      ['Username', u => u.login || '—'], ['Branch', u => u.branch], ['Role', u => [...(u.gm ? ['General Manager'] : []), ...u.roles.map(roleName)].join(', ')], ['Group', u => u.group || '—'],
+      ['Username', u => u.login || '—'], ['Branch', u => u.branch], ['Role', u => [...(gmText(u) ? [`General Manager (${gmText(u)})`] : []), ...u.roles.map(roleName)].join(', ')], ['Group', u => u.group || '—'],
       ['Last active', u => u.seen || '', u => esc(when(u.seen))],
       ['Status', u => nice(u.account_status), u => pill(nice(u.account_status), u.account_status === 'active' ? 'ok' : 'bad') + (u.unconfirmed ? '<div class="as-sub">Email not confirmed yet</div>' : '')]
     ], {
-      name: 'users', filters: [['branches', u => u.branch], ['roles', u => u.gm ? 'General Manager' : roleName(u.role)], ['statuses', u => nice(u.account_status)]], empty: 'No users yet.',
+      name: 'users', filters: [['branches', u => u.branch], ['roles', u => gmText(u) ? 'General Manager' : roleName(u.role)], ['statuses', u => nice(u.account_status)]], empty: 'No users yet.',
       actions: u => u.role === 'super_admin' ? [['log', 'Activity']] : [['edit', 'Edit'], ['pw', 'Password'], ['log', 'Activity'], ['lock', u.account_status === 'active' ? 'Lock' : 'Unlock', u.account_status === 'active' ? 'danger' : 'alt']],
       onAction: async (a, u) => {
         if (a === 'edit') return userDialog(u, ctx);
         if (a === 'pw') return passwordDialog(u);
         if (a === 'log') { auditStart = { actor: u.id, name: u.full_name }; return open('audit'); }
         const lock = u.account_status === 'active';
-        if (lock && !confirm(`Lock ${u.full_name}? They will be signed out and cannot sign in.${u.gm ? ' This is the General Manager, so loans will wait until you choose another person.' : ''}`)) return;
+        if (lock && !confirm(`Lock ${u.full_name}? They will be signed out and cannot sign in.${gmText(u) ? ` This person is the General Manager of ${gmText(u)}, so loans there will wait until you choose another person.` : ''}`)) return;
         if (await act(() => staffFn('update_staff', { user_id: u.id, account_status: lock ? 'suspended' : 'active' }), lock ? 'User locked' : 'User unlocked')) open('users');
       }
     });
@@ -178,13 +180,16 @@
       <label>Confirm password<input class="pay-input" name="password2" type="password" minlength="10" required autocomplete="new-password"></label>`}
       <label>Branch<select class="pay-input" name="branch_id" required>${opts(ctx.branches.map(b => [b.id, `${b.name} (${b.code})`]), u?.branch_id, 'Select branch')}</select></label>
       <label>User group<select class="pay-input" name="group_id">${opts(ctx.groups.map(g => [g.id, g.name]), u?.group_id, 'No group: use role permissions')}</select></label>
-      <fieldset class="full"><legend>Roles</legend><div class="as-checks">${ROLES.map(([v, l]) => `<label class="as-check"><input type="checkbox" name="roles" value="${v}" ${u?.roles.includes(v) ? 'checked' : ''}> ${l}</label>`).join('')}<label class="as-check"><input type="checkbox" name="gm" ${u?.gm ? 'checked' : ''}> General Manager</label></div>
-      <p class="as-sub" style="margin:6px 0 0">General Manager is an extra task on top of the other roles: this person approves the loans of all branches after the credit committee. Only one person has it.${ctx.gm && ctx.gm.id !== u?.id ? ` Now: ${esc(ctx.gm.full_name)}.` : ''}</p></fieldset>
+      <fieldset class="full"><legend>Roles</legend><div class="as-checks">${ROLES.map(([v, l]) => `<label class="as-check"><input type="checkbox" name="roles" value="${v}" ${u?.roles.includes(v) ? 'checked' : ''}> ${l}</label>`).join('')}<label class="as-check"><input type="checkbox" name="gm"> General Manager of the branch</label></div>
+      <p class="as-sub" style="margin:6px 0 0">General Manager is an extra task on top of the other roles: this person approves the loans of the branch chosen above, after the credit committee. Each branch has one. <span data-gm-now></span></p></fieldset>
       <label>Transaction approval limit (ETB)<input class="pay-input" name="tx" type="number" min="0" step="0.01" value="${Number(u?.limits.tx_approval_limit) || ''}"><small>Blank uses the group limit, or 50,000.</small></label>
       <label>Loan approval limit (ETB)<input class="pay-input" name="loan" type="number" min="0" step="0.01" value="${Number(u?.limits.loan_approval_limit) || ''}"></label>
       <label class="as-check full"><input type="checkbox" name="committee" ${u?.committee ? 'checked' : ''}> Loan approval committee member</label></div>`, {
       save: u ? 'Save changes' : 'Create user',
       onOpen: form => {
+        // The tick belongs to the branch that is chosen in this form.
+        const branchGm = () => { const g = ctx.gmOf(form.branch_id.value), other = u?.gmOther ? ' This person also approves for all branches without their own (Admin, Transactions).' : ''; form.gm.checked = !!u && g?.id === u.id; form.querySelector('[data-gm-now]').textContent = (g && g.id !== u?.id ? `Now: ${g.full_name}.` : '') + other; };
+        form.branch_id.onchange = branchGm; branchGm();
         const box = form.querySelector('[data-link]'), out = form.querySelector('[data-member]');
         const show = m => {
           member = m;
@@ -204,8 +209,9 @@
         if (!roles.length) throw new Error('Choose at least one role');
         if (linked && !member) throw new Error('Find the member first, or untick the link');
         if (u && gm && u.account_status !== 'active') throw new Error('Unlock this person before making them the General Manager');
-        if (gm && ctx.gm && ctx.gm.id !== u?.id && !await window.vxKit.sure('Change the General Manager?', { yes: 'Yes, change', list: [['Now', ctx.gm.full_name], ['New', u ? u.full_name : f.get('full_name')]], text: 'Only one person can be the General Manager. Loans then go to the new person.' })) throw new Error('Nothing was saved. Untick General Manager, or confirm the change');
-        const saveGm = async id => { if (gm !== !!u?.gm) { await rpc('save_general_manager', { p_user: gm ? id : null }); applyOrg(await rpc('org_profile')); } };
+        const place = f.get('branch_id'), had = ctx.gmOf(place);
+        if (gm && had && had.id !== u?.id && !await window.vxKit.sure('Change the General Manager?', { yes: 'Yes, change', list: [['Branch', ctx.branches.find(b => b.id === place)?.name], ['Now', had.full_name], ['New', u ? u.full_name : f.get('full_name')]], text: 'A branch has one General Manager. Its loans then go to the new person.' })) throw new Error('Nothing was saved. Untick General Manager, or confirm the change');
+        const saveGm = async id => { if (gm !== (!!had && had.id === u?.id)) { await rpc('save_branch_general_manager', { p_branch: place, p_user: gm ? id : null }); applyOrg(await rpc('org_profile')); } };
         const common = { roles, branch_id: f.get('branch_id'), committee_member: form.committee.checked, tx_approval_limit: Number(f.get('tx') || 0), loan_approval_limit: Number(f.get('loan') || 0) };
         const settings = (id, login, must) => rpc('admin_save_staff_settings', { p_user_id: id, p_login: login, p_group_id: f.get('group_id') || null, p_member_id: linked ? member.id : null, p_must_change: must });
         if (u) {
