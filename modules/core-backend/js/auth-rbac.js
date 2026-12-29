@@ -74,6 +74,7 @@
 
     window.vertexAuthProfile = profile;
     if (typeof staffOfficer !== 'undefined') staffOfficer = { id: profile.staff_code || '', name: profile.full_name || '', branch: branchName };
+    window.vxApplyMenu?.(); // the rights of the user group decide last
   }
 
 
