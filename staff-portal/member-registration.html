@@ -1670,11 +1670,11 @@
               <button type="button" class="pay-sub-btn" onclick="filterAccTab('Pending', this)">PENDING <span class="pay-sub-badge" data-ld-badge="accounts" hidden></span></button>
               <button type="button" class="pay-sub-btn" onclick="filterAccTab('Verified', this)">VERIFIED</button>
               <div style="position:relative;display:inline-block">
-                <button type="button" class="pay-sub-btn" onclick="const m=document.getElementById('suspSubMenu');m.hidden=!m.hidden;filterAccTab('Suspended', this)">SUSPENSION ▾</button>
+                <button type="button" class="pay-sub-btn" aria-haspopup="true" aria-expanded="false" aria-controls="suspSubMenu" data-susp onclick="filterAccTab('Suspended', this)">SUSPENSION ▾</button>
                 <div id="suspSubMenu" hidden style="position:absolute;top:100%;left:0;margin-top:4px;background:#fff;border:1px solid rgba(21,79,75,0.15);border-radius:10px;box-shadow:0 8px 20px rgba(10,38,36,0.12);padding:4px;z-index:50;min-width:170px;display:flex;flex-direction:column;gap:2px">
-                  <button type="button" class="pay-sub-btn" style="text-align:left;width:100%" onclick="filterAccTab('Credit Suspension', this);document.getElementById('suspSubMenu').hidden=true">CREDIT SUSPENSION</button>
-                  <button type="button" class="pay-sub-btn" style="text-align:left;width:100%" onclick="filterAccTab('Debit Suspension', this);document.getElementById('suspSubMenu').hidden=true">DEBIT SUSPENSION</button>
-                  <button type="button" class="pay-sub-btn" style="text-align:left;width:100%" onclick="filterAccTab('Under Suspension', this);document.getElementById('suspSubMenu').hidden=true">UNDER SUSPENSION</button>
+                  <button type="button" class="pay-sub-btn" style="text-align:left;width:100%" onclick="filterAccTab('Credit Suspension', this)">CREDIT SUSPENSION</button>
+                  <button type="button" class="pay-sub-btn" style="text-align:left;width:100%" onclick="filterAccTab('Debit Suspension', this)">DEBIT SUSPENSION</button>
+                  <button type="button" class="pay-sub-btn" style="text-align:left;width:100%" onclick="filterAccTab('Under Suspension', this)">UNDER SUSPENSION</button>
                 </div>
               </div>
               <button type="button" class="pay-sub-btn" onclick="filterAccTab('Inactive', this)">INACTIVE</button>
@@ -2035,6 +2035,7 @@
 <script src="js/guarantees.js"></script>
 <script src="js/loan-collect.js"></script>
 <script src="js/daily-reports.js"></script>
+<script src="js/departments.js"></script>
 <script src="js/loan-policy.js"></script>
 <script src="js/app-access.js"></script>
 <script src="js/member-checks.js"></script>

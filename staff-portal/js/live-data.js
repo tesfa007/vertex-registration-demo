@@ -96,10 +96,20 @@
     if (n) box.querySelector('button').onclick = () => filterAccTab('Pending', tabOf('Pending'));
   }
   const accountTab = window.filterAccTab;
-  window.filterAccTab = function () { accountTab.apply(this, arguments); accountLine(); };
+  // The menu under Suspension: it closes with every other tab, a choice in it, a click elsewhere and Escape.
+  const susp = document.querySelector('#accSubBar [data-susp]'), suspMenu = $id('suspSubMenu');
+  const suspOpen = on => { suspMenu.hidden = !on; susp.setAttribute('aria-expanded', on); };
+  window.filterAccTab = function (status, btn) {
+    const open = btn === susp && suspMenu.hidden;
+    accountTab.apply(this, arguments); suspOpen(open);
+    if (suspMenu.contains(btn)) susp.classList.add('active');
+    accountLine();
+  };
+  document.addEventListener('click', e => { if (!suspMenu.hidden && !susp.contains(e.target) && !suspMenu.contains(e.target)) suspOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !suspMenu.hidden) { suspOpen(false); susp.focus(); } });
   function accountTabs(w) {
     ['Verified', 'Inactive', 'Dormant', 'Closed'].forEach(s => count(tabOf(s), a => a.status === s));
-    count(document.querySelector('#accSubBar [onclick*="suspSubMenu"]'), a => /suspen/i.test(a.status));
+    count(document.querySelector('#accSubBar [data-susp]'), a => /suspen/i.test(a.status));
     waitingAccounts = w.accounts || 0;
     accountLine();
   }
