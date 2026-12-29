@@ -1068,6 +1068,7 @@
   /* ---------- shell ---------- */
   const TABS = [
     ['org', 'Organization', () => isSuper(), orgTab], ['users', 'Users', () => isSuper(), usersTab], ['groups', 'User groups', () => isSuper(), groupsTab],
+    ['departments', 'Departments', () => isSuper(), el => window.vxDepartments(el)],
     ['branches', 'Branches', () => isSuper(), branchesTab], ['tx', 'Transactions', () => isSuper(), txTab],
     ['calendar', 'Calendar', () => can('calendar.manage') || can('calendar.verify') || can('calendar.decide'), calendarTab],
     ['messages', 'Messages', () => can('messages.send'), el => window.vxMessagesPage(el)], ['audit', 'Audit log', () => true, auditTabView], ['devices', 'Device access', () => isSuper(), devicesTab],

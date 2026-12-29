@@ -52,7 +52,7 @@ dialog.as-dialog::backdrop { background: rgba(10,43,41,.5); }
 .as-dialog .x { all: unset; cursor: pointer; font-size: 22px; line-height: 1; padding: 2px 8px; color: var(--mut); }
 .as-dialog .body { padding: 18px 20px; }
 .as-dialog footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid rgba(21,79,75,.1); position: sticky; bottom: 0; background: #fff; }
-.as-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.as-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
 .as-group { border: 1px solid rgba(21,79,75,.12); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: #fff; }
 .as-group h3 { margin: 0; font-size: 14.5px; }
 .as-group .as-row:last-child { margin-top: auto; }
