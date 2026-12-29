@@ -674,7 +674,7 @@
     const r = o.loan_late, box = document.createElement('form'), all = [...r.steps, ...Array(10)].slice(0, Math.min(10, r.steps.length + 2));
     const n = (name, label, val, more, hint) => `<label>${label}<input class="pay-input" name="${name}" type="number" required value="${esc(val)}" ${more}><small>${hint}</small></label>`;
     box.style.marginTop = '14px';
-    box.innerHTML = `<p class="as-err" role="alert" hidden></p><section class="as-card"><h2>Late loan payments</h2><div class="as-form">${n('penalty', 'Penalty per missed month (%)', r.penalty, 'min="0" max="100" step="0.01"', 'Of the unpaid loan and interest. 0 means no penalty.')}${n('extend_months', 'Longest extension (months)', r.extend_months, 'min="1" max="60"', 'Approved by the branch manager, or a group with this permission.')}${n('extend_times', 'Extensions per loan', r.extend_times, 'min="0" max="10"', '0 means no extension.')}</div>
+    box.innerHTML = `<p class="as-err" role="alert" hidden></p><section class="as-card"><h2>Late loan payments</h2><div class="as-form">${n('penalty', 'Penalty per missed month (%)', r.penalty, 'min="0" max="100" step="0.01"', 'Of the unpaid loan and interest. 0 means no penalty.')}${n('extend_months', 'Longest extension (months)', r.extend_months, 'min="1" max="60"', 'Approved by the branch manager, or a group with this permission.')}${n('extend_times', 'Extensions per loan', r.extend_times, 'min="0" max="10"', '0 means no extension.')}${n('c_days', 'Use savings after (days late)', o.loan_collect?.days ?? 90, 'min="1" max="9999"', 'Savings of the borrower, or of a member who guarantees. 90 in the loan policy.')}${n('c_notice', 'Notice to the member (days)', o.loan_collect?.notice ?? 14, 'min="0" max="365"', 'Nothing is taken before this time is over.')}</div>
       <p class="as-sub" style="margin:14px 0 8px">Steps for a late loan. Clear a row to remove it.</p>${all.map((s, i) => `<div class="late-row"><label>Days late<input class="pay-input" type="number" min="0" max="9999" name="d${i}" value="${s?.[0] ?? ''}"></label><label>Step<input class="pay-input" maxlength="60" name="s${i}" value="${esc(s?.[1] ?? '')}"></label></div>`).join('')}</section>
       <button class="as-btn">Save late payment rules</button>`;
     el.appendChild(box);
@@ -684,6 +684,7 @@
       const f = new FormData(box), steps = all.map((_, i) => [f.get('d' + i), f.get('s' + i).trim()]).filter(s => s[0] !== '' || s[1]);
       try {
         await rpc('save_loan_late', { p: { penalty: f.get('penalty'), extend_months: f.get('extend_months'), extend_times: f.get('extend_times'), steps } });
+        await rpc('save_loan_collect', { p: { days: f.get('c_days'), notice: f.get('c_notice') } });
         applyOrg(await rpc('org_profile')); say('Late payment rules saved');
       } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
       btn.disabled = false;
