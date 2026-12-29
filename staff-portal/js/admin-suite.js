@@ -1168,7 +1168,7 @@
     show('cbsNavPayment', any('finance.deposit', 'finance.withdrawal', 'finance.transfer', 'finance.fee', 'branch.approve'));
     show('cbsNavLoan', any('loans.process_branch', 'loans.extend', 'finance.disburse_loan') || !!me().committee_members?.is_active);
     show('cbsNavAudit', any('audit.read_only'));
-    show('cbsNavReports', any('branch.reports'));
+    show('cbsNavReports', true);
   }
 
   function firstPassword() {

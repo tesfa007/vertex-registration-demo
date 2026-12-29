@@ -121,7 +121,7 @@
               <line x1="12" y1="20" x2="12" y2="4" />
               <line x1="6" y1="20" x2="6" y2="14" />
             </svg>
-            <span>Reports</span>
+            <span>Reports</span><span class="cbs-nav-badge" data-ld-badge="reports" hidden></span>
           </button>
           <button type="button" class="cbs-nav-item" id="cbsNavAdmin" onclick="navTo('adminView')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
@@ -1232,7 +1232,8 @@
           </div>
 
           <div class="pay-sub-bar" id="repSubBar" style="margin-bottom:14px">
-            <button type="button" class="pay-sub-btn active" data-rep-tab="finRep" onclick="openRepTab('finRep', this)">Financial Statements &amp; GL</button>
+            <button type="button" class="pay-sub-btn active" data-rep-tab="daily" onclick="openRepTab('daily', this)">Daily Reports <span class="pay-sub-badge" data-ld-badge="reports" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="finRep" onclick="openRepTab('finRep', this)">Financial Statements &amp; GL</button>
             <button type="button" class="pay-sub-btn" data-rep-tab="loanRep" onclick="openRepTab('loanRep', this)">Credit &amp; Portfolio Analytics</button>
             <button type="button" class="pay-sub-btn" data-rep-tab="hoRep" onclick="openRepTab('hoRep', this)">Head Office Reports</button>
             <button type="button" class="pay-sub-btn" data-rep-tab="hoFin" onclick="openRepTab('hoFin', this)">HQ Treasury &amp; Closing</button>
@@ -1251,7 +1252,8 @@
           <div id="repOverviewVisuals"></div>
 
           <!-- DYNAMIC CARD CATALOG PANE (FOR FINANCIAL, LOAN, HO, HO FINANCE, NBE, AML) -->
-          <div id="repPaneCatalog" class="rep-pane"></div>
+          <div id="repPaneDaily" class="rep-pane"></div>
+          <div id="repPaneCatalog" class="rep-pane" hidden></div>
 
           <!-- OFFICE GLS PANE -->
           <div id="repPaneOfficeGls" class="rep-pane" hidden></div>
@@ -2032,6 +2034,7 @@
 <script src="js/batch-jobs.js"></script>
 <script src="js/guarantees.js"></script>
 <script src="js/loan-collect.js"></script>
+<script src="js/daily-reports.js"></script>
 <script src="js/loan-policy.js"></script>
 <script src="js/app-access.js"></script>
 <script src="js/member-checks.js"></script>

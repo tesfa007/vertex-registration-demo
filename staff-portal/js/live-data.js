@@ -73,6 +73,7 @@
     notices: w => [w.notices, 'payments from the app to check'],
     loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collections || 0), `${w.loans_committee || 0} for the committee, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${w.guarantees || 0} collateral to check, ${w.collections || 0} times savings to use for a late loan`],
     write_offs: w => [(w.write_offs || 0) + (w.collections || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings to use for a late loan`],
+    reports: w => [(w.reports_mine || 0) + (w.reports_check || 0), `${w.reports_mine || 0} of my daily reports to submit, ${w.reports_check || 0} to approve`],
     loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
     guarantees: w => [w.guarantees, 'collateral from the app to check'],
     instant: w => [w.instant, 'instant credit requests waiting for you'],
@@ -439,11 +440,13 @@
     amlRep: ['Money laundering checks', 'These lists show transactions worth a closer look. Case files and reports to the authorities are kept outside the system.'],
     loanRep: ['Late payments', 'Loans whose whole term has ended are listed under Loans past their term. Days late are not calculated.']
   };
-  let repTab = 'finRep';
+  let repTab = 'daily';
   window.openRepTab = (tab, btn) => {
-    repTab = GROUPS[tab] ? tab : 'finRep';
-    document.querySelectorAll('#repSubBar .pay-sub-btn').forEach(b => b.classList.toggle('active', btn ? b === btn : b.dataset.repTab === repTab));
-    document.querySelectorAll('.rep-pane').forEach(p => { p.hidden = p.id !== 'repPaneCatalog'; });
+    // Who has no right to branch reports still has their own daily reports.
+    const all = isSuper() || can('branch.reports') || (!window.vxAccess?.group && (me()?.all_roles || [me()?.role]).includes('auditor'));
+    repTab = GROUPS[tab] && all ? tab : 'daily';
+    document.querySelectorAll('#repSubBar .pay-sub-btn').forEach(b => { b.classList.toggle('active', b.dataset.repTab === repTab); b.hidden = !all && b.dataset.repTab !== 'daily'; });
+    document.querySelectorAll('.rep-pane').forEach(p => { p.hidden = p.id !== (repTab === 'daily' ? 'repPaneDaily' : 'repPaneCatalog'); });
     $id('repPaneCatalog').replaceChildren();
     paint();
   };
@@ -471,7 +474,7 @@
     loanPaneGroups: registerPane('loan_group', 'A list only. Loans are given to single members.'), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
     loanPaneConfig: say2('Loan settings', 'Interest is set per product under Loan Portfolio, Products. The levels of a product set the largest loan, the longest term and the savings and shares needed. A Super Admin chooses in Admin, Transactions whether a loan that does not meet them is refused or shown to the committee. The votes needed for each loan are shown under Credit Committee; members are chosen under Admin, Users. The number of votes is fixed. The penalty, the steps for late loans and the extension are set in Admin, Transactions. Late loans are listed under Loan Performance.'),
     loanPaneRequests: box => window.vxInstantRequests(box), loanPaneSteps: box => window.vxLoanDesk(box),
-    auditPaneOverview: auditOverview, auditPaneList: auditList, repPaneCatalog: reports
+    auditPaneOverview: auditOverview, auditPaneList: auditList, repPaneCatalog: reports, repPaneDaily: box => window.vxDailyReports(box)
   };
   const turns = {};
   async function paintOne(id) {

@@ -629,7 +629,7 @@
         if (typeof openAuditTab === 'function') openAuditTab('overview');
       } else if (target === 'reportsView') {
         view('reportsView');
-        if (typeof openRepTab === 'function') openRepTab('finRep');
+        if (typeof openRepTab === 'function') openRepTab('daily');
       } else if (target === 'adminView') {
         view('adminView');
         renderAdminStaff();

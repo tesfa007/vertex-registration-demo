@@ -54,7 +54,7 @@
       cbsNavSettingsConfig: isSuper,
       cbsNavAdmin: isSuper || isBranchAdmin,
       cbsNavAudit: isSuper || isBranchMgr || isAuditor,
-      cbsNavReports: isSuper || isBranchMgr || isFinance || isAuditor,
+      cbsNavReports: true, // everybody has daily reports; the other tabs are limited in live-data.js
       cbsNavFinance: isSuper || isBranchMgr || isFinance,
       cbsNavLoan: isSuper || isBranchMgr || isLoan || Boolean(profile.committee_members?.is_active)
     };
