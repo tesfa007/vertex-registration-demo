@@ -30,12 +30,14 @@
   const KINDS = [
     ['waiting_tx', 'Transactions waiting for approval', () => can('branch.approve')], ['waiting_member', 'New members to verify', () => can('kyc.verify_branch')],
     ['waiting_account', 'Accounts and shares waiting for approval', () => can('branch.approve')], ['waiting_loan', 'Loans waiting for a decision or payout', () => can('finance.disburse_loan') || !!me().committee_members?.is_active],
+    ['my_report', 'My daily report to submit', () => true], ['waiting_report', 'Daily reports waiting for my approval', () => true],
     ['result', 'Answers to my own requests, and summaries', () => true]
   ];
   const GO = {
     waiting_tx: ['cbsNavPayment', () => { window.navTo('paymentView'); window.openPayTab('authorize'); }], waiting_loan: ['cbsNavLoan', () => window.vxLoanPanel ? window.vxLoanPanel() : window.navTo('loanView')],
     mass: ['cbsNavPayment', () => { window.navTo('paymentView'); window.openPayTab('mass'); }],
     app: ['cbsNavPayment', () => { window.navTo('paymentView'); window.openPayTab('app'); }],
+    my_report: ['cbsNavReports', () => window.navTo('reportsView')],
     waiting_member: ['cbsNavRegistration', () => window.navTo('regHub')], waiting_account: ['cbsNavRegistration', () => window.openAccountsModule()]
   };
   const ui = { msg: null, bell: null, counts: {}, told: null };
@@ -77,10 +79,10 @@
     box.innerHTML = '<p class="as-empty">Loading</p>';
     let d;
     try { d = await rpc('my_notifications'); } catch (x) { box.innerHTML = `<p class="as-err">${esc(x.message)}</p>`; return; }
-    const kinds = KINDS.filter(k => k[2]());
+    const kinds = KINDS.filter(k => k[2]()), goOf = n => n.title.startsWith('Transfer file') ? 'mass' : n.title.startsWith('Payment from the app') ? 'app' : /Open Reports, Daily Reports\.$/.test(n.body) ? 'my_report' : n.kind;
     box.innerHTML = `<div data-list>${d.list.map(n => {
-      const go = GO[n.title.startsWith('Transfer file') ? 'mass' : n.kind], open = go && !document.getElementById(go[0])?.hidden;
-      return `<div class="as-notice ${n.read_at ? '' : 'new'}"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><div class="ms-line"><span class="as-sub">${esc(when(n.created_at))}</span>${open ? `<button type="button" class="as-btn alt sm" data-go="${n.title.startsWith('Payment from the app') ? 'app' : n.title.startsWith('Transfer file') ? 'mass' : n.kind}">Open</button>` : ''}</div></div>`;
+      const go = GO[goOf(n)], open = go && !document.getElementById(go[0])?.hidden;
+      return `<div class="as-notice ${n.read_at ? '' : 'new'}"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><div class="ms-line"><span class="as-sub">${esc(when(n.created_at))}</span>${open ? `<button type="button" class="as-btn alt sm" data-go="${goOf(n)}">Open</button>` : ''}</div></div>`;
     }).join('') || '<p class="as-empty">No notifications yet. You are told here when work waits for you or a request of yours is answered.</p>'}</div>
       <details class="as-acc"><summary>Choose what you are told about</summary><div>${kinds.map(k => `<label class="as-check"><input type="checkbox" data-kind="${k[0]}" ${d.muted.includes(k[0]) ? '' : 'checked'}> <span>${esc(k[1])}</span></label>`).join('')}</div></details>`;
     box.onclick = e => { const b = e.target.closest('[data-go]'); if (b) GO[b.dataset.go][1](); };

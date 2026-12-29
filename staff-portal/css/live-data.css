@@ -50,3 +50,18 @@
 /* The table is wider than the page: its buttons stay in view. */
 #mod-accounts .dash-table :is(th, td):last-child:not([colspan]) { position: sticky; right: 0; background: #fff; box-shadow: -8px 0 10px -8px rgba(10,38,36,.25); white-space: nowrap; }
 #mod-accounts .dash-table thead th:last-child:not([colspan]) { background: #F4F7F6; }
+
+/* Daily reports */
+.dr-line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(21,79,75,.12); font-size: 13.5px; }
+.dr-line:first-of-type { border-top: 0; }
+.dr-step { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.dr-step .as-btn { font-size: 16px; line-height: 1; padding: 6px 12px; }
+.dr-tools { align-items: center; margin-bottom: 14px; }
+.dash-table .dr-dept td { background: #F4F7F6; }
+.dash-table .dr-in { padding-left: 28px; }
+.dash-table .dr-group th { text-align: left; background: #F4F7F6; }
+.dr-h { margin: 18px 0 8px; font-size: 14px; }
+.dr-kv { margin-bottom: 14px; }
+.dr-kv .as-pill { display: inline-block; margin-top: 2px; }
+[data-book] .dash-stat-value { font-size: 19px; white-space: normal; }
+@media (max-width: 640px) { .dr-tools .ld-seg { width: 100%; } .dr-tools .ld-seg button { flex: 1; padding: 6px 2px; text-align: center; font-size: 11.5px; } }
