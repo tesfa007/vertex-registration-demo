@@ -229,7 +229,7 @@
 
   // Change account status in the database first (when the row is a real account), then update the screen.
   async function setAccStatus(a, status, okMsg, bad) {
-    const [title, yes, text] = { Verified: a.status === 'Pending' ? ['Approve this account?', 'Yes, approve', 'The member can use the account at once.'] : ['Activate this account?', 'Yes, activate', 'Money can move on this account again.'],
+    const [title, yes, text] = { Verified: waits(a) ? ['Approve this account?', 'Yes, approve', 'The member can use the account at once.'] : ['Activate this account?', 'Yes, activate', 'Money can move on this account again.'],
       Suspended: ['Suspend this account?', 'Suspend', 'No money can move on it until it is activated again.'], Closed: ['Close this account?', 'Close account', 'A closed account cannot be used any more.'] }[status];
     if (!await window.vxKit.sure(title, { yes, text, red: !!bad, list: [['Member', a.name], ['Account', a.accNo], ['Category', a.cat], ['Balance (ETB)', String(a.balance ?? '')]] })) return;
     const r = await window.vertexFinanceOps.setAccountStatus(a._dbId, status);
@@ -237,6 +237,8 @@
     window.vxKit.finished({ Verified: 'Account is active', Suspended: 'Account suspended', Closed: 'Account closed' }[status], okMsg, { no: !!bad }); await window.vertexFinanceOps.refresh();
   }
 
+  const waits = a => a.status === 'Pending' || a.status === 'New';
+  const approve = a => setAccStatus(a, 'Verified', `Account ${a.accNo} (${a.name}) is now Verified & Active`);
   const baseAccounts = window.renderAccountsTable;
   window.renderAccountsTable = function () {
     baseAccounts();
@@ -246,7 +248,7 @@
       if (!accCell || !actCell) return;
       const a = CBS_ACCOUNTS_DATA.find(x => x.accNo === accCell.textContent.trim());
       if (!a) return;
-      actCell.innerHTML = `<button type="button" class="btn-table-action" data-acc-menu="${a.accNo}" title="Actions" style="padding:4px 10px;font-weight:800;font-size:15px">⋮</button>`;
+      actCell.innerHTML = `${waits(a) ? `<button type="button" class="as-btn sm" data-acc-ok="${a.accNo}">Approve</button> ` : ''}<button type="button" class="btn-table-action" data-acc-menu="${a.accNo}" title="Actions" style="padding:4px 10px;font-weight:800;font-size:15px">⋮</button>`;
     });
   };
 
@@ -260,6 +262,8 @@
 
   if (el('accTableBody')) {
     el('accTableBody').addEventListener('click', e => {
+      const ok = e.target.closest('[data-acc-ok]'), waiting = ok && CBS_ACCOUNTS_DATA.find(x => x.accNo === ok.dataset.accOk);
+      if (waiting) return approve(waiting);
       const menuBtn = e.target.closest('[data-acc-menu]');
       if (!menuBtn) return;
       e.stopPropagation();
@@ -285,8 +289,8 @@
       };
 
       item('👁 Open Details', () => openDetailModal('ACCOUNT', a.name, [['Account no.', a.accNo], ['Category', a.cat], ['Balance (ETB)', a.balance], ['Status', a.status]], '', a.custNo));
-      if (a.status === 'Pending') {
-        item('✓ Approve', () => setAccStatus(a, 'Verified', `Account ${a.accNo} (${a.name}) is now Verified & Active`));
+      if (waits(a)) {
+        item('✓ Approve', () => approve(a));
         item('✕ Close Account', () => setAccStatus(a, 'Closed', `Account ${a.accNo} closed`, true));
       } else if (a.status === 'Verified') {
         item('⏸ Suspend', () => setAccStatus(a, 'Suspended', `Account ${a.accNo} suspended`, true));

@@ -279,10 +279,16 @@
       <label>Loan approval limit (ETB)<input class="pay-input" name="loan_approval_limit" type="number" min="1" step="0.01" value="${esc(g?.loan_approval_limit)}"></label>
       <label>Can work from<input class="pay-input" name="allowed_from" type="time" value="${esc(g?.allowed_from?.slice(0, 5))}"><small>Ethiopian time (EAT), 24-hour. Blank means any time.</small></label>
       <label>Can work until<input class="pay-input" name="allowed_to" type="time" value="${esc(g?.allowed_to?.slice(0, 5))}"></label>
+      <p class="full as-sub" data-hours style="margin:0" role="status"></p>
       <label>Sign out after (minutes idle)<input class="pay-input" name="idle_minutes" type="number" min="1" max="480" value="${esc(g?.idle_minutes)}"></label>
       ${box('multiple_devices', g ? g.multiple_devices : true, 'Allow several devices', 'Off: each user works on one approved device only.')}
       ${box('multiple_users', g ? g.multiple_users : true, 'Allow several users', 'Off: only one person can be in this group.')}</div>`, {
       save: g ? 'Save changes' : 'Create and set permissions',
+      onOpen: d => {
+        const f = d.querySelector('[name=allowed_from]'), t = d.querySelector('[name=allowed_to]');
+        const tell = () => { d.querySelector('[data-hours]').textContent = !f.value && !t.value ? 'This group can work at any time.' : !f.value || !t.value ? 'Fill in both times, or leave both blank.' : `This group can work from ${clock(f.value)} to ${clock(t.value)}. Outside these hours its users cannot open the system.`; };
+        f.oninput = t.oninput = tell; tell();
+      },
       onSave: async (form, f) => {
         const data = Object.fromEntries(f);
         data.multiple_devices = form.multiple_devices.checked; data.multiple_users = form.multiple_users.checked;
@@ -1127,6 +1133,14 @@
     main.focus();
   }
 
+  // 00:00 is midnight and 12:00 is noon: said in words, because the two are easy to mix up.
+  const clock = t => { const [h, m] = t.split(':').map(Number); return !m && !h ? 'midnight' : !m && h === 12 ? '12 noon' : `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+  const timeNow = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit' });
+  function hoursText(reason) {
+    const h = /only from (\d\d:\d\d) to (\d\d:\d\d)/.exec(reason);
+    return h ? `<p>The working hours of your user group are <b>${clock(h[1])} to ${clock(h[2])}</b>, Ethiopian time (EAT). It is now ${clock(timeNow())}.</p><p class="as-sub">Come back at ${clock(h[1])}, or ask a Super Admin to change the hours in Admin, User groups.</p>` : `<p>${esc(reason)}.</p>`;
+  }
+
   function gate(a) {
     document.querySelector('.as-gate')?.remove(); document.querySelector('.as-limited')?.remove();
     if (a.mode === 'custom' || a.mode === 'reports_only') { const n = document.createElement('div'); n.className = 'as-limited'; n.textContent = a.reason; document.body.appendChild(n); }
@@ -1134,7 +1148,7 @@
     if (a.email_check) return emailGate();
     const g = document.createElement('div');
     g.className = 'as-gate';
-    g.innerHTML = `<div role="alertdialog" aria-labelledby="asGateT"><h1 id="asGateT">You cannot work right now</h1><p>${esc(a.reason)}.</p>${/device/i.test(a.reason) ? `<p class="as-sub">Give this device code to your administrator: <b>${esc(a.device || 'none')}</b></p>` : ''}
+    g.innerHTML = `<div role="alertdialog" aria-labelledby="asGateT"><h1 id="asGateT">You cannot work right now</h1>${hoursText(a.reason)}${/device/i.test(a.reason) ? `<p class="as-sub">Give this device code to your administrator: <b>${esc(a.device || 'none')}</b></p>` : ''}
       <div class="as-row">${a.decisions.map(d => `<button type="button" class="as-btn" data-rule="${d.rule_id}">Open my branch today (${esc(d.name)})</button>`).join('')}<button type="button" class="as-btn alt" data-retry>Try again</button><button type="button" class="as-btn alt" data-out>Sign out</button></div></div>`;
     document.body.appendChild(g);
     g.querySelector('[data-retry]').onclick = () => location.reload();

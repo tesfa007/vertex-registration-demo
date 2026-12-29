@@ -79,8 +79,36 @@
     members: w => [w.members + w.accounts + w.shares, `${w.members} members, ${w.accounts} accounts and ${w.shares} share requests waiting`],
     kyc: w => [w.members, 'members waiting for the ID check'],
     accounts: w => [w.accounts, 'accounts waiting for approval'],
-    shares: w => [w.shares, 'share requests waiting for approval']
+    shares: w => [w.shares, 'share requests waiting for approval'],
+    shares_new: () => [newShares(), 'share purchases waiting for approval'],
+    share_changes: w => [(w.shares || 0) - newShares(), 'transfers and refunds waiting for a decision']
   };
+  const newShares = () => CBS_SHARES_DATA.filter(s => s.status === 'Pending').length;
+  // Account tabs: a quiet count per status, and one line that says what waits and opens it.
+  const tabOf = s => document.querySelector(`#accSubBar [onclick^="filterAccTab('${s}'"]`);
+  let waitingAccounts = 0;
+  function accountLine() {
+    const box = document.getElementById('accWaiting'), n = waitingAccounts;
+    if (!box) return;
+    box.hidden = !n || tabOf('Pending').classList.contains('active');
+    box.innerHTML = n ? `<span><b>${n}</b> ${n === 1 ? 'account is' : 'accounts are'} waiting for approval.</span><button type="button" class="as-btn sm">Show ${n === 1 ? 'it' : 'them'}</button>` : '';
+    if (n) box.querySelector('button').onclick = () => filterAccTab('Pending', tabOf('Pending'));
+  }
+  const accountTab = window.filterAccTab;
+  window.filterAccTab = function () { accountTab.apply(this, arguments); accountLine(); };
+  function accountTabs(w) {
+    ['Verified', 'Inactive', 'Dormant', 'Closed'].forEach(s => count(tabOf(s), a => a.status === s));
+    count(document.querySelector('#accSubBar [onclick*="suspSubMenu"]'), a => /suspen/i.test(a.status));
+    waitingAccounts = w.accounts || 0;
+    accountLine();
+  }
+  function count(tab, test) {
+    if (!tab) return;
+    const n = CBS_ACCOUNTS_DATA.filter(test).length;
+    let c = tab.querySelector('.ld-count');
+    if (!c) { tab.insertAdjacentHTML('beforeend', ' <span class="ld-count"></span>'); c = tab.querySelector('.ld-count'); }
+    c.hidden = !n; c.textContent = n.toLocaleString();
+  }
   async function badges() {
     if (!me() || window.vxAccess?.mode === 'blocked') return;
     let w;
@@ -91,6 +119,7 @@
       b.textContent = n > 99 ? '99+' : n || '';
       b.title = n > 0 ? `${text}` : '';
     });
+    accountTabs(w);
   }
   let badgeTimer = null;
   window.vxRefreshBadges = () => { cache = {}; clearTimeout(badgeTimer); badgeTimer = setTimeout(badges, 250); };

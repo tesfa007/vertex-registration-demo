@@ -42,3 +42,11 @@
 .as-tools .ld-f { margin: 0; }
 .ld-f select.pay-input { padding-right: 30px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23154F4B' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
 @media (max-width: 640px) { .dash-hero-card { flex-wrap: wrap; } .dash-hero-content, .dash-hero-actions { width: 100%; } }
+
+.ld-count { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(21,79,75,.1); color: inherit; }
+.ld-count[hidden], .ld-waiting[hidden] { display: none; }
+.pay-sub-btn.active .ld-count { background: rgba(255,255,255,.2); }
+.ld-waiting { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding: 10px 14px; border: 1px solid rgba(180,120,0,.3); border-radius: 10px; background: #FFF8E6; color: #5C4300; font-size: 13px; }
+/* The table is wider than the page: its buttons stay in view. */
+#mod-accounts .dash-table :is(th, td):last-child:not([colspan]) { position: sticky; right: 0; background: #fff; box-shadow: -8px 0 10px -8px rgba(10,38,36,.25); white-space: nowrap; }
+#mod-accounts .dash-table thead th:last-child:not([colspan]) { background: #F4F7F6; }
