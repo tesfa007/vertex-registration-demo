@@ -73,6 +73,8 @@
     notices: w => [w.notices, 'payments from the app to check'],
     loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.loans_committee || 0} for the committee, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${w.guarantees || 0} collateral to check, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
     write_offs: w => [(w.write_offs || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
+    costs: w => [w.costs, 'costs waiting for you'], postings: w => [w.postings, 'interest or dividend lists waiting for you'], reserves: w => [w.reserves, 'legal reserve waiting for you'],
+    finance: w => [(w.costs || 0) + (w.postings || 0) + (w.reserves || 0), `${w.costs || 0} costs, ${w.postings || 0} interest or dividend lists and ${w.reserves || 0} legal reserves waiting for you`],
     reports: w => [(w.reports_mine || 0) + (w.reports_check || 0), `${w.reports_mine || 0} of my daily reports to submit, ${w.reports_check || 0} to approve`],
     loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
     guarantees: w => [w.guarantees, 'collateral from the app to check'],
@@ -131,6 +133,8 @@
       b.title = n > 0 ? `${text}` : '';
     });
     accountTabs(w);
+    // A General Manager without the finance menu still gets it when a cost waits for them.
+    if (w.costs) $id('cbsNavFinance').hidden = false;
   }
   let badgeTimer = null;
   window.vxRefreshBadges = () => { cache = {}; clearTimeout(badgeTimer); badgeTimer = setTimeout(badges, 250); };
@@ -144,6 +148,8 @@
     cash_channel: ['Cash and channel position', 'Money in and out of the cash desk and each payment channel.', 'range'],
     cash_officer: ['Cash per officer', 'Cash each officer took in and paid out. Corrections are the cash moved back by approved reversals.', 'range'],
     income: ['Income', 'Fees and loan interest per month.', 'range'],
+    profit: ['Profit and loss', 'All income less all costs. Dividends and the legal reserve are taken from the profit, so they are not in it.', 'range'],
+    costs: ['Costs', 'Approved running costs. A cancelled cost is shown but not counted.', 'range'],
     savings: ['Savings by account category', 'Accounts and balances now.'],
     top_savers: ['Accounts by balance', 'Highest balance first.'],
     branches: ['Branches compared', 'Members, savings, shares and loans now.'],
@@ -316,6 +322,7 @@
     collateral: ['Collateral', 'collateral', [F('owner', 'Owner', { need: 1 }), F('category', 'Category', { from: 'collateral_category' }), F('estimated', 'Estimated value (ETB)', { num: 1, need: 1, money: 1 }), F('insurance', 'Insurance')], true],
     loan_group: ['Loan groups', 'group', [F('max_members', 'Most members', { num: 1, need: 1 }), F('guarantee', 'Guarantee')], true],
     charge: ['Charges', 'charge', [F('applies', 'Applies to', { of: ['Deposit', 'Withdrawal', 'Transfer', 'Loan', 'Account', 'Membership'] }), F('type', 'Type', { of: ['Fixed amount', 'Percentage'] }), F('amount', 'Amount or %', { num: 1, need: 1, money: 1 }), F('at_payout', 'Taken when a loan is paid out', { of: ['Yes'], hint: 'Only for charges on loans' })]],
+    cost_type: ['Kinds of costs', 'kind of cost', [F('description', 'What belongs here')]],
     asset: ['Assets', 'asset', [F('opening', 'Opening value (ETB)', { num: 1, need: 1, money: 1 }), F('depreciation', 'Depreciation so far (ETB)', { num: 1, money: 1 }), F('method', 'Method', { of: ['Straight line', 'Declining balance'] }), F('rate', 'Rate per year (%)', { num: 1 })], true]
   };
   // Levels of a loan product: months saved, savings %, shares %, largest loan, longest term. One level that fits is enough.
@@ -385,8 +392,11 @@
         let years = []; if (kind === 'dividend') try { years = await rpc('dividend_years'); } catch (x) { return say(x.message, true); }
         if (kind === 'dividend' && years.every(x => x.done)) return say('The dividends of the last three years are already prepared or paid', true);
         const when = kind === 'dividend' ? years.filter(x => !x.done).map(x => [x.day, x.name + (x.running ? ' (not over yet)' : '')]) : [...Array(12)].map((_, i) => new Date(Date.UTC(y, m - 2 - i, 1)).toISOString().slice(0, 10)).map(d => [d, monthOf(d)]);
-        return dialog('Prepare ' + RUN[kind].toLowerCase(), `<div class="as-form"><label>${kind === 'dividend' ? 'Financial year' : 'Month'}<select class="pay-input" name="period">${opts(when, when[0][0])}</select></label>${kind === 'dividend' ? '<label>Percent of the share capital<input class="pay-input" name="rate" type="number" min="0.01" max="100" step="0.01" required></label>' : ''}</div><p class="as-sub">${kind === 'dividend' ? 'For shares approved before the year ends, of members with an approved ID check. The first month of the year is set in Finance, Closing.' : 'Counted from the balance of every day, at the rate set in Admin, Transactions.'} Nothing is paid until the list is approved.</p>`, {
+        const form = dialog('Prepare ' + RUN[kind].toLowerCase(), `<div class="as-form"><label>${kind === 'dividend' ? 'Financial year' : 'Month'}<select class="pay-input" name="period">${opts(when, when[0][0])}</select></label>${kind === 'dividend' ? '<label>Percent of the share capital<input class="pay-input" name="rate" type="number" min="0.01" max="100" step="0.01" required><small data-room></small></label>' : ''}</div><p class="as-sub">${kind === 'dividend' ? 'For shares approved before the year ends, of members with an approved ID check. The first month of the year is set in Finance, Closing.' : 'Counted from the balance of every day, at the rate set in Admin, Transactions.'} Nothing is paid until the list is approved.</p>`, {
           save: 'Prepare the list', onSave: async (_, f) => { await rpc('prepare_posting', { p_kind: kind, p_period: f.get('period'), p_rate: f.get('rate') || null }); say('The list waits for approval'); paintOne('finPaneDividends'); } });
+        // What the profit still allows for the chosen year.
+        const pick = form.querySelector('[name=period]'), room = form.querySelector('[data-room]'), tell = () => { const x = years.find(q => q.day === pick.value); if (room) room.textContent = x?.room == null ? '' : `The profit allows up to ${etb(x.room)}.`; };
+        pick.onchange = tell; return tell();
       }
       if (!v) return;
       const r = list.find(x => x.id === v.dataset.run); let lines;
@@ -444,8 +454,8 @@
 
   /* ---------- report groups ---------- */
   const GROUPS = {
-    finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_parts', 'loans_closed', 'loans_past_term', 'loans_written_off', 'top_borrowers'],
-    hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['trial', 'cash_channel', 'income'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
+    finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income', 'costs', 'profit'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_parts', 'loans_closed', 'loans_past_term', 'loans_written_off', 'top_borrowers'],
+    hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['trial', 'cash_channel', 'income', 'costs', 'profit'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
     amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_share_refund', 'tx_fee', 'tx_loan_interest', 'tx_savings_interest', 'tx_dividend', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
     custRep: ['member_kind', 'member_gender', 'member_month', 'member_channel', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase', 'tx_share_refund'], onboardRep: ['member_month', 'member_channel']
   };
@@ -477,7 +487,8 @@
     finPaneCashPos: reportPane('cash', ['cash_channel', 'cash_officer']), finPaneGlReports: reportPane('gl', ['movement', 'savings', 'branches']),
     finPaneDividends: postings,
     finPaneAssets: registerPane('asset', 'Kept by hand. Depreciation is not posted automatically.'), finPaneIncome: reportPane('income', ['income']),
-    finPaneProfitLoss: reportPane('pl', ['income'], { before: note('Profit and loss', 'This is the income side. Interest paid on savings and loan losses are in the trial balance. Other expenses are kept outside the system, so no profit is calculated here.') }),
+    finPaneProfitLoss: async box => { const years = document.createElement('div'), report = document.createElement('div'); box.append(years, report); await K.profit(years); await reportPane('pl', ['profit', 'costs', 'income'])(report); },
+    finPaneCosts: box => K.costs(box),
     finPaneClosing: box => K.closing(box),
     payPaneOverview: payOverview, payPaneDop: reportPane('dop', ['cash_officer'], { today: true }),
     payPaneBackdate: box => K.backDate(box),
@@ -490,6 +501,7 @@
     loanPaneRequests: box => window.vxInstantRequests(box), loanPaneSteps: box => window.vxLoanDesk(box),
     auditPaneOverview: auditOverview, auditPaneList: auditList, repPaneCatalog: reports, repPaneDaily: box => window.vxDailyReports(box)
   };
+  K.costKinds = registerPane('cost_type', 'The choices when a cost is recorded. Approved costs keep their name when the list changes.', 'finPaneCosts');
   const turns = {};
   async function paintOne(id) {
     const el = $id(id);

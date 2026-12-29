@@ -489,6 +489,7 @@
     await committeeRules(el);
     await window.vxGeneralManager?.(el, o);
     lateRules(el, o);
+    window.vxKit.costRules?.(el, o);
     const saving = document.createElement('div'); el.appendChild(saving);
     shareRules(el, o);
     await savingRules(saving);
