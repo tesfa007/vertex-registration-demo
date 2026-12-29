@@ -11013,6 +11013,12 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                       </div>
                       <div style="font-size:10.5px;font-weight:700;color:#122214;white-space:nowrap">Insurance</div>
                     </button>
+<button type="button" onclick="openGuarantorModal()"
+                      style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 2px;border-radius:18px;border:1px solid rgba(47,78,51,0.08);background:#fff;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(22,37,23,0.04)">
+                      <div style="width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff;display:flex;align-items:center;justify-content:center">
+                        <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-shield-check"/></svg>
+                      </div>
+                      <div style="font-size:10.5px;font-weight:700;color:#122214;white-space:nowrap">Guarantor</div></button>
 </div>
 <div style="font-size:12px;font-weight:700;color:#819082;margin:14px 2px 7px">Pay</div>
 <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch">
@@ -11085,13 +11091,6 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                       </div>
                       <div style="font-size:10.5px;font-weight:700;color:#122214;white-space:nowrap">School Fees</div>
                     <div style="font-size:8.5px;font-weight:600;color:#64748B">Soon</div></button>
-
-<button type="button" onclick="openGuarantorModal()"
-                      style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 2px;border-radius:18px;border:1px solid rgba(47,78,51,0.08);background:#fff;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(22,37,23,0.04)">
-                      <div style="width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff;display:flex;align-items:center;justify-content:center">
-                        <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-shield-check"/></svg>
-                      </div>
-                      <div style="font-size:10.5px;font-weight:700;color:#122214;white-space:nowrap">Guarantor</div></button>
 
 <button type="button" onclick="showToast('Vote is coming soon')"
                       style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 2px;border-radius:18px;border:1px solid rgba(47,78,51,0.08);background:#fff;text-align:center;cursor:pointer;opacity:.6;box-shadow:0 3px 10px rgba(22,37,23,0.04)">
@@ -11646,8 +11645,7 @@ html body #phoneStage#phoneStage#phoneStage[data-theme] #modalCalc #lcSched td:l
                         <div class="vx-r"><span>Monthly</span><b id="succLoanEmi"></b></div>
                       </div>
                       <p class="vx-p" id="succGuar" hidden style="text-align:center">This loan needs a guarantee. You can add it now or later.</p>
-                      <button type="button" class="btn-sheet-submit" id="succGuarBtn" hidden style="margin-bottom:8px"><span>Add a guarantee</span></button>
-                      <button type="button" class="btn-sheet-submit" onclick="closeLoanCatalogModal()"><span>Done</span></button>
+                      <div style="display:flex;gap:8px"><button type="button" class="btn-sheet-submit" onclick="closeLoanCatalogModal()"><span>Done</span></button><button type="button" class="btn-sheet-submit" id="succGuarBtn" hidden><span>Add a guarantee</span></button></div>
                     </div>
 
                   </div>

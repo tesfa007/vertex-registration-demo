@@ -195,7 +195,7 @@ begin
     -- A member who said no is left in peace for this loan.
     if exists (select 1 from public.loan_guarantees where loan_id = l.id and guarantor_id = g.id and status = 'Refused') then raise exception 'This member has already said no for this loan' using errcode = '22023'; end if;
     insert into public.loan_guarantees(loan_id, branch_id, member_id, kind, guarantor_id, amount, status, from_app, created_by) values (l.id, l.branch_id, m.id, 'member', g.id, v, 'Asked', true, auth.uid()) returning id into v_id;
-    perform public.tell_member(g.user_id, 'loan', 'Can you guarantee a loan?', m.full_name || ' asks you to guarantee ETB ' || to_char(v, 'FM999,999,999,990.00') || ' of a loan. Open Guarantor on the home page to say yes or no.', v_id);
+    perform public.tell_member(g.user_id, 'loan', 'Can you guarantee a loan?', m.full_name || ' asks you to guarantee ETB ' || to_char(v, 'FM999,999,999,990.00') || ' of a loan. Open Apps, then Guarantor, to say yes or no.', v_id);
     return jsonb_build_object('id', v_id, 'status', 'Asked');
   end if;
   raise exception 'Choose the kind of guarantee' using errcode = '22023';
@@ -361,7 +361,7 @@ begin
   end if;
   insert into public.loan_guarantees(loan_id, branch_id, member_id, kind, guarantor_id, amount, data, status, created_by, decided_by, decided_at)
   values (l.id, l.branch_id, l.member_id, case when g.id = l.member_id then 'own' else 'member' end, g.id, v, jsonb_build_object('docs', v_docs), v_status, auth.uid(), case when v_status = 'Accepted' then auth.uid() end, case when v_status = 'Accepted' then now() end) returning id into v_id;
-  if v_status = 'Asked' then perform public.tell_member(g.user_id, 'loan', 'Can you guarantee a loan?', case when g.id = l.member_id then 'Your branch asks you to use your own savings and shares as a guarantee' else b.full_name || ' asks you to guarantee' end || ': ETB ' || to_char(v, 'FM999,999,999,990.00') || '. Open Guarantor on the home page to say yes or no.', v_id); end if;
+  if v_status = 'Asked' then perform public.tell_member(g.user_id, 'loan', 'Can you guarantee a loan?', case when g.id = l.member_id then 'Your branch asks you to use your own savings and shares as a guarantee' else b.full_name || ' asks you to guarantee' end || ': ETB ' || to_char(v, 'FM999,999,999,990.00') || '. Open Apps, then Guarantor, to say yes or no.', v_id); end if;
   return v_status;
 end $$;
 

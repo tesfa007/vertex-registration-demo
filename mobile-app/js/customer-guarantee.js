@@ -130,7 +130,7 @@
     };
     $('guarAsk').hidden = !s.on;
     $('guarAsk').onclick = () => { closeGuarantorModal(); const l = wait.find(x => x.cover < x.amount); if (!l) return vxHome.tell('Ask a guarantor', wait.length ? 'Your loan is already covered.' : 'Apply for a loan first. Then you can ask another member to guarantee it.'); askMember(l, l.amount - l.cover); };
-    open0();
+    window.closeAppsModal?.(); open0();
   };
   window.vxLoanGuarantee = loan;
 })();
