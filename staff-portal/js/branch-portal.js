@@ -1013,7 +1013,7 @@
         <div style="border-radius:16px;overflow:hidden;border:1px solid rgba(21,79,75,0.12);background:#fff;box-shadow:0 10px 30px -6px rgba(12,52,51,0.1)">
 
           <!-- Header -->
-          <div style="background:linear-gradient(90deg,rgba(10,43,41,0.88) 0%,rgba(10,43,41,0.55) 50%,rgba(10,43,41,0.78) 100%),url('assets/hero-bg.jpg') center/cover no-repeat;padding:26px 28px;position:relative;overflow:hidden">
+          <div style="background:linear-gradient(90deg,rgba(10,43,41,0.88) 0%,rgba(10,43,41,0.55) 50%,rgba(10,43,41,0.78) 100%),url('../assets/hero-bg.jpg') center/cover no-repeat;padding:26px 28px;position:relative;overflow:hidden">
             <div style="display:flex;align-items:center;gap:22px;position:relative">
               <div style="position:relative;flex-shrink:0">
                 <img src="${found.photo || ''}" alt="${esc(found.name)}"

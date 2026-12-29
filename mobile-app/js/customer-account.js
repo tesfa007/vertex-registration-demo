@@ -301,6 +301,8 @@
   window.vxApp = { payName, esc, etb, day, words, run, rpc, text, hide, busy, mark, load, ready, data: null, settings: () => settings, sb };
   window.vxAccount = { face, enter: () => enter().catch(retry), signIn: openMemberLoginSheet, signOut, view, savePin, forgot: () => view(mode === 'pin' ? 'forgotPin' : 'forgot'), isMail: () => mode === 'mail', mode: () => draw(mode === 'pin' ? 'mail' : 'pin'), other: () => { try { localStorage.removeItem(LAST); } catch (_) { } $('loginEmail').value = email = ''; openMemberLoginSheet(); } };
 
+  if (window.vxWantLogin) openMemberLoginSheet();
+
   // A forgotten phone or tab closes by itself after ten minutes.
   let seen = Date.now(); ['pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, () => { seen = Date.now(); }, { passive: true }));
   const idle = () => { if (data && Date.now() - seen > 600000) signOut(); };
