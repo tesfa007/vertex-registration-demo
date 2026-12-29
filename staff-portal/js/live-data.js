@@ -79,7 +79,8 @@
     loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
     guarantees: w => [w.guarantees, 'collateral from the app to check'],
     instant: w => [w.instant, 'instant credit requests waiting for you'],
-    members: w => [w.members + w.accounts + w.shares, `${w.members} members, ${w.accounts} accounts and ${w.shares} share requests waiting`],
+    members: w => [(w.members || 0) + (w.accounts || 0) + (w.shares || 0) + (w.exits || 0), `${w.members || 0} members, ${w.accounts || 0} accounts, ${w.shares || 0} share requests and ${w.exits || 0} leaving members waiting`],
+    exits: w => [w.exits, 'leaving members to check, decide or pay'],
     kyc: w => [w.members, 'members waiting for the ID check'],
     accounts: w => [w.accounts, 'accounts waiting for approval'],
     shares: w => [w.shares, 'share requests waiting for approval'],
@@ -169,6 +170,7 @@
     many_cash: ['Repeated cash deposits', 'Members with three or more cash deposits on one day.', 'range'],
     tx_member: ['Activity per member', '', 'range'], tx_day: ['Activity per day', '', 'range'],
     member_gender: ['Members by gender', ''], member_kind: ['Persons and institutions', 'Persons, workers of member institutions, institutions and mini-SACCOs.'], unchecked_accounts: ['Accounts without an approved ID check', 'Check the ID of these members, or close the account.'], member_month: ['New members per month', ''], member_channel: ['Members by registration channel', ''],
+    members_left: ['Members who left', 'Members who are inactive now, why, and what was paid.', 'range'],
     shareholders: ['Shareholders', 'Approved shares per member.']
   };
   const cell = (v, type) => v == null || v === '' ? '' : type === 'money' ? money(v) : type === 'num' ? num(v) : type === 'time' ? esc(timeOf(v)) : type === 'date' ? esc(dayOf(v)) : type === 'month' ? esc(monthOf(v)) : esc(v);
@@ -457,7 +459,7 @@
     finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income', 'costs', 'profit'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_parts', 'loans_closed', 'loans_past_term', 'loans_written_off', 'top_borrowers'],
     hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['trial', 'cash_channel', 'income', 'costs', 'profit'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
     amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_share_refund', 'tx_fee', 'tx_loan_interest', 'tx_savings_interest', 'tx_dividend', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
-    custRep: ['member_kind', 'member_gender', 'member_month', 'member_channel', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase', 'tx_share_refund'], onboardRep: ['member_month', 'member_channel']
+    custRep: ['member_kind', 'member_gender', 'member_month', 'member_channel', 'members_left', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase', 'tx_share_refund'], onboardRep: ['member_month', 'member_channel']
   };
   const GROUP_NOTE = {
     nbeRep: ['National Bank forms', 'These reports hold the figures that go on the official forms.'],

@@ -33,7 +33,7 @@
   panel.id = 'vxFilters';
   panel.innerHTML = `<div class="vx-grid">
     ${input('vxName', 'Full name')}${input('vxId', 'Customer ID')}${input('vxPhone', 'Phone')}${input('vxFan', 'Fayda FAN')}${input('vxFin', 'Fayda FIN')}${input('vxAcc', 'Account number')}
-    ${select('vxStatus', 'KYC status', [['pending', 'Pending'], ['kyc_waiting', 'KYC waiting'], ['verified', 'Verified'], ['rejected', 'Rejected']])}
+    ${select('vxStatus', 'KYC status', [['pending', 'Pending'], ['kyc_waiting', 'KYC waiting'], ['verified', 'Verified'], ['rejected', 'Rejected'], ['inactive', 'Inactive']])}
     ${select('vxChannel', 'Registered through', Object.entries(FROM))}
     ${select('vxBranch', 'Branch', [])}
     ${select('vxPhoto', 'Photo', yesNo)}${select('vxSig', 'Signature', yesNo)}
@@ -50,7 +50,7 @@
     const accs = accountsOf(c).map(a => a.accNo).join(' ');
     if (quick && !has([c.name, c.id, c.phone, c.fan, c.fin, accs].join(' '), quick)) return false;
     if (!has(c.name, f.vxName) || !has(c.id, f.vxId) || !has(c.phone, f.vxPhone) || !has(c.fan, f.vxFan) || !has(c.fin, f.vxFin) || !has(accs, f.vxAcc)) return false;
-    if (f.vxStatus && c.status !== f.vxStatus) return false;
+    if (f.vxStatus && (f.vxStatus === 'inactive' ? !c.leftAt : c.leftAt || c.status !== f.vxStatus)) return false;
     if (f.vxChannel && c.channel !== f.vxChannel) return false;
     if (f.vxBranch && c.branch !== f.vxBranch) return false;
     if (f.vxPhoto && c.hasPhoto !== (f.vxPhoto === 'yes')) return false;
@@ -61,8 +61,8 @@
 
   /* ---------- customer table ---------- */
   const IN_MODULE = {
-    pending: c => c.status === 'pending' || c.toCheck, verified: c => c.status === 'verified' && !c.toCheck, kyc_waiting: c => c.status === 'kyc_waiting',
-    empty_photo: c => !c.hasPhoto, no_sig: c => !c.hasSig, ready: c => c.status === 'verified' && !accountsByMember().has(c._dbId),
+    pending: c => !c.leftAt && (c.status === 'pending' || c.toCheck), verified: c => c.status === 'verified' && !c.toCheck && !c.leftAt, kyc_waiting: c => c.status === 'kyc_waiting' && !c.leftAt,
+    empty_photo: c => !c.hasPhoto && !c.leftAt, no_sig: c => !c.hasSig && !c.leftAt, ready: c => c.status === 'verified' && !c.leftAt && !accountsByMember().has(c._dbId),
     app: c => c.channel === 'phone'
   };
   REG_META.ready = ['Ready for Account', 'Verified customers who do not have a savings account yet'];
@@ -92,11 +92,11 @@
     visible = REG_CUSTOMERS.filter(c => (!IN_MODULE[mod] || IN_MODULE[mod](c)) && (mod === 'query' ? matches(c) : !val('regQueryInput') || norm([c.name, c.id, c.phone, c.fan].join(' ')).includes(norm(val('regQueryInput')))));
     const cut = visible.length > 300;
     el('regHubTbody').innerHTML = (visible.slice(0, 300).map(c => {
-      const next = !c.hasPhoto && mayAdd() ? button('photo', c, 'Add Photo') : !c.hasSig && mayAdd() ? button('sign', c, 'Capture Sign')
+      const next = c.leftAt ? button('history', c, 'History') : !c.hasPhoto && mayAdd() ? button('photo', c, 'Add Photo') : !c.hasSig && mayAdd() ? button('sign', c, 'Capture Sign')
         : c.status !== 'verified' || c.toCheck ? button('verify', c, 'Check ID') : !accountsOf(c).length ? button('account', c, 'Create Account') : '';
       return `<tr><td><b>${esc(c.name)}</b>${c.kind === 'institution' ? '<div class="vx-sub">Institution</div>' : c.kind === 'mini_sacco' ? '<div class="vx-sub">Mini-SACCO</div>' : c.employer ? `<div class="vx-sub">${esc(c.employer)}</div>` : ''}<div class="vx-sub">${esc(FROM[c.channel] || c.channel)}${c.usesApp && c.channel !== 'phone' ? ', uses the app' : ''}</div></td><td><span class="cbs-code-chip">${esc(c.id)}</span></td>
         <td><b>${esc(c.phone)}</b><div class="vx-sub">${esc(c.fan)}</div></td>
-        <td>${c.kind && c.kind !== 'individual' ? 'Not needed' : pill(c.hasPhoto, 'Uploaded', 'Missing')}</td><td>${pill(c.hasSig, 'Signed', 'Missing')}</td><td>${pill(c.status === 'verified' && !c.toCheck, esc(c.kyc), esc(c.kyc))}</td>
+        <td>${c.kind && c.kind !== 'individual' ? 'Not needed' : pill(c.hasPhoto, 'Uploaded', 'Missing')}</td><td>${pill(c.hasSig, 'Signed', 'Missing')}</td><td>${pill(c.status === 'verified' && !c.toCheck && !c.leftAt, esc(c.kyc), esc(c.kyc))}</td>
         <td class="vx-row-actions">${next}${button('inspect', c, 'Inspect')}</td></tr>`;
     }).join('') || `<tr><td colspan="7" class="vx-empty">${REG_CUSTOMERS.length ? 'No matching customers found.' : 'No members registered yet.'}</td></tr>`)
       + (cut ? `<tr><td colspan="7" class="vx-empty">Showing the first 300 of ${visible.length.toLocaleString()}. Search to narrow the list.</td></tr>` : '');
@@ -142,6 +142,7 @@
     else if (name === 'sign') pickImage(async (url, file) => { const r = await window.vertexMemberDocs.upload(c, 'signature', file); if (r.error) return; c.signature = url; c.hasSig = true; refresh(); });
     else if (name === 'verify') window.vxMemberCheck(c._dbId);
     else if (name === 'account') openAccountForm(c);
+    else if (name === 'history') window.vxMemberHistory(c._dbId);
     else inspect(c);
   }
   if (el('regHubTbody')) {
@@ -252,7 +253,8 @@
     });
   };
 
-  let accMenuEl = null;
+  let accMenuEl = null, endsAsk = null;
+  const endsForGood = () => endsAsk ||= window.vxKit.rpc('ends_for_good').catch(() => { endsAsk = null; return false; });
   function closeAccMenu() {
     if (accMenuEl) { accMenuEl.remove(); accMenuEl = null; }
   }
@@ -278,7 +280,7 @@
       accMenuEl.style.top = (rect.bottom + 4) + 'px';
       accMenuEl.style.left = Math.max(8, rect.right - 155) + 'px';
 
-      const item = (label, fn) => {
+      const menu = accMenuEl, item = (label, fn) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'pay-sub-btn';
@@ -297,6 +299,8 @@
       } else if (/Suspend/i.test(a.status)) {
         item('✓ Activate', () => setAccStatus(a, 'Verified', `Account ${a.accNo} (${a.name}) is now Verified & Active`));
       }
+      // Only the General Manager, or a group with that right. The database checks it again.
+      if (!waits(a) && a.status !== 'Closed') endsForGood().then(yes => { if (yes && accMenuEl === menu) item('✕ Close for good', () => setAccStatus(a, 'Closed', `Account ${a.accNo} closed`, true)); });
       document.body.appendChild(accMenuEl);
     });
   }

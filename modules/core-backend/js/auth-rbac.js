@@ -97,14 +97,15 @@
             if (!data || data.length < 1000) return out;
           }
         };
-        let data, kd, inst, fromApp = new Set();
+        let data, kd, inst, fromApp = new Set(), left = new Map();
         try {
           [data, kd, inst] = await Promise.all([
             all(() => sb.from('members').select('id, member_number, channel, fan, fin, id_type, full_name, gender, date_of_birth, phone, kyc_status, city, subcity, woreda, occupation, nominee_name, nominee_phone, created_at, kind, employer_id, user_id, branches(name)').order('created_at', { ascending: false }).order('id')),
             all(() => sb.from('kyc_documents').select('member_id, doc_type, storage_path, created_at').in('doc_type', ['photo', 'signature']).order('created_at', { ascending: false }).order('id')),
             sb.rpc('institution_names').then(r => r.data || []),
             // Opened by the app with the first payment. The ID check is still to do.
-            sb.from('members').select('id').not('app_opened_at', 'is', null).limit(1000).then(r => { fromApp = new Set((r.data || []).map(x => x.id)); })
+            sb.from('members').select('id').not('app_opened_at', 'is', null).limit(1000).then(r => { fromApp = new Set((r.data || []).map(x => x.id)); }),
+            all(() => sb.from('members').select('id, left_at, left_how').not('left_at', 'is', null).order('id')).then(l => { left = new Map(l.map(x => [x.id, x])); }, () => { })
           ]);
         } catch (e) { if (typeof showToast === 'function') showToast('Could not load members: ' + e.message, true); return; }
 
@@ -132,7 +133,7 @@
             region: m.city, woreda: m.woreda || '', address: [m.subcity, m.woreda, m.city].filter(given).join(', '), occupation: m.occupation || '',
             nominee: [m.nominee_name, m.nominee_phone].filter(given).join(', '),
             kind: m.kind || 'individual', employer: employers.get(m.employer_id) || '',
-            status: m.kyc_status, toCheck: fromApp.has(m.id), kyc: fromApp.has(m.id) ? 'Opened in the app, check the ID' : KYC[m.kyc_status] || m.kyc_status,
+            status: m.kyc_status, toCheck: fromApp.has(m.id), leftAt: left.get(m.id)?.left_at || '', kyc: left.has(m.id) ? (left.get(m.id).left_how === 'died' ? 'Inactive, died' : 'Inactive, left') : fromApp.has(m.id) ? 'Opened in the app, check the ID' : KYC[m.kyc_status] || m.kyc_status,
             hasPhoto: !!photo || (m.kind || 'individual') !== 'individual', photo: urlByPath[photo] || '', hasSig: !!sig, signature: urlByPath[sig] || ''
           });
         });
