@@ -490,6 +490,7 @@
     await window.vxGeneralManager?.(el, o);
     lateRules(el, o);
     window.vxKit.costRules?.(el, o);
+    window.vxKit.exitRules?.(el, o);
     const saving = document.createElement('div'); el.appendChild(saving);
     shareRules(el, o);
     await savingRules(saving);

@@ -28,7 +28,7 @@
 
   /* ================= for every staff member ================= */
   const KINDS = [
-    ['waiting_tx', 'Transactions waiting for approval', () => can('branch.approve')], ['waiting_member', 'New members to verify', () => can('kyc.verify_branch')],
+    ['waiting_tx', 'Transactions waiting for approval', () => can('branch.approve')], ['waiting_member', 'Members to verify, and members who leave', () => can('kyc.verify_branch')],
     ['waiting_account', 'Accounts and shares waiting for approval', () => can('branch.approve')], ['waiting_loan', 'Loans waiting for a decision or payout', () => can('finance.disburse_loan') || !!me().committee_members?.is_active],
     ['waiting_cost', 'Costs waiting for approval', () => can('branch.approve')], ['my_report', 'My daily report to submit', () => true], ['waiting_report', 'Daily reports waiting for my approval', () => true],
     ['result', 'Answers to my own requests, and summaries', () => true]
@@ -38,6 +38,7 @@
     mass: ['cbsNavPayment', () => { window.navTo('paymentView'); window.openPayTab('mass'); }],
     app: ['cbsNavPayment', () => { window.navTo('paymentView'); window.openPayTab('app'); }],
     waiting_cost: ['cbsNavFinance', () => { window.navTo('financeView'); window.openFinTab('costs'); }],
+    exit: ['cbsNavRegistration', () => { window.navTo('regHub'); window.openRegModule('leaving', document.querySelector('[data-reg-mod=leaving]')); }],
     reserve: ['cbsNavFinance', () => { window.navTo('financeView'); window.openFinTab('profitLoss'); }],
     my_report: ['cbsNavReports', () => window.navTo('reportsView')],
     waiting_member: ['cbsNavRegistration', () => window.navTo('regHub')], waiting_account: ['cbsNavRegistration', () => window.openAccountsModule()]
@@ -81,7 +82,7 @@
     box.innerHTML = '<p class="as-empty">Loading</p>';
     let d;
     try { d = await rpc('my_notifications'); } catch (x) { box.innerHTML = `<p class="as-err">${esc(x.message)}</p>`; return; }
-    const kinds = KINDS.filter(k => k[2]()), goOf = n => n.kind === 'waiting_cost' && /reserve/i.test(n.title) ? 'reserve' : n.title.startsWith('Transfer file') ? 'mass' : n.title.startsWith('Payment from the app') ? 'app' : /Open Reports, Daily Reports\.$/.test(n.body) ? 'my_report' : n.kind;
+    const kinds = KINDS.filter(k => k[2]()), goOf = n => /Leaving Members\.$/.test(n.body) ? 'exit' : n.kind === 'waiting_cost' && /reserve/i.test(n.title) ? 'reserve' : n.title.startsWith('Transfer file') ? 'mass' : n.title.startsWith('Payment from the app') ? 'app' : /Open Reports, Daily Reports\.$/.test(n.body) ? 'my_report' : n.kind;
     box.innerHTML = `<div data-list>${d.list.map(n => {
       const go = GO[goOf(n)], open = go && !document.getElementById(go[0])?.hidden;
       return `<div class="as-notice ${n.read_at ? '' : 'new'}"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><div class="ms-line"><span class="as-sub">${esc(when(n.created_at))}</span>${open ? `<button type="button" class="as-btn alt sm" data-go="${goOf(n)}">Open</button>` : ''}</div></div>`;
