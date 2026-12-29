@@ -1,3 +1,5 @@
+// Log In pressed while the page is still loading: customer-account.js opens the sign-in page as soon as it is there.
+window.openMemberLoginScreen=()=>{window.vxWantLogin=true};
 const $lc=id=>document.getElementById(id),lcS={solve:'pay',method:'red'};
 function lcPay1(p,r,n){const i=r/1200,m=lcS.method;if(m==='flat')return p/n+p*i;if(m==='eq')return p/n+p*i;if(m==='io')return p*i;return i?p*i/(1-Math.pow(1+i,-n)):p/n}
 function runCalc(){

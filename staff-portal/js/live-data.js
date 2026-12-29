@@ -511,7 +511,14 @@
     paint();
   };
   const after = (name, fn) => { const old = window[name]; window[name] = function () { const r = old.apply(this, arguments); fn.apply(this, arguments); return r; }; };
+  // The Transaction tabs that need a right are shown only to the people who have it, as the database decides.
+  const PAY_RIGHTS = { dop: ['branch.reports', 'audit.read_only', 'finance.deposit', 'finance.withdrawal'], claims: ['branch.reports', 'audit.read_only'] };
+  function payTabs() {
+    Object.entries(PAY_RIGHTS).forEach(([t, need]) => { const b = document.querySelector(`#paySubNav [data-pay-tab="${t}"]`); if (b) b.hidden = !need.some(can); });
+    const on = document.querySelector('#paySubNav .pay-sub-btn.active'); if (on?.hidden) window.openPayTab('overview');
+  }
   after('openPayTab', paint);
+  after('navTo', t => { if (t === 'paymentView' && me()) payTabs(); });
   after('openLoanTab', tab => { paint(); if (tab === 'create') loanForm(); });
   // Settings, Transaction and Loan pages have no opening step of their own; the others paint from it.
   after('navTo', t => { if (['settingsConfig', 'paymentView', 'loanView'].includes(t)) { paint(); if (t === 'loanView' && !$id('loanPaneCreate').hidden) loanForm(); } });

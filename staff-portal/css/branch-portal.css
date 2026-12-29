@@ -2201,7 +2201,7 @@
     }
 
     .cbs-global-nav {
-      background: url('../sidebar-bg.jpg') center bottom / cover no-repeat, linear-gradient(180deg, #071E1D 0%, #0C3433 55%, #124542 100%) !important;
+      background: url('../../assets/sidebar-bg.jpg') center bottom / cover no-repeat, linear-gradient(180deg, #071E1D 0%, #0C3433 55%, #124542 100%) !important;
     }
     .cbs-nav-right {
       border-top: none !important;
@@ -3614,7 +3614,7 @@
     .dash-hero-card {
       padding: 18px 24px !important;
       border-radius: 16px !important;
-      background: linear-gradient(90deg, rgba(10, 43, 41, 0.88) 0%, rgba(10, 43, 41, 0.55) 50%, rgba(10, 43, 41, 0.78) 100%), url('../hero-bg.jpg') center/cover no-repeat !important;
+      background: linear-gradient(90deg, rgba(10, 43, 41, 0.88) 0%, rgba(10, 43, 41, 0.55) 50%, rgba(10, 43, 41, 0.78) 100%), url('../../assets/hero-bg.jpg') center/cover no-repeat !important;
     }
       font-size: 13.5px;
       color: #BBDCD8;
@@ -4149,7 +4149,7 @@
     }
   }
   .sai-head {
-    background: linear-gradient(90deg, rgba(10,43,41,0.88) 0%, rgba(10,43,41,0.68) 100%), url('../hero-bg.jpg') center/cover no-repeat;
+    background: linear-gradient(90deg, rgba(10,43,41,0.88) 0%, rgba(10,43,41,0.68) 100%), url('../../assets/hero-bg.jpg') center/cover no-repeat;
     padding: 15px 18px; color: #fff; display: flex; align-items: center; justify-content: space-between;
   }
   .sai-msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: rgba(244, 248, 247, 0.45); }
