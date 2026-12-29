@@ -71,8 +71,8 @@
     transactions: w => [w.transactions + (w.notices || 0) + (w.transfers || 0), `${w.transactions} for a second person, ${w.notices || 0} payments from the app, ${w.transfers || 0} transfer files`],
     transfers: w => [w.transfers, 'transfer files waiting for another person'],
     notices: w => [w.notices, 'payments from the app to check'],
-    loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collections || 0), `${w.loans_committee || 0} for the committee, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${w.guarantees || 0} collateral to check, ${w.collections || 0} times savings to use for a late loan`],
-    write_offs: w => [(w.write_offs || 0) + (w.collections || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings to use for a late loan`],
+    loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collections || 0), `${w.loans_committee || 0} for the committee, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${w.guarantees || 0} collateral to check, ${w.collections || 0} times savings or shares to use for a late loan`],
+    write_offs: w => [(w.write_offs || 0) + (w.collections || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings or shares to use for a late loan`],
     reports: w => [(w.reports_mine || 0) + (w.reports_check || 0), `${w.reports_mine || 0} of my daily reports to submit, ${w.reports_check || 0} to approve`],
     loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
     guarantees: w => [w.guarantees, 'collateral from the app to check'],
@@ -263,7 +263,7 @@
       const s = next(l), last = l.steps.at(-1);
       return [`<span class="cbs-code-chip">${esc(l.number)}</span><br>${esc(l.product)}`, `<b>${esc(l.member)}</b><br>${esc(l.phone || '')}`, `${num(l.late.days)} days<br>${num(l.late.months)} payment${l.late.months === 1 ? '' : 's'}`, `${money(l.late.overdue)}${Number(l.penalty) ? `<br><small>Penalty ${money(l.penalty)}</small>` : ''}`,
         s ? pill(s[1], l.steps.some(x => x.step === s[1]) ? 'ok' : 'review') : '', last ? `${esc(last.step)}<br>${esc(timeOf(last.at))}` : 'Nothing yet',
-        `<div class="as-row">${works ? `<button type="button" class="as-btn alt sm" data-late="${l.id}">Record step</button>` : ''}${manager && l.extensions < rule.extend_times ? `<button type="button" class="as-btn alt sm" data-extend="${l.id}">Extend</button>` : ''}${(works || can('finance.disburse_loan')) && l.late.days >= (window.vxOrg?.loan_collect?.days || 90) ? `<button type="button" class="as-btn alt sm" data-use="${l.id}">Use savings</button>` : ''}${asked.has(l.id) ? pill('Write-off asked', 'review') : works || can('finance.disburse_loan') ? `<button type="button" class="as-btn alt sm" data-writeoff="${l.id}">Write off</button>` : ''}</div>`];
+        `<div class="as-row">${works ? `<button type="button" class="as-btn alt sm" data-late="${l.id}">Record step</button>` : ''}${manager && l.extensions < rule.extend_times ? `<button type="button" class="as-btn alt sm" data-extend="${l.id}">Extend</button>` : ''}${(works || can('finance.disburse_loan')) && l.late.days >= (window.vxOrg?.loan_collect?.days || 90) ? `<button type="button" class="as-btn alt sm" data-use="${l.id}">Use savings or shares</button>` : ''}${asked.has(l.id) ? pill('Write-off asked', 'review') : works || can('finance.disburse_loan') ? `<button type="button" class="as-btn alt sm" data-writeoff="${l.id}">Write off</button>` : ''}</div>`];
     }), 'No loan is late.'));
     box.onclick = e => {
       const u = e.target.closest('[data-use]'); if (u) return window.vxUseSavings(u.dataset.use, () => paintOne('loanPanePerformance'));
@@ -370,7 +370,7 @@
     box.append(top, shares);
     await reportPane('dividends', ['shareholders'])(shares);
     if (!isSuper() && !can('finance.post_interest')) return;
-    const list = await rpc('posting_overview'), period = r => r.kind === 'dividend' ? r.period.slice(0, 4) : monthOf(r.period);
+    const list = await rpc('posting_overview'), period = r => r.kind === 'dividend' ? r.period_name : monthOf(r.period);
     top.innerHTML = card('Interest and dividends', 'One person prepares the list. A Super Admin who did not prepare it approves it, and then the money is paid.', table([['For'], ['Accounts', 1], ['Total (ETB)', 1], ['Prepared by'], ['Status'], ['']], list.map(r => [
       `<b>${RUN[r.kind]}</b><div class="as-sub">${esc(period(r))}${r.rate ? `, ${num(r.rate)}%` : ''}</div>`, num(r.members), money(r.total), `${esc(r.prepared_by || 'Not recorded')}<div class="as-sub">${esc(timeOf(r.prepared_at))}</div>`,
       pill({ Pending: 'Waiting', Completed: 'Paid', Rejected: 'Refused' }[r.status], { Pending: 'wait', Completed: 'ok', Rejected: 'bad' }[r.status]) + (r.skipped ? `<div class="as-sub">${num(r.skipped)} left out</div>` : ''),
@@ -380,8 +380,10 @@
       const b = e.target.closest('[data-new]'), v = e.target.closest('[data-run]');
       if (b) {
         const kind = b.dataset.new, t = todayIso(), [y, m] = t.split('-').map(Number);
-        const when = kind === 'dividend' ? [y, y - 1].map(x => [`${x}-01-01`, x]) : [...Array(12)].map((_, i) => new Date(Date.UTC(y, m - 2 - i, 1)).toISOString().slice(0, 10)).map(d => [d, monthOf(d)]);
-        return dialog('Prepare ' + RUN[kind].toLowerCase(), `<div class="as-form"><label>${kind === 'dividend' ? 'Year' : 'Month'}<select class="pay-input" name="period">${opts(when, when[0][0])}</select></label>${kind === 'dividend' ? '<label>Percent of the share capital<input class="pay-input" name="rate" type="number" min="0.01" max="100" step="0.01" required></label>' : ''}</div><p class="as-sub">${kind === 'dividend' ? 'For approved shares of members with an approved ID check.' : 'Counted from the balance of every day, at the rate set in Admin, Transactions.'} Nothing is paid until the list is approved.</p>`, {
+        let years = []; if (kind === 'dividend') try { years = await rpc('dividend_years'); } catch (x) { return say(x.message, true); }
+        if (kind === 'dividend' && years.every(x => x.done)) return say('The dividends of the last three years are already prepared or paid', true);
+        const when = kind === 'dividend' ? years.filter(x => !x.done).map(x => [x.day, x.name + (x.running ? ' (not over yet)' : '')]) : [...Array(12)].map((_, i) => new Date(Date.UTC(y, m - 2 - i, 1)).toISOString().slice(0, 10)).map(d => [d, monthOf(d)]);
+        return dialog('Prepare ' + RUN[kind].toLowerCase(), `<div class="as-form"><label>${kind === 'dividend' ? 'Financial year' : 'Month'}<select class="pay-input" name="period">${opts(when, when[0][0])}</select></label>${kind === 'dividend' ? '<label>Percent of the share capital<input class="pay-input" name="rate" type="number" min="0.01" max="100" step="0.01" required></label>' : ''}</div><p class="as-sub">${kind === 'dividend' ? 'For shares approved before the year ends, of members with an approved ID check. The first month of the year is set in Finance, Closing.' : 'Counted from the balance of every day, at the rate set in Admin, Transactions.'} Nothing is paid until the list is approved.</p>`, {
           save: 'Prepare the list', onSave: async (_, f) => { await rpc('prepare_posting', { p_kind: kind, p_period: f.get('period'), p_rate: f.get('rate') || null }); say('The list waits for approval'); paintOne('finPaneDividends'); } });
       }
       if (!v) return;
