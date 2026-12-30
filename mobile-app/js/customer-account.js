@@ -21,7 +21,7 @@
     user_already_exists: 'This email already has a sign-in. Log in instead.', email_exists: 'This email already has a sign-in. Log in instead.',
     over_email_send_rate_limit: 'Too many emails were sent just now. Please try again in an hour.', over_request_rate_limit: 'Too many tries. Please wait a few minutes.',
     email_address_not_authorized: 'The email could not be sent. Please tell your branch.',
-    email_address_invalid: 'This email address is not accepted.', weak_password: 'This password is too easy to guess. Choose a longer one.', same_password: 'Choose a password that you did not use before.',
+    email_address_invalid: 'This email address is not accepted.', captcha_failed: 'The safety check did not pass. Reload the page and try again.', weak_password: 'This password is too easy to guess. Choose a longer one.', same_password: 'Choose a password that you did not use before.',
     signup_disabled: 'New sign-ins are switched off at the moment. Please contact your branch.', unexpected_failure: 'The server could not do this now. Please try again later.'
   };
   const words = e => SAY[e?.code] || (/fetch|network/i.test(e?.message || '') ? 'No connection. Check your internet and try again.' : e?.message || 'Something went wrong. Please try again.');

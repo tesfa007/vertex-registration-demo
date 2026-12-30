@@ -205,7 +205,7 @@
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error || !data?.user) {
         lgo.disabled = false;
-        if (typeof showToast === 'function') showToast(error?.message || 'Invalid credentials', true);
+        if (typeof showToast === 'function') showToast(error?.code === 'captcha_failed' ? 'The safety check did not pass. Reload the page and try again.' : error?.message || 'Invalid credentials', true);
         return;
       }
 

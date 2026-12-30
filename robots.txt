@@ -1,0 +1,16 @@
+# The staff portal tells search engines itself that it must not be listed.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Bytespider
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: PetalBot
+Disallow: /
+
+User-agent: *
+Disallow: /modules/core-backend/
+Allow: /

@@ -16,6 +16,7 @@
     auth: { storage: window.sessionStorage, storageKey: 'vx-customer-auth' },
     global: { headers: { 'X-Client-Info': 'vertex-app' } }
   });
+  window.vxRobotCheck?.guard(sb);
 
   // 'local' ends only this sign-in, not other devices.
   window.vertexCustomerAuth = {
