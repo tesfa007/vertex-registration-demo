@@ -1,0 +1,37 @@
+# Rules of the Vertex website on Yegara (cPanel). This file is uploaded as .htaccess in the folder of the website.
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Always the secure address. The folder .well-known stays open, the certificate is renewed through it.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  # Hidden files are never shown.
+  RewriteRule "(^|/)\.(?!well-known(/|$))" - [F]
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType text/javascript .js
+  AddType image/webp .webp
+  AddType image/svg+xml .svg
+  AddType video/webm .webm
+  AddType font/woff2 .woff2
+  AddDefaultCharset UTF-8
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()"
+  # Pages and code are checked for a new version every time, so an update is seen at once.
+  Header always set Cache-Control "public, max-age=0, must-revalidate"
+</IfModule>

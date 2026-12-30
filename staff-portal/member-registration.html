@@ -1,0 +1,2063 @@
+<!doctype html>
+<html lang="am">
+
+<head>
+  <meta charset="utf-8">
+  <title>Vertex SACCO · Branch Office Portal (Staff CBS)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <link rel="icon" type="image/png" href="../assets/logo-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/branch-portal.css">
+  <link rel="stylesheet" href="css/branch-portal-addon.css">
+  <link rel="stylesheet" href="css/admin-suite.css">
+  <link rel="stylesheet" href="css/live-data.css">
+  <link rel="stylesheet" href="css/messaging.css">
+</head>
+
+<body class="auth-mode">
+
+  <!-- MOBILE BAR FOR SIDEBAR TOGGLE -->
+  <div class="cbs-mobile-bar" id="cbsMobileBar">
+    <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;color:#53FE7A">
+      <img src="../assets/logo-icon.png" alt="Vertex SACCO" style="height:22px">
+      <span>VERTEX CBS</span>
+    </div>
+    <button type="button" onclick="document.getElementById('cbsGlobalNav').classList.toggle('open')"
+      style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">Menu</button>
+  </div>
+
+  <!-- CBS GLOBAL LEFT SIDEBAR NAVIGATION -->
+  <nav class="cbs-global-nav" id="cbsGlobalNav" hidden>
+    <div class="cbs-nav-inner">
+      <div class="cbs-nav-left">
+        <div class="cbs-nav-brand">
+          <img src="../assets/logo-dark-transparent.png" alt="Vertex SACCO" style="height:36px;width:auto;object-fit:contain">
+        </div>
+
+        <div class="cbs-nav-group-label">Core Banking</div>
+        <div class="cbs-nav-menu">
+          <button type="button" class="cbs-nav-item active" id="cbsNavDashboard" onclick="navTo('dashboard')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <rect x="3" y="3" width="7" height="9" rx="1.5" />
+              <rect x="14" y="3" width="7" height="5" rx="1.5" />
+              <rect x="14" y="12" width="7" height="9" rx="1.5" />
+              <rect x="3" y="16" width="7" height="5" rx="1.5" />
+            </svg>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="cbs-nav-item" id="cbsNavRegistration" onclick="toggleMemberMgmtMenu()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="8.5" cy="7" r="4" />
+              <line x1="20" y1="8" x2="20" y2="14" />
+              <line x1="23" y1="11" x2="17" y2="11" />
+            </svg>
+            <span>Member Management</span>
+            <span class="cbs-nav-badge" data-ld-badge="members" hidden></span><span id="mmChevron" class="ld-chev" aria-hidden="true">▾</span>
+          </button>
+          <div id="memberMgmtDropdown" hidden style="display:flex;flex-direction:column;gap:3px;padding:4px 0 6px 22px">
+            <button type="button" id="cbsNavRegHub" class="cbs-nav-item" style="padding:7px 10px;font-size:12.5px" onclick="navTo('regHub')">
+              <span>Registration</span><span class="cbs-nav-badge" data-ld-badge="kyc" hidden></span>
+            </button>
+            <button type="button" id="cbsNavAccounts" class="cbs-nav-item" style="padding:7px 10px;font-size:12.5px" onclick="openAccountsModule()">
+              <span>Account</span><span class="cbs-nav-badge" data-ld-badge="accounts" hidden></span>
+            </button>
+            <button type="button" id="cbsNavShares" class="cbs-nav-item" style="padding:7px 10px;font-size:12.5px" onclick="openSharesModule()">
+              <span>Share</span><span class="cbs-nav-badge" data-ld-badge="shares" hidden></span>
+            </button>
+          </div>
+          <button type="button" class="cbs-nav-item" id="cbsNavSettingsConfig" onclick="navTo('settingsConfig')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span>Settings &amp; Config</span>
+          </button>
+          <button type="button" class="cbs-nav-item" id="cbsNavFinance" onclick="navTo('financeView')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>
+            <span>Finance</span><span class="cbs-nav-badge" data-ld-badge="finance" hidden></span>
+          </button>
+          <button type="button" class="cbs-nav-item" id="cbsNavPayment" onclick="navTo('paymentView')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M17 1l4 4-4 4" />
+              <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+              <path d="M7 23l-4-4 4-4" />
+              <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+            </svg>
+            <span>Transaction</span>
+            <span class="cbs-nav-badge" data-ld-badge="transactions" hidden></span>
+          </button>
+          <button type="button" class="cbs-nav-item" id="cbsNavLoan" onclick="navTo('loanView')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg>
+            <span>Loan</span>
+            <span class="cbs-nav-badge" data-ld-badge="loans" hidden></span>
+          </button>
+        </div>
+
+        <div class="cbs-nav-group-label" style="margin-top:6px">Operations &amp; Control</div>
+        <div class="cbs-nav-menu">
+          <button type="button" class="cbs-nav-item" id="cbsNavAudit" onclick="navTo('auditView')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span>Auditing</span>
+          </button>
+          <button type="button" class="cbs-nav-item" id="cbsNavReports" onclick="navTo('reportsView')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+            <span>Reports</span><span class="cbs-nav-badge" data-ld-badge="reports" hidden></span>
+          </button>
+          <button type="button" class="cbs-nav-item" id="cbsNavAdmin" onclick="navTo('adminView')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Admin</span>
+          </button>
+          <button type="button" class="cbs-nav-item" id="cbsNavSearch" onclick="navTo('searchView')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <span>Search</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cbs-nav-right">
+        <div class="cbs-nav-dock">
+          <div class="cbs-nav-dock-user">
+            <div style="position:relative;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#154F4B,#00C864);border:1.5px solid rgba(83,254,122,0.7);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.3)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span style="position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;background:#53FE7A;border:2px solid #051413"></span>
+            </div>
+            <div style="min-width:0">
+              <div id="cbsNavOfficerName" style="font-size:13px;font-weight:700;color:#fff;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.6);line-height:1.25"></div>
+            </div>
+          </div>
+          <button type="button" class="cbs-nav-dock-logout" onclick="signOut()" title="Sign Out">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="app-shell">
+
+    <!-- LEFT GLASSY SIDEBAR (PRO APPLE STYLE - ONLY VISIBLE IN WORKSPACE) -->
+    <aside class="sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logo-dark-transparent.png" alt="Vertex SACCO Logo" class="sidebar-logo">
+      </div>
+
+
+
+      <div class="sidebar-nav">
+        <div class="nav-section-title">
+          <span>Registration Steps</span>
+          <span style="font-size:10px;opacity:.7">1—5</span>
+        </div>
+        <nav class="steps" id="steps"></nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-capsule">
+          <div class="user-meta-wrap">
+            <div class="user-avatar-pill" id="sidebarAvatar">V</div>
+            <div class="user-info">
+              <div class="user-name" id="sidebarUserName">Vertex Member</div>
+              <div class="user-status">Active Session</div>
+            </div>
+          </div>
+          <button type="button" class="logout-btn" id="logoutBtn" title="Switch account / Sign out"><svg width="13"
+              height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>Sign out</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN POLARIS / APPLE WORKSPACE -->
+    <main class="main-canvas">
+
+      <!-- FROSTED GLASS APP BAR (ONLY VISIBLE IN WORKSPACE) -->
+      <header class="glass-topbar" id="appTopbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-nav-toggle" id="mobileNavBtn"><svg width="16" height="16"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" style="vertical-align:middle;margin-right:6px">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>Menu</button>
+          <button type="button" class="topbar-back-btn" onclick="goBackView()" title="Go Back">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            <span>Back</span>
+          </button>
+          <div class="topbar-crumb-trail">
+            <span class="crumb-app">Vertex CBS</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round" class="crumb-arrow">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <span class="crumb-active" id="topbarStepTitle">Step 1: Identity &amp; Channel</span>
+          </div>
+        </div>
+        <div class="topbar-right" style="display:flex;align-items:center;gap:10px">
+          <a href="../mobile-app/index.html" class="portal-link-pill" title="Open Customer Mobile Self-Registration">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+              <line x1="12" y1="18" x2="12.01" y2="18" />
+            </svg>
+            Customer Mobile App
+          </a>
+          <div class="doc-badge">
+            <span class="doc-type">BRANCH</span>
+            <span class="doc-code">VSC-CBS-OFFICE</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="canvas-content">
+
+        <!-- AUTH / STAFF SIGN IN SECTION -->
+        
+        <section id="login" class="auth">
+          <div class="login-split">
+            <div class="login-form-pane">
+              <img src="../assets/logo-transparent.png" alt="Vertex SACCO" style="display:block;margin:0 0 28px;height:40px;width:auto;object-fit:contain;object-position:left">
+              <h2 style="margin:0 0 28px;font-size:26px;font-weight:700;color:var(--ink);letter-spacing:-0.5px">Sign In</h2>
+
+              <div class="f" style="margin-bottom:18px">
+                <label for="lstaff">Username or Email</label>
+                <input id="lstaff" autocomplete="username" placeholder="Username or email">
+                <div class="err"></div>
+              </div>
+              <div class="f" style="margin-bottom:24px">
+                <label for="lpw">Password</label>
+                <input id="lpw" type="password" autocomplete="current-password" placeholder="Password">
+                <div class="err"></div>
+              </div>
+              <button type="button" class="btn p" id="lgo" style="width:100%;padding:14px 18px;font-size:14.5px;border-radius:12px">
+                <span>Sign In</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+
+              <div class="auth-footer" style="margin-top:26px;padding-top:18px;border-top:1px solid rgba(21,79,75,0.08)">
+                <a href="../mobile-app/index.html" class="auth-link">
+                  <span>Customer Registration</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="login-art-pane">
+              <img src="../assets/login-hero.jpg" alt="Vertex SACCO">
+            </div>
+          </div>
+        </section>
+
+        <!-- REAL CBS CORE BANKING DASHBOARD VIEW -->
+        <section id="dashboard" class="cbs-dashboard-view" hidden>
+          <!-- HERO GREETING BANNER -->
+          <div class="dash-hero-card">
+            <div class="dash-hero-content">
+              <div class="dash-branch-badge">
+                <span class="live-dot"></span>
+                <span data-ld-branch>Vertex SACCO</span>
+              </div>
+              <h1 class="dash-title">Core Banking Dashboard</h1>
+              <p class="dash-subtitle">Members, savings, shares and loans as recorded in the database.</p>
+            </div>
+            <div class="dash-hero-actions">
+              <button type="button" class="btn-dash-primary" onclick="navTo('pick')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="8.5" cy="7" r="4" />
+                  <line x1="20" y1="8" x2="20" y2="14" />
+                  <line x1="23" y1="11" x2="17" y2="11" />
+                </svg>
+                <span>+ New Member Registration</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="ldDash"></div>
+        </section>
+
+        <!-- SETTINGS & CONFIGURATION (MERGED COA + PRODUCTS) -->
+        <section id="settingsConfig" class="cbs-dashboard-view" hidden>
+          <div class="dash-hero-card" style="padding:22px 26px">
+            <div class="dash-hero-content">
+              <div class="dash-branch-badge">
+                <span class="live-dot"></span>
+                <span>Settings &amp; Configuration · COA &amp; Products</span>
+              </div>
+              <h1 class="dash-title" style="font-size:24px">Settings &amp; Configuration</h1>
+              <p class="dash-subtitle">Ledger accounts and the products members can use.
+              </p>
+            </div>
+            <div class="dash-hero-actions">
+              <button type="button" class="btn-dash-back" onclick="navTo('dashboard')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+                <span>Back to Dashboard</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="module-tabs">
+            <button type="button" class="module-tab-btn active" onclick="switchSettingsTab('coa', this)">Chart of
+              Accounts (COA)</button>
+            <button type="button" class="module-tab-btn" onclick="switchSettingsTab('products', this)">SACCO
+              Products</button>
+            <button type="button" class="module-tab-btn" onclick="switchSettingsTab('batch', this)">Batch Jobs</button>
+          </div>
+
+          <div id="settingsTabBatch" hidden></div>
+
+          <div id="settingsTabCoa"></div>
+
+          <div id="settingsTabProducts" hidden></div>
+        </section>
+
+        <!-- FINANCE (MERGED FINANCE + PAYMENTS) -->
+        <section id="financeView" class="cbs-dashboard-view" hidden>
+          <div class="dash-hero-card" style="padding:22px 26px">
+            <div class="dash-hero-content">
+              <div class="dash-branch-badge">
+                <span class="live-dot"></span>
+                <span>Finance &amp; Payment Gateways</span>
+              </div>
+              <h1 class="dash-title" style="font-size:24px">Finance &amp; Settlement</h1>
+              <p class="dash-subtitle">Trial balance, journal, cash position and income from the recorded transactions.</p>
+            </div>
+            <div class="dash-hero-actions">
+              <button type="button" class="btn-dash-back" onclick="navTo('dashboard')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+                <span>Back to Dashboard</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pay-sub-bar" id="finSubBar" style="margin-bottom:14px">
+            <button type="button" class="pay-sub-btn active" data-fin-tab="overview" onclick="openFinTab('overview', this)">Overview</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="trial" onclick="openFinTab('trial', this)">Trial Balance</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="dailyTrial" onclick="openFinTab('dailyTrial', this)">Daily Trial Balance</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="journal" onclick="openFinTab('journal', this)">Posting Journal</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="cashPos" onclick="openFinTab('cashPos', this)">Cash Position</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="glReports" onclick="openFinTab('glReports', this)">GL Reports</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="dividends" onclick="openFinTab('dividends', this)">Interest &amp; Dividends <span class="pay-sub-badge" data-ld-badge="postings" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="assets" onclick="openFinTab('assets', this)">Asset Management <span class="pay-sub-badge" data-ld-badge="equipment" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="costs" onclick="openFinTab('costs', this)">Running Costs <span class="pay-sub-badge" data-ld-badge="costs" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="badLoans" onclick="openFinTab('badLoans', this)">Bad Loans <span class="pay-sub-badge" data-ld-badge="provisions" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="income" onclick="openFinTab('income', this)">Income Statement</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="profitLoss" onclick="openFinTab('profitLoss', this)">Profit Loss <span class="pay-sub-badge" data-ld-badge="reserves" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="closing" onclick="openFinTab('closing', this)">Closing</button>
+          </div>
+
+          <!-- 0. FINANCE OVERVIEW -->
+          <div id="finPaneOverview" class="fin-pane"></div><!-- /finPaneOverview -->
+
+          <!-- 1. TRIAL BALANCE -->
+          <div id="finPaneTrial" class="fin-pane" hidden></div>
+
+          <!-- 2. DAILY TRIAL BALANCE -->
+          <div id="finPaneDailyTrial" class="fin-pane" hidden></div>
+
+          <!-- 3. POSTING JOURNAL -->
+          <div id="finPaneJournal" class="fin-pane" hidden></div>
+
+          <!-- 4. CASH POSITION -->
+          <div id="finPaneCashPos" class="fin-pane" hidden></div>
+
+          <!-- 5. GL REPORTS -->
+          <div id="finPaneGlReports" class="fin-pane" hidden></div>
+
+          <!-- 6. DIVIDENDS -->
+          <div id="finPaneDividends" class="fin-pane" hidden></div>
+
+          <!-- 7. ASSET MANAGEMENT -->
+          <div id="finPaneAssets" class="fin-pane" hidden></div>
+
+          <!-- 7b. RUNNING COSTS -->
+          <div id="finPaneCosts" class="fin-pane" hidden></div>
+          <div id="finPaneBadLoans" class="fin-pane" hidden></div>
+
+          <!-- 8. INCOME STATEMENT -->
+          <div id="finPaneIncome" class="fin-pane" hidden></div>
+
+          <!-- 9. PROFIT & LOSS -->
+          <div id="finPaneProfitLoss" class="fin-pane" hidden></div>
+
+          <!-- 10. FINANCIAL YEAR CLOSING (EOD / EOM / EOY) -->
+          <div id="finPaneClosing" class="fin-pane" hidden></div>
+        </section>
+
+        <!-- PAYMENT & TELLER OPERATIONS (11 MODULES) -->
+        <section id="paymentView" class="cbs-dashboard-view" hidden>
+          <div class="dash-hero-card" style="padding:22px 28px">
+            <div class="dash-hero-content">
+              <div class="dash-branch-badge">
+                <span class="live-dot"></span>
+                <span>Teller &amp; Payment Operations</span>
+              </div>
+              <h1 class="dash-title" style="font-size:24px">Payment Operations</h1>
+              <p class="dash-subtitle">Deposits, withdrawals and transfers, and their approval by a second person.</p>
+            </div>
+            <div class="dash-hero-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <button type="button" class="btn-dash-back" onclick="navTo('dashboard')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+                <span>Back to Dashboard</span>
+              </button>
+              <button type="button" class="btn-dash-primary" onclick="openPayTab('deposit')">+ Quick Deposit</button>
+            </div>
+          </div>
+
+          <!-- 11-MODULE PAYMENT SUB-NAVIGATION -->
+          <div class="pay-subnav" id="paySubNav">
+            <button type="button" class="pay-sub-btn active" data-pay-tab="overview"
+              onclick="openPayTab('overview', this)">Overview</button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="dop" onclick="openPayTab('dop', this)">DOP</button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="deposit"
+              onclick="openPayTab('deposit', this)">Deposit</button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="withdraw"
+              onclick="openPayTab('withdraw', this)">Withdraw</button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="backdate"
+              onclick="openPayTab('backdate', this)">Back Date Posting</button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="transfer"
+              onclick="openPayTab('transfer', this)">Transfer</button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="claims" onclick="openPayTab('claims', this)">Branch
+              Claims</button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="mass" onclick="openPayTab('mass', this)">Mass
+              Transfer <span class="pay-sub-badge" data-ld-badge="transfers" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="trxns"
+              onclick="openPayTab('trxns', this)">Transaction</button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="authorize"
+              onclick="openPayTab('authorize', this)">Authorize Trxns <span class="pay-sub-badge"
+                id="payAuthCount" hidden>0</span></button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="pending"
+              onclick="openPayTab('pending', this)">Pending Trxns <span class="pay-sub-badge"
+                id="payPendCount" hidden>0</span></button>
+          </div>
+
+          <!-- 1. OVERVIEW (CUSTOMER vs GL + CHARTS + STATUS MATRIX + 4 DONUTS) -->
+          <div id="payPaneOverview" class="pay-pane"></div>
+
+          <!-- 2. DOP (TILL MANAGEMENT & HISTORY) -->
+          <div id="payPaneDop" class="pay-pane" hidden></div>
+
+          <!-- 3. DEPOSIT (CUSTOMER DEPOSIT / SHARE DEPOSIT / MANUAL GL CREDIT) -->
+          <div id="payPaneDeposit" class="pay-pane" hidden>
+            <div class="dash-card">
+              <div class="pay-split">
+                <div class="pay-acct-preview" id="depAcctPreview">
+                  <div style="text-align:center;color:var(--mut)">
+                    <div style="font-weight:800;color:var(--pri);margin-bottom:4px">No account detail loaded</div>
+                    <div style="font-size:12.5px">Enter an Account Number and click
+                      <b>Lookup</b> to inspect member balance.</div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                    <b style="color:var(--pri);font-size:14px" id="depFormHeading">CUSTOMER DEPOSIT FORM</b>
+                    <label class="pay-printer-toggle"><input type="checkbox" checked> Open Printer</label>
+                  </div>
+                  <div class="pay-field" style="margin-bottom:10px">
+                    <label>Search Customer (Account No, Name, Phone, or Fayda ID)</label>
+                    <div class="pay-search-wrap">
+                      <div class="pay-search-row">
+                        <select class="pay-search-mode" id="depMemMode" onchange="updatePaySearchPlaceholder('depMem','depMemMode');liveSearchPayAccount('depMem','depAcctPreview','depMemMode','depMemResults')">
+                          <option value="all">All</option>
+                          <option value="account">Acc / ID</option>
+                          <option value="name">Name</option>
+                          <option value="phone">Phone</option>
+                          <option value="fan">Fayda / NID</option>
+                        </select>
+                        <input class="pay-input" id="depMem" placeholder="Search by Acc No, Name, Phone, or Fayda..."
+                          oninput="liveSearchPayAccount('depMem','depAcctPreview','depMemMode','depMemResults')"
+                          onfocus="if(this.value.trim())liveSearchPayAccount('depMem','depAcctPreview','depMemMode','depMemResults')"
+                          onkeydown="if(event.key==='Enter'){event.preventDefault();lookupPayAccount('depMem','depAcctPreview','depMemMode','depMemResults')}">
+                        <button type="button" class="btn p" style="padding:0 14px"
+                          onclick="lookupPayAccount('depMem','depAcctPreview','depMemMode','depMemResults')">Lookup</button>
+                      </div>
+                      <div class="pay-search-results" id="depMemResults"></div>
+                    </div>
+                  </div>
+                  <div class="pay-field" style="margin-bottom:10px"><label>Payment Mode</label><select class="pay-input"
+                      id="depCh">
+                      <option>Telebirr SuperApp</option>
+                      <option>CBE Birr</option>
+                      <option>CBE Bank Transfer</option>
+                      <option>Awash Birr</option>
+                      <option>Branch Cash Desk</option>
+                    </select></div>
+                  <div class="pay-form-grid" style="margin-bottom:10px">
+                    <div class="pay-field"><label>Amount (ETB) *</label><input class="pay-input" id="depAmt" type="number" min="0.01" step="0.01" placeholder="0">
+                      <div class="pay-quick-chips">
+                        <button type="button" class="pay-chip" onclick="$('#depAmt').value=500">500</button>
+                        <button type="button" class="pay-chip" onclick="$('#depAmt').value=1000">1,000</button>
+                        <button type="button" class="pay-chip" onclick="$('#depAmt').value=5000">5,000</button>
+                        <button type="button" class="pay-chip" onclick="$('#depAmt').value=10000">10,000</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="pay-field" style="margin-bottom:10px"><label for="depRef">Reference number</label><input class="pay-input"
+                      id="depRef" maxlength="60" placeholder="Bank slip or receipt number"></div>
+                  <div class="pay-field" style="margin-bottom:14px"><label>Description</label><input class="pay-input"
+                      id="depDesc" maxlength="200" placeholder="Write description over here..."></div>
+                  <button type="button" class="btn p" style="width:100%"
+                    onclick="submitPayAction('Deposit')">DEPOSIT</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. WITHDRAW (CUSTOMER WITHDRAW / MANUAL GL DEBIT / SHARE WITHDRAW) -->
+          <div id="payPaneWithdraw" class="pay-pane" hidden>
+            <div class="dash-card">
+              <div class="pay-split">
+                <div class="pay-acct-preview" id="wdAcctPreview">
+                  <div style="text-align:center;color:var(--mut)">
+                    <div style="font-weight:800;color:var(--pri);margin-bottom:4px">No account detail loaded</div>
+                    <div style="font-size:12.5px">Enter an Account Number and click
+                      <b>Lookup</b> before payout.</div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                    <b style="color:var(--pri);font-size:14px">WITHDRAW FORM</b>
+                    <label class="pay-printer-toggle"><input type="checkbox" checked> Open Printer</label>
+                  </div>
+                  <div class="pay-field" style="margin-bottom:10px">
+                    <label>Search Customer (Account No, Name, Phone, or Fayda ID)</label>
+                    <div class="pay-search-wrap">
+                      <div class="pay-search-row">
+                        <select class="pay-search-mode" id="wdMemMode" onchange="updatePaySearchPlaceholder('wdMem','wdMemMode');liveSearchPayAccount('wdMem','wdAcctPreview','wdMemMode','wdMemResults')">
+                          <option value="all">All</option>
+                          <option value="account">Acc / ID</option>
+                          <option value="name">Name</option>
+                          <option value="phone">Phone</option>
+                          <option value="fan">Fayda / NID</option>
+                        </select>
+                        <input class="pay-input" id="wdMem" placeholder="Search by Acc No, Name, Phone, or Fayda..."
+                          oninput="resetWdApproval();liveSearchPayAccount('wdMem','wdAcctPreview','wdMemMode','wdMemResults')"
+                          onfocus="if(this.value.trim())liveSearchPayAccount('wdMem','wdAcctPreview','wdMemMode','wdMemResults')"
+                          onkeydown="if(event.key==='Enter'){event.preventDefault();lookupPayAccount('wdMem','wdAcctPreview','wdMemMode','wdMemResults')}">
+                        <button type="button" class="btn p" style="padding:0 14px"
+                          onclick="lookupPayAccount('wdMem','wdAcctPreview','wdMemMode','wdMemResults')">Lookup</button>
+                      </div>
+                      <div class="pay-search-results" id="wdMemResults"></div>
+                    </div>
+                  </div>
+                  <div class="pay-field" style="margin-bottom:10px"><label>Payment Mode</label><select class="pay-input"
+                      id="wdCh">
+                      <option>Branch Cash Desk</option>
+                      <option>Telebirr Disbursement</option>
+                      <option>CBE Bank Transfer</option>
+                    </select></div>
+                  <div class="pay-form-grid" style="margin-bottom:10px">
+                    <div class="pay-field"><label>Amount (ETB)</label><input class="pay-input" id="wdAmt" type="number"
+                        placeholder="0" oninput="resetWdApproval()">
+                      <div class="pay-quick-chips">
+                        <button type="button" class="pay-chip"
+                          onclick="$('#wdAmt').value=500;resetWdApproval()">500</button>
+                        <button type="button" class="pay-chip"
+                          onclick="$('#wdAmt').value=1000;resetWdApproval()">1,000</button>
+                        <button type="button" class="pay-chip"
+                          onclick="$('#wdAmt').value=5000;resetWdApproval()">5,000</button>
+                        <button type="button" class="pay-chip"
+                          onclick="$('#wdAmt').value=15000;resetWdApproval()">15,000</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="pay-field" style="margin-bottom:10px"><label for="wdRef">Reference number</label><input class="pay-input"
+                      id="wdRef" maxlength="60" placeholder="Bank slip or receipt number"></div>
+                  <div class="pay-field" style="margin-bottom:12px"><label>Description</label><input class="pay-input"
+                      id="wdDesc" maxlength="200" placeholder="Write description over here..."></div>
+
+                  <button type="button" class="btn p" id="btnWdRequest" style="width:100%"
+                    onclick="requestWithdrawApproval()">REQUEST AUTHORIZATION</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. BACK DATE POSTING -->
+          <div id="payPaneBackdate" class="pay-pane" hidden></div>
+
+          <!-- 6. TRANSFER -->
+          <div id="payPaneTransfer" class="pay-pane" hidden>
+            <div class="dash-card">
+              <div class="pay-split">
+                <div style="display:flex;flex-direction:column;gap:14px">
+                  <div class="pay-acct-preview" id="trSenderPreview" style="min-height:130px"><b
+                      style="color:var(--pri)">SENDER</b><span style="font-size:12.5px;color:var(--mut)">Lookup sender
+                      account to verify available balance</span></div>
+                  <div class="pay-acct-preview" id="trReceiverPreview" style="min-height:130px"><b
+                      style="color:var(--pri)">RECEIVER</b><span style="font-size:12.5px;color:var(--mut)">Lookup
+                      receiver account to verify destination</span></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                    <b style="color:var(--pri);font-size:14px">TRANSFER FORM</b>
+                    <label class="pay-printer-toggle"><input type="checkbox" checked> Open Printer</label>
+                  </div>
+                  <div class="pay-field" style="margin-bottom:10px">
+                    <label>Sender Customer (Account No, Name, Phone, or Fayda ID)</label>
+                    <div class="pay-search-wrap">
+                      <div class="pay-search-row">
+                        <select class="pay-search-mode" id="trFromMode" onchange="updatePaySearchPlaceholder('trFrom','trFromMode');liveSearchPayAccount('trFrom','trSenderPreview','trFromMode','trFromResults')">
+                          <option value="all">All</option>
+                          <option value="account">Acc / ID</option>
+                          <option value="name">Name</option>
+                          <option value="phone">Phone</option>
+                          <option value="fan">Fayda / NID</option>
+                        </select>
+                        <input class="pay-input" id="trFrom" placeholder="Search sender by Acc No, Name, Phone..."
+                          oninput="liveSearchPayAccount('trFrom','trSenderPreview','trFromMode','trFromResults')"
+                          onfocus="if(this.value.trim())liveSearchPayAccount('trFrom','trSenderPreview','trFromMode','trFromResults')"
+                          onkeydown="if(event.key==='Enter'){event.preventDefault();lookupPayAccount('trFrom','trSenderPreview','trFromMode','trFromResults')}">
+                        <button type="button" class="btn p" style="padding:0 12px"
+                          onclick="lookupPayAccount('trFrom','trSenderPreview','trFromMode','trFromResults')">Lookup</button>
+                      </div>
+                      <div class="pay-search-results" id="trFromResults"></div>
+                    </div>
+                  </div>
+                  <div class="pay-field" style="margin-bottom:10px">
+                    <label>Receiver Customer (Account No, Name, Phone, or Fayda ID)</label>
+                    <div class="pay-search-wrap">
+                      <div class="pay-search-row">
+                        <select class="pay-search-mode" id="trToMode" onchange="updatePaySearchPlaceholder('trTo','trToMode');liveSearchPayAccount('trTo','trReceiverPreview','trToMode','trToResults')">
+                          <option value="all">All</option>
+                          <option value="account">Acc / ID</option>
+                          <option value="name">Name</option>
+                          <option value="phone">Phone</option>
+                          <option value="fan">Fayda / NID</option>
+                        </select>
+                        <input class="pay-input" id="trTo" placeholder="Search receiver by Acc No, Name, Phone..."
+                          oninput="liveSearchPayAccount('trTo','trReceiverPreview','trToMode','trToResults')"
+                          onfocus="if(this.value.trim())liveSearchPayAccount('trTo','trReceiverPreview','trToMode','trToResults')"
+                          onkeydown="if(event.key==='Enter'){event.preventDefault();lookupPayAccount('trTo','trReceiverPreview','trToMode','trToResults')}">
+                        <button type="button" class="btn p" style="padding:0 12px"
+                          onclick="lookupPayAccount('trTo','trReceiverPreview','trToMode','trToResults')">Lookup</button>
+                      </div>
+                      <div class="pay-search-results" id="trToResults"></div>
+                    </div>
+                  </div>
+                  <div class="pay-field" style="margin-bottom:10px"><label>Amount (ETB)</label><input class="pay-input"
+                      id="trAmt" type="number" min="0.01" step="0.01" placeholder="0"></div>
+                  <div class="pay-field" style="margin-bottom:14px"><label>Description</label><input class="pay-input"
+                      id="trNote" maxlength="200" placeholder="Write description over here..."></div>
+                  <button type="button" class="btn p" style="width:100%"
+                    onclick="submitPayAction('Transfer')">TRANSFER</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. BRANCH CLAIMS -->
+          <div id="payPaneClaims" class="pay-pane" hidden></div>
+
+          <!-- 8. MASS TRANSFER (ONE-MANY / MANY-ONE / MANY-MANY) -->
+          <div id="payPaneMass" class="pay-pane" hidden></div>
+
+          <!-- 9. TRANSACTION CATEGORY DIRECTORY & LEDGER -->
+          <div id="payPaneTrxns" class="pay-pane" hidden>
+            <div class="dash-card" style="margin-bottom:18px">
+              <div class="dash-card-header">
+                <div>
+                  <h3 class="dash-card-title">Payment Transactions Directory</h3>
+                  <p class="dash-card-sub">Select a transaction category to filter the ledger below</p>
+                </div>
+              </div>
+              <div class="pay-cat-grid" id="payTrxnCatGrid"></div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <div>
+                  <h3 class="dash-card-title" id="payTrxnLedgerTitle">All Posted Transactions</h3>
+                </div>
+              </div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead>
+                    <tr>
+                      <th>Trxn Ref</th>
+                      <th>Type</th>
+                      <th>Member / Account</th>
+                      <th>Channel</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="payTrxnsTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10. AUTHORIZE TRXNS DIRECTORY & QUEUE -->
+          <div id="payPaneAuthorize" class="pay-pane" hidden>
+            <div class="dash-card" style="margin-bottom:18px">
+              <div class="dash-card-header">
+                <div>
+                  <h3 class="dash-card-title">Authorize Transactions Queue</h3>
+                  <p class="dash-card-sub">Supervisor approval categories &amp; pending sign-off items</p>
+                </div>
+              </div>
+              <div class="pay-cat-grid" id="payAuthCatGrid" style="margin-bottom:18px"></div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead>
+                    <tr>
+                      <th>Trxn Ref</th>
+                      <th>Type</th>
+                      <th>Member / Account</th>
+                      <th>Amount</th>
+                      <th style="text-align:right">Decision</th>
+                    </tr>
+                  </thead>
+                  <tbody id="payAuthTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 11. PENDING TRXNS (GROUPED BY TYPE WITH FILTERS) -->
+          <div id="payPanePending" class="pay-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <div>
+                  <h3 class="dash-card-title">Pending Transactions</h3>
+                  <p class="dash-card-sub">Everything that still waits. A second person decides under Authorize Trxns.</p>
+                </div>
+              </div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead>
+                    <tr>
+                      <th>Trxn Ref</th>
+                      <th>Category</th>
+                      <th>Customer / Account</th>
+                      <th>Channel</th>
+                      <th>Amount</th>
+                      <th style="text-align:right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="payPendingTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- REGISTRATION & CUSTOMER MANAGEMENT HUB -->
+        <section id="regHub" class="cbs-dashboard-view" hidden>
+          <div class="dash-hero-card" style="padding:22px 28px">
+            <div class="dash-hero-content">
+              <div class="dash-branch-badge">
+                <span class="live-dot"></span>
+                <span>Customer Lifecycle &amp; Onboarding</span>
+              </div>
+              <h1 class="dash-title" style="font-size:24px">Customer &amp; Registration Hub</h1>
+              <p class="dash-subtitle">Query customers, resolve pending KYC/photos/signatures, run operations,
+                bulk-import phones, or register a new customer via Fayda / Manual.</p>
+            </div>
+            <div class="dash-hero-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <button type="button" class="btn-dash-back" onclick="navTo('dashboard')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+                <span>Back to Dashboard</span>
+              </button>
+              <button type="button" class="btn-dash-primary" onclick="navTo('pick')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="8.5" cy="7" r="4" />
+                  <line x1="20" y1="8" x2="20" y2="14" />
+                  <line x1="23" y1="11" x2="17" y2="11" />
+                </svg>
+                <span>+ New Customer (Fayda / Manual)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 10-OPTION CUSTOMER & REGISTRATION GRID -->
+          <div class="reg-hub-grid" id="regHubGrid">
+            <button type="button" class="reg-hub-tile primary-cta" onclick="navTo('pick')">
+              <div class="reg-tile-top">
+                <div class="reg-tile-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.4">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="8.5" cy="7" r="4" />
+                    <line x1="20" y1="8" x2="20" y2="14" />
+                    <line x1="23" y1="11" x2="17" y2="11" />
+                  </svg></div>
+                <span class="reg-tile-count">Start</span>
+              </div>
+              <div class="reg-tile-title">New Customer</div>
+              <div class="reg-tile-sub">Fayda ID or Manual Onboarding</div>
+            </button>
+
+            <button type="button" class="reg-hub-tile active" data-reg-mod="query"
+              onclick="openRegModule('query', this)">
+              <div class="reg-tile-top">
+                <div class="reg-tile-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg></div>
+                <span class="reg-tile-count">Search</span>
+              </div>
+              <div class="reg-tile-title">Query Customers</div>
+              <div class="reg-tile-sub">Lookup by Phone, FAN or ID</div>
+            </button>
+
+            <button type="button" class="reg-hub-tile" data-reg-mod="all" onclick="openRegModule('all', this)">
+              <div class="reg-tile-top">
+                <div class="reg-tile-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg></div>
+                <span class="reg-tile-count"></span>
+              </div>
+              <div class="reg-tile-title">Customers</div>
+              <div class="reg-tile-sub">Full Member Directory</div>
+            </button>
+
+            <button type="button" class="reg-hub-tile" data-reg-mod="pending" onclick="openRegModule('pending', this)">
+              <div class="reg-tile-top">
+                <div class="reg-tile-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg></div>
+                <span class="reg-tile-count warn"></span>
+              </div>
+              <div class="reg-tile-title">Pending Customers</div>
+              <div class="reg-tile-sub">Awaiting Branch Approval</div>
+            </button>
+
+            <button type="button" class="reg-hub-tile" data-reg-mod="verified"
+              onclick="openRegModule('verified', this)">
+              <div class="reg-tile-top">
+                <div class="reg-tile-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                  </svg></div>
+                <span class="reg-tile-count"></span>
+              </div>
+              <div class="reg-tile-title">Verified Customers</div>
+              <div class="reg-tile-sub">Active &amp; KYC Cleared</div>
+            </button>
+
+            <button type="button" class="reg-hub-tile" data-reg-mod="empty_photo"
+              onclick="openRegModule('empty_photo', this)">
+              <div class="reg-tile-top">
+                <div class="reg-tile-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21 15 16 10 5 21" />
+                  </svg></div>
+                <span class="reg-tile-count warn"></span>
+              </div>
+              <div class="reg-tile-title">Empty Photo Customers</div>
+              <div class="reg-tile-sub">Missing Profile Photo</div>
+            </button>
+
+            <button type="button" class="reg-hub-tile" data-reg-mod="no_sig" onclick="openRegModule('no_sig', this)">
+              <div class="reg-tile-top">
+                <div class="reg-tile-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                  </svg></div>
+                <span class="reg-tile-count warn"></span>
+              </div>
+              <div class="reg-tile-title">Customers without Signature</div>
+              <div class="reg-tile-sub">Pending Legal Sign-off</div>
+            </button>
+
+            <button type="button" class="reg-hub-tile" data-reg-mod="kyc_waiting"
+              onclick="openRegModule('kyc_waiting', this)">
+              <div class="reg-tile-top">
+                <div class="reg-tile-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg></div>
+                <span class="reg-tile-count warn"></span>
+              </div>
+              <div class="reg-tile-title">KYC Waiting Customers</div>
+              <div class="reg-tile-sub">Fayda / Kebele Review</div>
+            </button>
+
+            <button type="button" class="reg-hub-tile" data-reg-mod="operations"
+              onclick="openRegModule('operations', this)">
+              <div class="reg-tile-top">
+                <div class="reg-tile-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg></div>
+                <span class="reg-tile-count">Tools</span>
+              </div>
+              <div class="reg-tile-title">Customer Operations</div>
+              <div class="reg-tile-sub">Phone, Freeze</div>
+            </button>
+
+            <button type="button" class="reg-hub-tile" data-reg-mod="import_phone"
+              onclick="openRegModule('import_phone', this)">
+              <div class="reg-tile-top">
+                <div class="reg-tile-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg></div>
+                <span class="reg-tile-count">Bulk</span>
+              </div>
+              <div class="reg-tile-title">Import Customers Phone</div>
+              <div class="reg-tile-sub">CSV / Phone List Onboarding</div>
+            </button>
+          </div>
+
+          <!-- DYNAMIC REGISTRATION HUB WORKSPACE -->
+          <div class="dash-card" id="regHubWorkspace">
+            <!-- Table / Query Workspace -->
+            <div id="regHubTablePane">
+              <div class="dash-card-header">
+                <div>
+                  <h3 class="dash-card-title" id="regHubPanelTitle">Query Customers</h3>
+                  <p class="dash-card-sub" id="regHubPanelSub">Search across all Vertex SACCO members by Name, Phone,
+                    Member ID, or Fayda FAN</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <div style="position:relative">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7A918E" stroke-width="2.5"
+                      style="position:absolute;left:10px;top:50%;transform:translateY(-50%)">
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input type="text" class="dash-search-input" id="regQueryInput"
+                      placeholder="Phone, Name, FAN or ID..." oninput="handleRegQuery(this.value)" style="width:240px">
+                  </div>
+                  <button type="button" class="btn p" style="padding:8px 14px;font-size:12.5px"
+                    onclick="navTo('pick')">+ Register New</button>
+                </div>
+              </div>
+              <div class="dash-table-responsive">
+                <table class="dash-table" id="regHubTable">
+                  <thead>
+                    <tr>
+                      <th>Customer</th>
+                      <th>CBS ID</th>
+                      <th>Phone / FAN</th>
+                      <th>Photo</th>
+                      <th>Signature</th>
+                      <th>KYC Status</th>
+                      <th style="text-align:right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="regHubTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Customer Operations Workspace -->
+            <div id="regHubOpsPane" hidden>
+              <div class="dash-card-header">
+                <div>
+                  <h3 class="dash-card-title">Customer Operations Console</h3>
+                  <p class="dash-card-sub">Execute instant branch-level customer account maintenance</p>
+                </div>
+              </div>
+              <div class="reg-ops-grid">
+                <div class="reg-op-card">
+                  <b style="color:var(--pri);font-size:14px">Update Registered Phone</b>
+                  <span style="font-size:12px;color:var(--mut)">Link a new mobile number for SMS OTP &amp; Telebirr
+                    alerts</span>
+                  <input class="dash-search-input" id="opPhoneId" placeholder="Member ID"
+                    style="width:100%;padding-left:12px">
+                  <input class="dash-search-input" id="opNewPhone" placeholder="New Phone (09...)"
+                    style="width:100%;padding-left:12px">
+                  <button type="button" class="btn p" style="padding:8px 12px;font-size:12.5px"
+                   >Update Phone</button>
+                </div>
+                <div class="reg-op-card">
+                  <b style="color:var(--pri);font-size:14px">Account Status / Freeze</b>
+                  <span style="font-size:12px;color:var(--mut)">Suspend or reactivate all accounts of a member</span>
+                  <input class="dash-search-input" id="opStatusId" placeholder="Member ID"
+                    style="width:100%;padding-left:12px">
+                  <select class="dash-search-input" style="width:100%;padding-left:10px">
+                    <option value="Suspended">Suspend accounts</option>
+                    <option value="Verified">Reactivate accounts</option>
+                  </select>
+                  <button type="button" class="btn p" style="padding:8px 12px;font-size:12.5px"
+                   >Apply Status</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Import Customers Phone Workspace -->
+            <div id="regHubImportPane" hidden>
+              <div class="dash-card-header">
+                <div>
+                  <h3 class="dash-card-title">Import Customers Phone</h3>
+                  <p class="dash-card-sub">Check a list of phone numbers (CSV or one per line) against the members already in the database</p>
+                </div>
+              </div>
+              <div class="reg-import-box">
+                <label style="display:block;font-size:12.5px;font-weight:700;color:var(--pri);margin-bottom:8px">Paste
+                  Phone Numbers or Upload CSV</label>
+                <textarea id="importPhonesText" rows="5"
+                  style="width:100%;border:1px solid rgba(21,79,75,0.16);border-radius:12px;padding:12px;font-family:'Space Grotesk',monospace;font-size:13px;outline:none"
+                  placeholder="0911223344&#10;0922334455&#10;0933445566"></textarea>
+                <div
+                  style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap">
+                  <input type="file" accept=".csv,.txt" onchange="loadPhoneCsv(this)"
+                    style="font-size:12px;color:var(--mut)">
+                  <button type="button" class="btn p" onclick="handleImportPhones()">Check Numbers</button>
+                </div>
+                <div id="importPhonesResult" style="margin-top:12px;font-size:12.5px;font-weight:700;color:#008744"
+                  hidden></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LOAN MANAGEMENT VIEW (13 MODULES) -->
+        <section id="loanView" class="cbs-dashboard-view" hidden>
+          <div style="background:linear-gradient(90deg,rgba(10,43,41,0.88) 0%,rgba(10,43,41,0.55) 50%,rgba(10,43,41,0.78) 100%),url('../assets/hero-bg.jpg') center/cover no-repeat;color:#fff;border-radius:16px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:16px;box-shadow:0 12px 30px -8px rgba(10,43,41,0.28)">
+            <div>
+              <h1 style="margin:0;font-size:21px;font-weight:800;color:#fff;letter-spacing:-0.3px">Loan Management</h1>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <button type="button" class="btn s" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25);padding:10px 16px" onclick="openLoanTab('create')">+ New Application</button>
+              <button type="button" class="btn p" style="padding:10px 18px" onclick="openLoanTab('committee')">Credit Committee</button>
+            </div>
+          </div>
+
+          
+          <div class="pay-sub-bar" id="loanSubBar">
+            <button type="button" class="pay-sub-btn active" data-loan-tab="overview" onclick="openLoanTab('overview', this)">Overview</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="create" onclick="openLoanTab('create', this)">Create Application</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="files" onclick="openLoanTab('files', this)">Loan Files</button>
+            <button type="button" class="pay-sub-btn" data-loan-group="collateral" onclick="openLoanGroup('collateral', this)">Collateral Management <span class="pay-sub-badge" data-ld-badge="guarantees" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-loan-group="portfolio" onclick="openLoanGroup('portfolio', this)">Loan Portfolio</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="config" onclick="openLoanTab('config', this)">Loan Config</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="committee" onclick="openLoanTab('committee', this)">Credit Committee <span class="pay-sub-badge" id="loanCommCount" hidden>0</span></button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="requests" onclick="openLoanTab('requests', this)">Customer Loan Requests <span class="pay-sub-badge" id="loanReqCount" data-ld-badge="instant" hidden>0</span></button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="steps" onclick="openLoanTab('steps', this)">Manager and Finance <span class="pay-sub-badge" data-ld-badge="loan_steps" hidden>0</span></button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="performance" onclick="openLoanTab('performance', this)">Loan Performance</button>
+          </div>
+          <div class="pay-sub-bar" id="loanSubGroupCollateral" hidden style="margin-top:-6px;margin-bottom:14px">
+            <button type="button" class="pay-sub-btn active" data-loan-tab="collateral" onclick="openLoanTab('collateral', this, 'collateral')">Collateral</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="colCat" onclick="openLoanTab('colCat', this, 'collateral')">Collateral Categories</button>
+          </div>
+          <div class="pay-sub-bar" id="loanSubGroupPortfolio" hidden style="margin-top:-6px;margin-bottom:14px">
+            <button type="button" class="pay-sub-btn active" data-loan-tab="loanCat" onclick="openLoanTab('loanCat', this, 'portfolio')">Loan Categories</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="groups" onclick="openLoanTab('groups', this, 'portfolio')">Loan Groups</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="products" onclick="openLoanTab('products', this, 'portfolio')">Products</button>
+          </div>
+
+          <!-- 1. OVERVIEW -->
+          <div id="loanPaneOverview" class="loan-pane"></div>
+
+          <!-- 2. CREATE APPLICATION -->
+          <div id="loanPaneCreate" class="loan-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Create Loan Application</h3><p class="dash-card-sub">The application goes to the Credit Committee for a vote</p></div></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px">
+                <div class="pay-field"><label>Member / Account Number *</label><input class="pay-input" id="loanAppMem" placeholder="Member ID, phone or full name"></div>
+                <div class="pay-field"><label>Loan Product *</label><select class="pay-input" id="loanAppProd"></select></div>
+                <div class="pay-field"><label>Requested Amount (ETB) *</label><input class="pay-input" id="loanAppAmt" type="number" min="1" placeholder="0"></div>
+                <div class="pay-field"><label>Term (Months) *</label><input class="pay-input" id="loanAppTerm" type="number" min="1" placeholder="12"></div>
+                <div class="pay-field"><label>Linked Collateral</label><select class="pay-input" id="loanAppCol"></select></div>
+                <div class="pay-field" id="loanAppRateBox" hidden><label>Agreed Interest per Year (%) *</label><input class="pay-input" id="loanAppRate" type="number" step="0.01"></div>
+                <div class="pay-field" style="grid-column:1/-1"><label>Loan Purpose</label><input class="pay-input" id="loanAppPurpose" placeholder="e.g. Working capital expansion / Personal"></div>
+              </div>
+              <div id="loanAppInfo" class="lv-info" hidden></div>
+              <div style="margin-top:14px;display:flex;justify-content:flex-end">
+                <button type="button" class="btn p" onclick="submitLoanApp()">Submit Loan Application</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. LOAN FILES -->
+          <div id="loanPaneFiles" class="loan-pane" hidden>
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <div><h3 class="dash-card-title">Loan Files</h3><p class="dash-card-sub">All active, pending, and disbursed loan accounts</p></div>
+                <input class="pay-input" id="loanFileSearch" placeholder="Search file no. or customer..." style="width:240px;padding:7px 12px;font-size:12.5px" oninput="renderLoanTables()">
+              </div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead><tr><th>File ID</th><th>Customer</th><th>Product</th><th>Req. Amount</th><th>Disbursed</th><th>Stage</th><th>Status</th></tr></thead>
+                  <tbody id="loanFilesTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. COLLATERAL -->
+          <div id="loanPaneCollateral" class="loan-pane" hidden></div>
+
+          <!-- 5. COLLATERAL CATEGORIES -->
+          <div id="loanPaneColCat" class="loan-pane" hidden></div>
+
+          <!-- 6. LOAN CATEGORIES -->
+          <div id="loanPaneLoanCat" class="loan-pane" hidden></div>
+
+          <!-- 7. LOAN GROUPS -->
+          <div id="loanPaneGroups" class="loan-pane" hidden></div>
+
+          <!-- 8. PRODUCTS -->
+          <div id="loanPaneProducts" class="loan-pane" hidden></div>
+
+          <!-- 9. LOAN CONFIG -->
+          <div id="loanPaneConfig" class="loan-pane" hidden></div>
+
+          <!-- 10. CREDIT COMMITTEE -->
+          <div id="loanPaneCommittee" class="loan-pane" hidden>
+            <div id="ldCommittee"></div>
+            <div class="dash-card">
+              <div class="dash-card-header"><div><h3 class="dash-card-title">Pending Committee Decisions</h3><p class="dash-card-sub">Review and approve or reject submitted loan applications</p></div></div>
+              <div class="dash-table-responsive">
+                <table class="dash-table">
+                  <thead><tr><th>File ID</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th><th style="text-align:right">Decision</th></tr></thead>
+                  <tbody id="loanCommTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- 12. CUSTOMER LOAN REQUESTS -->
+          <div id="loanPaneRequests" class="loan-pane" hidden></div>
+          <div id="loanPaneSteps" class="loan-pane" hidden></div>
+
+          <!-- 13. LOAN PERFORMANCE -->
+          <div id="loanPanePerformance" class="loan-pane" hidden></div>
+        </section>
+
+        <!-- AUDITING & COMPLIANCE (8-MODULE CORE BANKING AUDIT SUITE) -->
+        <section id="auditView" class="cbs-dashboard-view" hidden>
+          <div class="dash-hero-card" style="padding:22px 26px">
+            <div class="dash-hero-content">
+              <div class="dash-branch-badge"><span class="live-dot"></span><span>Branch &amp; Head Office Audit Control</span></div>
+              <h1 class="dash-title" style="font-size:24px">Auditing &amp; Ticket Reconciliation</h1>
+              <p class="dash-subtitle">Compare each completed transaction with its paper ticket.</p>
+            </div>
+            <div class="dash-hero-actions">
+              <button type="button" class="btn-dash-back" onclick="navTo('dashboard')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+                <span>Back to Dashboard</span>
+              </button>
+              <button type="button" class="btn-dash-primary" onclick="ldAuditExport()">Export Report</button>
+            </div>
+          </div>
+
+          <div class="pay-sub-bar" id="auditSubBar" style="margin-bottom:14px">
+            <button type="button" class="pay-sub-btn active" data-audit-tab="overview" onclick="openAuditTab('overview', this)">Overview</button>
+            <button type="button" class="pay-sub-btn" data-audit-tab="audited" onclick="openAuditTab('audited', this)">Audited</button>
+            <button type="button" class="pay-sub-btn" data-audit-tab="discrepant" onclick="openAuditTab('discrepant', this)">Discrepant <span class="pay-sub-badge" id="auditDiscCount" hidden>0</span></button>
+            <button type="button" class="pay-sub-btn" data-audit-tab="unaudited" onclick="openAuditTab('unaudited', this)">Unaudited</button>
+            <button type="button" class="pay-sub-btn" data-audit-tab="hoOverview" onclick="openAuditTab('hoOverview', this)">HO Overview</button>
+            <button type="button" class="pay-sub-btn" data-audit-tab="hoAudited" onclick="openAuditTab('hoAudited', this)">HO Audited</button>
+            <button type="button" class="pay-sub-btn" data-audit-tab="hoDiscrepant" onclick="openAuditTab('hoDiscrepant', this)">HO Discrepant</button>
+            <button type="button" class="pay-sub-btn" data-audit-tab="hoUnaudited" onclick="openAuditTab('hoUnaudited', this)">HO Unaudited</button>
+          </div>
+
+          <!-- 1. OVERVIEW / HO OVERVIEW -->
+          <div id="auditPaneOverview" class="audit-pane"></div>
+
+          <!-- 2. AUDITED / DISCREPANT / UNAUDITED (BRANCH & HO) -->
+          <div id="auditPaneList" class="audit-pane" hidden></div>
+        </section>
+
+        <!-- REGULATORY & CBS REPORTS -->
+        <section id="reportsView" class="cbs-dashboard-view" hidden>
+          <div class="dash-hero-card" style="padding:22px 26px">
+            <div class="dash-hero-content">
+              <div class="dash-branch-badge"><span class="live-dot"></span><span>NBE &amp; SACCO Regulatory Reporting</span></div>
+              <h1 class="dash-title" style="font-size:24px">Core Banking Reports</h1>
+              <p class="dash-subtitle">Financial, loan, cash, member and share reports from the recorded transactions.</p>
+            </div>
+            <div class="dash-hero-actions">
+              <button type="button" class="btn-dash-back" onclick="navTo('dashboard')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+                <span>Back to Dashboard</span>
+              </button>
+              <button type="button" class="btn-dash-primary" onclick="window.print()">Print / PDF</button>
+            </div>
+          </div>
+
+          <div class="pay-sub-bar" id="repSubBar" style="margin-bottom:14px">
+            <button type="button" class="pay-sub-btn active" data-rep-tab="daily" onclick="openRepTab('daily', this)">Daily Reports <span class="pay-sub-badge" data-ld-badge="reports" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="finRep" onclick="openRepTab('finRep', this)">Financial Statements &amp; GL</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="loanRep" onclick="openRepTab('loanRep', this)">Credit &amp; Portfolio Analytics</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="hoRep" onclick="openRepTab('hoRep', this)">Head Office Reports</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="hoFin" onclick="openRepTab('hoFin', this)">HQ Treasury &amp; Closing</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="officeGls" onclick="openRepTab('officeGls', this)">Branch GL Explorer</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="nbeRep" onclick="openRepTab('nbeRep', this)">NBE Statutory Filings</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="amlRep" onclick="openRepTab('amlRep', this)">AML &amp; Risk Intelligence</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="mobileRep" onclick="openRepTab('mobileRep', this)">Digital &amp; Mobile Channels</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="trxnRep" onclick="openRepTab('trxnRep', this)">Transaction Analytics</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="custRep" onclick="openRepTab('custRep', this)">Member &amp; KYC Analytics</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="acctRep" onclick="openRepTab('acctRep', this)">Savings &amp; Deposit Books</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="shareRep" onclick="openRepTab('shareRep', this)">Share Capital &amp; Equity</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="onboardRep" onclick="openRepTab('onboardRep', this)">Onboarding &amp; Origination</button>
+          </div>
+
+          <!-- REPORTS OVERVIEW STATISTICS & ANALYTICS CHART (ONLY ON OVERVIEW TAB) -->
+          <div id="repOverviewVisuals"></div>
+
+          <!-- DYNAMIC CARD CATALOG PANE (FOR FINANCIAL, LOAN, HO, HO FINANCE, NBE, AML) -->
+          <div id="repPaneDaily" class="rep-pane"></div>
+          <div id="repPaneCatalog" class="rep-pane" hidden></div>
+
+          <!-- OFFICE GLS PANE -->
+          <div id="repPaneOfficeGls" class="rep-pane" hidden></div>
+
+          <!-- MOBILE BANKING REPORTS PANE -->
+          <div id="repPaneMobile" class="rep-pane" hidden></div>
+
+          <!-- TRANSACTIONS REPORT PANE -->
+          <div id="repPaneTrxn" class="rep-pane" hidden></div>
+
+          <!-- CUSTOMERS / ACCOUNTS / SHARES / ONBOARDING SUMMARY PANE -->
+          <div id="repPaneEntity" class="rep-pane" hidden></div>
+        </section>
+
+        <!-- ADMIN & RBAC -->
+        <section id="adminView" class="cbs-dashboard-view" hidden>
+          <!-- Built by js/admin-suite.js -->
+          <div id="adminSuite"></div>
+        </section>
+
+        <!-- Filled by js/messaging.js -->
+        <section id="inboxView" class="cbs-dashboard-view" hidden>
+          <div class="dash-hero-card" style="padding:22px 26px">
+            <div class="dash-hero-content">
+              <h1 class="dash-title" style="font-size:24px">Messages</h1>
+              <p class="dash-subtitle">Write to colleagues and customers, and read notices.</p>
+            </div>
+            <div class="dash-hero-actions">
+              <button type="button" class="btn-dash-back" onclick="navTo('dashboard')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+                <span>Back to Dashboard</span>
+              </button>
+            </div>
+          </div>
+          <div class="dash-card" data-page></div>
+        </section>
+        <section id="bellView" class="cbs-dashboard-view" hidden>
+          <div class="dash-hero-card" style="padding:22px 26px">
+            <div class="dash-hero-content">
+              <h1 class="dash-title" style="font-size:24px">Notifications</h1>
+              <p class="dash-subtitle">Work that waits for you and answers to your requests.</p>
+            </div>
+            <div class="dash-hero-actions">
+              <button type="button" class="btn-dash-back" onclick="navTo('dashboard')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+                <span>Back to Dashboard</span>
+              </button>
+            </div>
+          </div>
+          <div class="dash-card" data-page></div>
+        </section>
+
+        <!-- GLOBAL CORE BANKING SEARCH -->
+        <section id="searchView" class="cbs-dashboard-view" hidden>
+          <div class="dash-hero-card" style="padding:22px 26px">
+            <div class="dash-hero-content">
+              <div class="dash-branch-badge"><span class="live-dot"></span><span>Universal Core Banking Lookup</span></div>
+              <h1 class="dash-title" style="font-size:24px">Global Search</h1>
+              <p class="dash-subtitle">Search across Members, Savings/Share Accounts, Loan Files, and Transaction IDs.</p>
+            </div>
+            <div class="dash-hero-actions">
+              <button type="button" class="btn-dash-back" onclick="navTo('dashboard')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+                <span>Back to Dashboard</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="dash-card" style="margin-bottom:14px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select class="pay-input" id="globalSearchScope" style="width:160px" onchange="runGlobalCbsSearch()">
+                <option value="all">All Entities</option>
+                <option value="members">Members / Customers</option>
+                <option value="loans">Loan Files</option>
+                <option value="requests">Loan Requests</option>
+              </select>
+              <input class="pay-input" id="globalSearchInput" style="flex:1;min-width:220px" placeholder="Search by Name, Member ID (VTX...), Phone, Fayda NID, or Loan File ID..." oninput="runGlobalCbsSearch()">
+              <button type="button" class="btn p" style="padding:0 18px" onclick="runGlobalCbsSearch()">Search</button>
+            </div>
+          </div>
+
+          <div class="dash-card">
+            <div class="dash-card-header"><div><h3 class="dash-card-title">Search Results</h3><p class="dash-card-sub" id="globalSearchCount">Showing all indexed records</p></div></div>
+            <div class="dash-table-responsive">
+              <table class="dash-table">
+                <thead><tr><th>Type</th><th>Reference / ID</th><th>Name / Description</th><th>Details</th><th>Status</th><th style="text-align:right">Action</th></tr></thead>
+                <tbody id="globalSearchTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHANNEL PICK SCREEN (MINIMAL APPLE ONBOARDING) -->
+        <section id="pick" class="pick-card" hidden>
+          <div class="pick-header">
+            <img src="../assets/logo-transparent.png" alt="Vertex SACCO" class="pick-logo">
+            <h2 id="welcome" class="pick-title">Welcome</h2>
+            <p class="pick-subtitle">Select verification method</p>
+          </div>
+
+          <div class="f" data-chips="channel" data-r="1" style="margin:0">
+            <div class="ch-list">
+
+              <!-- OPTION 1: FAYDA NATIONAL ID -->
+              <label class="ch-card">
+                <input type="radio" name="channel" value="Fayda" checked>
+                <div class="ch-card-inner">
+                  <div class="ch-icon-wrap ch-icon-fayda">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <polyline points="9 12 11 14 15 10" />
+                    </svg>
+                  </div>
+                  <div class="ch-content">
+                    <div class="ch-row-title">
+                      <span class="ch-title-text">Fayda Digital ID</span>
+                      <span class="ch-pill-rec">Fast</span>
+                    </div>
+                    <div class="ch-desc-text">Instant National ID</div>
+                  </div>
+                  <div class="ch-radio-indicator">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </div>
+                </div>
+              </label>
+
+              <!-- OPTION 2: MANUAL BRANCH VERIFICATION -->
+              <label class="ch-card">
+                <input type="radio" name="channel" value="Manual">
+                <div class="ch-card-inner">
+                  <div class="ch-icon-wrap ch-icon-manual">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                  </div>
+                  <div class="ch-content">
+                    <div class="ch-row-title">
+                      <span class="ch-title-text">Manual Verification</span>
+                    </div>
+                    <div class="ch-desc-text">Kebele ID or Passport</div>
+                  </div>
+                  <div class="ch-radio-indicator">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </div>
+                </div>
+              </label>
+
+            </div>
+            <div class="err" style="margin-top:6px;font-size:12px;font-weight:600"></div>
+          </div>
+
+          <button type="button" class="btn p btn-continue" id="goForm">
+            <span>Continue</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+          <div style="margin-top:14px;text-align:center">
+            <button type="button" class="btn link" onclick="navTo('regHub')"
+              style="font-size:12.5px;color:var(--mut);font-weight:600">
+              ← Back
+            </button>
+          </div>
+        </section>
+
+        <!-- MAIN REGISTRATION FLOW (FULL WORKSPACE) -->
+        <div id="main" hidden>
+
+          <div class="apple-header">
+            <h1 class="apple-title">Member Registration</h1>
+            <p class="apple-subtitle">Vertex Saving and Credit Cooperative Society Ltd · Core Banking System</p>
+            <div class="prog">
+              <div id="pg"></div>
+            </div>
+          </div>
+
+          <form id="frm" novalidate autocomplete="off">
+
+            <!-- STEP 1: IDENTITY & CHANNEL -->
+            <section class="step" id="s0">
+              <div class="card">
+                <div class="t2">
+                  <div>
+                    <div class="channel-summary-banner noprint">
+                      <div class="cs-info">
+                        <span class="cs-label">Registration Channel:</span>
+                        <b id="chLbl" class="cs-value">Fayda</b>
+                      </div>
+                      <button type="button" class="btn link cs-chg" id="chg">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                          style="vertical-align:middle;margin-right:4px">
+                          <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                        </svg>
+                        Change Channel
+                      </button>
+                    </div>
+
+                    <div id="fayda" class="g" style="margin-top:16px">
+                      <div class="f" style="--s:6">
+                        <label for="fan"><b>FAN</b>Fayda Alias Number (16)</label>
+                        <input id="fan" name="fan" inputmode="numeric" placeholder="0000 0000 0000 0000">
+                        <div class="err"></div>
+                      </div>
+                      <div class="f" style="--s:6">
+                        <label for="fin"><b>FIN</b>Fayda ID Number (12)</label>
+                        <input id="fin" name="fin" inputmode="numeric" placeholder="0000 0000 0000">
+                        <div class="err"></div>
+                      </div>
+                      <div class="fy noprint" id="fyBox" hidden>
+                        <div id="fyMsg"></div>
+                        <div class="row" id="fyOtpRow" hidden>
+                          <div>
+                            <label for="fyOtp"><b>OTP</b>Code sent to your Fayda phone</label>
+                            <input id="fyOtp" inputmode="numeric" maxlength="6" placeholder="••••••"
+                              autocomplete="one-time-code">
+                          </div>
+                          <button type="button" class="btn p" id="fyVerify">Verify</button>
+                          <button type="button" class="btn s" id="fyResend">Resend</button>
+                        </div>
+                        <div class="row" id="fyResetRow" hidden>
+                          <button type="button" class="btn s" id="fyReset">Not me / edit manually</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="noprint">Passport photo 3×4 cm</label>
+                    <div class="photo" id="ph">
+                      <div class="photo-empty-state">
+                        <div class="photo-icon-badge">
+                          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                              d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                            <circle cx="12" cy="13" r="4" />
+                          </svg>
+                        </div>
+                        <b class="photo-upload-title">Upload photo</b>
+                        <span class="photo-upload-sub">Passport size, 3×4 cm</span>
+                      </div>
+                      <input type="file" name="photo" id="photo" accept="image/*">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="sh"><span class="num">1</span>Personal Information</div>
+                <div class="g" id="g1"></div>
+                <div id="manual" hidden style="margin-top:16px">
+                  <div class="g" id="gid"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- STEP 2: ADDRESS & EMERGENCY -->
+            <section class="step" id="s1" hidden>
+              <div class="card">
+                <div class="sh"><span class="num">2</span>Address &amp; Contact</div>
+                <div class="g" id="g2"></div>
+              </div>
+              <div class="card">
+                <div class="sh">Emergency Contact</div>
+                <div class="g" id="g4"></div>
+              </div>
+              <div class="card">
+                <div class="sh">How did you hear about the Society?</div>
+                <div class="g" id="g5"></div>
+              </div>
+            </section>
+
+            <!-- STEP 3: SHARES & SAVINGS -->
+            <section class="step" id="s2" hidden>
+              <div class="card">
+                <div class="sh"><span class="num">3</span>Membership Shares &amp;
+                    Savings</div>
+                <div class="g" id="g3"></div>
+
+                <!-- MINIMAL PRO TOTAL PAYABLE CARD (APPLE STYLE) -->
+                <div class="total-pay-card" id="totalPayCard">
+                  <div class="total-pay-row">
+                    <div class="total-pay-meta">
+                      <span class="total-pay-caption">Total Payable</span>
+                      <div class="total-pay-chips">
+                        <span>Shares: <b id="bdShares">0</b></span>
+                        <span class="chip-sep">·</span>
+                        <span>Fee: <b id="bdReg">0</b></span>
+                        <span class="chip-sep">·</span>
+                        <span>Savings: <b id="bdSavings">0</b></span>
+                      </div>
+                    </div>
+                    <div class="total-pay-figure-wrap">
+                      <span class="currency-tag">ETB</span>
+                      <span class="amount-number" id="totalPayFigure">0.00</span>
+                    </div>
+                  </div>
+                  <input type="hidden" name="total_payment" id="total_payment" value="0">
+                </div>
+              </div>
+            </section>
+
+            <!-- STEP 4: HEIRS & WITNESSES -->
+            <section class="step" id="s3" hidden>
+              <div class="card">
+                <div class="sh"><span class="num">5</span>Nominated Heirs · up to 6</div>
+                <p style="margin:0 0 16px;font-size:13.5px;color:var(--mut)">I nominate the following persons as heirs to my benefits and shares in the Society:
+                </p>
+                <div id="heirs"></div>
+                <button type="button" class="btn s" id="addH" style="margin-top:10px"><svg width="15" height="15"
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                    stroke-linejoin="round" style="vertical-align:middle;margin-right:6px">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>Add heir</button>
+                <div class="tot">Total share <span class="pill" id="tot">0 %</span></div>
+                <div class="err" id="hErr"></div>
+                <div class="f" data-r="1" style="margin-top:18px">
+                  <label class="ck">
+                    <input type="checkbox" name="heirConfirm" id="heirConfirm">
+                    <span>I confirm the above nominations (Cooperative Proclamation No.
+                        985/09, Art. 30).</span>
+                  </label>
+                  <div class="err"></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="sh"><span class="num">6</span>Witnesses (names)</div>
+                <div class="g" id="g6"></div>
+              </div>
+            </section>
+
+            <!-- STEP 5: DECLARATION -->
+            <section class="step" id="s4" hidden>
+              <div class="card">
+                <div class="sh">Declaration</div>
+                <p style="margin:0 0 18px;font-size:14px">I confirm that all information provided above
+                  is true and correct. I accept the Society’s bylaws and Cooperative Proclamation No. 985/2009 and apply
+                  for membership.</p>
+                <div class="g">
+                  <div class="f" data-r="1" style="--s:12">
+                    <label class="ck">
+                      <input type="checkbox" name="agree" id="agree">
+                      <span><b>I agree</b></span>
+                    </label>
+                    <div class="err"></div>
+                  </div>
+                  <div id="g7" class="g" style="grid-column:span 12"></div>
+                </div>
+              </div>
+              <p class="paper-note">Note: Attach two passport photos — one on the savings passbook, one on this form.</p>
+            </section>
+          </form>
+
+          <!-- APPLE FLOATING CONTEXTUAL DOCK -->
+          <div class="nav" id="nav">
+            <button type="button" class="btn s" id="prev" hidden><svg width="16" height="16" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                style="vertical-align:middle;margin-right:6px">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>Back</button>
+            <div class="nav-step-indicator">
+              <span class="nav-step-badge" id="stepCounterBadge">Step 1 of 5</span>
+              <span id="stepCounterLabel" style="font-weight:700;color:var(--ink)">Identity & Channel</span>
+            </div>
+            <button type="button" class="btn p" id="next">Next Step <svg width="16" height="16"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                stroke-linejoin="round" style="vertical-align:middle;margin-left:6px">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg></button>
+          </div>
+        </div>
+
+        <!-- REVIEW & SUMMARY CONTAINER -->
+        <section id="rev" class="rv" hidden></section>
+
+        <!-- MEMBER MANAGEMENT: ACCOUNTS MODULE -->
+        <section id="mod-accounts" class="cbs-dashboard-view" hidden>
+          <div class="dash-hero-card" style="padding:22px 26px">
+            <div class="dash-hero-content">
+              <div class="dash-branch-badge"><span class="live-dot"></span><span>Member Management &bull; Savings &amp; Deposits</span></div>
+              <h1 class="dash-title" style="font-size:24px">Member Accounts</h1>
+              <p class="dash-subtitle">Query, filter, verify, and manage Compulsory, Voluntary, Regular, and Kids saving accounts.</p>
+            </div>
+            <div class="dash-hero-actions">
+              <button type="button" class="btn-dash-back" onclick="navTo('dashboard')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+                <span>Back to Dashboard</span>
+              </button>
+              <button type="button" class="btn-dash-primary" onclick="filterAccTab('New')">+ New Account</button>
+            </div>
+          </div>
+          <div class="dash-card" style="margin-bottom:14px">
+            <div class="pay-sub-bar" id="accSubBar" style="margin-bottom:14px">
+              <button type="button" class="pay-sub-btn active" onclick="filterAccTab('all', this)">QUERY ACCOUNTS</button>
+              <button type="button" class="pay-sub-btn" onclick="filterAccTab('all', this)">ALL ACCOUNTS</button>
+              <button type="button" class="pay-sub-btn" onclick="filterAccTab('New', this)">NEW ACCOUNT</button>
+              <button type="button" class="pay-sub-btn" onclick="filterAccTab('Pending', this)">PENDING <span class="pay-sub-badge" data-ld-badge="accounts" hidden></span></button>
+              <button type="button" class="pay-sub-btn" onclick="filterAccTab('Verified', this)">VERIFIED</button>
+              <div style="position:relative;display:inline-block">
+                <button type="button" class="pay-sub-btn" aria-haspopup="true" aria-expanded="false" aria-controls="suspSubMenu" data-susp onclick="filterAccTab('Suspended', this)">SUSPENSION ▾</button>
+                <div id="suspSubMenu" hidden style="position:absolute;top:100%;left:0;margin-top:4px;background:#fff;border:1px solid rgba(21,79,75,0.15);border-radius:10px;box-shadow:0 8px 20px rgba(10,38,36,0.12);padding:4px;z-index:50;min-width:170px;display:flex;flex-direction:column;gap:2px">
+                  <button type="button" class="pay-sub-btn" style="text-align:left;width:100%" onclick="filterAccTab('Credit Suspension', this)">CREDIT SUSPENSION</button>
+                  <button type="button" class="pay-sub-btn" style="text-align:left;width:100%" onclick="filterAccTab('Debit Suspension', this)">DEBIT SUSPENSION</button>
+                  <button type="button" class="pay-sub-btn" style="text-align:left;width:100%" onclick="filterAccTab('Under Suspension', this)">UNDER SUSPENSION</button>
+                </div>
+              </div>
+              <button type="button" class="pay-sub-btn" onclick="filterAccTab('Inactive', this)">INACTIVE</button>
+              <button type="button" class="pay-sub-btn" onclick="filterAccTab('Dormant', this)">DORMANT</button>
+              <button type="button" class="pay-sub-btn" onclick="filterAccTab('Closed', this)">CLOSED</button>
+              <button type="button" class="pay-sub-btn" onclick="filterAccTab('Change', this)">ACCOUNT CHANGE OPERATIONS</button>
+              <button type="button" class="pay-sub-btn" onclick="filterAccTab('Import', this)">IMPORT NEW</button>
+              <button type="button" class="pay-sub-btn" onclick="filterAccTab('Interest', this)">INTEREST MIGRATION</button>
+            </div>
+
+            <div class="ld-waiting" id="accWaiting" role="status" hidden></div>
+            <div id="accFilterPanel">
+            <h3 class="dash-card-title" style="margin-bottom:12px">Filter Accounts</h3>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px">
+              <div><label style="display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px">Office</label><select class="pay-input" id="accOffice"><option value="all">Select</option></select></div>
+              <div><label style="display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px">ACCOUNT NO.</label><input class="pay-input" id="accNo" placeholder="Enter Acc.No."></div>
+              <div><label style="display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px">CUSTOMER NO.</label><input class="pay-input" id="accCustNo" placeholder="Enter Customer No."></div>
+              <div><label style="display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px">Phone Number</label><input class="pay-input" id="accPhone" placeholder="Enter Phone Number"></div>
+              <div><label style="display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px">Customer Name</label><input class="pay-input" id="accName" placeholder="Enter Customer Name"></div>
+              <div><label style="display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px">Category</label><select class="pay-input" id="accCat"><option value="all">Select</option><option value="Compulsory Saving">Compulsory Saving</option><option value="Voluntary Saving">Voluntary Saving</option><option value="Regular Saving">Regular Saving</option><option value="Kids Saving">Kids Saving</option></select></div>
+              <div><label style="display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px">Status</label><select class="pay-input" id="accStatus"><option value="all">Select</option><option value="Verified">Verified</option><option value="Pending">Pending</option><option value="Suspended">Suspended</option><option value="Dormant">Dormant</option><option value="Closed">Closed</option></select></div>
+              <div><label style="display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px">From Registered Date</label><input class="pay-input" id="accFrom" type="date"></div>
+              <div><label style="display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px">To Registered Date</label><input class="pay-input" id="accTo" type="date"></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:16px">
+              <button type="button" class="btn-table-action" onclick="clearAccFilters()">Clear Filters</button>
+              <button type="button" class="btn-dash-primary" style="padding:8px 16px;font-size:12.5px" onclick="const t=document.querySelector('#mod-accounts .dash-table-responsive');if(t)t.hidden=false;renderAccountsTable()">Apply Filters</button>
+            </div>
+            </div>
+
+            <div class="dash-card-header" style="margin-bottom:10px">
+              <h3 class="dash-card-title">Accounts</h3>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="btn-table-action" onclick="vertexSyncFinancialData()">Refresh</button>
+                <button type="button" class="btn-dash-primary" style="padding:6px 12px;font-size:12px" onclick="ldExportAccounts()">Export</button>
+              </div>
+            </div>
+            <div class="dash-table-responsive">
+              <table class="dash-table">
+                <thead>
+                  <tr>
+                    <th>ACCOUNT NAME</th><th>CUSTOMER NO.</th><th>CATEGORY</th><th>ACCOUNT NO.</th><th>ACCOUNT TYPE</th><th>OFFICE</th><th>CREDITS</th><th>DEBITS</th><th>RESERVED FUND</th><th>BALANCE</th><th>INTEREST</th><th>STATUS</th><th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="accTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MEMBER MANAGEMENT: SHARES MODULE -->
+        <section id="mod-shares" class="cbs-dashboard-view" hidden>
+          <div class="dash-hero-card" style="padding:22px 26px">
+            <div class="dash-hero-content">
+              <div class="dash-branch-badge"><span class="live-dot"></span><span>Member Management &bull; Equity &amp; Capital</span></div>
+              <h1 class="dash-title" style="font-size:24px">Member Shares</h1>
+              <p class="dash-subtitle">Manage paid-up share capital, pending subscriptions, upgrade/downgrade requests, and share history.</p>
+            </div>
+            <div class="dash-hero-actions">
+              <button type="button" class="btn-dash-back" onclick="navTo('dashboard')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+                <span>Back to Dashboard</span>
+              </button>
+              <button type="button" class="btn-dash-primary" >+ Buy Shares</button>
+            </div>
+          </div>
+          <div class="dash-card" style="margin-bottom:14px">
+            <div class="pay-sub-bar" id="shareSubBar" style="margin-bottom:14px">
+              <button type="button" class="pay-sub-btn active" onclick="filterShareTab('all', this)">SHARES</button>
+              <button type="button" class="pay-sub-btn" onclick="filterShareTab('Pending', this)">PENDING SHARES <span class="pay-sub-badge" data-ld-badge="shares_new" hidden></span></button>
+              <button type="button" class="pay-sub-btn" onclick="filterShareTab('History', this)">HISTORY</button>
+              <button type="button" class="pay-sub-btn" onclick="filterShareTab('Changes', this)">TRANSFERS AND REFUNDS <span class="pay-sub-badge" data-ld-badge="share_changes" hidden></span></button>
+            </div>
+
+            <div class="dash-card-header" style="margin-bottom:12px;flex-wrap:wrap;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <h3 class="dash-card-title" id="shareSectionTitle">Shares</h3>
+                <input class="pay-input" id="shareSearch" placeholder="Search name, phone or acc..." style="width:240px;padding:7px 12px;font-size:12px" oninput="renderSharesTable()">
+              </div>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="btn-table-action" onclick="renderSharesTable()">Filter</button>
+                <button type="button" class="btn-table-action" onclick="ldExportShares()">Export</button>
+                <button type="button" class="btn-dash-primary" style="padding:7px 14px;font-size:12px">+ New</button>
+              </div>
+            </div>
+
+            <div class="dash-table-responsive">
+              <table class="dash-table">
+                <thead>
+                  <tr>
+                    <th>NAME</th><th>CUSTOMER NO.</th><th>BRANCH CODE</th><th>PHONE</th><th>CATEGORY</th><th>ACCOUNT NO.</th><th>BALANCE</th><th>DIVIDEND</th><th>#SHARES</th><th>AMOUNT</th><th>REGISTERED BY</th><th>STATUS</th><th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="shareTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- OFFICIAL TRANSACTION RECEIPT MODAL -->
+  <div class="cbs-modal-backdrop" id="cbsDetailModal" hidden onclick="if(event.target===this)this.hidden=true">
+    <div style="background:#fff;border-radius:20px;max-width:640px;width:94%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(10,43,41,0.32);border:1px solid rgba(21,79,75,0.12)">
+      <div style="background:linear-gradient(90deg,rgba(10,43,41,0.88) 0%,rgba(10,43,41,0.55) 50%,rgba(10,43,41,0.78) 100%),url('../assets/hero-bg.jpg') center/cover no-repeat;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;color:#fff;flex-shrink:0">
+        <div>
+          <div id="detModalBadge" style="font-size:10px;font-weight:700;color:#53FE7A;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:2px"></div>
+          <h3 id="detModalTitle" style="margin:0;font-size:17px;font-weight:800"></h3>
+        </div>
+        <button type="button" onclick="$('#cbsDetailModal').hidden=true" style="background:rgba(255,255,255,0.14);border:none;color:#fff;width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:18px;line-height:1">&times;</button>
+      </div>
+      <div id="detModalBody" style="padding:18px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:14px"></div>
+      <div id="detModalActions" style="padding:14px 22px;background:#F6F9F8;border-top:1px solid rgba(21,79,75,0.08);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0"></div>
+    </div>
+  </div>
+
+  <div class="cbs-modal-backdrop" id="cbsReceiptModal" hidden onclick="if(event.target===this)this.hidden=true">
+    <div class="cbs-receipt-card" id="cbsReceiptPrintArea">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <img src="../assets/logo-icon.png" alt="Vertex SACCO" style="height:34px">
+          <div>
+            <div style="font-size:15px;font-weight:800;color:var(--pri)">VERTEX SACCO LTD</div>
+            <div style="font-size:11px;color:var(--mut)">Payment request, not a receipt</div>
+          </div>
+        </div>
+        <span class="dash-status-pill ok" id="recStatusPill">COMPLETED</span>
+      </div>
+      <div
+        style="background:#F8FBFA;border:1px solid rgba(21,79,75,0.1);border-radius:14px;padding:12px 14px;margin-bottom:14px">
+        <div class="receipt-kv"><span style="color:var(--mut)">Transaction Ref</span><b class="cbs-code-chip"
+            id="recTrxnRef"></b></div>
+        <div class="receipt-kv"><span style="color:var(--mut)">Transaction Type</span><b id="recTrxnType"></b>
+        </div>
+        <div class="receipt-kv"><span style="color:var(--mut)">Customer / Account</span><b id="recTrxnMember"></b></div>
+        <div class="receipt-kv"><span style="color:var(--mut)">Payment Channel</span><b id="recTrxnChannel"></b></div>
+        <div class="receipt-kv"><span style="color:var(--mut)">Date &amp; Time</span><b id="recTrxnDate"></b></div>
+        <div class="receipt-kv"><span style="color:var(--mut)">Previous Balance</span><b id="recPrevBal"></b></div>
+        <div class="receipt-kv"><span style="color:var(--mut)">New Balance</span><b id="recNewBal"
+            style="color:var(--pri)"></b></div>
+        <div class="receipt-kv" style="padding-top:10px"><span style="color:var(--ink);font-weight:800">TOTAL
+            AMOUNT</span><b id="recTrxnAmt" style="font-size:17px;color:#008744;font-family:'Space Grotesk'"></b></div>
+      </div>
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut);margin-bottom:16px">
+        <span>Teller: <b id="recTeller"></b></span>
+        <span></span>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button type="button" class="btn"
+          onclick="document.getElementById('cbsReceiptModal').hidden=true">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/branch-portal.js"></script>
+
+
+
+<div id="staffAiFab" title="Vertex Assistant" role="button" tabindex="0" aria-label="Vertex Assistant">
+  <svg width="30" height="30" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="staffAiGrad" x1="15" y1="12" x2="85" y2="88" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#00E575"/>
+        <stop offset="50%" stop-color="#00A854"/>
+        <stop offset="100%" stop-color="#154F4B"/>
+      </linearGradient>
+    </defs>
+    <path d="M 28 16 C 16 16, 12 26, 12 44 C 12 62, 16 72, 30 73 C 36 73.5, 54 73.5, 60 73.5 L 86 87 L 82 65 C 86 58, 88 50, 88 44 C 88 26, 84 16, 72 16 Z" fill="url(#staffAiGrad)"/>
+    <rect x="35" y="34" width="11" height="22" rx="5.5" fill="#FFFFFF"/>
+    <rect x="54" y="34" width="11" height="22" rx="5.5" fill="#FFFFFF"/>
+  </svg>
+</div>
+
+<div id="staffAiPanel">
+  <div class="sai-head">
+    <div style="font-size:14.5px;font-weight:800;letter-spacing:-0.01em">Vertex Assistant</div>
+    <button type="button" onclick="toggleStaffAi(false)" style="background:rgba(255,255,255,0.14);border:none;color:#fff;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px" aria-label="Close">&times;</button>
+  </div>
+  <div class="sai-msgs" id="staffAiMsgs" aria-live="polite"></div>
+  <div class="sai-chips" id="staffAiChips"></div>
+  <form class="sai-inp-row" onsubmit="event.preventDefault();sendStaffAi()">
+    <input class="sai-inp" id="staffAiInput" placeholder="Ask how something works" aria-label="Your question" maxlength="300" autocomplete="off">
+    <button type="submit" class="sai-send" title="Send">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </form>
+</div>
+
+<script>
+  function toggleStaffAi(forceState) {
+    const panel = document.getElementById('staffAiPanel');
+    if (!panel) return;
+    const isOpen = panel.classList.contains('open');
+    const next = typeof forceState === 'boolean' ? forceState : !isOpen;
+    panel.classList.toggle('open', next);
+    if (next) {
+      const inp = document.getElementById('staffAiInput');
+      if (inp) setTimeout(() => inp.focus(), 150);
+    }
+  }
+
+  const CBS_ACCOUNTS_DATA = [];
+  let accTabFilter = 'all';
+  const NOT_RECORDED = { Change: 'Account changes are listed in the audit log (Admin).', Import: 'Accounts are opened one at a time, under Member Management.', Interest: 'No interest migrations are recorded.' };
+  const capped = (rows, cols) => rows.length > 300 ? `<tr><td colspan="${cols}" style="text-align:center;color:var(--mut)">Showing the first 300 of ${rows.length.toLocaleString()}. Use the filters or Export for the rest.</td></tr>` : '';
+
+  function openAccountsModule() {
+    view('mod-accounts');
+    const crumb = document.getElementById('topbarStepTitle');
+    if (crumb) crumb.textContent = 'Member Management · Accounts';
+    const firstBtn = document.querySelector('#accSubBar .pay-sub-btn');
+    filterAccTab('all', firstBtn);
+  }
+
+  function filterAccTab(status, btn) {
+    accTabFilter = status;
+    document.querySelectorAll('#accSubBar .pay-sub-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const isQuery = Boolean(btn && btn.textContent.trim() === 'QUERY ACCOUNTS');
+    const fp = document.getElementById('accFilterPanel');
+    if (fp) fp.hidden = !isQuery;
+    const accTbl = document.querySelector('#mod-accounts .dash-table-responsive');
+    if (accTbl) accTbl.hidden = isQuery;
+    renderAccountsTable();
+  }
+
+  function clearAccFilters() {
+    ['accOffice', 'accCat', 'accStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 'all'; });
+    ['accNo', 'accCustNo', 'accPhone', 'accName', 'accFrom', 'accTo'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    accTabFilter = 'all';
+    renderAccountsTable();
+  }
+
+  function renderAccountsTable() {
+    const tbody = document.getElementById('accTableBody');
+    if (!tbody) return;
+    // The filters belong to Query Accounts. The other tabs show everything with their status.
+    const filtering = !document.getElementById('accFilterPanel')?.hidden;
+    const field = id => (filtering && document.getElementById(id)?.value) || '';
+    const off = field('accOffice') || 'all', cat = field('accCat') || 'all', st = field('accStatus') || 'all';
+    const [qNo, qCust, qPhone, qName] = ['accNo', 'accCustNo', 'accPhone', 'accName'].map(id => field(id).trim().toLowerCase());
+
+    const norm = s => (s || '').toLowerCase().replace(/-/g, '');
+    const nNo = norm(qNo);
+    const nCust = norm(qCust);
+    const rows = CBS_ACCOUNTS_DATA.filter(r => {
+      if (accTabFilter !== 'all' && r.status !== accTabFilter && !(accTabFilter === 'Pending' && r.status === 'New')) return false;
+      if (off !== 'all' && r.office !== off) return false;
+      if (cat !== 'all' && r.cat !== cat) return false;
+      if (st !== 'all' && r.status !== st) return false;
+      if (nNo && !norm(r.accNo).includes(nNo) && !norm(r.custNo).includes(nNo)) return false;
+      if (nCust && !norm(r.custNo).includes(nCust) && !norm(r.accNo).includes(nCust)) return false;
+      if (qPhone && !r.phone.toLowerCase().includes(qPhone)) return false;
+      if (qName && !r.name.toLowerCase().includes(qName)) return false;
+      const day = r.date || '', from = field('accFrom'), to = field('accTo');
+      if ((from && day < from) || (to && day > to)) return false;
+      return true;
+    });
+
+    window.ldAccRows = rows;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:var(--mut);font-weight:600">' + (NOT_RECORDED[accTabFilter] || 'Nothing recorded') + '</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.slice(0, 300).map(r => `<tr>
+      <td><b>${esc(r.name)}</b></td><td><span class="cbs-code-chip">${esc(r.custNo)}</span></td><td>${esc(r.cat)}</td><td>${esc(r.accNo)}</td><td>${esc(r.type)}</td><td>${esc(r.office)}</td>
+      <td>${esc(r.credits)}</td><td>${esc(r.debits)}</td><td>${esc(r.reserved)}</td><td><b>${esc(r.balance)}</b></td><td>${esc(r.interest)}</td>
+      <td><span class="dash-status-pill ${r.status === 'Verified' ? 'ok' : 'review'}">${esc(r.status)}</span></td>
+      <td><button type="button" class="btn-table-action">View</button></td>
+    </tr>`).join('') + capped(rows, 13);
+  }
+
+  const CBS_SHARES_DATA = [];
+  let shareTabFilter = 'all';
+
+  function openSharesModule() {
+    view('mod-shares');
+    const crumb = document.getElementById('topbarStepTitle');
+    if (crumb) crumb.textContent = 'Member Management · Shares';
+    renderSharesTable();
+  }
+
+  function filterShareTab(status, btn) {
+    shareTabFilter = status;
+    document.querySelectorAll('#shareSubBar .pay-sub-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderSharesTable();
+  }
+
+  function renderSharesTable() {
+    const tbody = document.getElementById('shareTableBody');
+    if (!tbody) return;
+    const q = (document.getElementById('shareSearch')?.value || '').trim().toLowerCase();
+    const rows = CBS_SHARES_DATA.filter(r => {
+      if (shareTabFilter === 'History' ? r.status === 'Pending' : shareTabFilter !== 'all' && r.status !== shareTabFilter) return false;
+      if (q && !r.name.toLowerCase().includes(q) && !r.phone.includes(q) && !r.accNo.includes(q)) return false;
+      return true;
+    });
+    window.ldShareRows = rows;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:var(--mut);font-weight:600">' + (NOT_RECORDED[shareTabFilter] || 'Nothing recorded') + '</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.slice(0, 300).map(r => `<tr>
+      <td><b>${esc(r.name)}</b></td><td><span class="cbs-code-chip">${esc(r.custNo)}</span></td><td>${esc(r.branch)}</td><td>${esc(r.phone)}</td><td>${esc(r.cat)}</td>
+      <td>${esc(r.accNo)}</td><td>${esc(r.bal)}</td><td>${esc(r.div)}</td><td><b>${esc(r.shares)}</b></td><td style="color:#008744;font-weight:700">${esc(r.amt)}</td><td>${esc(r.regBy)}</td>
+      <td><span class="dash-status-pill ${r.status === 'Verified' ? 'ok' : 'review'}">${esc(r.status.toUpperCase())}</span></td>
+      <td><button type="button" class="btn-table-action" data-share="${esc(r._dbId)}" title="Actions">⋮</button></td>
+    </tr>`).join('') + capped(rows, 13);
+  }
+
+  function toggleMemberMgmtMenu() {
+    const dd = document.getElementById('memberMgmtDropdown');
+    const chev = document.getElementById('mmChevron');
+    if (!dd) return;
+    const willOpen = dd.hidden;
+    dd.hidden = !willOpen;
+    if (chev) chev.textContent = willOpen ? '▴' : '▾';
+  }
+
+  (function hookRepOverviewVisuals() {
+    const orig = window.openRepTab;
+    window.openRepTab = function(tab, btn) {
+      const vis = document.getElementById('repOverviewVisuals');
+      if (vis) vis.hidden = (tab !== 'finRep');
+      if (typeof orig === 'function') return orig.apply(this, arguments);
+    };
+  })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="../modules/core-backend/js/supabase-client.js"></script>
+<script src="../modules/core-backend/js/auth-rbac.js"></script>
+<script src="js/branch-portal-addon.js"></script>
+<script src="../modules/core-backend/js/financial-sync.js"></script>
+<script src="../modules/shared/js/receipt.js"></script>
+<script src="js/payments-live.js"></script>
+<script src="js/loans-live.js"></script>
+<script src="js/xlsx-lite.js"></script>
+<script src="js/admin-suite.js"></script>
+<script src="js/confirmations.js"></script>
+<script src="js/live-data.js"></script>
+<script src="js/instant-requests.js"></script>
+<script src="js/loan-desk.js"></script>
+<script src="../modules/shared/js/assistant.js"></script>
+<script src="js/staff-assistant.js"></script>
+<script src="js/saving-check.js"></script>
+<script src="js/member-performance.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/super-rights.js"></script>
+<script src="js/write-offs.js"></script>
+<script src="js/share-changes.js"></script>
+<script src="js/branch-closing.js"></script>
+<script src="js/costs.js"></script>
+<script src="js/bad-loans.js"></script>
+<script src="js/equipment.js"></script>
+<script src="js/auto-repay.js"></script>
+<script src="js/leaving.js"></script>
+<script src="js/messaging.js"></script>
+<script src="js/loan-panel.js"></script>
+<script src="js/batch-jobs.js"></script>
+<script src="js/guarantees.js"></script>
+<script src="js/loan-collect.js"></script>
+<script src="js/collateral-recovery.js"></script>
+<script src="js/daily-reports.js"></script>
+<script src="js/departments.js"></script>
+<script src="js/loan-policy.js"></script>
+<script src="js/app-access.js"></script>
+<script src="js/staff-password.js"></script>
+<script src="js/member-checks.js"></script>
+<script src="js/institutions.js"></script>
+<script src="js/member-edit.js"></script>
+<script src="js/app-payments.js"></script>
+<script src="js/back-date.js"></script>
+<script src="js/mass-transfer.js"></script>
+
+</body>
+
+</html>
