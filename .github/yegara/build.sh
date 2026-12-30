@@ -14,10 +14,10 @@ for r in rules:
     for h in r['headers']:
         if r['source'] == '/(.*)': common.append(f'  Header always set {h["key"]} "{h["value"]}"')
         else:
-            assert h['key'] == 'Cache-Control' and r['source'].endswith('/(.*)'), 'New kind of rule in vercel.json: ' + r['source']
+            assert h['key'] in ('Cache-Control', 'X-Robots-Tag') and len(r['headers']) == 1 and r['source'].endswith('/(.*)'), 'New kind of rule in vercel.json: ' + r['source']
             # A small .htaccess in that folder. Every server understands it.
             folder = os.path.join(os.path.dirname(sys.argv[3]), r['source'][1:-5])
-            open(os.path.join(folder, '.htaccess'), 'w').write(f'<IfModule mod_headers.c>\n  Header always set Cache-Control "{h["value"]}"\n</IfModule>\n')
+            open(os.path.join(folder, '.htaccess'), 'w').write(f'<IfModule mod_headers.c>\n  Header always set {h["key"]} "{h["value"]}"\n</IfModule>\n')
 t = open(sys.argv[2]).read().replace('@HEADERS@', '\n'.join(common))
 open(sys.argv[3], 'w').write(t)
 P

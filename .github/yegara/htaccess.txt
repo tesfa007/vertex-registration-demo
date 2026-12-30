@@ -9,8 +9,23 @@ DirectoryIndex index.html
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  # Renewing the certificate is never blocked.
+  RewriteRule ^\.well-known/ - [L]
+  # The website only shows files. Everything else goes to the database, not to this server.
+  RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|OPTIONS)$
+  RewriteRule ^ - [F]
+  # Programs that look for weak points, and robots that copy websites.
+  RewriteCond %{HTTP_USER_AGENT} (sqlmap|nikto|nmap|masscan|zgrab|acunetix|nessus|openvas|nuclei|dirbuster|gobuster|feroxbuster|wpscan|havij|scrapy|python-requests|python-urllib|libwww-perl|httrack|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|bytespider|gptbot|ccbot|claudebot) [NC]
+  RewriteRule !^robots\.txt$ - [F]
+  # Addresses that only attackers ask for. Vertex has no such files.
+  RewriteRule (^|/)(wp-|wordpress|xmlrpc|phpmyadmin|cgi-bin|vendor/|server-status) - [F,NC]
+  RewriteRule \.(php\d?|phtml|aspx?|jsp|cgi|pl|sql|bak|old|ini|log|sh|ya?ml)$ - [F,NC]
   # Hidden files are never shown.
   RewriteRule "(^|/)\.(?!well-known(/|$))" - [F]
+</IfModule>
+
+<IfModule mod_setenvif.c>
+  SetEnvIfNoCase Host ^test\. VXTEST
 </IfModule>
 
 <IfModule mod_mime.c>
@@ -28,6 +43,8 @@ DirectoryIndex index.html
 
 <IfModule mod_headers.c>
 @HEADERS@
+  # The test address is not for search engines.
+  Header always set X-Robots-Tag "noindex, nofollow" env=VXTEST
   # Pages and code are checked for a new version every time, so an update is seen at once.
   Header always set Cache-Control "public, max-age=0, must-revalidate"
 </IfModule>

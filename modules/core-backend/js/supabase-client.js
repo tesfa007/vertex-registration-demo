@@ -21,5 +21,6 @@
   window.vertexSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     global: { headers: { 'X-Client-Info': 'vertex-portal' + (deviceId ? '; device=' + deviceId : '') } }
   });
+  window.vxRobotCheck?.guard(window.vertexSupabase);
 })();
 
