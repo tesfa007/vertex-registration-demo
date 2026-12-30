@@ -73,8 +73,8 @@
     notices: w => [w.notices, 'payments from the app to check'],
     loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.loans_committee || 0} for the committee, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${w.guarantees || 0} collateral to check, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
     write_offs: w => [(w.write_offs || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
-    costs: w => [w.costs, 'costs waiting for you'], postings: w => [w.postings, 'interest or dividend lists waiting for you'], reserves: w => [w.reserves, 'legal reserve waiting for you'], provisions: w => [w.provisions, 'amounts for bad loans waiting for you'],
-    finance: w => [(w.costs || 0) + (w.postings || 0) + (w.reserves || 0) + (w.provisions || 0), `${w.costs || 0} costs, ${w.postings || 0} interest or dividend lists, ${w.reserves || 0} legal reserves and ${w.provisions || 0} amounts for bad loans waiting for you`],
+    costs: w => [w.costs, 'costs waiting for you'], postings: w => [w.postings, 'interest or dividend lists waiting for you'], reserves: w => [w.reserves, 'legal reserve waiting for you'], provisions: w => [w.provisions, 'amounts for bad loans waiting for you'], equipment: w => [w.equipment, 'losses of value of equipment waiting for you'],
+    finance: w => [(w.costs || 0) + (w.postings || 0) + (w.reserves || 0) + (w.provisions || 0) + (w.equipment || 0), `${w.costs || 0} costs, ${w.postings || 0} interest or dividend lists, ${w.reserves || 0} legal reserves, ${w.provisions || 0} amounts for bad loans and ${w.equipment || 0} losses of value of equipment waiting for you`],
     reports: w => [(w.reports_mine || 0) + (w.reports_check || 0), `${w.reports_mine || 0} of my daily reports to submit, ${w.reports_check || 0} to approve`],
     loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
     guarantees: w => [w.guarantees, 'collateral from the app to check'],
@@ -137,6 +137,7 @@
     // A General Manager without the finance menu still gets it when a cost waits for them.
     if (w.costs) $id('cbsNavFinance').hidden = false;
     if (w.provisions) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=badLoans]').hidden = false;
+    if (w.equipment) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=assets]').hidden = false;
   }
   let badgeTimer = null;
   window.vxRefreshBadges = () => { cache = {}; clearTimeout(badgeTimer); badgeTimer = setTimeout(badges, 250); };
@@ -326,8 +327,8 @@
     collateral: ['Collateral', 'collateral', [F('owner', 'Owner', { need: 1 }), F('category', 'Category', { from: 'collateral_category' }), F('estimated', 'Estimated value (ETB)', { num: 1, need: 1, money: 1 }), F('insurance', 'Insurance')], true],
     loan_group: ['Loan groups', 'group', [F('max_members', 'Most members', { num: 1, need: 1 }), F('guarantee', 'Guarantee')], true],
     charge: ['Charges', 'charge', [F('applies', 'Applies to', { of: ['Deposit', 'Withdrawal', 'Transfer', 'Loan', 'Account', 'Membership'] }), F('type', 'Type', { of: ['Fixed amount', 'Percentage'] }), F('amount', 'Amount or %', { num: 1, need: 1, money: 1 }), F('at_payout', 'Taken when a loan is paid out', { of: ['Yes'], hint: 'Only for charges on loans' })]],
-    cost_type: ['Kinds of costs', 'kind of cost', [F('description', 'What belongs here')]],
-    asset: ['Assets', 'asset', [F('opening', 'Opening value (ETB)', { num: 1, need: 1, money: 1 }), F('depreciation', 'Depreciation so far (ETB)', { num: 1, money: 1 }), F('method', 'Method', { of: ['Straight line', 'Declining balance'] }), F('rate', 'Rate per year (%)', { num: 1 })], true]
+    cost_type: ['Kinds of costs', 'kind of cost', [F('description', 'What belongs here'), F('asset', 'Equipment used for years', { of: ['Yes'], hint: 'Yes: it goes to Asset Management and loses value every year. None: it is a cost of that day' })]],
+    asset: ['Assets', 'asset', [F('opening', 'Price when bought (ETB)', { num: 1, need: 1, money: 1 }), F('from', 'Loses value from', { date: 1, hint: 'Empty: from today' }), F('depreciation', 'Value lost before that day (ETB)', { num: 1, money: 1 }), F('rate', 'Loss of value a year (%)', { num: 1, need: 1 }), F('method', 'Counted from', { of: ['Declining balance'], none: 'Straight line', hint: 'Straight line: % of the price. Declining balance: % of what is left' })], true]
   };
   // Levels of a loan product: months saved, savings %, shares %, largest loan, longest term. One level that fits is enough.
   const LEVEL = [['Saved for (months)', 0], ['Savings (% of loan)', 0], ['Shares (% of loan)', 0], ['Largest loan (ETB)', 1], ['Longest term (months)', 1]];
@@ -355,7 +356,7 @@
         const r = list.find(x => x.id === b.dataset.edit) || { data: {} };
         const from = {};
         try { for (const f of all) if (f.from) from[f.name] = (await register(f.from)).filter(x => x.status === 'Active' || x.name === r.data[f.name]).map(x => [x.name, x.name]); } catch (x) { return say(x.message, true); }
-        const input = f => { const v = r.data[f.name] ?? ''; if (f.levels) return levelInputs(v || []); if (f.long) return `<label class="full">${esc(f.label)}<textarea class="pay-input" name="${f.name}" rows="${f.name === 'used_for' ? 2 : 6}" maxlength="1500">${esc(v)}</textarea></label>`; return `<label>${esc(f.label)}${f.of || f.from ? `<select class="pay-input" name="${f.name}">${opts(f.of ? f.of.map(x => [x, x]) : from[f.name], v, 'None')}</select>` : `<input class="pay-input" name="${f.name}" value="${esc(v)}" ${f.num ? 'type="number" min="0" step="any"' : 'maxlength="100"'} ${f.need ? 'required' : ''}>`}${f.hint ? `<small>${f.hint}</small>` : ''}</label>`; };
+        const input = f => { const v = r.data[f.name] ?? ''; if (f.levels) return levelInputs(v || []); if (f.long) return `<label class="full">${esc(f.label)}<textarea class="pay-input" name="${f.name}" rows="${f.name === 'used_for' ? 2 : 6}" maxlength="1500">${esc(v)}</textarea></label>`; return `<label>${esc(f.label)}${f.of || f.from ? `<select class="pay-input" name="${f.name}">${opts(f.of ? f.of.map(x => [x, x]) : from[f.name], v, f.none || 'None')}</select>` : `<input class="pay-input" name="${f.name}" value="${esc(v)}" ${f.date ? 'type="date"' : f.num ? 'type="number" min="0" step="any"' : 'maxlength="100"'} ${f.need ? 'required' : ''}>`}${f.hint ? `<small>${f.hint}</small>` : ''}</label>`; };
         dialog((r.id ? 'Edit ' : 'New ') + one, `<div class="as-form"><label>Code<input class="pay-input" name="code" required maxlength="30" value="${esc(r.code || '')}"></label><label>Name<input class="pay-input" name="name" required maxlength="100" value="${esc(r.name || '')}"></label>${all.map(input).join('')}${own && isSuper() ? `<label>Branch<select class="pay-input" name="branch_id" required>${opts(branches.map(x => [x.id, x.name]), r.branch_id, 'Choose')}</select></label>` : ''}</div>`, {
           save: 'Save', onSave: async (_, d) => {
             const data = Object.fromEntries([...d].filter(([k]) => !k.startsWith('lv:')));
@@ -490,7 +491,7 @@
     finPaneOverview: finOverview, finPaneTrial: reportPane('trial', ['trial']), finPaneDailyTrial: reportPane('daily', ['movement'], { today: true }), finPaneJournal: reportPane('journal', ['journal']),
     finPaneCashPos: reportPane('cash', ['cash_channel', 'cash_officer']), finPaneGlReports: reportPane('gl', ['movement', 'savings', 'branches']),
     finPaneDividends: postings,
-    finPaneAssets: registerPane('asset', 'Kept by hand. Depreciation is not posted automatically.'), finPaneIncome: reportPane('income', ['income']),
+    finPaneAssets: box => K.equipment(box, registerPane('asset', '', 'finPaneAssets')), finPaneIncome: reportPane('income', ['income']),
     finPaneProfitLoss: async box => { const years = document.createElement('div'), report = document.createElement('div'); box.append(years, report); await K.profit(years); await reportPane('pl', ['profit', 'costs', 'income'])(report); },
     finPaneCosts: box => K.costs(box), finPaneBadLoans: box => K.badLoans(box),
     finPaneClosing: box => K.closing(box),
