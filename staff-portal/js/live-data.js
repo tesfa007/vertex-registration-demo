@@ -73,8 +73,8 @@
     notices: w => [w.notices, 'payments from the app to check'],
     loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.loans_committee || 0} for the committee, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${w.guarantees || 0} collateral to check, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
     write_offs: w => [(w.write_offs || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
-    costs: w => [w.costs, 'costs waiting for you'], postings: w => [w.postings, 'interest or dividend lists waiting for you'], reserves: w => [w.reserves, 'legal reserve waiting for you'],
-    finance: w => [(w.costs || 0) + (w.postings || 0) + (w.reserves || 0), `${w.costs || 0} costs, ${w.postings || 0} interest or dividend lists and ${w.reserves || 0} legal reserves waiting for you`],
+    costs: w => [w.costs, 'costs waiting for you'], postings: w => [w.postings, 'interest or dividend lists waiting for you'], reserves: w => [w.reserves, 'legal reserve waiting for you'], provisions: w => [w.provisions, 'amounts for bad loans waiting for you'],
+    finance: w => [(w.costs || 0) + (w.postings || 0) + (w.reserves || 0) + (w.provisions || 0), `${w.costs || 0} costs, ${w.postings || 0} interest or dividend lists, ${w.reserves || 0} legal reserves and ${w.provisions || 0} amounts for bad loans waiting for you`],
     reports: w => [(w.reports_mine || 0) + (w.reports_check || 0), `${w.reports_mine || 0} of my daily reports to submit, ${w.reports_check || 0} to approve`],
     loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
     guarantees: w => [w.guarantees, 'collateral from the app to check'],
@@ -136,6 +136,7 @@
     accountTabs(w);
     // A General Manager without the finance menu still gets it when a cost waits for them.
     if (w.costs) $id('cbsNavFinance').hidden = false;
+    if (w.provisions) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=badLoans]').hidden = false;
   }
   let badgeTimer = null;
   window.vxRefreshBadges = () => { cache = {}; clearTimeout(badgeTimer); badgeTimer = setTimeout(badges, 250); };
@@ -161,6 +162,7 @@
     loans_parts: ['Loans paid out in parts', 'Approved money that is still to be paid out now.'],
     loans_closed: ['Closed loans', 'Fully repaid.'],
     loans_written_off: ['Written-off loans', 'What was lost, and what members paid back later.', 'range'],
+    loans_aging: ['Late loans by age', 'Every open loan on the last date, how late it was, and what to set aside for it.', 'to'],
     loans_past_term: ['Loans past their term', 'Still owed on the last date although the term has ended.', 'to'],
     top_borrowers: ['Largest borrowers', 'The 50 members who owe the most.'],
     tx_deposit: ['Deposits', '', 'range'], tx_withdrawal: ['Withdrawals', '', 'range'], tx_transfer: ['Transfers', '', 'range'],
@@ -290,13 +292,13 @@
     };
   }
   async function performance(box) {
-    const late = document.createElement('div');
+    const late = document.createElement('div'), age = document.createElement('div'); await K.aging(age);
     const used = document.createElement('div'); await window.vxCollections(used, () => paintOne('loanPanePerformance'));
     const sold = document.createElement('div'); await window.vxRecoveries(sold, () => paintOne('loanPanePerformance'));
     const offs = document.createElement('div'), asked = await window.vxWriteOffs(offs, () => paintOne('loanPanePerformance'));
     await lateLoans(late, new Set(asked.filter(w => w.status === 'Pending').map(w => w.loan_id)));
     box.innerHTML = card('Loan performance of a member', 'Savings, shares and loan history from the database', `<form class="as-tools"><label class="ld-f grow">Member ID, phone or name<input class="pay-input" name="q" required autocomplete="off"></label><button class="as-btn">Show</button></form><div data-out aria-live="polite"></div>`);
-    box.prepend(late, used, sold, offs);
+    box.prepend(late, age, used, sold, offs);
     const out = box.querySelector('[data-out]');
     box.querySelector('form').onsubmit = async e => {
       e.preventDefault();
@@ -456,7 +458,7 @@
 
   /* ---------- report groups ---------- */
   const GROUPS = {
-    finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income', 'costs', 'profit'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_parts', 'loans_closed', 'loans_past_term', 'loans_written_off', 'top_borrowers'],
+    finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income', 'costs', 'profit'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_parts', 'loans_closed', 'loans_aging', 'loans_past_term', 'loans_written_off', 'top_borrowers'],
     hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['trial', 'cash_channel', 'income', 'costs', 'profit'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
     amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_share_refund', 'tx_fee', 'tx_loan_interest', 'tx_savings_interest', 'tx_dividend', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
     custRep: ['member_kind', 'member_gender', 'member_month', 'member_channel', 'members_left', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase', 'tx_share_refund'], onboardRep: ['member_month', 'member_channel']
@@ -464,7 +466,7 @@
   const GROUP_NOTE = {
     nbeRep: ['National Bank forms', 'These reports hold the figures that go on the official forms.'],
     amlRep: ['Money laundering checks', 'These lists show transactions worth a closer look. Case files and reports to the authorities are kept outside the system.'],
-    loanRep: ['Late payments', 'Loans whose whole term has ended are listed under Loans past their term. Days late are not calculated.']
+    loanRep: ['Late payments', 'Loans whose whole term has ended are listed under Loans past their term. Late loans by age shows how many days every loan is late.']
   };
   let repTab = 'daily';
   window.openRepTab = (tab, btn) => {
@@ -490,7 +492,7 @@
     finPaneDividends: postings,
     finPaneAssets: registerPane('asset', 'Kept by hand. Depreciation is not posted automatically.'), finPaneIncome: reportPane('income', ['income']),
     finPaneProfitLoss: async box => { const years = document.createElement('div'), report = document.createElement('div'); box.append(years, report); await K.profit(years); await reportPane('pl', ['profit', 'costs', 'income'])(report); },
-    finPaneCosts: box => K.costs(box),
+    finPaneCosts: box => K.costs(box), finPaneBadLoans: box => K.badLoans(box),
     finPaneClosing: box => K.closing(box),
     payPaneOverview: payOverview, payPaneDop: reportPane('dop', ['cash_officer'], { today: true }),
     payPaneBackdate: box => K.backDate(box),
