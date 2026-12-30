@@ -939,8 +939,8 @@
       updateDepositButtonText();
     }
 
-    // No account of Vertex for this bank or wallet yet: the payment runs inside the app (customer-pay.js).
-    const paysInside = code => !!code && !VERTEX_BANK_ACCOUNTS[code]?.acc && !!vxApp.settings()?.direct_pay;
+    // Payments run inside the app (customer-pay.js) while the switch in Admin, Transactions is on. The number is shown too.
+    const paysInside = code => !!code && !!vxApp.settings()?.direct_pay;
 
     function updateDepositButtonText() {
       if (!window.vxApp) return; // the look scripts call this while the page loads
@@ -960,15 +960,15 @@
       deposit: { name: 'Telebirr SuperApp', prefix: 'TB' }
     };
 
-    // The account of Vertex at this bank. Without a number in Admin, Transactions the payment runs inside the app.
+    // The account of Vertex at this bank. The numbers are in Admin, Transactions.
     function payCard(num, copy, acc) { num.textContent = acc || 'Pay here, no number needed'; num.style.fontSize = acc ? '' : '15px'; vxApp.hide(copy, !acc); }
 
     function selectPaymentGateway(context, name, prefix, btnEl) {
       selectedGateways[context] = { name, prefix };
       document.querySelectorAll(`#${context === 'reg' ? 'regGatewayGrid' : 'depositGatewayGrid'} .gateway-opt`).forEach(b => b.classList.toggle('active', b === btnEl));
-      const info = VERTEX_BANK_ACCOUNTS[prefix] || { name: '', acc: '' }, reg = context === 'reg', chapa = prefix === 'CH', off = chapa || !info.acc, none = chapa || !prefix;
+      const info = VERTEX_BANK_ACCOUNTS[prefix] || { name: '', acc: '' }, reg = context === 'reg', chapa = prefix === 'CH', off = chapa || !info.acc || paysInside(prefix), none = chapa || !prefix;
       vxApp.hide(reg ? 'bankPayInfoCard' : 'depBankInfoCard', none); payCard(document.getElementById(reg ? 'bankPayAccNum' : 'depBankAccNum'), document.getElementById(reg ? 'btnCopyBankAcc' : 'btnCopyDepAcc'), info.acc); vxApp.hide(reg ? 'regFtInputBox' : 'depFtBox', off); document.getElementById(reg ? 'chapaProgressWrap' : 'depChapaWrap').hidden = !chapa;
-      if (reg) { const inside = paysInside(prefix); vxApp.text('btnPayAndActivateText', chapa || inside ? 'Pay with ' + name : 'Continue'); vxApp.text('regPayText', info.acc && !chapa ? 'Pay to this account, then enter the reference.' : 'Choose how you pay.'); } else updateDepositButtonText();
+      if (reg) { const inside = paysInside(prefix); vxApp.text('btnPayAndActivateText', chapa || inside ? 'Pay with ' + name : 'Continue'); vxApp.text('regPayText', !off ? 'Pay to this account, then enter the reference.' : 'Choose how you pay.'); } else updateDepositButtonText();
       vxApp.text(context === 'reg' ? 'bankPayName' : 'depBankName', reg ? info.name || name : [name, info.name].filter(Boolean).join(' · '));
     }
 

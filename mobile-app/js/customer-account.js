@@ -125,7 +125,7 @@
   const paid = () => !!(m.paid?.at && m.paid.sum === total());
   window.processRegistrationPayment = () => {
     m.pay = null; mark('regPaySendErr', false); const g = selectedGateways.reg;
-    if (paid() || settings.direct_pay && g.prefix && !VERTEX_BANK_ACCOUNTS[g.prefix]) {
+    if (paid() || settings.direct_pay && g.prefix) {
       if (!paid()) {
         if (settings.max_deposit && !mark('regPaySendErr', total() > Number(settings.max_deposit), `The app can take up to ${etb(settings.max_deposit, 0)}. Please pay at your branch.`)) return;
         m.paid = { name: g.name, provider: g.prefix, sum: total(), member: m.fullName, branch: settings.branches.find(b => b.id === m.branch)?.name };
