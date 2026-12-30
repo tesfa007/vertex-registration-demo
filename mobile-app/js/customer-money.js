@@ -118,7 +118,24 @@
   window.vxLoanPlan = async i => {
     const l = MOBILE_USER_LOANS[i]; let p; if (!l) return; try { p = await A.rpc('my_loan_plan', { p_loan: l.uid }); } catch (e) { return showToast(A.words(e)); }
     const open = l.status === 'Active', owed = l.status === 'Paid off' ? 0 : open ? Number(p.outstanding) : null, next = open && p.rows.find(r => Number(r[5]) < owed - 0.005), sum = p.rows.reduce((n, r) => n + Number(r[4]), 0);
-    vxPanel(l.purpose, `${line('Loan', etb(l.loaned))}${line('Interest', p.interest_on ? `${+p.rate}% a year` : 'None')}${line('All payments together', etb(sum))}${line('When', often(p.rows))}${open ? line('Still to pay', etb(owed)) : ''}${next ? line('Next payment', `${etb(next[4])} on ${date(next[1])}`) : ''}${Number(p.late?.overdue) ? line('Late now', etb(p.late.overdue)) : ''}
+    const s = vxPanel(l.purpose, `${line('Loan', etb(l.loaned))}${line('Interest', p.interest_on ? `${+p.rate}% a year` : 'None')}${line('All payments together', etb(sum))}${line('When', often(p.rows))}${open ? line('Still to pay', etb(owed)) : ''}${next ? line('Next payment', `${etb(next[4])} on ${date(next[1])}`) : ''}${Number(p.late?.overdue) ? line('Late now', etb(p.late.overdue)) : ''}
       ${p.started ? '' : '<p class="vxi-p" style="margin:14px 0 6px">Not paid out yet. The dates count from the day you get the money.</p>'}${table(p.rows, owed)}${open ? `<p class="vxi-p" style="margin-top:14px">${late(p)}</p>` : ''}`);
+    autoPay(s, l, p, i);
   };
+
+  // Automatic payment: the member lets the system take each payment from the account of the loan.
+  function autoPay(s, l, p, i) {
+    const a = p.auto; if (!a || !a.can) return;
+    const box = document.createElement('div'); box.id = 'vxAutoPay';
+    box.innerHTML = `<div class="vxi-row"><span>Automatic payment</span><b>${a.on ? '<span class="vxi-ok" style="opacity:1">On</span>' : 'Off'}</b></div>
+      <p class="vxi-p" style="margin:10px 0">${a.on ? `Each payment is taken from account ${A.esc(a.account)} on the payment day. ` : `We can take each payment from account ${A.esc(a.account)} on the payment day, so you never pay late when there is money. `}${Number(a.keep) ? `${etb(a.keep)} always stays in the account. ` : ''}${a.part ? 'If there is not enough, we take what is there and try again every day.' : 'If there is not enough, we take nothing and try again every day.'}</p>
+      <p class="vxi-err" role="alert"></p><button type="button" class="vxi-btn" style="width:100%">${a.on ? 'Turn off automatic payment' : 'Turn on automatic payment'}</button>`;
+    s.querySelector('.vxi-t').before(box); box.style.marginBottom = '16px';
+    const b = box.querySelector('button'), e = box.querySelector('.vxi-err');
+    b.onclick = () => vxPin(a.on ? 'Turn off automatic payment of this loan' : `Pay this loan automatically from account ${a.account}`, async () => {
+      b.disabled = true; e.textContent = '';
+      try { await A.rpc('my_autopay', { p_loan: l.uid, p_on: !a.on }); } catch (x) { b.disabled = false; e.textContent = A.words(x); return; }
+      showToast(a.on ? 'Automatic payment is off' : 'Automatic payment is on'); await window.vxLoanPlan(i);
+    });
+  }
 })();

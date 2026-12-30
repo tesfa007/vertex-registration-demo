@@ -489,6 +489,7 @@
     await committeeRules(el);
     await window.vxGeneralManager?.(el, o);
     lateRules(el, o);
+    window.vxKit.autoPayRules?.(el, o);
     window.vxKit.costRules?.(el, o);
     window.vxKit.provisionRules?.(el, o);
     window.vxKit.exitRules?.(el, o);
