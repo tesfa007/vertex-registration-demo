@@ -31,7 +31,7 @@
     ['waiting_tx', 'Transactions waiting for approval', () => can('branch.approve')], ['waiting_member', 'Members to verify, and members who leave', () => can('kyc.verify_branch')],
     ['waiting_account', 'Accounts and shares waiting for approval', () => can('branch.approve')], ['waiting_loan', 'Loans waiting for a decision or payout', () => can('finance.disburse_loan') || !!me().committee_members?.is_active],
     ['waiting_cost', 'Costs, bad loans and equipment waiting for approval', () => can('branch.approve')], ['my_report', 'My daily report to submit', () => true], ['waiting_report', 'Daily reports waiting for my approval', () => true],
-    ['result', 'Answers to my own requests, and summaries', () => true]
+    ['waiting_password', 'Staff who forgot their password', () => isSuper()], ['result', 'Answers to my own requests, and summaries', () => true]
   ];
   const GO = {
     waiting_tx: ['cbsNavPayment', () => { window.navTo('paymentView'); window.openPayTab('authorize'); }], waiting_loan: ['cbsNavLoan', () => window.vxLoanPanel ? window.vxLoanPanel() : window.navTo('loanView')],
@@ -42,6 +42,7 @@
     reserve: ['cbsNavFinance', () => { window.navTo('financeView'); window.openFinTab('profitLoss'); }],
     bad: ['cbsNavFinance', () => { window.navTo('financeView'); window.openFinTab('badLoans'); }],
     assets: ['cbsNavFinance', () => { window.navTo('financeView'); window.openFinTab('assets'); }],
+    waiting_password: ['cbsNavAdmin', () => { window.navTo('adminView'); K.openAdmin('users'); }],
     my_report: ['cbsNavReports', () => window.navTo('reportsView')],
     waiting_member: ['cbsNavRegistration', () => window.navTo('regHub')], waiting_account: ['cbsNavRegistration', () => window.openAccountsModule()]
   };

@@ -146,7 +146,8 @@
     });
     const gmText = u => [...u.gm.map(id => branches.find(b => b.id === id).name), ...(u.gmOther ? ['other branches'] : [])].join(', ');
     const ctx = { gmOf: id => users.find(u => u.gm.includes(id)), groups: groups.filter(g => g.status === 'Active'), branches: branches.filter(b => b.is_active) };
-    el.innerHTML = head(`Users (${users.length})`, 'Staff who can sign in to this portal.', '<button type="button" class="as-btn" data-new>Register user</button>') + '<div class="as-card" data-t></div>';
+    el.innerHTML = head(`Users (${users.length})`, 'Staff who can sign in to this portal.', '<button type="button" class="as-btn" data-new>Register user</button>') + '<div data-forgot></div><div class="as-card" data-t></div>';
+    window.vxKit.passwordRequests?.(el.querySelector('[data-forgot]'), users, passwordDialog);
     el.querySelector('[data-new]').onclick = () => userDialog(null, ctx);
     table(el.querySelector('[data-t]'), users, [
       ['Name', u => u.full_name, u => `<b>${esc(u.full_name)}</b><div class="as-sub">${esc([u.staff_code, u.phone].filter(Boolean).join(', '))}</div>`],
@@ -238,6 +239,7 @@
         if (f.get('a') !== f.get('b')) throw new Error('The two passwords are different');
         await staffFn('set_password', { user_id: u.id, password: f.get('a') });
         await rpc('admin_save_staff_settings', { p_user_id: u.id, p_login: null, p_group_id: u.group_id || null, p_member_id: u.member_id || null, p_must_change: true });
+        await window.vxKit.passwordSet?.(u.id);
         say('Password set');
       }
     });
@@ -1188,7 +1190,7 @@
         if (f.get('a') !== f.get('b')) throw new Error('The two passwords are different');
         const { error } = await sb().auth.updateUser({ password: f.get('a') });
         if (error) throw new Error(error.message);
-        await rpc('password_changed'); say('Password changed');
+        await rpc('password_changed'); await window.vxKit.otherSignInsOut?.(); say('Password changed');
       }
     });
   }
