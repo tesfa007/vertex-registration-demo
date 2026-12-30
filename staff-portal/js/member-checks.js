@@ -31,7 +31,7 @@
       ['Emergency contact', list([['Name', [a.efn, a.efa, a.egf].filter(Boolean).join(' ')], ['Phone', a.ephone], ['Email', a.eemail], ['Address', both(a.ecity, a.eworeda && 'Woreda ' + a.eworeda)]])],
       ['Heirs', list(heirs.map(h => [esc(h.rel || 'Heir'), both(h.name, h.share && h.share + '%', h.phone, h.region, h.woreda && 'Woreda ' + h.woreda)]))],
       ['Asked for at registration', (h => h && h + '<p class="as-sub">This is what the applicant asked for. It does not show that money was received.</p>')(
-        list([['Shares', a.purchased], ['Registration fee', money(a.regfee)], ['Monthly savings', money(a.monthly)], ['Payment method', a.paym]]))],
+        list([['Shares', a.purchased], ['Service fee', money(a.regfee)], ['Monthly savings', money(a.monthly)], ['Payment method', a.paym]]))],
       ['Witnesses and introduction', list([['Witness 1', a.wit1], ['Witness 2', a.wit2], ['Witness 3', a.wit3], ['Introduced by', both(a.intro, a.introno)], ['Heard about us from', both(a.heard, a.heardother)], ['Signed', both(a.signname, a.signdate)]])]
     ].filter(p => p[1]);
     el.innerHTML = `<details class="vx-app"><summary>Application form</summary>${parts.map(([t, h]) => `<h4>${t}</h4>${h}`).join('') || '<p class="as-sub">No application details were recorded for this member.</p>'}</details>`;

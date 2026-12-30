@@ -82,7 +82,7 @@
 
     $('#g3').innerHTML = fld('purchased', 'Shares purchased', { t: 'number' })
       + fld('total', 'Shares payment (ETB)', { ro: 1 })
-      + fld('regfee', 'Registration fee (ETB)', { t: 'number' })
+      + fld('regfee', 'Service fee (ETB)', { t: 'number' })
       + fld('monthly', 'Monthly savings (ETB)', { r: 1, t: 'number' })
       + fld('paym', 'Payment method', { r: 1, opts: pay });
 

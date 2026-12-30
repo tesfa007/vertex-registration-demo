@@ -1,6 +1,6 @@
 // Payments inside the app: the "Processing payment" screen and the receipt of the design, for the first payment of a
 // new member (vxFirstPay) and for deposits, shares and loan payments (vxPayInside).
-// Used for a bank or wallet that has no account of Vertex in Admin yet. The payment is then saved with a reference
+// Used for every bank and wallet while the switch in Admin is on. The payment is then saved with a reference
 // of the app and marked as direct in the database. No bank confirms it. All of them are booked at once, and the member and
 // the staff get a message. The first payment opens the account, or waits for the ID check when that is switched off in Admin.
 // Admin, Transactions has the switch. When a real payment service is connected, turn the switch off there and use
