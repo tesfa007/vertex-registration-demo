@@ -1,0 +1,39 @@
+# After every change on main, the newest website files go to the branch "yegara". The server of Yegara takes them from there.
+# Only that branch is written. It is never merged into main.
+name: Yegara website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: yegara
+jobs:
+  update:
+    if: github.repository == 'tesfa007/vertex-registration-demo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: src }
+      - uses: actions/checkout@v4
+        with: { ref: yegara, path: site }
+      - name: Update the branch yegara
+        run: |
+          set -euo pipefail
+          src/.github/yegara/build.sh src new
+          rsync -a --checksum --delete --exclude=/.git new/ site/
+          # Vercel publishes main only, so it does not build this branch.
+          echo '{ "git": { "deploymentEnabled": false } }' > site/vercel.json
+          version=$(git -C src log -1 --format=%h)
+          # Shows at /version.txt which version the server has.
+          echo "$version" > site/version.txt
+          cd site
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing new for Yegara"; exit 0; fi
+          git config user.name tesfa007
+          git config user.email 358650023+tesfa007@users.noreply.github.com
+          git commit -q -m "Website for Yegara, from main $version"
+          git push -q origin yegara
+          echo "Updated the branch yegara, from main $version"
