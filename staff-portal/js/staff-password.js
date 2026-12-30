@@ -62,6 +62,7 @@
         if (!session) throw new Error('Sign in again first');
         // A second client checks the password now, so the open sign-in of this page is not touched.
         const check = window.supabase.createClient(sb().supabaseUrl, sb().supabaseKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'vx-password-check' } });
+        window.vxRobotCheck?.guard(check);
         const old = await check.auth.signInWithPassword({ email: session.user.email, password: f.get('old') });
         if (old.error) throw new Error(old.error.code === 'invalid_credentials' || /invalid login/i.test(old.error.message) ? 'The password now is not correct' : old.error.message);
         const { error } = await sb().auth.updateUser({ password: f.get('a') });
