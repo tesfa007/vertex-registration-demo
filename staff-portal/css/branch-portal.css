@@ -3246,10 +3246,24 @@
       align-items: start;
     }
 
+    /* The member card and the form shrink with the screen, so nothing is cut off on a phone. */
+    .pay-split > * {
+      min-width: 0;
+    }
+
     @media (max-width: 960px) {
       .pay-split {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
+    }
+
+    @media (max-width: 560px) {
+      .pay-pane > .dash-card { padding: 14px; }
+      .pay-split .pay-acct-preview { padding: 10px; }
+      .pay-split .pay-acct-preview * { min-width: 0; overflow-wrap: anywhere; }
+      .pay-split .pay-acct-preview [style*="padding:24px 28px"] { padding: 16px 14px !important; }
+      .pay-split .pay-acct-preview [style*="padding:16px 22px"] { padding: 12px 10px !important; }
+      .pay-split .pay-search-mode { max-width: 74px; }
     }
 
     .pay-acct-preview {
