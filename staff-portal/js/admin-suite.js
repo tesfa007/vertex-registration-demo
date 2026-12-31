@@ -495,6 +495,7 @@
     window.vxKit.costRules?.(el, o);
     window.vxKit.equipmentRules?.(el, o);
     window.vxKit.tillRules?.(el, o);
+    window.vxKit.loanChangeRules?.(el, o);
     window.vxKit.provisionRules?.(el, o);
     window.vxKit.exitRules?.(el, o);
     const saving = document.createElement('div'); el.appendChild(saving);

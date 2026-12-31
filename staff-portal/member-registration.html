@@ -1095,6 +1095,7 @@
             <button type="button" class="pay-sub-btn" data-loan-tab="committee" onclick="openLoanTab('committee', this)">Credit Committee <span class="pay-sub-badge" id="loanCommCount" hidden>0</span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="requests" onclick="openLoanTab('requests', this)">Customer Loan Requests <span class="pay-sub-badge" id="loanReqCount" data-ld-badge="instant" hidden>0</span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="steps" onclick="openLoanTab('steps', this)">Manager and Finance <span class="pay-sub-badge" data-ld-badge="loan_steps" hidden>0</span></button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="changes" onclick="openLoanTab('changes', this)">Top-up and Waiving <span class="pay-sub-badge" data-ld-badge="loan_changes" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="performance" onclick="openLoanTab('performance', this)">Loan Performance</button>
           </div>
           <div class="pay-sub-bar" id="loanSubGroupCollateral" hidden style="margin-top:-6px;margin-bottom:14px">
@@ -1185,6 +1186,7 @@
 
           <!-- 13. LOAN PERFORMANCE -->
           <div id="loanPanePerformance" class="loan-pane" hidden></div>
+          <div id="loanPaneChanges" class="loan-pane" hidden></div>
         </section>
 
         <!-- AUDITING & COMPLIANCE (8-MODULE CORE BANKING AUDIT SUITE) -->
@@ -2057,6 +2059,7 @@
 <script src="js/bad-loans.js"></script>
 <script src="js/equipment.js"></script>
 <script src="js/tills.js"></script>
+<script src="js/loan-changes.js"></script>
 <script src="js/auto-repay.js"></script>
 <script src="js/leaving.js"></script>
 <script src="js/messaging.js"></script>

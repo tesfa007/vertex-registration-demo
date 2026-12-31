@@ -81,11 +81,12 @@
     tills: w => [w.tills, 'times cash or a till count to confirm'],
     transfers: w => [w.transfers, 'transfer files waiting for another person'],
     notices: w => [w.notices, 'payments from the app to check'],
-    loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.loans_committee || 0} for the committee, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${w.guarantees || 0} collateral to check, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
+    loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collections || 0) + (w.recoveries || 0) + (w.topups || 0) + (w.waivers || 0), `${w.loans_committee || 0} for the committee, ${w.topups || 0} top-ups, ${w.waivers || 0} times interest or penalty to forgive, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${w.guarantees || 0} collateral to check, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
     write_offs: w => [(w.write_offs || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
     costs: w => [w.costs, 'costs waiting for you'], postings: w => [w.postings, 'interest or dividend lists waiting for you'], reserves: w => [w.reserves, 'legal reserve waiting for you'], provisions: w => [w.provisions, 'amounts for bad loans waiting for you'], equipment: w => [w.equipment, 'losses of value of equipment waiting for you'],
     finance: w => [(w.costs || 0) + (w.postings || 0) + (w.reserves || 0) + (w.provisions || 0) + (w.equipment || 0), `${w.costs || 0} costs, ${w.postings || 0} interest or dividend lists, ${w.reserves || 0} legal reserves, ${w.provisions || 0} amounts for bad loans and ${w.equipment || 0} losses of value of equipment waiting for you`],
     reports: w => [(w.reports_mine || 0) + (w.reports_check || 0), `${w.reports_mine || 0} of my daily reports to submit, ${w.reports_check || 0} to approve`],
+    loan_changes: w => [(w.topups || 0) + (w.waivers || 0), `${w.topups || 0} top-ups and ${w.waivers || 0} requests to forgive interest or penalty waiting for you`],
     loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
     guarantees: w => [w.guarantees, 'collateral from the app to check'],
     instant: w => [w.instant, 'instant credit requests waiting for you'],
@@ -172,6 +173,8 @@
     loan_status: ['Loans by status', 'All loans requested up to the last date.', 'to'],
     loan_product: ['Loans by product', 'All loans requested up to the last date.', 'to'],
     loan_gender: ['Loans by gender', 'All loans requested up to the last date.', 'to'],
+    loans_topups: ['Loan top-ups', 'More money approved on running loans.', 'range', 'loan_change_report'],
+    loans_waived: ['Forgiven interest and penalty', 'Interest and penalty that members no longer have to pay. They were never income, so the profit does not change.', 'range', 'loan_change_report'],
     loans_active: ['Active loans', 'Paid out and not fully repaid.'],
     loans_parts: ['Loans paid out in parts', 'Approved money that is still to be paid out now.'],
     loans_closed: ['Closed loans', 'Fully repaid.'],
@@ -488,7 +491,7 @@
 
   /* ---------- report groups ---------- */
   const GROUPS = {
-    finRep: ['balance_sheet', 'cash_flow', 'liquidity', 'trial', 'movement', 'journal', 'cash_channel', 'income', 'costs', 'profit'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_parts', 'loans_closed', 'loans_aging', 'loans_past_term', 'loans_written_off', 'top_borrowers'],
+    finRep: ['balance_sheet', 'cash_flow', 'liquidity', 'trial', 'movement', 'journal', 'cash_channel', 'income', 'costs', 'profit'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_parts', 'loans_closed', 'loans_aging', 'loans_past_term', 'loans_written_off', 'loans_topups', 'loans_waived', 'top_borrowers'],
     hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['balance_sheet', 'cash_flow', 'liquidity', 'trial', 'cash_channel', 'income', 'costs', 'profit'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
     amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_share_refund', 'tx_fee', 'tx_loan_interest', 'tx_savings_interest', 'tx_dividend', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
     custRep: ['member_kind', 'member_gender', 'member_month', 'member_channel', 'members_left', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase', 'tx_share_refund'], onboardRep: ['member_month', 'member_channel']
@@ -533,7 +536,7 @@
     loanPaneCollateral: box => window.vxCollateralDesk(box), loanPaneColCat: registerPane('collateral_category', ''), loanPaneLoanCat: registerPane('loan_category', ''),
     loanPaneGroups: registerPane('loan_group', 'A list only. Loans are given to single members.'), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
     loanPaneConfig: say2('Loan settings', 'Interest is set per product under Loan Portfolio, Products. The levels of a product set the largest loan, the longest term and the savings and shares needed. A Super Admin chooses in Admin, Transactions whether a loan that does not meet them is refused or shown to the committee. The votes needed for each loan are shown under Credit Committee; members are chosen under Admin, Users. The number of votes is fixed. The penalty, the steps for late loans and the extension are set in Admin, Transactions. Late loans are listed under Loan Performance.'),
-    loanPaneRequests: box => window.vxInstantRequests(box), loanPaneSteps: box => window.vxLoanDesk(box),
+    loanPaneRequests: box => window.vxInstantRequests(box), loanPaneSteps: box => window.vxLoanDesk(box), loanPaneChanges: box => window.vxLoanChanges(box),
     auditPaneOverview: auditOverview, auditPaneList: auditList, repPaneCatalog: reports, repPaneDaily: box => window.vxDailyReports(box)
   };
   K.costKinds = registerPane('cost_type', 'The choices when a cost is recorded. Approved costs keep their name when the list changes.', 'finPaneCosts');

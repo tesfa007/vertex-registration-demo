@@ -113,7 +113,9 @@
       const prod = ch.filter(c => c.kind === 'loan_product' && c.name === f.product && c.data.commission && c.data.commission_at_payout === 'Yes').sort((x, y) => x.status.localeCompare(y.status))[0];
       fees = [...ch.filter(c => c.kind === 'charge' && c.status === 'Active' && c.data.at_payout === 'Yes'), ...(prod ? [{ name: 'Loan commission', data: { type: 'Percentage', amount: prod.data.commission } }] : [])].map(c => [c.name, Math.round((c.data.type === 'Percentage' ? f.reqAmt * c.data.amount / 100 : Number(c.data.amount)) * 100) / 100]).filter(c => c[1] > 0);
     }
-    const cost = fees.reduce((a, c) => a + c[1], 0);
+    // A top-up pays the percent charges again, from the new money.
+    const more = first ? [] : await window.vxKit.rpc('topup_fees', { p_loan: f._dbId }).catch(() => []), first_fees = fees;
+    const feesOf = v => first ? first_fees : more.map(c => [c[1], Math.round(v * c[2]) / 100]);
     dialog((first ? 'Pay out loan ' : 'Next part of loan ') + f.id, `<div class="as-kv"><div><span>Member</span>${esc(f.customer)}</div><div><span>Approved</span>ETB ${etb(f.reqAmt)}</div><div><span>Paid out so far</span>ETB ${etb(paid)}</div><div><span>Left to pay out</span>ETB ${etb(f.toCome)}</div></div>
       <div class="as-form" style="margin-top:12px"><label class="full">Pay out now (ETB)<input class="pay-input" name="amount" type="number" step="0.01" min="0.01" max="${f.toCome}" value="${f.toCome}" required><small>Enter less to pay the loan out in parts</small></label></div>
       <div class="as-sub" data-payout-sum aria-live="polite" style="margin-top:12px"></div>`, {
@@ -123,6 +125,7 @@
         const show = () => {
           const v = Number(inp.value) || 0, rest = Math.round((f.toCome - v) * 100) / 100;
           if (v <= 0 || rest < 0) { box.textContent = rest < 0 ? `Only ETB ${etb(f.toCome)} is left to pay out.` : ''; return; }
+          const fees = feesOf(v), cost = fees.reduce((a, c) => a + c[1], 0);
           box.innerHTML = (fees.length ? `<p>Taken from it once: ${fees.map(c => `${esc(c[0])} ETB ${etb(c[1])}`).join(', ')}.</p>` : '') + (v < cost ? '<p><b>The charges are higher than this part. Pay out more now.</b></p>' : `<p><b>The member receives ETB ${etb(v - cost)}.</b></p>`) +
             (rest ? `<p>ETB ${etb(rest)} stays to be paid out later. Interest counts only on the money already paid out.</p>` : '');
         };
