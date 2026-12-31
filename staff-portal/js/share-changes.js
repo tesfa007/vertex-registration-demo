@@ -33,6 +33,8 @@
     const b = (k, t, alt = '') => `<button type="button" class="as-btn sm${alt}" data-${k}="${r.id}">${t}</button>`;
     return (r.can_review && !r.own && r.ready ? b('yes', 'Approve') : '') + ' ' + (r.own ? b('no', 'Take back', ' alt') : r.can_review ? b('no', 'Refuse', ' alt') : 'Waiting for the branch manager');
   };
+  const view = r => K.detail(`${KIND(r)} ${r.number}`, [['From', `${r.member} (${r.member_number || ''})`], ['To', r.to ? `${r.to} (${r.to_number || ''})` : 'Vertex pays the member'], ['Branch', r.branch], ['Branch of the receiver', r.to_branch], ['Shares', num(r.count)], ['Amount', etb(r.amount)], Number(r.fee) && ['Fee', etb(r.fee)], ['Paid', r.kind === 'refund' ? '' : r.paid ? 'Yes, from savings' : 'No, it is a gift'], ['Can be done from', day(r.pay_from)], ['Reason', r.reason]], [
+    ['Asked', [r.by, K.when(r.at)].filter(Boolean).join(', ')], r.status === 'Pending' ? ['Waits for the branch manager', r.ready ? '' : `From ${day(r.pay_from)}`, 'now'] : [r.status === 'Completed' ? 'Approved and done' : 'Refused', [r.reviewer, r.reviewed_at && K.when(r.reviewed_at)].filter(Boolean).join(', '), r.status === 'Completed' ? '' : 'no', r.note]]);
   function draw() {
     const w = list.filter(r => r.status === 'Pending').length;
     pane.innerHTML = `<div class="dash-card-header" style="flex-wrap:wrap;gap:10px"><div><h3 class="dash-card-title">Share transfers and refunds</h3><p class="dash-card-sub">${w ? `${num(w)} waiting for a decision. ` : ''}The oldest shares leave first, at the price that was paid for them.</p></div>
@@ -41,7 +43,7 @@
         <td><b>${KIND(r)}</b><br><span class="cbs-code-chip">${esc(r.number)}</span><br><small>${day(r.at)}${r.by ? ', ' + esc(r.by) : ''}</small></td><td><b>${esc(r.member)}</b><br>${esc(r.member_number || '')}${isSuper() ? `<br><small>${esc(r.branch)}</small>` : ''}</td>
         <td>${r.to ? `<b>${esc(r.to)}</b><br>${esc(r.to_number || '')}${r.to_branch ? `<br><small>${esc(r.to_branch)}</small>` : ''}` : 'Vertex pays the member'}</td><td class="ld-r">${num(r.count)}</td>
         <td class="ld-r">${num(r.amount)}${Number(r.fee) ? `<br><small>Fee ${num(r.fee)}</small>` : ''}</td>
-        <td>${pill(...STATUS[r.status])}${r.status === 'Pending' && !r.ready ? `<br><small>From ${day(r.pay_from)}</small>` : r.reviewer ? `<br><small>${esc(r.reviewer)}</small>` : ''}</td><td style="min-width:150px">${buttons(r)}<br><small>${esc(r.reason)}</small></td></tr>`).join('')
+        <td>${pill(...STATUS[r.status])}${r.status === 'Pending' && !r.ready ? `<br><small>From ${day(r.pay_from)}</small>` : r.reviewer ? `<br><small>${esc(r.reviewer)}</small>` : ''}</td><td style="min-width:150px">${buttons(r)} <button type="button" class="as-btn alt sm" data-view="${r.id}">View</button><br><small>${esc(r.reason)}</small></td></tr>`).join('')
         || '<tr><td colspan="7" class="as-empty">No transfer or refund has been requested.</td></tr>'}</tbody></table></div>`;
   }
 
@@ -103,6 +105,7 @@
     if ('new' in b.dataset) return ask();
     if ('csv' in b.dataset) return list.length ? download('share-transfers-refunds', ['Request', 'Kind', 'From', 'Member number', 'To', 'Receiver number', 'Shares', 'Amount', 'Fee', 'Status', 'Asked by', 'Asked on', 'Decided by', 'Reason', 'Note'],
       list.map(r => [r.number, KIND(r), r.member, r.member_number, r.to, r.to_number, r.count, r.amount, r.fee, STATUS[r.status][0], r.by, day(r.at), r.reviewer, r.reason, r.note])) : say('There is nothing to export', true);
+    if (b.dataset.view) return view(list.find(x => x.id === b.dataset.view));
     const yes = !!b.dataset.yes, r = list.find(x => x.id === (b.dataset.yes || b.dataset.no));
     if (!r) return;
     const done = async note => { await rpc('review_share_change', { p_id: r.id, p_approve: yes, p_note: note || null }); say(yes ? 'Approved' : r.own ? 'Request taken back' : 'Request refused'); load(); window.vertexFinanceOps?.refresh(); };

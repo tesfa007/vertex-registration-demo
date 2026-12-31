@@ -45,6 +45,15 @@
   }
 
   Object.assign(K, { bars, tiles, card });
+  const { round, rank, split, line } = K;
+  const two = (...cards) => `<div class="ld-two">${cards.join('')}</div>`;
+  // The same status has the same colour on every page.
+  const LOAN_STATUS = { Active: 1, Pending: 4, Approved: 3, Closed: 5, Rejected: 2, 'Written off': 6 };
+  const byName = (list, name, value) => Object.entries(list.reduce((t, x) => { t[x[name]] = (t[x[name]] || 0) + Number(x[value] || 0); return t; }, {})).map(([n, v]) => ({ name: n, value: v }));
+  // Savings per category; who may not see balances gets the number of accounts.
+  const savingsRound = s => s.balances ? card('Savings by account type', 'Balances now, in ETB', round(byName(s.accounts, 'category', 'balance'), { group: 'accounts', fmt: money, unit: 'ETB', empty: 'No savings yet.' }))
+    : card('Accounts by type', 'Number of accounts', round(byName(s.accounts, 'category', 'n'), { group: 'accounts', unit: 'accounts', empty: 'No accounts yet.' }));
+  const loanRound = s => card('Loans by status', 'All loans and requests', round(byName(s.loans, 'status', 'n').map(x => ({ ...x, c: LOAN_STATUS[x.name] || '0' })), { unit: 'loans', empty: 'No loans yet.' }));
 
   /* ---------- data ---------- */
   let cache = {}, branches = [];
@@ -179,6 +188,13 @@
   const cell = (v, type) => v == null || v === '' ? '' : type === 'money' ? money(v) : type === 'num' ? num(v) : type === 'time' ? esc(timeOf(v)) : type === 'date' ? esc(dayOf(v)) : type === 'month' ? esc(monthOf(v)) : esc(v);
   // The total row starts with the word "Total", whatever the column type is.
   const totalCell = (v, type) => typeof v === 'number' ? cell(v, type) : esc(v ?? '');
+  // Reports with a picture above the table: the column with the figure, and pie or bars.
+  const PICTURE = { savings: [3, 'pie'], loan_status: [1, 'pie'], loan_product: [1, 'pie'], loan_gender: [1, 'pie'], member_gender: [1, 'pie'], member_kind: [1, 'pie'], member_channel: [1, 'pie'], branches: [1, 'bars'], cash_channel: [4, 'bars'] };
+  function picture(id, r) {
+    const p = PICTURE[id]; if (!p || r.rows.length < 2) return '';
+    const col = r.columns[p[0]], fmt = col[1] === 'money' ? money : num, items = r.rows.map(x => ({ name: String(x[0]), value: x[p[0]], c: id === 'loan_status' ? LOAN_STATUS[x[0]] : undefined }));
+    return `<div class="vc-top" data-picture><p class="dash-card-sub" style="margin-bottom:8px">${esc(col[0])}</p>${p[1] === 'pie' ? round(items, { group: id, pie: true, fmt }) : rank(items, { fmt })}</div>`;
+  }
   const reportState = {};
   function reportPane(key, ids, { before = '', today = false } = {}) {
     return async box => {
@@ -198,7 +214,7 @@
           if (mine !== turn) return;
           last = r; csv.disabled = !r.rows.length;
           const right = t => t === 'money' || t === 'num';
-          out.innerHTML = `<h3 class="dash-card-title">${esc(R[0])}</h3><p class="dash-card-sub" style="margin-bottom:10px">${esc([R[1], R[2] === 'range' ? `${dayOf(r.from)} to ${dayOf(r.to)}.` : R[2] === 'to' ? `Up to ${dayOf(r.to)}.` : ''].filter(Boolean).join(' '))}</p>` +
+          out.innerHTML = `<h3 class="dash-card-title">${esc(R[0])}</h3><p class="dash-card-sub" style="margin-bottom:10px">${esc([R[1], R[2] === 'range' ? `${dayOf(r.from)} to ${dayOf(r.to)}.` : R[2] === 'to' ? `Up to ${dayOf(r.to)}.` : ''].filter(Boolean).join(' '))}</p>` + picture(st.id, r) +
             table(r.columns.map(c => [c[0], right(c[1])]), r.rows.map(x => x.map((v, i) => cell(v, r.columns[i][1]))), 'Nothing recorded for this choice.', r.total && r.total.map((v, i) => totalCell(v, r.columns[i][1]))) +
             (r.cut ? '<p class="as-foot">Only the first 1,000 rows are shown. Choose a shorter period or one branch to see the rest.</p>' : '');
         } catch (e) { if (mine === turn) out.innerHTML = `<p class="as-err" role="alert">${esc(e.message)}</p>`; }
@@ -224,10 +240,13 @@
       ['Share capital', etb(S.shares(s)), `${num(sum(s.shares, 'shares', x => x.status === 'Verified'))} approved shares`],
       ['Loans outstanding', etb(S.owed(s)), `${num(S.loans(s, 'Active'))} active loans`]]) +
       `<div class="ld-two">${card('New members', '', bars(pts, [{ key: 'members', name: 'Members', cls: 'a' }], num), span)}${card('Deposits and withdrawals (ETB)', '', bars(pts, [{ key: 'dep', name: 'Deposits', cls: 'a' }, { key: 'wd', name: 'Withdrawals', cls: 'b' }], money), span)}</div>
+      ${two(card('ID check of the members', '', round([{ name: 'Checked', value: m.verified, c: 1 }, { name: 'Waiting for the check', value: m.kyc_waiting, c: 4 }, { name: 'Not finished', value: m.pending, c: 3 }, { name: 'Refused', value: m.rejected, c: 2 }], { unit: 'members', empty: 'No members yet.' })),
+        card('How members registered', '', round(Object.keys(CHANNEL).map((c, i) => ({ name: CHANNEL[c], value: m[c], note: `${num(m['today_' + c])} today`, c: i + 1 })), { pie: true, unit: 'members', empty: 'No members yet.' })))}
+      ${two(savingsRound(s), loanRound(s))}
+      ${two(card('Members per branch', '', split(s.branches.map(b => ({ name: b.name, ok: b.verified, open: b.members - b.verified })), [{ key: 'ok', name: 'ID checked', c: 1 }, { key: 'open', name: 'Not checked yet', c: 4 }], { empty: 'No members yet.' })),
+        card('New members, added up', dash.span === 'days' ? 'The last 7 days' : dash.span === 'half' ? 'The last 6 months' : 'The last 12 months', line(pts.map((p, i) => ({ ...p, value: sum(pts.slice(0, i + 1), 'members') })), { name: 'New members', empty: 'Nobody registered in this period.' }), span))}
       <div class="ld-two">${card('Waiting now', '', table([['Work'], ['Waiting', 1]], wait.map(x => [esc(x[0]), num(x[1])]), 'Your access does not include this.'))}
-      ${card('Today', dayOf(s.today), table([['Entry'], ['Number', 1], ['Amount (ETB)', 1]], TYPES.map(([t, l]) => [l, num(S.today(s, t, 'n_today')), money(S.today(s, t))]), ''))}</div>
-      <div class="ld-two">${card('How members registered', '', table([['Channel'], ['Members', 1], ['Today', 1]], Object.keys(CHANNEL).map(c => [CHANNEL[c], num(m[c]), num(m['today_' + c])]), ''))}
-      ${card('Members per branch', '', table([['Branch'], ['Members', 1], ['Verified', 1]], s.branches.map(b => [esc(b.name), num(b.members), num(b.verified)]), 'No branches yet.'))}</div>` +
+      ${card('Today', dayOf(s.today), table([['Entry'], ['Number', 1], ['Amount (ETB)', 1]], TYPES.map(([t, l]) => [l, num(S.today(s, t, 'n_today')), money(S.today(s, t))]), ''))}</div>` +
       card('Latest registrations', '', table([['Member'], ['Member ID'], ['Phone'], ['Channel'], ['Branch'], ['Registered'], ['Status']], s.recent.map(r => [`<b>${esc(r.name)}</b>`, `<span class="cbs-code-chip">${esc(r.number)}</span>`, esc(r.phone), esc(CHANNEL[r.channel] || r.channel), esc(r.branch), esc(timeOf(r.created_at)), pill(...(KYC[r.status] || [r.status]))]), 'No members registered yet.'), '<button type="button" class="as-btn alt" data-all>All members</button>');
     window.vxBackupNote?.(box);
     box.onclick = e => {
@@ -242,6 +261,7 @@
   async function finOverview(box) {
     const s = await summary(), fees = s.transactions.filter(t => t.type === 'fee' && t.status === 'Completed');
     box.innerHTML = tiles([['Savings', etb(S.savings(s)), `${num(S.accounts(s))} accounts`], ['Share capital', etb(S.shares(s)), `${etb(sum(s.shares, 'this_month', x => x.status === 'Verified'))} this month`], ['Loans outstanding', etb(S.owed(s)), `${num(S.loans(s, 'Active'))} active loans`], ['Fees collected', etb(sum(fees, 'amount')), 'Since the start']]) +
+      two(savingsRound(s), card('Posted money by type', 'All dates, in ETB', rank(TYPES.map(([t, l]) => ({ name: l, value: sum(s.transactions, 'amount', x => x.type === t && x.status === 'Completed') })), { fmt: money, empty: 'No transactions recorded.' }))) +
       card('Savings by category', '', table([['Category'], ['Status'], ['Accounts', 1], ['Balance (ETB)', 1]], s.accounts.map(a => [esc(a.category), esc(a.status), num(a.n), money(a.balance)]), 'No accounts yet.')) + txTable(s);
   }
   function txTable(s) {
@@ -253,12 +273,15 @@
     const s = await summary(), ch = {};
     s.transactions.forEach(t => { if (t.status !== 'Completed' || !['deposit', 'withdrawal'].includes(t.type)) return; const c = ch[t.channel] = ch[t.channel] || { deposit: 0, withdrawal: 0 }; c[t.type] += Number(t.amount); });
     box.innerHTML = tiles([['Deposits today', etb(S.today(s, 'deposit')), `${num(S.today(s, 'deposit', 'n_today'))} posted`], ['Withdrawals today', etb(S.today(s, 'withdrawal')), `${num(S.today(s, 'withdrawal', 'n_today'))} paid`], ['Transfers today', etb(S.today(s, 'transfer')), `${num(S.today(s, 'transfer', 'n_today'))} posted`], ['Waiting to authorize', num(s.waiting.transactions), 'Need a second person']]) +
-      txTable(s) + card('Deposits and withdrawals by channel', 'Posted, all dates', table([['Channel'], ['Deposits (ETB)', 1], ['Withdrawals (ETB)', 1]], Object.keys(ch).sort().map(c => [esc(c), money(ch[c].deposit), money(ch[c].withdrawal)]), 'No transactions recorded.'));
+      two(card('Posted transactions', 'How many of each type', round(TYPES.map(([t, l]) => ({ name: l, value: sum(s.transactions, 'n', x => x.type === t && x.status === 'Completed') })), { group: 'types', unit: 'posted', empty: 'No transactions recorded.' })),
+        card('Deposits and withdrawals by channel', 'Posted, all dates, in ETB', split(Object.keys(ch).map(c => ({ name: c, ...ch[c] })), [{ key: 'deposit', name: 'Deposits', c: 1 }, { key: 'withdrawal', name: 'Withdrawals', c: 2 }], { fmt: money, empty: 'No transactions recorded.' }))) + txTable(s);
   }
   async function loanOverview(box) {
     const s = await summary(), by = {}, vote = x => x.status === 'Pending' && x.product !== 'Instant Credit';
     s.loans.forEach(l => { const x = by[l.product] = by[l.product] || { n: 0, principal: 0, out: 0 }; x.n += l.n; x.principal += Number(l.principal); if (l.status === 'Active') x.out += Number(l.outstanding); });
     box.innerHTML = tiles([['Active loans', num(S.loans(s, 'Active')), `${etb(S.owed(s))} outstanding`], ['For the committee', num(sum(s.loans, 'n', vote)), etb(sum(s.loans, 'principal', vote))], ['Approved, not paid out', num(S.loans(s, 'Approved')), etb(sum(s.loans, 'principal', x => x.status === 'Approved')) + (sum(s.loans, 'to_come', x => x.status === 'Active') ? `, and ${etb(sum(s.loans, 'to_come', x => x.status === 'Active'))} in later parts` : '')], ['Fully repaid', num(S.loans(s, 'Closed')), `${num(S.loans(s, 'Rejected'))} rejected, ${num(S.loans(s, 'Written off'))} written off`]]) +
+      two(loanRound(s), card('Still owed by product', 'Active loans, in ETB', round(Object.keys(by).map(p => ({ name: p, value: by[p].out })), { group: 'products', pie: true, fmt: money, unit: 'ETB', empty: 'No active loans.' }))) +
+      card('Repaid and still owed', 'Active loans by product, in ETB', split(Object.keys(by).map(p => { const a = s.loans.filter(l => l.product === p && l.status === 'Active'), owed = sum(a, 'outstanding'); return { name: p, owed, back: Math.max(0, sum(a, 'principal') - sum(a, 'to_come') - owed) }; }), [{ key: 'back', name: 'Repaid', c: 1 }, { key: 'owed', name: 'Still owed', c: 2 }], { fmt: money, empty: 'No active loans.' })) +
       card('Loans by product', '', table([['Product'], ['Applications', 1], ['Requested (ETB)', 1], ['Outstanding (ETB)', 1]], Object.keys(by).sort().map(p => [esc(p), num(by[p].n), money(by[p].principal), money(by[p].out)]), 'No loan applications yet.'));
   }
   async function committee(box) {
@@ -429,6 +452,8 @@
     if ($id('auditDiscCount')) { $id('auditDiscCount').textContent = num(n('discrepant')); $id('auditDiscCount').hidden = !n('discrepant'); }
     audit.last = [['Type', 'Completed', 'Matches', 'Different', 'Not checked'], list.map(r => [typeName(r.type), r.total, r.exact, r.discrepant, r.total - r.exact - r.discrepant])];
     box.innerHTML = auditTools('') + tiles([['Completed transactions', num(n('total')), audit.tab.startsWith('ho') ? 'All branches' : 'This branch'], ['Ticket matches', num(n('exact')), 'Checked'], ['Ticket is different', num(n('discrepant')), 'Checked'], ['Not checked yet', num(open), n('total') ? `${Math.round((n('total') - open) / n('total') * 100)}% checked` : 'Nothing to check']]) +
+      two(card('Result of the checks', '', round([{ name: 'Matches', value: n('exact'), c: 1 }, { name: 'Different', value: n('discrepant'), c: 2 }, { name: 'Not checked yet', value: open, c: '0' }], { unit: 'entries', empty: 'No completed transactions yet.' })),
+        card('Checked by type', '', split(list.map(r => ({ name: typeName(r.type), ok: r.exact, bad: r.discrepant, open: r.total - r.exact - r.discrepant })), [{ key: 'ok', name: 'Matches', c: 1 }, { key: 'bad', name: 'Different', c: 2 }, { key: 'open', name: 'Not checked yet', c: 0 }], { empty: 'No completed transactions yet.' }))) +
       card('Ticket checks by type', '', table(audit.last[0].map((l, i) => [l, i > 0]), audit.last[1].map(r => r.map((v, i) => i ? num(v) : esc(v))), 'No completed transactions yet.'));
     auditWire(box, 'auditPaneOverview');
   }
@@ -573,34 +598,6 @@
   const fileOf = (name, list, cols) => { if (!list?.length) return say('There is nothing to export', true); download(name, cols.map(c => c[0]), list.map(r => cols.map(c => r[c[1]]))); };
   window.ldExportAccounts = () => fileOf('accounts', window.ldAccRows, [['Name', 'name'], ['Customer no.', 'custNo'], ['Category', 'cat'], ['Account no.', 'accNo'], ['Type', 'type'], ['Office', 'office'], ['Credits', 'credits'], ['Debits', 'debits'], ['Reserved', 'reserved'], ['Balance', 'balance'], ['Interest', 'interest'], ['Status', 'status'], ['Registered', 'date']]);
   window.ldExportShares = () => fileOf('shares', window.ldShareRows, [['Name', 'name'], ['Customer no.', 'custNo'], ['Branch code', 'branch'], ['Phone', 'phone'], ['Category', 'cat'], ['Account no.', 'accNo'], ['Shares', 'shares'], ['Amount', 'amt'], ['Registered by', 'regBy'], ['Status', 'status'], ['Registered', 'date']]);
-
-  /* ---------- search ---------- */
-  const scope = $id('globalSearchScope');
-  scope.innerHTML = opts([['all', 'Everything'], ['members', 'Members'], ['accounts', 'Accounts'], ['loans', 'Loans'], ['transactions', 'Transactions']]);
-  $id('globalSearchInput').placeholder = 'Name, member ID, phone, account, loan or transaction reference';
-  let searchTurn = 0, found = [];
-  window.runGlobalCbsSearch = async () => {
-    const q = $id('globalSearchInput').value.trim().toLowerCase(), w = scope.value, mine = ++searchTurn, body = $id('globalSearchTbody'), count = $id('globalSearchCount');
-    if (q.length < 2) { count.textContent = 'Type at least two letters or numbers'; body.innerHTML = '<tr><td colspan="6" class="as-empty">Results appear here.</td></tr>'; return; }
-    const has = (...v) => v.some(x => String(x || '').toLowerCase().includes(q)), on = k => w === 'all' || w === k, out = [];
-    if (on('members')) REG_CUSTOMERS.filter(c => has(c.name, c.id, c.phone, c.fan, c.fin)).forEach(c => out.push(['Member', c.id, c.name, `${c.phone}, ${c.branch}`, c.kyc, () => window.quickFixCustomer(c.id)]));
-    if (on('accounts')) CBS_ACCOUNTS_DATA.filter(a => has(a.accNo, a.name, a.custNo)).forEach(a => out.push(['Account', a.accNo, a.name, `${a.cat}, balance ${a.balance}`, a.status, () => openDetailModal('ACCOUNT', a.accNo, [['Category', a.cat], ['Balance (ETB)', a.balance], ['Status', a.status], ['Branch', a.office]], '', a.custNo)]));
-    if (on('loans')) LOAN_FILES.filter(l => has(l.id, l.customer)).forEach(l => out.push(['Loan', l.id, l.customer, `${l.product}, ${etb(l.reqAmt)}`, l.status, () => openDetailModal('LOAN', l.id, [['Product', l.product], ['Amount', etb(l.reqAmt)], ['Outstanding', etb(l.status === 'Active' ? l._outstanding : 0)], ['Stage', l.stage], ['Purpose', l.purpose || 'Not recorded']], '', l.customer)]));
-    if (on('transactions')) {
-      const add = (t, member) => out.push(['Transaction', t.tx_ref, member, `${typeName(t.tx_type)}, ${etb(t.amount)}`, t.status, () => openDetailModal('TRANSACTION', t.tx_ref, [['Type', typeName(t.tx_type)], ['Amount', etb(t.amount)], ['Status', t.status], ['Channel', t.payment_gateway || 'Internal'], ['Time', timeOf(t.created_at)]], '', member)]);
-      try {
-        const T = () => K_sb().from('transactions').select('tx_ref, tx_type, amount, status, payment_gateway, created_at, member_id').order('created_at', { ascending: false }).limit(50);
-        const ids = REG_CUSTOMERS.filter(c => has(c.name, c.id)).slice(0, 40), byRef = await rows(T().ilike('tx_ref', `%${q.replace(/[%_\\,()*]/g, '')}%`)), byMember = ids.length ? await rows(T().in('member_id', ids.map(c => c._dbId))) : [];
-        if (mine !== searchTurn) return;
-        [...new Map([...byRef, ...byMember].map(t => [t.tx_ref, t])).values()].forEach(t => { const c = REG_CUSTOMERS.find(x => x._dbId === t.member_id); add(t, c ? `${c.name} (${c.id})` : ''); });
-      } catch (e) { say(e.message, true); }
-    }
-    found = out.slice(0, 100);
-    count.textContent = `${num(out.length)} result${out.length === 1 ? '' : 's'}${out.length > 100 ? ', first 100 shown' : ''}`;
-    body.innerHTML = found.map((r, i) => `<tr><td>${esc(r[0])}</td><td><span class="cbs-code-chip">${esc(r[1])}</span></td><td><b>${esc(r[2])}</b></td><td>${esc(r[3])}</td><td>${pill(r[4], /Verified|Active|Completed/.test(r[4]) ? 'ok' : '')}</td><td class="ld-r"><button type="button" class="btn-table-action" data-hit="${i}">View</button></td></tr>`).join('') || '<tr><td colspan="6" class="as-empty">Nothing matches.</td></tr>';
-  };
-  $id('globalSearchTbody').onclick = e => { const b = e.target.closest('[data-hit]'); if (b) found[b.dataset.hit][5](); };
-  $id('globalSearchInput').addEventListener('keydown', e => { if (e.key === 'Enter') window.runGlobalCbsSearch(); });
 
   /* ---------- start ---------- */
   let started = false;

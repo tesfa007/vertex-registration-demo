@@ -191,10 +191,12 @@
   };
   // 'pin' = phone or member number and PIN. 'mail' = email and password, only until the member has a PIN.
   let mode = 'pin';
+  // Empty and hidden again, so the next person never sees a PIN.
+  const clearPin = () => { $('loginPass').value = ''; window.vxToggleEye($('loginPass'), $('loginEye'), false); };
   function draw(to) {
     mode = to; const l = last(), id = $('loginEmail'), pw = $('loginPass'), mail = mode === 'mail';
     id.type = mail ? 'email' : 'text'; id.placeholder = mail ? 'Email' : 'Phone or member number'; id.setAttribute('aria-label', id.placeholder); id.value = mail ? l?.email || email : '';
-    pw.placeholder = mail ? 'Password' : '6-digit PIN'; pw.setAttribute('aria-label', pw.placeholder); pw.maxLength = mail ? 72 : 6; pw.inputMode = mail ? 'text' : 'numeric'; pw.autocomplete = mail ? 'current-password' : 'off'; pw.value = '';
+    pw.placeholder = mail ? 'Password' : '6-digit PIN'; pw.setAttribute('aria-label', pw.placeholder); pw.maxLength = mail ? 72 : 6; pw.inputMode = mail ? 'text' : 'numeric'; pw.autocomplete = mail ? 'current-password' : 'off'; clearPin();
     text('btnLoginForgot', mail ? 'Forgot password' : 'Forgot PIN'); text('btnLoginMode', mail ? 'Use my PIN' : 'No PIN yet? Use email'); $('btnLoginMode').hidden = !!l && l.pin && !mail; mark('loginErr', false);
     text('loginHint', mail ? 'Sign in with your password once. Then you choose a 6-digit PIN.' : ''); $('loginHint').hidden = !mail;
   }
@@ -212,12 +214,12 @@
     if (mode === 'pin') {
       const id = last()?.number || $('loginEmail').value.trim();
       if (!mark('loginErr', !id || pw.length < 6, id ? 'Enter the 6 digits of your PIN' : 'Enter your phone or member number')) return;
-      return busy($('btnLogin'), 'loginErr', async () => { try { await pinIn(id, pw); } finally { $('loginPass').value = ''; } await enter(); });
+      return busy($('btnLogin'), 'loginErr', async () => { try { await pinIn(id, pw); } finally { clearPin(); } await enter(); });
     }
     email = $('loginEmail').value.trim().toLowerCase();
     if (!mark('loginErr', !email || !pw, email ? 'Enter your password' : 'Enter your email and password')) return;
     busy($('btnLogin'), 'loginErr', async () => {
-      try { await run(auth.signIn(email, pw)); } catch (e) { if (e.code === 'email_not_confirmed') { view('sent'); return; } throw e; } finally { $('loginPass').value = ''; }
+      try { await run(auth.signIn(email, pw)); } catch (e) { if (e.code === 'email_not_confirmed') { view('sent'); return; } throw e; } finally { clearPin(); }
       await enter();
     });
   };
@@ -226,7 +228,9 @@
   window.lockSessionPrompt = () => signOut();
 
   /* ---------- password help and connecting an existing member ---------- */
-  const fld = (name, attrs, cls = '') => `<div class="vx-field ${cls}"><input class="vx-input" name="${name}" ${attrs}></div>`;
+  // Every PIN or password field gets the button that shows what was typed.
+  const eye = kind => `<button type="button" class="vx-eye" onclick="vxToggleEye(this.previousElementSibling, this)" aria-label="Show ${kind}" aria-pressed="false"><svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-eye"/></svg></button>`;
+  const fld = (name, attrs, cls = '') => `<div class="vx-field ${cls}"><input class="vx-input" name="${name}" ${attrs}>${attrs.includes('type="password"') ? eye(attrs.includes('numeric') ? 'PIN' : 'password') : ''}</div>`;
   const go = t => `<button class="btn-sheet-submit">${t}</button>`;
   const link = (v, t) => `<button type="button" class="vx-textbtn" data-go="${v}">${t}</button>`;
   const opt = (v, icon, t, s) => `<button type="button" class="vx-opt" data-go="${v}"><div class="vx-opt-ico"><svg class="vi" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#vi-${icon}"/></svg></div><div class="vx-opt-txt"><b>${t}</b><span>${s}</span></div></button>`;

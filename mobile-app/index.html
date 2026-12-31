@@ -9591,13 +9591,13 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
 
             <div class="vx-field">
               <input class="vx-input" id="pass1" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" autocomplete="off">
-              <button type="button" class="vx-eye" onclick="vxToggleEye('pass1', this)" aria-label="Show password"><svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-eye"/></svg></button>
+              <button type="button" class="vx-eye" onclick="vxToggleEye('pass1', this)" aria-label="Show PIN" aria-pressed="false"><svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-eye"/></svg></button>
             </div>
             <div class="sheet-err-msg" id="pass1Err">Use 6 digits</div>
 
             <div class="vx-field">
               <input class="vx-input" id="pass2" type="password" inputmode="numeric" maxlength="6" placeholder="Same PIN again" autocomplete="off">
-              <button type="button" class="vx-eye" onclick="vxToggleEye('pass2', this)" aria-label="Show password"><svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-eye"/></svg></button>
+              <button type="button" class="vx-eye" onclick="vxToggleEye('pass2', this)" aria-label="Show PIN" aria-pressed="false"><svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-eye"/></svg></button>
             </div>
             <div class="sheet-err-msg" id="pass2Err">The PINs don't match</div>
 
@@ -9966,12 +9966,15 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
 
               <div class="video-input-box" id="loginEmailBox" style="border:0!important;background:none!important;box-shadow:none!important;width:100%;max-width:320px;margin-bottom:12px">
                 <input class="video-input-field" id="loginEmail" type="text" placeholder="Phone or member number" autocomplete="username" autocapitalize="off"
-                  style="text-align:center;padding:16px 18px;font-size:16px">
+                  style="text-align:center;padding:16px 18px;font-size:16px;animation:none!important">
               </div>
 
-              <div class="video-input-box" style="width:100%;max-width:320px;margin-bottom:18px">
-                <input class="video-input-field" id="loginPass" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" autocomplete="off"
-                  style="text-align:center;padding:16px 18px;font-size:16px">
+              <div class="video-input-box" style="border:0!important;background:none!important;box-shadow:none!important;width:100%;max-width:320px;margin-bottom:18px">
+                <div style="position:relative">
+                  <input class="video-input-field" id="loginPass" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" autocomplete="off"
+                    style="text-align:center;padding:16px 18px;font-size:16px;animation:none!important">
+                  <button type="button" class="vx-eye" id="loginEye" onclick="vxToggleEye('loginPass', this)" aria-label="Show PIN" aria-pressed="false" style="position:absolute;right:8px;top:0;bottom:0;margin:auto 0"><svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-eye"/></svg></button>
+                </div>
                 <div class="sheet-err-msg" id="loginErr" role="alert" style="text-align:center"></div>
                 <p id="loginHint" hidden style="margin:10px 0 0;font-size:12.5px;line-height:1.45;text-align:center;color:#8C948E"></p>
               </div>
@@ -12473,7 +12476,7 @@ html body #phoneStage#phoneStage .vx-input::placeholder{color:var(--vs-sub)!impo
 html body #phoneStage#phoneStage .vx-prefix{display:flex;align-items:center;gap:9px;margin-right:14px;padding-right:14px;border-right:1.5px solid var(--vs-line);font:700 17px/1 "Space Grotesk",sans-serif!important;color:var(--vs-ink)!important;font-variant-numeric:tabular-nums}
 html body #phoneStage#phoneStage .vx-flag{width:20px;height:14px;border-radius:3px;background:linear-gradient(#078930 0 33.3%,#FCDD09 33.3% 66.6%,#DA121A 66.6%);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 html body #phoneStage#phoneStage .vx-eye{flex:none;width:38px;height:38px;margin-right:-10px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--vs-sub);cursor:pointer;-webkit-tap-highlight-color:transparent}
-html body #phoneStage#phoneStage .vx-eye.on{color:var(--vs-acc)}
+html body #phoneStage#phoneStage .vx-eye.on{color:var(--vs-acc)}html body #phoneStage#phoneStage .vx-eye.on svg{background:linear-gradient(135deg,transparent 46%,currentColor 46% 54%,transparent 54%)}html body input::-ms-reveal{display:none}
 
 html body #phoneStage#phoneStage .vx-otp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 12px}
 html body #phoneStage#phoneStage .vx-otp input{width:100%;min-width:0;height:62px;padding:0;text-align:center;border-radius:16px;background:var(--vs-field);border:1.5px solid var(--vs-line);outline:0;color:var(--vs-ink);font:700 27px/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;caret-color:var(--vs-acc);transition:border-color .2s,box-shadow .2s}
@@ -12491,10 +12494,11 @@ html body #phoneStage#phoneStage .vx-pane .btn-sheet-submit svg{flex:none}
 </style>
 <script id="vx-reg-steps-js">
 (function(){
-  window.vxToggleEye=function(id,btn){
-    var el=document.getElementById(id); if(!el) return;
-    var show=el.type==='password'; el.type=show?'text':'password';
-    if(btn){btn.classList.toggle('on',show); btn.setAttribute('aria-label',show?'Hide password':'Show password');}
+  /* id: the id of the field or the field itself. on: true shows, false hides, nothing changes it. */
+  window.vxToggleEye=function(id,btn,on){
+    var el=typeof id==='string'?document.getElementById(id):id; if(!el) return;
+    var show=on===undefined?el.type==='password':on; el.type=show?'text':'password';
+    if(btn){btn.classList.toggle('on',show); btn.setAttribute('aria-pressed',show); btn.setAttribute('aria-label',(show?'Hide ':'Show ')+(el.inputMode==='numeric'?'PIN':'password'));}
   };
   var fan=document.getElementById('fanInput');
   if(fan) fan.addEventListener('input',function(){
