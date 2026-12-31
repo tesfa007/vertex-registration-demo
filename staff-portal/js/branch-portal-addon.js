@@ -154,6 +154,7 @@
   window.quickFixCustomer = id => { const c = find(id); if (c) act('inspect', c); };
 
   function inspect(c) {
+    if (c._dbId && window.vxMemberProfile) return window.vxMemberProfile(c._dbId);
     openDetailModal('CUSTOMER', c.name, [['Customer ID', c.id], ['Phone', c.phone], ['FAN', c.fan || 'Not recorded'], ['Status', c.kyc],
       ['Registered', c.joinDate], ['Registered through', FROM[c.channel] || c.channel], ['Mobile app', c.usesApp ? 'Has a sign-in' : 'Not connected'], ['Accounts', accountsOf(c).map(a => a.accNo).join(', ') || 'None yet']],
       (c._dbId && window.vxMemberEdit && (window.vxKit.isSuper() || window.vxKit.can('members.update_branch')) ? `<button type="button" class="btn s" style="padding:8px 14px;font-size:12.5px" onclick="document.getElementById('cbsDetailModal').hidden=true;${c.kind && c.kind !== 'individual' ? 'vxMemberCheck' : 'vxMemberEdit'}('${esc(c._dbId)}')">Change details</button> ` : '')
@@ -253,6 +254,9 @@
     });
   };
 
+  // The profile page of a member uses the same questions and the same form.
+  window.vxAccountActions = { set: setAccStatus, create: openAccountForm };
+
   let accMenuEl = null, endsAsk = null;
   const endsForGood = () => endsAsk ||= window.vxKit.rpc('ends_for_good').catch(() => { endsAsk = null; return false; });
   function closeAccMenu() {
@@ -290,7 +294,7 @@
         accMenuEl.appendChild(b);
       };
 
-      item('👁 Open Details', () => window.vxAccountDetail(a));
+      item('👁 Open Profile', () => window.vxAccountDetail(a));
       if (waits(a)) {
         item('✓ Approve', () => approve(a));
         item('✕ Close Account', () => setAccStatus(a, 'Closed', `Account ${a.accNo} closed`, true));
@@ -500,7 +504,7 @@
         accMenuEl.appendChild(b);
       };
 
-      sItem('👁 Open Details', () => window.vxShareDetail(s));
+      sItem('👁 Open Profile', () => window.vxShareDetail(s));
       if (s.status === 'Pending') {
         sItem('✓ Verify Share', () => reviewShareUi(s, 'approve'));
         sItem('✕ Reject Share', () => reviewShareUi(s, 'reject'));
