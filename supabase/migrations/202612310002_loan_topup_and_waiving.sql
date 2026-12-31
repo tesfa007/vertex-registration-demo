@@ -101,7 +101,7 @@ end $$;
 create or replace function public.may_vote_topup(t public.loan_topups) returns boolean language sql stable security definer set search_path = public as $$
   select t.status = 'Committee' and t.requested_by is distinct from coalesce(public.second_person(), '00000000-0000-0000-0000-000000000000') and not public.own_loan(t.member_id)
     and not exists (select 1 from public.loan_topup_votes where topup_id = t.id and voter_id = auth.uid())
-    and (public.is_super_admin() or exists (select 1 from public.committee_members c join public.current_active_profile() p on p.id = c.user_id where c.user_id = auth.uid() and c.is_active and p.branch_id = t.branch_id));
+    and (public.is_super_admin() or exists (select 1 from public.committee_members c cross join public.current_active_profile() p where c.user_id = auth.uid() and c.is_active and p.branch_id = t.branch_id));
 $$;
 create or replace function public.may_manage_topup(t public.loan_topups) returns boolean language sql stable security definer set search_path = public as $$
   select t.status = 'Manager' and (coalesce(t.branch_id = any(public.my_gm_branches()), false) or public.super_stands_in())
@@ -330,7 +330,7 @@ create or replace function public.loan_changes() returns jsonb language plpgsql 
 declare me record; v_super boolean := public.is_super_admin(); v_mine uuid[] := public.my_gm_branches(); v_here boolean;
 begin
   select * into me from public.current_active_profile();
-  if me.id is null or me.role = 'customer' then raise exception 'Staff account required' using errcode = '42501'; end if;
+  if not found or me.role = 'customer' then raise exception 'Staff account required' using errcode = '42501'; end if;
   v_here := public.has_permission('members.view_branch') or public.has_permission('loans.process_branch') or public.has_permission('loans.extend') or public.has_permission('loans.write_off') or public.has_permission('finance.disburse_loan') or public.has_permission('audit.read_only')
     or exists (select 1 from public.committee_members where user_id = auth.uid() and is_active);
   if not v_super and not v_here and cardinality(v_mine) = 0 then raise exception 'Your access does not include loans' using errcode = '42501'; end if;
