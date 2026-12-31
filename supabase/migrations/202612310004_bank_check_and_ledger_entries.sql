@@ -189,14 +189,26 @@ where j.status = 'Completed';
 
 /* ---------- who may do what ---------- */
 -- Without a branch: one bank account for all branches. Finance of the Head Office works on it.
+-- coalesce: an empty answer means no. Otherwise "not empty" would let somebody pass.
 create or replace function public.may_write_books(p_branch uuid) returns boolean language sql stable security definer set search_path = public as $$
-  select public.is_super_admin() or (public.has_permission('finance.books') and (p_branch = public.my_branch() or (p_branch is null and exists (select 1 from public.branches where id = public.my_branch() and office_type = 'Head Office'))));
+  select public.is_super_admin() or coalesce(public.has_permission('finance.books') and case when p_branch is null then exists (select 1 from public.branches where id = public.my_branch() and office_type = 'Head Office') else p_branch = public.my_branch() end, false);
 $$;
 create or replace function public.may_approve_bank(p_branch uuid) returns boolean language sql stable security definer set search_path = public as $$
-  select public.is_super_admin() or (p_branch is not null and (coalesce(p_branch = any(public.my_gm_branches()), false) or (public.has_permission('branch.approve') and p_branch = public.my_branch())));
+  select public.is_super_admin() or coalesce(p_branch = any(public.my_gm_branches()), false) or coalesce(public.has_permission('branch.approve') and p_branch = public.my_branch(), false);
 $$;
 create or replace function public.may_read_books(p_branch uuid) returns boolean language sql stable security definer set search_path = public as $$
-  select public.may_write_books(p_branch) or public.may_approve_bank(p_branch) or (p_branch = public.my_branch() and (public.has_permission('branch.reports') or public.has_permission('audit.read_only')));
+  select public.may_write_books(p_branch) or public.may_approve_bank(p_branch) or coalesce(p_branch = public.my_branch() and (public.has_permission('branch.reports') or public.has_permission('audit.read_only')), false);
+$$;
+-- The same care for the rules of the tills and of the member page.
+create or replace function public.may_keep_vault(p_branch uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select public.is_super_admin() or coalesce(public.has_permission('cash.vault') and p_branch = public.my_branch(), false);
+$$;
+create or replace function public.may_use_till(p_branch uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select public.is_super_admin() or coalesce(p_branch = public.my_branch() and (public.has_permission('finance.deposit') or public.has_permission('finance.withdrawal')
+    or public.has_permission('members.create_branch') or public.has_permission('finance.disburse_loan') or public.has_permission('branch.approve')), false);
+$$;
+create or replace function public.may_see_member(m public.members) returns boolean language sql stable security definer set search_path = public as $$
+  select m.id is not null and (public.is_super_admin() or coalesce(m.branch_id = any(public.my_gm_branches()), false) or coalesce(m.branch_id = public.my_branch() and (public.has_permission('members.view_branch') or public.has_permission('audit.read_only')), false));
 $$;
 
 /* ---------- ledger entries ---------- */
