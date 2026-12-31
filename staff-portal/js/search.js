@@ -117,7 +117,7 @@
       f.to.value = d ? today : ''; f.from.value = !d ? '' : d === 'm' ? today.slice(0, 8) + '01' : d === 'y' ? today.slice(0, 5) + '01-01' : dayOf(Date.now() - d * 864e5);
       window.runGlobalCbsSearch();
     }
-    if ('reset' in b.dataset) { form.reset(); press(''); window.runGlobalCbsSearch(); input.focus(); }
+    if ('reset' in b.dataset) { input.value = ''; scope.value = 'all'; f.order.value = 'new'; FILTERS.forEach(n => { f[n].value = ''; }); press(''); window.runGlobalCbsSearch(); input.focus(); }
   };
   body.onclick = e => { const b = e.target.closest('[data-hit]'); if (b) found[b.dataset.hit].open(); };
   csv.onclick = () => download('search', ['Type', 'Reference', 'Name', 'Details', 'Amount', 'Date', 'Status', 'Branch'], found.map(r => [r.kind, r.ref, r.name, r.info, r.amount ?? '', r.at ? when(r.at) : '', r.status, r.branch || '']));

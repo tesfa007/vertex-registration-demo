@@ -20,7 +20,8 @@
   const scan = el => el.querySelectorAll?.('input[type=password]').forEach(add);
   // The sign-in field is hidden again after each try.
   const own = document.getElementById('lpw'), hide = own && add(own);
-  if (hide) document.getElementById('lgo')?.addEventListener('click', () => hide(false));
+  // On the document, because the sign-in button stops the click from going further.
+  if (hide) document.addEventListener('click', e => { if (e.target.closest?.('#lgo')) hide(false); }, true);
   scan(document.body);
   new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(scan))).observe(document.body, { childList: true });
 })();
