@@ -989,7 +989,7 @@
       const initials = esc(found.name).split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
       const accRows = (found.accounts || []).map(a => {
         const pct = found.totalBalance > 0 && a.balance > 0 ? Math.min(100, Math.round((a.balance / found.totalBalance) * 100)) : 0;
-        return `<div style="padding:10px 12px;background:#F8FAFA;border-radius:10px;border:1px solid rgba(21,79,75,0.08);margin-bottom:6px">
+        return `<div data-acc-no="${esc(a.no)}" style="padding:10px 12px;background:#F8FAFA;border-radius:10px;border:1px solid rgba(21,79,75,0.08);margin-bottom:6px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">
             <div style="min-width:0">
               <div style="font-size:12px;font-weight:700;color:var(--ink)">${esc(a.type)}</div>
