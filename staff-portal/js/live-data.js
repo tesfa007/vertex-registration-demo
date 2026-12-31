@@ -83,8 +83,9 @@
     notices: w => [w.notices, 'payments from the app to check'],
     loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collections || 0) + (w.recoveries || 0) + (w.topups || 0) + (w.waivers || 0), `${w.loans_committee || 0} for the committee, ${w.topups || 0} top-ups, ${w.waivers || 0} times interest or penalty to forgive, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${w.guarantees || 0} collateral to check, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
     write_offs: w => [(w.write_offs || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
+    entries: w => [w.entries, 'ledger entries waiting for you'], banks: w => [w.banks, 'bank checks waiting for you'],
     costs: w => [w.costs, 'costs waiting for you'], postings: w => [w.postings, 'interest or dividend lists waiting for you'], reserves: w => [w.reserves, 'legal reserve waiting for you'], provisions: w => [w.provisions, 'amounts for bad loans waiting for you'], equipment: w => [w.equipment, 'losses of value of equipment waiting for you'],
-    finance: w => [(w.costs || 0) + (w.postings || 0) + (w.reserves || 0) + (w.provisions || 0) + (w.equipment || 0), `${w.costs || 0} costs, ${w.postings || 0} interest or dividend lists, ${w.reserves || 0} legal reserves, ${w.provisions || 0} amounts for bad loans and ${w.equipment || 0} losses of value of equipment waiting for you`],
+    finance: w => [(w.costs || 0) + (w.postings || 0) + (w.reserves || 0) + (w.provisions || 0) + (w.equipment || 0) + (w.entries || 0) + (w.banks || 0), `${w.costs || 0} costs, ${w.entries || 0} ledger entries, ${w.banks || 0} bank checks, ${w.postings || 0} interest or dividend lists, ${w.reserves || 0} legal reserves, ${w.provisions || 0} amounts for bad loans and ${w.equipment || 0} losses of value of equipment waiting for you`],
     reports: w => [(w.reports_mine || 0) + (w.reports_check || 0), `${w.reports_mine || 0} of my daily reports to submit, ${w.reports_check || 0} to approve`],
     loan_changes: w => [(w.topups || 0) + (w.waivers || 0), `${w.topups || 0} top-ups and ${w.waivers || 0} requests to forgive interest or penalty waiting for you`],
     loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
@@ -147,6 +148,8 @@
     accountTabs(w);
     // A General Manager without the finance menu still gets it when a cost waits for them.
     if (w.costs) $id('cbsNavFinance').hidden = false;
+    if (w.entries) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=entries]').hidden = false;
+    if (w.banks) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=bank]').hidden = false;
     if (w.provisions) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=badLoans]').hidden = false;
     if (w.equipment) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=assets]').hidden = false;
   }
@@ -525,6 +528,7 @@
     finPaneDividends: postings,
     finPaneAssets: box => K.equipment(box, registerPane('asset', '', 'finPaneAssets')), finPaneIncome: reportPane('income', ['income']),
     finPaneProfitLoss: async box => { const years = document.createElement('div'), report = document.createElement('div'); box.append(years, report); await K.profit(years); await reportPane('pl', ['profit', 'costs', 'income'])(report); },
+    finPaneBank: box => K.bankCheck(box), finPaneEntries: box => K.ledgerEntries(box),
     finPaneBalance: reportPane('balance', ['balance_sheet', 'cash_flow', 'liquidity']),
     finPaneCosts: box => K.costs(box), finPaneBadLoans: box => K.badLoans(box),
     finPaneClosing: box => K.closing(box),
