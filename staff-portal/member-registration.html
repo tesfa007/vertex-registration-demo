@@ -381,6 +381,7 @@
           <div class="pay-sub-bar" id="finSubBar" style="margin-bottom:14px">
             <button type="button" class="pay-sub-btn active" data-fin-tab="overview" onclick="openFinTab('overview', this)">Overview</button>
             <button type="button" class="pay-sub-btn" data-fin-tab="trial" onclick="openFinTab('trial', this)">Trial Balance</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="balance" onclick="openFinTab('balance', this)">Balance Sheet</button>
             <button type="button" class="pay-sub-btn" data-fin-tab="dailyTrial" onclick="openFinTab('dailyTrial', this)">Daily Trial Balance</button>
             <button type="button" class="pay-sub-btn" data-fin-tab="journal" onclick="openFinTab('journal', this)">Posting Journal</button>
             <button type="button" class="pay-sub-btn" data-fin-tab="cashPos" onclick="openFinTab('cashPos', this)">Cash Position</button>
@@ -399,6 +400,7 @@
 
           <!-- 1. TRIAL BALANCE -->
           <div id="finPaneTrial" class="fin-pane" hidden></div>
+          <div id="finPaneBalance" class="fin-pane" hidden></div>
 
           <!-- 2. DAILY TRIAL BALANCE -->
           <div id="finPaneDailyTrial" class="fin-pane" hidden></div>
@@ -458,7 +460,7 @@
           <div class="pay-subnav" id="paySubNav">
             <button type="button" class="pay-sub-btn active" data-pay-tab="overview"
               onclick="openPayTab('overview', this)">Overview</button>
-            <button type="button" class="pay-sub-btn" data-pay-tab="dop" onclick="openPayTab('dop', this)">DOP</button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="dop" onclick="openPayTab('dop', this)">Tills (DOP) <span class="pay-sub-badge" data-ld-badge="tills" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-pay-tab="deposit"
               onclick="openPayTab('deposit', this)">Deposit</button>
             <button type="button" class="pay-sub-btn" data-pay-tab="withdraw"
@@ -2054,6 +2056,7 @@
 <script src="js/costs.js"></script>
 <script src="js/bad-loans.js"></script>
 <script src="js/equipment.js"></script>
+<script src="js/tills.js"></script>
 <script src="js/auto-repay.js"></script>
 <script src="js/leaving.js"></script>
 <script src="js/messaging.js"></script>
