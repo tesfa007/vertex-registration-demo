@@ -77,7 +77,8 @@
 
   /* ---------- menu badges ---------- */
   const BADGES = {
-    transactions: w => [w.transactions + (w.notices || 0) + (w.transfers || 0), `${w.transactions} for a second person, ${w.notices || 0} payments from the app, ${w.transfers || 0} transfer files`],
+    transactions: w => [(w.transactions || 0) + (w.notices || 0) + (w.transfers || 0) + (w.tills || 0), `${w.transactions || 0} for a second person, ${w.notices || 0} payments from the app, ${w.transfers || 0} transfer files, ${w.tills || 0} times cash or a till count to confirm`],
+    tills: w => [w.tills, 'times cash or a till count to confirm'],
     transfers: w => [w.transfers, 'transfer files waiting for another person'],
     notices: w => [w.notices, 'payments from the app to check'],
     loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.loans_committee || 0} for the committee, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${w.guarantees || 0} collateral to check, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
@@ -154,6 +155,9 @@
   /* ---------- reports ---------- */
   // id: [title, what it shows, kind of period]
   const REPORTS = {
+    balance_sheet: ['Balance sheet', 'What Vertex has, what it owes, and the capital of the members. Both sides are always equal.', 'to', 'money_report'],
+    cash_flow: ['Cash flow', 'Money that came in and went out, in cash, banks and wallets. Loans are paid into savings accounts, so they show as withdrawals when the member takes the money.', 'range', 'money_report'],
+    liquidity: ['Cash kept for savings', 'Cash and bank money compared with the savings of the members. The part that is needed is set in Admin, Transactions.', 'to', 'money_report'],
     trial: ['Trial balance', 'Every ledger account on the last date. Debits and credits must be equal.', 'to'],
     movement: ['Daily movement by ledger account', 'What each ledger account received and paid per day.', 'range'],
     journal: ['Posting journal', 'Both sides of every completed transaction.', 'range'],
@@ -210,7 +214,7 @@
         f.querySelector('[data-from]').hidden = R[2] !== 'range'; f.querySelector('[data-to]').hidden = !R[2];
         csv.disabled = true; out.innerHTML = '<p class="as-empty">Loading</p>';
         try {
-          const r = await rpc('run_report', { p_id: st.id, p_branch: st.branch || null, p_from: R[2] === 'range' ? st.from || null : null, p_to: R[2] ? st.to || null : null });
+          const r = await rpc(R[3] || 'run_report', { p_id: st.id, p_branch: st.branch || null, p_from: R[2] === 'range' ? st.from || null : null, p_to: R[2] ? st.to || null : null });
           if (mine !== turn) return;
           last = r; csv.disabled = !r.rows.length;
           const right = t => t === 'money' || t === 'num';
@@ -484,8 +488,8 @@
 
   /* ---------- report groups ---------- */
   const GROUPS = {
-    finRep: ['trial', 'movement', 'journal', 'cash_channel', 'income', 'costs', 'profit'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_parts', 'loans_closed', 'loans_aging', 'loans_past_term', 'loans_written_off', 'top_borrowers'],
-    hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['trial', 'cash_channel', 'income', 'costs', 'profit'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
+    finRep: ['balance_sheet', 'cash_flow', 'liquidity', 'trial', 'movement', 'journal', 'cash_channel', 'income', 'costs', 'profit'], loanRep: ['loan_status', 'loan_product', 'loan_gender', 'loans_active', 'loans_parts', 'loans_closed', 'loans_aging', 'loans_past_term', 'loans_written_off', 'top_borrowers'],
+    hoRep: ['branches', 'tx_day', 'cash_officer'], hoFin: ['balance_sheet', 'cash_flow', 'liquidity', 'trial', 'cash_channel', 'income', 'costs', 'profit'], officeGls: ['movement', 'savings'], nbeRep: ['member_gender', 'savings', 'loan_status', 'loan_gender', 'branches'],
     amlRep: ['large_cash', 'many_cash'], mobileRep: ['member_channel', 'cash_channel'], trxnRep: ['tx_deposit', 'tx_withdrawal', 'tx_transfer', 'tx_loan_disbursement', 'tx_loan_repayment', 'tx_share_purchase', 'tx_share_refund', 'tx_fee', 'tx_loan_interest', 'tx_savings_interest', 'tx_dividend', 'tx_reversal', 'tx_not_posted', 'tx_day', 'tx_member'],
     custRep: ['member_kind', 'member_gender', 'member_month', 'member_channel', 'members_left', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase', 'tx_share_refund'], onboardRep: ['member_month', 'member_channel']
   };
@@ -518,9 +522,10 @@
     finPaneDividends: postings,
     finPaneAssets: box => K.equipment(box, registerPane('asset', '', 'finPaneAssets')), finPaneIncome: reportPane('income', ['income']),
     finPaneProfitLoss: async box => { const years = document.createElement('div'), report = document.createElement('div'); box.append(years, report); await K.profit(years); await reportPane('pl', ['profit', 'costs', 'income'])(report); },
+    finPaneBalance: reportPane('balance', ['balance_sheet', 'cash_flow', 'liquidity']),
     finPaneCosts: box => K.costs(box), finPaneBadLoans: box => K.badLoans(box),
     finPaneClosing: box => K.closing(box),
-    payPaneOverview: payOverview, payPaneDop: reportPane('dop', ['cash_officer'], { today: true }),
+    payPaneOverview: payOverview, payPaneDop: async box => { const tills = document.createElement('div'), report = document.createElement('div'); box.append(tills, report); await K.tills(tills); if (['branch.reports', 'audit.read_only', 'finance.deposit', 'finance.withdrawal'].some(can)) await reportPane('dop', ['cash_officer'], { today: true })(report); },
     payPaneBackdate: box => K.backDate(box),
     payPaneClaims: box => K.claims(box),
     payPaneMass: box => K.massTransfer(box),
@@ -554,7 +559,7 @@
   };
   const after = (name, fn) => { const old = window[name]; window[name] = function () { const r = old.apply(this, arguments); fn.apply(this, arguments); return r; }; };
   // The Transaction tabs that need a right are shown only to the people who have it, as the database decides.
-  const PAY_RIGHTS = { dop: ['branch.reports', 'audit.read_only', 'finance.deposit', 'finance.withdrawal'], claims: ['branch.reports', 'audit.read_only'] };
+  const PAY_RIGHTS = { dop: ['branch.reports', 'audit.read_only', 'finance.deposit', 'finance.withdrawal', 'cash.vault', 'branch.approve'], claims: ['branch.reports', 'audit.read_only'] };
   function payTabs() {
     Object.entries(PAY_RIGHTS).forEach(([t, need]) => { const b = document.querySelector(`#paySubNav [data-pay-tab="${t}"]`); if (b) b.hidden = !need.some(can); });
     const on = document.querySelector('#paySubNav .pay-sub-btn.active'); if (on?.hidden) window.openPayTab('overview');
