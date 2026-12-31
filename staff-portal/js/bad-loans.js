@@ -20,6 +20,7 @@
 
   const span = (c, i, all) => all[i + 1] ? c.from === 0 ? `On time, or up to ${num(all[1].from - 1)} days late` : `${num(c.from)} to ${num(all[i + 1].from - 1)} days late` : `${num(c.from)} days late or more`;
   const tiles = d => K.tiles([['Still owed by members', etb(d.owed), `${num(d.loans)} open loans, ${num(d.late)} late`], ['30 days late or more', share(d.over30, d.owed), etb(d.over30)], ['90 days late or more', share(d.over90, d.owed), etb(d.over90)], ...(d.on ? [['To set aside for bad loans', etb(d.needed), `${share(d.needed, d.owed)} of what is owed`]] : [])]);
+  const picture = d => K.card('What members owe, by how late it is', 'In ETB', K.round(d.classes.map((c, i) => ({ name: c.name, value: c.owed, note: `${num(c.loans)} loan${Number(c.loans) === 1 ? '' : 's'}`, c: i < 6 ? [1, 4, 3, 2, 5, 6][i] : '0' })), { fmt: money, unit: 'ETB', empty: 'No open loans.' }));
   const groups = d => K.card('Late loans by age', d.day === d.today ? 'Every open loan is in one group, by the days it is late today.' : `As it was at the end of ${day(d.day)}.`,
     `<div class="as-table-wrap"><table class="dash-table"><thead><tr><th>Group</th><th class="ld-r">Loans</th><th class="ld-r">Still owed (ETB)</th><th>Share</th>${d.on ? '<th class="ld-r">Percent</th><th class="ld-r">To set aside (ETB)</th>' : ''}<th></th></tr></thead><tbody>${d.classes.map((c, i) => `<tr><td><b>${esc(c.name)}</b><div class="as-sub">${span(c, i, d.classes)}</div></td><td class="ld-r">${num(c.loans)}</td><td class="ld-r">${money(c.owed)}</td><td>${share(c.owed, d.owed)}<span class="bl-bar" aria-hidden="true"><i style="width:${Number(d.owed) ? Number(c.owed) / Number(d.owed) * 100 : 0}%"></i></span></td>${d.on ? `<td class="ld-r">${num(c.percent)}%</td><td class="ld-r">${money(c.needed)}</td>` : ''}<td>${d.list.some(l => l.pos === c.pos) ? `<button type="button" class="as-btn alt sm" data-group="${c.pos}">Show late loans</button>` : ''}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td><b>Total</b></td><td class="ld-r"><b>${num(d.loans)}</b></td><td class="ld-r"><b>${money(d.owed)}</b></td><td></td>${d.on ? `<td></td><td class="ld-r"><b>${money(d.needed)}</b></td>` : ''}<td></td></tr></tfoot></table></div>`);
@@ -31,7 +32,7 @@
   // In Loan > Loan Performance, for the branches this person can see.
   K.aging = async box => {
     let d; try { d = await rpc('loan_aging', { p_branch: null, p_day: null }); } catch (_) { return; }
-    box.innerHTML = groups(d);
+    box.innerHTML = picture(d) + groups(d);
     box.onclick = e => { const g = e.target.closest('[data-group]'); if (g) openGroup(d, Number(g.dataset.group)); };
   };
 
@@ -79,7 +80,7 @@
     const log = d.entries.length ? K.card('Amounts set aside or given back', '', `<div class="as-table-wrap"><table class="dash-table"><thead><tr><th>Up to</th><th>Number</th><th>Branch</th><th>What</th><th class="ld-r">Amount (ETB)</th><th>Status</th><th></th></tr></thead><tbody>${d.entries.map(e => { const act = e.status === 'Pending' && e.can && !e.blocked; return `<tr><td>${day(e.day)}</td><td>${esc(e.number)}</td><td>${esc(e.branch)}</td><td>${what(e.amount)}</td><td class="ld-r">${money(Math.abs(e.amount))}</td><td>${status(e)}</td><td><button type="button" class="as-btn${act ? '' : ' alt'} sm" data-entry="${e.id}">${act ? 'Decide' : 'Open'}</button></td></tr>`; }).join('')}</tbody></table></div>`) : '';
     // What waits for this person comes first.
     const mine = d.entries.some(e => e.status === 'Pending' && e.can && !e.blocked);
-    box.innerHTML = pick + tiles(d) + (mine ? log : '') + groups(d) + aside + (mine ? '' : log);
+    box.innerHTML = pick + tiles(d) + (mine ? log : '') + picture(d) + groups(d) + aside + (mine ? '' : log);
     const f = box.querySelector('form'); f.onsubmit = e => e.preventDefault();
     f.onchange = e => { if (e.target.name === 'day' && !e.target.checkValidity()) return; state[e.target.name] = e.target.value === d.today ? '' : e.target.value; window.renderAllFinanceModules(); };
     box.onclick = e => {

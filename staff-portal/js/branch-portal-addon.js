@@ -290,7 +290,7 @@
         accMenuEl.appendChild(b);
       };
 
-      item('👁 Open Details', () => openDetailModal('ACCOUNT', a.name, [['Account no.', a.accNo], ['Category', a.cat], ['Balance (ETB)', a.balance], ['Status', a.status]], '', a.custNo));
+      item('👁 Open Details', () => window.vxAccountDetail(a));
       if (waits(a)) {
         item('✓ Approve', () => approve(a));
         item('✕ Close Account', () => setAccStatus(a, 'Closed', `Account ${a.accNo} closed`, true));
@@ -500,7 +500,7 @@
         accMenuEl.appendChild(b);
       };
 
-      sItem('👁 Open Details', () => openDetailModal('SHARE', s.name, [['Customer No.', s.custNo], ['Account No.', s.accNo], ['Category', s.cat], ['Shares', s.shares], ['Amount (ETB)', s.amt], ['Status', s.status]], '', s.custNo));
+      sItem('👁 Open Details', () => window.vxShareDetail(s));
       if (s.status === 'Pending') {
         sItem('✓ Verify Share', () => reviewShareUi(s, 'approve'));
         sItem('✕ Reject Share', () => reviewShareUi(s, 'reject'));

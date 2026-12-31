@@ -45,7 +45,7 @@
     if (!sb || !window.vertexAuthProfile || typeof CBS_ACCOUNTS_DATA === 'undefined') return;
     const [accs, shrs, loans, money, names] = await Promise.all([
       all(() => sb.from('accounts').select('id, member_id, account_number, category, account_type, interest_rate, status, created_at, members(full_name, member_number, phone), branches(name)').order('created_at', { ascending: false }).order('id')),
-      all(() => sb.from('shares').select('id, member_id, category, shares_count, total_amount, dividend_earned, status, registered_by, created_at, members(full_name, member_number, phone), accounts(account_number), branches(code)').order('created_at', { ascending: false }).order('id')),
+      all(() => sb.from('shares').select('id, member_id, category, shares_count, total_amount, dividend_earned, status, registered_by, created_at, members(full_name, member_number, phone), accounts(account_number), branches(code, name)').order('created_at', { ascending: false }).order('id')),
       all(() => sb.from('loans').select('id, member_id, outstanding_balance').eq('status', 'Active').order('id')),
       // Balances come only for people who may see them.
       sb.rpc('account_balances').then(r => r.data || {}),
@@ -59,13 +59,13 @@
       cat: a.category, accNo: a.account_number, type: a.account_type, office: a.branches?.name || '',
       credits: show(a.id, 'in'), debits: show(a.id, 'out'), reserved: show(a.id, 'reserved'), balance: show(a.id, 'balance'),
       money: money[a.id] ? Number(money[a.id].balance) : 'Hidden',
-      interest: a.interest_rate == null ? 'Not set' : Number(a.interest_rate) + '%', status: a.status, date: day(a.created_at)
+      interest: a.interest_rate == null ? 'Not set' : Number(a.interest_rate) + '%', status: a.status, date: day(a.created_at), at: a.created_at
     })));
     fill(CBS_SHARES_DATA, shrs.map(s => ({
       _dbId: s.id, memberId: s.member_id, name: s.members?.full_name || 'Member', custNo: s.members?.member_number || '', phone: s.members?.phone || '',
       branch: s.branches?.code || '', cat: s.category, accNo: s.accounts?.account_number || '', count: s.shares_count,
       bal: s.status === 'Verified' ? nf(s.total_amount) : '0', div: nf(s.dividend_earned), shares: nf(s.shares_count), amt: nf(s.total_amount),
-      regBy: names[s.registered_by] || 'Not recorded', status: s.status, date: day(s.created_at)
+      regBy: names[s.registered_by] || 'Not recorded', status: s.status, date: day(s.created_at), at: s.created_at, office: s.branches?.name || '', total: Number(s.total_amount)
     })));
     window.renderAccountsTable?.();
     window.renderSharesTable?.();
