@@ -36,6 +36,7 @@
 .ld-col:nth-last-child(-n+2) .ld-tip { left: auto; right: 0; transform: none; }
 .ld-data { margin-top: 26px; font-size: 12.5px; color: var(--mut); }
 .ld-data summary { cursor: pointer; }
+@media (max-width: 640px) { .ld-chart + .ld-data { margin-top: 42px !important; } }
 @media (max-width: 900px) { .ld-two { grid-template-columns: minmax(0, 1fr); } }
 .cbs-nav-badge:not([hidden]) + .ld-chev { margin-left: -4px; }
 .pay-sub-badge[hidden] { display: none; }
@@ -63,7 +64,7 @@
 .dr-h { margin: 18px 0 8px; font-size: 14px; }
 .dr-kv { margin-bottom: 14px; }
 .dr-kv .as-pill { display: inline-block; margin-top: 2px; }
-:is([data-book], #finPaneAssets) .dash-stat-value { font-size: 19px; white-space: normal; }
+:is([data-book], #finPaneAssets, #finPaneBadLoans, #finPaneCosts, #finPaneProfitLoss) .dash-stat-value { font-size: 19px; white-space: normal; }
 @media (max-width: 640px) { .dr-tools .ld-seg { width: 100%; } .dr-tools .ld-seg button { flex: 1; padding: 6px 2px; text-align: center; font-size: 11.5px; } }
 .dp-staff { border: 1px solid rgba(21,79,75,.15); border-radius: 10px; padding: 10px 14px; margin: 0; min-width: 0; }
 .dp-staff legend { font-size: 12.5px; font-weight: 600; padding: 0 6px; }

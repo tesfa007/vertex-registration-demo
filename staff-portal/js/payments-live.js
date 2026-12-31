@@ -222,7 +222,7 @@
         member: `${r.members?.full_name || 'Member'} (${r.members?.member_number || r.accounts?.account_number || ''})`,
         ch: r.payment_gateway || 'Internal', amt: Number(r.amount),
         status: r.status === 'Pending' ? (['withdrawal', 'deposit', 'reversal'].includes(r.tx_type) ? 'Needs Auth' : 'Pending') : r.status === 'Completed' && back[r.id] || r.status,
-        _dbId: r.id, gref: r.gateway_ref, note: r.narration, at: r.created_at, branch: r.branches?.name, maker: names[r.maker_id]
+        _dbId: r.id, gref: r.gateway_ref, note: r.narration, at: r.created_at, branch: r.branches?.name, maker: names[r.maker_id], auto: !r.maker_id
       }));
       PAY_TRXNS.splice(0, PAY_TRXNS.length, ...rows);
       renderPayTables();

@@ -41,10 +41,14 @@
       ['Status', r => STATUS[r.status][0], r => `${pill(...STATUS[r.status])}${r.direct && r.status === 'accepted' && !r.by ? `<br><small>Booked by the app, ${esc(r.tx_ref || '')}</small>` : ''}${r.by ? `<br><small>${esc(r.by)}${r.tx_ref ? ', ' + esc(r.tx_ref) : ''}</small>` : ''}${r.reason ? `<br><small>${esc(r.reason)}</small>` : ''}`]
     ], {
       name: 'app-payments', filters: [['statuses', r => STATUS[r.status][0]], ['banks', r => NAME[r.provider] || r.provider]], empty: 'No member has sent a payment from the app yet.',
-      actions: r => r.can ? [['yes', 'Accept', ' '], ['no', 'Refuse']] : [],
-      onAction: (a, r) => decide(r, a === 'yes')
+      actions: r => [...(r.can ? [['yes', 'Accept', ' '], ['no', 'Refuse']] : []), ['view', 'View']],
+      onAction: (a, r) => a === 'view' ? view(r) : decide(r, a === 'yes')
     });
   }
+  const view = r => K.detail('Payment from the app', [['Member', `${r.member} (${r.number || 'New'})`], ['Branch', r.branch], ['Amount', etb(r.amount)], ['For', what(r)], ['Account', r.account], ['Paid to', NAME[r.provider] || r.provider], ['Number', r.direct ? '' : r.paid_to], ['Reference', r.reference], ['Transaction', r.tx_ref]], [
+    [r.direct ? 'Paid in the app' : 'Sent by the member', when(r.at)],
+    r.status === 'waiting' ? ['Waits for the check', r.direct ? 'Not confirmed by the bank' : 'Look for the reference in the statement of Vertex', 'now']
+      : [r.status === 'accepted' ? r.by ? 'Accepted' : 'Booked by the app' : 'Refused', [r.by, r.decided_at && when(r.decided_at)].filter(Boolean).join(', '), r.status === 'refused' ? 'no' : '', r.reason]]);
   function decide(r, yes) {
     const kv = [['Member', `${r.member} ${r.number || ''}`], ['Amount', etb(r.amount)], ['For', what(r)], ['Paid to', `${NAME[r.provider] || r.provider}, ${r.paid_to}`], ['Reference', r.reference]];
     dialog(yes ? 'Accept this payment' : 'Refuse this payment', `<div class="as-kv">${kv.map(([k, v]) => `<div><span>${k}</span>${esc(v)}</div>`).join('')}</div>
