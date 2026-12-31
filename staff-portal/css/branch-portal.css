@@ -3264,6 +3264,13 @@
       .pay-split .pay-acct-preview [style*="padding:24px 28px"] { padding: 16px 14px !important; }
       .pay-split .pay-acct-preview [style*="padding:16px 22px"] { padding: 12px 10px !important; }
       .pay-split .pay-search-mode { max-width: 74px; }
+      /* The header of the member card: the picture first, the name and numbers below it in full. */
+      .pay-split .pay-acct-preview [style*="padding:26px 28px"] { padding: 16px 14px !important; }
+      .pay-split .pay-acct-preview [style*="gap:22px;position"] { flex-direction: column; align-items: stretch !important; gap: 12px !important; }
+      .pay-split .pay-acct-preview h4 { white-space: normal !important; }
+      .pay-split .pay-acct-preview [style*="1fr 1fr 1fr"] { grid-template-columns: 1fr 1fr !important; }
+      .pay-split .pay-acct-preview [style*="1fr 1fr 1fr"] > :first-child { grid-column: 1 / -1; border-bottom: 1px solid rgba(21, 79, 75, 0.08); }
+      #paymentView { width: calc(100vw - 24px) !important; max-width: none !important; margin-left: calc(50% - 50vw + 12px) !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; box-sizing: border-box; }
     }
 
     .pay-acct-preview {
