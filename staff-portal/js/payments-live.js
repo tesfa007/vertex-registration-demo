@@ -20,33 +20,64 @@
   const TYPE = { deposit: 'Deposit', withdrawal: 'Withdraw', transfer: 'Transfer', share_purchase: 'Share Purchase', share_refund: 'Shares Paid Back', fee: 'Fee', loan_disbursement: 'Loan Disbursement', loan_repayment: 'Loan Repayment', loan_interest: 'Loan Interest', savings_interest: 'Savings Interest', dividend: 'Dividend', reversal: 'Reversal' };
   const REVERSIBLE = ['Deposit', 'Withdraw', 'Transfer', 'Fee', 'Loan Repayment', 'Loan Interest', 'Savings Interest'];
 
-  async function loadAccountFor(cust) {
-    const { data, error } = await sbc().from('accounts').select('id, account_number, status, category').eq('member_id', cust._dbId).order('created_at');
-    if (error) return null;
-    const rows = data || [];
-    const acc = rows.find(a => a.status === 'Verified') || null;
-    if (acc) acc.balance = await balanceOf(acc.id);
-    return acc;
-  }
+  // ---- which account: the officer chooses it, the system never picks one of several ----
+  // preview: [search box, question, what the person does there]
+  const PICK = { depAcctPreview: ['depMem', 'Deposit into which account *'], wdAcctPreview: ['wdMem', 'Withdraw from which account *'], trSenderPreview: ['trFrom', 'From which account *'], trReceiverPreview: ['trTo', 'To which account *'] };
+  const picked = {}, typed = {}, esc = v => window.vxKit.esc(v);
+  const css = document.createElement('style');
+  css.textContent = `.vx-accs{border:0;margin:0 0 10px;padding:0;min-width:0}.vx-accs legend{padding:0;margin-bottom:6px;font-size:12.5px;font-weight:700;color:var(--pri)}.vx-acc{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:6px;border:1px solid rgba(21,79,75,.18);border-radius:10px;background:#fff;cursor:pointer;font-size:13px}
+    .vx-acc:hover{border-color:var(--pri)}.vx-acc:has(input:checked){border-color:var(--pri);background:#EBF4F3;box-shadow:inset 0 0 0 1px var(--pri)}.vx-acc:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}.vx-acc.off{cursor:not-allowed;opacity:.6}.vx-acc input{accent-color:var(--pri);margin:0;flex:none}.vx-acc span{flex:1;min-width:0}.vx-acc b{display:block;color:var(--ink)}.vx-acc small{color:var(--mut)}.vx-acc strong{white-space:nowrap;color:var(--pri)}
+    .vx-accs p{margin:2px 0 0;font-size:12.5px;color:#B45309;font-weight:600}[data-acc-no].vx-can{cursor:pointer}[data-acc-no].vx-can:hover{border-color:var(--pri)!important}[data-acc-no].vx-on{border-color:var(--pri)!important;background:#EBF4F3!important;box-shadow:inset 0 0 0 1px var(--pri)}`;
+  document.head.appendChild(css);
+  const amount = v => typeof v === 'number' ? 'ETB ' + v.toLocaleString() : v;
 
-  // ---- lookups: bind the selected customer to a real, active account and its real balance ----
+  function drawAccounts(id) {
+    const st = picked[id], field = document.getElementById(PICK[id][0])?.closest('.pay-field'); if (!field) return;
+    let box = document.querySelector(`[data-accs="${id}"]`);
+    if (!box) { box = document.createElement('fieldset'); box.className = 'vx-accs'; box.dataset.accs = id; field.after(box); box.addEventListener('change', e => choose(id, e.target.value)); }
+    box.hidden = !st;
+    if (!st) return;
+    const open = st.list.filter(a => a.status === 'Verified');
+    box.innerHTML = `<legend>${PICK[id][1]}</legend>` + st.list.map(a => { const off = a.status !== 'Verified'; return `<label class="vx-acc${off ? ' off' : ''}"><input type="radio" name="acc-${id}" value="${esc(a.id)}" ${off ? 'disabled' : ''} ${st.acc?.id === a.id ? 'checked' : ''}><span><b>${esc(a.category)}</b><small>${esc(a.account_number)}${off ? ', ' + esc(a.status) : ''}</small></span><strong>${esc(amount(a.balance))}</strong></label>`; }).join('')
+      + (!open.length ? '<p>This customer has no active (Verified) account yet.</p>' : !st.acc ? '<p>Choose one of the accounts.</p>' : '');
+    document.querySelectorAll(`#${id} [data-acc-no]`).forEach(r => { const a = st.list.find(x => x.account_number === r.dataset.accNo); r.classList.toggle('vx-can', a?.status === 'Verified'); r.classList.toggle('vx-on', !!a && st.acc?.id === a.id); });
+  }
+  function choose(id, accId) { const st = picked[id], a = st?.list.find(x => x.id === accId && x.status === 'Verified'); if (a) { st.acc = a; drawAccounts(id); } }
+  // The accounts in the member card can be pressed too.
+  document.addEventListener('click', e => {
+    const r = e.target.closest('[data-acc-no].vx-can'), id = r && Object.keys(PICK).find(k => r.closest('#' + k)), a = id && picked[id]?.list.find(x => x.account_number === r.dataset.accNo);
+    if (a) choose(id, a.id);
+  });
+
+  // ---- lookups: load the real accounts of the customer and their balances ----
+  // Choosing a name from the list replaces what was typed, so a typed account number is kept for the choice.
+  const origPick = window.selectPaySearchResult;
+  window.selectPaySearchResult = function (inputId) { typed[inputId] = (document.getElementById(inputId)?.value || '').trim(); try { return origPick.apply(this, arguments); } finally { delete typed[inputId]; } };
   const origLookup = window.lookupPayAccount;
   let relooking = false;
   window.lookupPayAccount = function (inputId, previewId) {
     const r = origLookup.apply(this, arguments);
-    if (relooking || !live()) return r;
-    const obj = activeLookups[previewId];
+    if (relooking || !live() || !PICK[previewId]) return r;
+    const obj = activeLookups[previewId], q = typed[inputId] || (document.getElementById(inputId)?.value || '').trim(), before = picked[previewId]?.obj === obj ? picked[previewId]?.acc : null;
+    const st = picked[previewId] = obj ? { obj, list: null, acc: null } : null;
+    const old = document.querySelector(`[data-accs="${previewId}"]`); if (old) old.hidden = true;
     if (!obj) return r;
-        loadAccountFor(obj).then(acc => {
-      if (activeLookups[previewId] !== obj) return;
-      obj._acc = acc;
-      if (!acc) { note('This customer has no active (Verified) account yet. Create and approve one under Member Management.'); return; }
-      const own = (obj.accounts || []).find(a => a.no === acc.account_number);
-      if (own) own.balance = acc.balance;
-      setTotal(obj, acc.balance);
+    (async () => {
+      const { data, error } = await sbc().from('accounts').select('id, account_number, status, category').eq('member_id', obj._dbId).neq('status', 'Closed').order('created_at');
+      if (picked[previewId] !== st) return;
+      if (error) return note('The accounts could not be loaded: ' + error.message, true);
+      const list = data || [], bal = list.length ? (await sbc().rpc('account_balances', { p_ids: list.map(a => a.id) })).data || {} : {};
+      if (picked[previewId] !== st) return;
+      list.forEach(a => { a.balance = bal[a.id] ? Number(bal[a.id].balance) : HIDDEN; const own = (obj.accounts || []).find(x => x.no === a.account_number); if (own) own.balance = a.balance; });
+      st.list = list;
+      const open = list.filter(a => a.status === 'Verified');
+      // Known without asking: the only account, the account number that was typed, or the choice made a moment ago for the same customer.
+      st.acc = open.length === 1 ? open[0] : open.find(a => a.account_number === q) || open.find(a => a.id === before?.id) || null;
+      setTotal(obj, open[0]?.balance);
+      if (!open.length) note('This customer has no active (Verified) account yet. Create and approve one under Member Management.');
       relooking = true; try { origLookup.call(window, inputId, previewId); } finally { relooking = false; }
-      activeLookups[previewId] = obj;
-    });
+      activeLookups[previewId] = obj; drawAccounts(previewId);
+    })();
     return r;
   };
 
@@ -55,18 +86,25 @@
     const list = (obj.accounts || []).map(a => a.balance);
     obj.totalBalance = obj.bal = !list.length ? one : list.some(v => typeof v !== 'number') ? HIDDEN : list.reduce((a, b) => a + b, 0);
   }
-  async function freshBalance(obj) {
-    const now = await balanceOf(obj._acc.id), own = (obj.accounts || []).find(a => a.no === obj._acc.account_number);
+  async function freshBalance(st) {
+    const now = st.acc.balance = await balanceOf(st.acc.id), own = (st.obj.accounts || []).find(a => a.no === st.acc.account_number);
     if (own) own.balance = now;
-    setTotal(obj, now);
+    setTotal(st.obj, now);
     return now;
   }
   const who = o => `${o.name} (${o.id})`;
-  function needAccount(o) {
-    if (!o) { note('Please enter Account Number and click Lookup first'); return false; }
-    if (o._acc === undefined) { note('The account is still loading. Try again in a moment.'); return false; }
-    if (!o._acc) { note('This customer has no active (Verified) account.'); return false; }
-    return true;
+  const accName = a => `${a.account_number}, ${a.category}`, after = (v, n) => typeof v === 'number' ? 'ETB ' + (Math.round((v + n) * 100) / 100).toLocaleString() : null;
+  // The chosen customer and account of a form, or null after saying what is missing.
+  function needAccount(id, whom = 'account') {
+    const st = picked[id];
+    if (!st) { note('Please enter Account Number and click Lookup first'); return null; }
+    if (!st.list) { note('The accounts are still loading. Try again in a moment.'); return null; }
+    if (!st.acc) {
+      note(st.list.some(a => a.status === 'Verified') ? `Choose the ${whom} first` : 'This customer has no active (Verified) account.', true);
+      const box = document.querySelector(`[data-accs="${id}"]`); box?.scrollIntoView({ block: 'center', behavior: 'smooth' }); box?.querySelector('input:not(:disabled)')?.focus({ preventScroll: true });
+      return null;
+    }
+    return st;
   }
 
   // ---- the receipt of a finished payment ----
@@ -74,71 +112,72 @@
   window.vxShowReceipt = receipt;
 
   // ---- posting ----
-  const etbOf = n => 'ETB ' + Number(n).toLocaleString(), askFirst = (title, list, yes, text) => window.vxKit.sure(title, { list, yes, text });
+  const etbText = v => typeof v === 'number' ? 'ETB ' + v.toLocaleString() : v, etbOf = n => 'ETB ' + Number(n).toLocaleString(), askFirst = (title, list, yes, text) => window.vxKit.sure(title, { list, yes, text });
   window.submitPayAction = async function (type, isApproved) {
     if (!live()) return note('Sign in first. Nothing was saved.');
     if (type === 'Deposit') {
-      const o = activeLookups.depAcctPreview;
-      if (!needAccount(o)) return;
+      const st = needAccount('depAcctPreview'); if (!st) return;
+      const o = st.obj, acc = st.acc;
       const amt = parseFloat(document.getElementById('depAmt')?.value) || 0;
       if (amt <= 0) return note('Enter a valid deposit amount');
       const ch = document.getElementById('depCh')?.value || 'Cash';
       const gref = document.getElementById('depRef')?.value.trim() || null;
       if (!gref && window.vxOrg?.reference_required) return note('Enter the reference number');
-      if (!await askFirst('Record this deposit?', [['Member', who(o)], ['Account', o._acc.account_number], ['Amount', etbOf(amt)], ['Paid with', ch], ['Reference', gref]], 'Record deposit')) return;
-      const prev = await freshBalance(o);
-      const { data, error } = await post({ p_type: 'deposit', p_key: key('dep'), p_account_id: o._acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref, p_note: text('depDesc') });
+      const prev = await freshBalance(st);
+      if (!await askFirst('Record this deposit?', [['Member', who(o)], ['Into account', accName(acc)], ['Amount', etbOf(amt)], ['Paid with', ch], ['Balance now', etbText(prev)], ['Balance after', after(prev, amt)], ['Reference', gref], ['Description', text('depDesc')]], 'Record deposit')) return;
+      const { data, error } = await post({ p_type: 'deposit', p_key: key('dep'), p_account_id: acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref, p_note: text('depDesc') });
       if (error) return note('Deposit failed: ' + error.message, true);
       const ref = data.tx_ref, waits = data.status === 'Pending', status = waits ? 'Needs Auth' : 'Completed', more = { gref, note: data.narration };
-      const next = await freshBalance(o);
+      const next = await freshBalance(st);
       PAY_TRXNS.unshift({ ref, type: 'Deposit', member: who(o), ch: gw(ch), amt, status, _dbId: data.id, ...more });
       renderPayTables(); lookupPayAccount('depMem', 'depAcctPreview');
       if (gref) document.getElementById('depRef').value = '';
       if (document.getElementById('depDesc')) document.getElementById('depDesc').value = '';
       note(waits ? `Deposit ${ref} waits for approval under Authorize Trxns. The balance has not changed yet.` : `Deposit (${ref}): Completed`);
-      return showPayReceipt({ ref, type: 'Deposit', member: who(o), ch: gw(ch), amt, status, prevBal: prev, newBal: next, ...more });
+      return showPayReceipt({ ref, type: 'Deposit', member: `${who(o)}, account ${accName(acc)}`, ch: gw(ch), amt, status, prevBal: prev, newBal: next, ...more });
     }
     if (type === 'Withdraw') {
-      const o = activeLookups.wdAcctPreview;
-      if (!needAccount(o)) return;
+      const st = needAccount('wdAcctPreview'); if (!st) return;
+      const o = st.obj, acc = st.acc;
       const amt = parseFloat(document.getElementById('wdAmt')?.value) || 0;
       if (amt <= 0) return note('Enter a valid withdrawal amount');
       const ch = document.getElementById('wdCh')?.value || 'Cash';
       const gref = document.getElementById('wdRef')?.value.trim() || null;
       if (!gref && window.vxOrg?.reference_required) return note('Enter the reference number');
-      const prev = await freshBalance(o);
+      const prev = await freshBalance(st);
       if (amt > prev) return note(`Insufficient balance (Available: ETB ${prev.toLocaleString()})`);
-      if (!await askFirst('Request this withdrawal?', [['Member', who(o)], ['Account', o._acc.account_number], ['Amount', etbOf(amt)], ['Balance now', etbOf(prev)], ['Paid with', ch], ['Reference', gref]], 'Send request', 'Another officer must authorize it before the money is paid.')) return;
-      const { data, error } = await post({ p_type: 'withdrawal', p_key: key('wd'), p_account_id: o._acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref, p_note: text('wdDesc') });
+      if (!await askFirst('Request this withdrawal?', [['Member', who(o)], ['From account', accName(acc)], ['Amount', etbOf(amt)], ['Paid with', ch], ['Balance now', etbText(prev)], ['Balance after', after(prev, -amt)], ['Reference', gref], ['Description', text('wdDesc')]], 'Send request', 'Another officer must authorize it before the money is paid.')) return;
+      const { data, error } = await post({ p_type: 'withdrawal', p_key: key('wd'), p_account_id: acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref, p_note: text('wdDesc') });
       if (error) return note('Withdrawal request failed: ' + error.message, true);
       const t = { ref: data.tx_ref, type: 'Withdraw', member: who(o), ch: gw(ch), amt, status: 'Needs Auth', _dbId: data.id, gref, note: data.narration };
       PAY_TRXNS.unshift(t);
-      pendingWdTrxn = { ...t, prevBal: prev, newBal: prev };
+      pendingWdTrxn = { ...t, member: `${who(o)}, account ${accName(acc)}`, prevBal: prev, newBal: prev };
       const btn = document.getElementById('btnWdRequest');
       if (btn) { btn.disabled = true; btn.textContent = 'Waiting for approval under Authorize Trxns'; btn.style.background = '#F59E0B'; btn.style.color = '#fff'; }
       renderPayTables();
       if (gref) document.getElementById('wdRef').value = '';
       note(`Withdrawal ${t.ref} sent for authorization`);
-      return showPayReceipt({ ...t, prevBal: prev, newBal: prev });
+      return showPayReceipt({ ...t, member: `${who(o)}, account ${accName(acc)}`, prevBal: prev, newBal: prev });
     }
     // Transfer
-    const s = activeLookups.trSenderPreview, r = activeLookups.trReceiverPreview;
-    if (!needAccount(s) || !needAccount(r)) return;
-    if (s._acc.id === r._acc.id) return note('Sender and receiver accounts must be different');
+    const from = needAccount('trSenderPreview', 'account of the sender'); if (!from) return;
+    const to = needAccount('trReceiverPreview', 'account of the receiver'); if (!to) return;
+    const s = from.obj, r = to.obj;
+    if (from.acc.id === to.acc.id) return note('Sender and receiver accounts must be different');
     const amt = parseFloat(document.getElementById('trAmt')?.value) || 0;
     if (amt <= 0) return note('Enter a valid transfer amount');
-    const prev = await freshBalance(s);
+    const prev = await freshBalance(from);
     if (amt > prev) return note('Insufficient sender balance');
-    if (!await askFirst('Transfer this money?', [['From', who(s)], ['From account', s._acc.account_number], ['To', who(r)], ['To account', r._acc.account_number], ['Amount', etbOf(amt)]], 'Transfer now', 'The money moves at once.')) return;
-    const { data, error } = await post({ p_type: 'transfer', p_key: key('trf'), p_account_id: s._acc.id, p_to_account_id: r._acc.id, p_amount: amt, p_note: text('trNote') });
+    if (!await askFirst('Transfer this money?', [['From', who(s)], ['From account', accName(from.acc)], ['To', who(r)], ['To account', accName(to.acc)], ['Amount', etbOf(amt)], ['Sender balance after', after(prev, -amt)], ['Description', text('trNote')]], 'Transfer now', 'The money moves at once.')) return;
+    const { data, error } = await post({ p_type: 'transfer', p_key: key('trf'), p_account_id: from.acc.id, p_to_account_id: to.acc.id, p_amount: amt, p_note: text('trNote') });
     if (error) return note('Transfer failed: ' + error.message, true);
     const ref = data.tx_ref;
-    const next = await freshBalance(s); await freshBalance(r);
+    const next = await freshBalance(from); await freshBalance(to);
     const member = `${who(s)} → ${who(r)}`;
     PAY_TRXNS.unshift({ ref, type: 'Transfer', member, ch: 'Internal', amt, status: 'Completed', _dbId: data.id, note: data.narration });
     renderPayTables(); lookupPayAccount('trFrom', 'trSenderPreview'); lookupPayAccount('trTo', 'trReceiverPreview');
     note(`Transfer (${ref}): Completed`);
-    showPayReceipt({ ref, type: 'Transfer', member, ch: 'Internal', amt, status: 'Completed', prevBal: prev, newBal: next, note: data.narration });
+    showPayReceipt({ ref, type: 'Transfer', member: `${who(s)}, account ${accName(from.acc)} → ${who(r)}, account ${accName(to.acc)}`, ch: 'Internal', amt, status: 'Completed', prevBal: prev, newBal: next, note: data.narration });
   };
 
   // ---- authorize / reject (checker) ----
