@@ -5,7 +5,7 @@
   const K = window.vxKit; if (!K) return;
   const { esc, rpc, when, dialog, pill, nice, say } = K, sb = () => window.vertexSupabase;
   const css = document.createElement('style');
-  css.textContent = `.vd-sub{font-size:11.5px;line-height:1.45;color:var(--mut);font-weight:400;margin-top:3px;max-width:260px;overflow-wrap:anywhere}
+  css.textContent = `:is(#loanFilesTbody,#loanCommTbody,#payTrxnsTbody,#payAuthTbody,#payPendingTbody) :is(.cbs-code-chip,.btn-table-action){white-space:nowrap}.vd-sub{font-size:11.5px;line-height:1.45;color:var(--mut);font-weight:400;margin-top:3px;max-width:260px;overflow-wrap:anywhere}
     :is(#loanCommTbody,#payAuthTbody,#payPendingTbody) td:last-child{display:table-cell!important}:is(#loanCommTbody,#payAuthTbody,#payPendingTbody,#payTrxnsTbody) td:last-child:not([colspan]){white-space:nowrap}:is(#loanCommTbody,#payAuthTbody,#payPendingTbody) td .btn-table-action+.btn-table-action{margin-left:6px}
     .vd h4{margin:0 0 8px;font-size:13.5px}.vd .as-kv+h4{margin-top:16px}.vd-steps{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.5}.vd-steps li{position:relative;padding:0 0 14px 24px}.vd-steps li:last-child{padding-bottom:0}.vd-steps li::before{content:"";position:absolute;left:3px;top:5px;width:10px;height:10px;border-radius:50%;background:#0B7F5F}.vd-steps li.no::before{background:#C2372E}.vd-steps li.now::before{background:#fff;box-shadow:inset 0 0 0 2px #B45309}
     .vd-steps li:not(:last-child)::after{content:"";position:absolute;left:7.5px;top:17px;bottom:-3px;width:1px;background:rgba(21,79,75,.25)}.vd-steps small{display:block;color:var(--mut);font-size:12px}.vd-steps q{display:block;quotes:none;margin-top:2px}`;
@@ -112,7 +112,7 @@
     const r = loans.apply(this, arguments), map = new Map(LOAN_FILES.map(f => [f.id, f]));
     ['loanFilesTbody', 'loanCommTbody'].forEach(id => [...document.getElementById(id)?.rows || []].forEach(tr => {
       const f = map.get(chip(tr)); if (!f?._dbId) return;
-      line(tr.cells[0], f.at && 'Asked ' + when(f.at)); line(tr.cells[1], f.branch); line(tr.cells[2], `${months(f.term)}, ${f.rate}% a year`); line(tr.cells[3], f.purpose);
+      line(tr.cells[0], f.at && day(f.at)); line(tr.cells[1], f.branch); line(tr.cells[2], `${months(f.term)}, ${f.rate}% a year`); line(tr.cells[3], f.purpose);
       if (id === 'loanFilesTbody') { const td = tr.cells[7]; if (!td) return; if (td.textContent.trim() === '—') td.textContent = ''; td.insertAdjacentHTML('afterbegin', `<button type="button" class="btn-table-action" data-vd-loan="${esc(f._dbId)}">View</button> `); }
     }));
     return r;

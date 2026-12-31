@@ -36,6 +36,7 @@
 .ld-col:nth-last-child(-n+2) .ld-tip { left: auto; right: 0; transform: none; }
 .ld-data { margin-top: 26px; font-size: 12.5px; color: var(--mut); }
 .ld-data summary { cursor: pointer; }
+@media (max-width: 640px) { .ld-chart + .ld-data { margin-top: 42px !important; } }
 @media (max-width: 900px) { .ld-two { grid-template-columns: minmax(0, 1fr); } }
 .cbs-nav-badge:not([hidden]) + .ld-chev { margin-left: -4px; }
 .pay-sub-badge[hidden] { display: none; }

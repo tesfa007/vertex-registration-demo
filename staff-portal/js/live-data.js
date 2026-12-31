@@ -240,13 +240,13 @@
       ['Share capital', etb(S.shares(s)), `${num(sum(s.shares, 'shares', x => x.status === 'Verified'))} approved shares`],
       ['Loans outstanding', etb(S.owed(s)), `${num(S.loans(s, 'Active'))} active loans`]]) +
       `<div class="ld-two">${card('New members', '', bars(pts, [{ key: 'members', name: 'Members', cls: 'a' }], num), span)}${card('Deposits and withdrawals (ETB)', '', bars(pts, [{ key: 'dep', name: 'Deposits', cls: 'a' }, { key: 'wd', name: 'Withdrawals', cls: 'b' }], money), span)}</div>
-      <div class="ld-two">${card('Waiting now', '', table([['Work'], ['Waiting', 1]], wait.map(x => [esc(x[0]), num(x[1])]), 'Your access does not include this.'))}
-      ${card('Today', dayOf(s.today), table([['Entry'], ['Number', 1], ['Amount (ETB)', 1]], TYPES.map(([t, l]) => [l, num(S.today(s, t, 'n_today')), money(S.today(s, t))]), ''))}</div>
       ${two(card('ID check of the members', '', round([{ name: 'Checked', value: m.verified, c: 1 }, { name: 'Waiting for the check', value: m.kyc_waiting, c: 4 }, { name: 'Not finished', value: m.pending, c: 3 }, { name: 'Refused', value: m.rejected, c: 2 }], { unit: 'members', empty: 'No members yet.' })),
         card('How members registered', '', round(Object.keys(CHANNEL).map((c, i) => ({ name: CHANNEL[c], value: m[c], note: `${num(m['today_' + c])} today`, c: i + 1 })), { pie: true, unit: 'members', empty: 'No members yet.' })))}
       ${two(savingsRound(s), loanRound(s))}
       ${two(card('Members per branch', '', split(s.branches.map(b => ({ name: b.name, ok: b.verified, open: b.members - b.verified })), [{ key: 'ok', name: 'ID checked', c: 1 }, { key: 'open', name: 'Not checked yet', c: 4 }], { empty: 'No members yet.' })),
-        card('New members, added up', dash.span === 'days' ? 'The last 7 days' : dash.span === 'half' ? 'The last 6 months' : 'The last 12 months', line(pts.map((p, i) => ({ ...p, value: sum(pts.slice(0, i + 1), 'members') })), { name: 'New members', empty: 'Nobody registered in this period.' }), span))}` +
+        card('New members, added up', dash.span === 'days' ? 'The last 7 days' : dash.span === 'half' ? 'The last 6 months' : 'The last 12 months', line(pts.map((p, i) => ({ ...p, value: sum(pts.slice(0, i + 1), 'members') })), { name: 'New members', empty: 'Nobody registered in this period.' }), span))}
+      <div class="ld-two">${card('Waiting now', '', table([['Work'], ['Waiting', 1]], wait.map(x => [esc(x[0]), num(x[1])]), 'Your access does not include this.'))}
+      ${card('Today', dayOf(s.today), table([['Entry'], ['Number', 1], ['Amount (ETB)', 1]], TYPES.map(([t, l]) => [l, num(S.today(s, t, 'n_today')), money(S.today(s, t))]), ''))}</div>` +
       card('Latest registrations', '', table([['Member'], ['Member ID'], ['Phone'], ['Channel'], ['Branch'], ['Registered'], ['Status']], s.recent.map(r => [`<b>${esc(r.name)}</b>`, `<span class="cbs-code-chip">${esc(r.number)}</span>`, esc(r.phone), esc(CHANNEL[r.channel] || r.channel), esc(r.branch), esc(timeOf(r.created_at)), pill(...(KYC[r.status] || [r.status]))]), 'No members registered yet.'), '<button type="button" class="as-btn alt" data-all>All members</button>');
     window.vxBackupNote?.(box);
     box.onclick = e => {

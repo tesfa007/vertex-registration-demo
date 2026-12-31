@@ -7,7 +7,7 @@
   const css = document.createElement('style');
   css.textContent = `:root{--vc1:#0B7F5F;--vc2:#D9730D;--vc3:#2A78D6;--vc4:#EDA100;--vc5:#4A3AA7;--vc6:#E87BA4;--vc0:#8FA09D}
     .vc-round{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.vc-round svg{flex:none;width:176px;height:176px;margin:0 auto;overflow:visible}.vc-round path,.vc-round circle{stroke:#fff;stroke-width:2;transition:opacity .15s}.vc-round text{text-anchor:middle;fill:var(--ink);font-family:inherit;font-variant-numeric:tabular-nums}
-    .vc-round.on [data-k]:not(.hit){opacity:.35}.vc-keys{flex:1 1 210px;min-width:0;max-width:520px;margin:0;padding:0;list-style:none;font-size:13px}.vc-keys li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 44px;gap:9px;align-items:center;padding:7px 0;border-top:1px solid rgba(21,79,75,.1);transition:opacity .15s}.vc-keys li:first-child{border-top:0}
+    .vc-round.on [data-k]:not(.hit){opacity:.35}.vc-keys{flex:1 1 210px;min-width:0;max-width:520px;margin:0;padding:0;list-style:none;font-size:13px}.vc-keys li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 36px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(21,79,75,.1);transition:opacity .15s}.vc-keys li:first-child{border-top:0}
     .vc-keys i,.vc-legend i{width:11px;height:11px;border-radius:3px;display:inline-block}.vc-keys b,.vc-rows b{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.vc-keys em{font-style:normal;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}.vc-keys small{display:block;color:var(--mut)}.vc-keys span,.vc-rows span{overflow-wrap:anywhere}
     .vc-rows{display:grid;gap:12px;font-size:13px}.vc-row{display:grid;grid-template-columns:minmax(90px,30%) minmax(0,1fr) minmax(64px,auto);gap:12px;align-items:center}.vc-track{height:16px;display:flex;gap:2px;border-radius:4px;background:rgba(21,79,75,.07)}.vc-track i{height:100%;min-width:2px}.vc-track i:last-child{border-radius:0 4px 4px 0}.vc-row:hover .vc-track{background:rgba(21,79,75,.13)}
     .vc-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px;font-size:12px}.vc-legend i{margin-right:6px}
@@ -45,7 +45,7 @@
       return list.length === 1 ? pie ? `<circle r="86" ${attr}/>` : `<path fill-rule="evenodd" d="M0 -86A86 86 0 1 1 -.01 -86ZM0 -56A56 56 0 1 1 -.01 -56Z" ${attr}/>` : `<path d="${slice(a, b, 86, hole)}" ${attr}/>`;
     }).join('');
     return `<div class="vc-round"><svg viewBox="-88 -88 176 176" role="img" aria-label="${esc(list.map(x => tip(x).replace('\n', ': ')).join('. '))}">${parts}${pie ? '' : `<text y="4" font-size="24" font-weight="800">${short(all)}</text><text y="22" font-size="11" style="fill:var(--mut)">${esc(unit || 'in total')}</text>`}</svg>
-      <ul class="vc-keys">${list.map((x, i) => `<li data-k="${i}"><i style="background:var(--vc${x.k})"></i><span>${esc(x.name)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span><b>${fmt(x.value)}</b><em>${share(x.value, all)}</em></li>`).join('')}</ul></div>`;
+      <ul class="vc-keys">${list.map((x, i) => `<li data-k="${i}"><i style="background:var(--vc${x.k})"></i><span>${esc(x.name)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span><b>${fmt(x.value).replace(/\.00$/, '')}</b><em>${share(x.value, all)}</em></li>`).join('')}</ul></div>`;
   }
 
   // Ranked bars in one colour: items { name, value, note? }, the largest first.
@@ -86,6 +86,8 @@
     tip.textContent = t.dataset.tip; place(x, y);
   };
   document.addEventListener('pointermove', e => { if (!tip.hidden || e.target.closest?.('[data-tip],[data-k],.vc-round')) show(e.target, e.clientX, e.clientY); });
+  // A tap on a phone.
+  document.addEventListener('pointerdown', e => show(e.target, e.clientX, e.clientY));
   document.addEventListener('focusin', e => { const t = e.target.closest?.('.vc-cols [data-tip]'); if (t && t.matches(':focus-visible')) { const b = t.getBoundingClientRect(); show(t, b.left + b.width / 2, b.top + 20); } });
   document.addEventListener('focusout', () => { tip.hidden = true; });
   document.addEventListener('scroll', () => { tip.hidden = true; }, true);
