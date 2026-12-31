@@ -273,7 +273,7 @@
     const s = await summary(), ch = {};
     s.transactions.forEach(t => { if (t.status !== 'Completed' || !['deposit', 'withdrawal'].includes(t.type)) return; const c = ch[t.channel] = ch[t.channel] || { deposit: 0, withdrawal: 0 }; c[t.type] += Number(t.amount); });
     box.innerHTML = tiles([['Deposits today', etb(S.today(s, 'deposit')), `${num(S.today(s, 'deposit', 'n_today'))} posted`], ['Withdrawals today', etb(S.today(s, 'withdrawal')), `${num(S.today(s, 'withdrawal', 'n_today'))} paid`], ['Transfers today', etb(S.today(s, 'transfer')), `${num(S.today(s, 'transfer', 'n_today'))} posted`], ['Waiting to authorize', num(s.waiting.transactions), 'Need a second person']]) +
-      two(card('Transactions by type', 'How many were posted', round(TYPES.map(([t, l]) => ({ name: l, value: sum(s.transactions, 'n', x => x.type === t && x.status === 'Completed') })), { group: 'types', unit: 'posted', empty: 'No transactions recorded.' })),
+      two(card('Posted transactions', 'How many of each type', round(TYPES.map(([t, l]) => ({ name: l, value: sum(s.transactions, 'n', x => x.type === t && x.status === 'Completed') })), { group: 'types', unit: 'posted', empty: 'No transactions recorded.' })),
         card('Deposits and withdrawals by channel', 'Posted, all dates, in ETB', split(Object.keys(ch).map(c => ({ name: c, ...ch[c] })), [{ key: 'deposit', name: 'Deposits', c: 1 }, { key: 'withdrawal', name: 'Withdrawals', c: 2 }], { fmt: money, empty: 'No transactions recorded.' }))) + txTable(s);
   }
   async function loanOverview(box) {
