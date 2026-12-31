@@ -76,6 +76,7 @@
     openDetailModal(['Pending', 'Approved'].includes(l.status) ? 'LOAN REQUEST' : 'LOAN', name, [['Product', l.product_type], ['Amount', etb(l.principal)], ['Status', f?.status || l.status], ['Stage', f?.stage || l.status]],
       (l.status === 'Rejected' ? '' : button('Payment dates', `data-vd-plan="${esc(id)}"`)) + (l.status === 'Pending' && !(l.from_app && l.product_type === 'Instant Credit') ? button('Loan policy and guarantee', `data-policy="${esc(id)}"`) : ''), `${l.members?.full_name || 'Member'} (${l.members?.member_number || ''})`);
     add(name, loanMore(d, true));
+    window.vxLoanChangeButtons?.(l);
   }
   K.loanDetail = id => open(loan, id);
   // The committee window keeps its buttons, the policy and the credit score, and gets the rest below.
