@@ -849,10 +849,10 @@ begin
   v_order := case when v_sort is null then '1' else v_sort::text end || case when coalesce((p_def->>'desc')::boolean, false) then ' desc nulls last' else ' asc nulls last' end;
   execute format('with q as (select %s from %s where ($1 is null or %s = $1) and ($2 is null or %s >= $2) and ($3 is null or %s <= $3) and %s %s),
       l as (select row_number() over () as rn, z.* from (select * from q order by %s limit %s) z)
-    select (select jsonb_agg(jsonb_build_array(%s) order by rn) from l), (select jsonb_build_array(%s) from q), (select count(*) from q)',
+    select (select jsonb_agg(jsonb_build_array(%s) order by rn) from l), (select jsonb_build_array(%s) from q having true), (select count(*) from q)',
     rtrim(v_sel, ', '), s->>'from', s->>'branch', s->>'date', s->>'date', v_where, case when v_by = '' then '' else 'group by ' || v_by end, v_order, v_max,
     (select string_agg('c' || i, ', ' order by i) from generate_series(1, n) i), rtrim(v_tot, ', ')) into v_rows, v_total, v_all using b, p_from, p_to;
-  return jsonb_build_object('columns', v_cols, 'rows', coalesce(v_rows, '[]'), 'total', case when v_all > 0 then v_total end, 'count', v_all, 'cut', v_all > v_max, 'from', p_from, 'to', p_to);
+  return jsonb_build_object('columns', v_cols, 'rows', coalesce(v_rows, '[]'), 'total', case when v_all > 0 and v_tot like '%sum(%' then v_total end, 'count', v_all, 'cut', v_all > v_max, 'from', p_from, 'to', p_to);
 end $$;
 
 create or replace function public.save_custom(p jsonb) returns uuid language plpgsql security definer set search_path = public as $$
