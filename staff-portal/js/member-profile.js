@@ -13,6 +13,9 @@
     .mp-on td{background:#EBF4F3}#accTableBody tr,#shareTableBody tr{cursor:pointer}.mp-link{all:unset;cursor:pointer;font-weight:700;color:inherit}.mp-link:hover{color:var(--pri);text-decoration:underline}.mp-link:focus-visible{outline:2px solid var(--acc);outline-offset:2px}@media(max-width:560px){#memberProfileView{padding:16px 0 60px}.mp-head h2{font-size:18px}.mp-photo{width:60px;height:60px;font-size:20px}.mp-head{gap:12px}.mp-who{flex-basis:180px}#memberProfileView .dash-stats-grid{grid-template-columns:1fr 1fr;gap:10px}#memberProfileView .dash-stat-card{padding:12px;min-width:0}#memberProfileView .dash-stat-card *{overflow-wrap:anywhere}#memberProfileView .dash-stat-val,#memberProfileView .dash-stat-value,#memberProfileView .dash-stat-num{font-size:17px}#mp-pane{padding:14px}}`;
   document.head.appendChild(css);
   const page = document.createElement('section'); page.id = 'memberProfileView'; page.className = 'cbs-dashboard-view'; page.hidden = true; home.appendChild(page);
+  // The same green title bar as every other page.
+  const arrow = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>';
+  const TOP = `<div class="dash-hero-card" style="padding:22px 26px"><div class="dash-hero-content"><h1 class="dash-title" style="font-size:24px">Member Profile</h1></div><div class="dash-hero-actions"><button type="button" class="btn-dash-back" data-back>${arrow}<span>Back</span></button><button type="button" class="btn-dash-back" data-home>${arrow}<span>Back to Dashboard</span></button></div></div>`;
   let P = null, url = {}, tab = 'details', mark = null, before = [], turn = 0;
 
   /* ---------- opening and closing the page ---------- */
@@ -23,7 +26,7 @@
     if (!id) return say('This member was not found', true);
     if (page.hidden) before = [...home.children].filter(e => e !== page && !e.hidden && e.offsetParent !== null);
     const modal = document.getElementById('cbsDetailModal'); if (modal) modal.hidden = true;
-    if (P?.id !== id) { P = null; page.innerHTML = '<p class="as-empty">Loading</p>'; }
+    if (P?.id !== id) { P = null; page.innerHTML = TOP + '<p class="as-empty">Loading</p>'; }
     tab = o.tab || 'details'; mark = o.account || null;
     before.forEach(e => { e.hidden = true; }); page.hidden = false; page.scrollIntoView({ block: 'start' });
     await load(id);
@@ -34,7 +37,7 @@
       const [d, extra] = await Promise.all([rpc('member_profile', { p_member: id }), rpc('member_extras', { p_member: id }).catch(() => null)]); d.extra = extra; const paths = [...new Set([...d.docs, ...d.files, ...(extra?.reps || [])].map(f => f.path))], u = {};
       if (paths.length) ((await sb().storage.from('member-docs').createSignedUrls(paths, 900)).data || []).forEach(x => { if (x?.signedUrl) u[x.path] = x.signedUrl; });
       if (mine !== turn) return; P = d; url = u; draw();
-    } catch (e) { if (mine === turn) { page.innerHTML = `<p class="as-err" role="alert">${esc(e.message)}</p><button type="button" class="as-btn alt" data-back>Back</button>`; } }
+    } catch (e) { if (mine === turn) { page.innerHTML = `${TOP}<p class="as-err" role="alert">${esc(e.message)}</p>`; } }
   }
   // Runs a window of another part, and reads the member again when that window closes.
   async function then(run) { const known = new Set(document.querySelectorAll('dialog')); try { await run(); } catch (e) { return say(e.message, true); } const d = [...document.querySelectorAll('dialog[open]')].find(x => !known.has(x)); if (d) d.addEventListener('close', () => setTimeout(load, 700)); else load(); }
@@ -89,7 +92,7 @@
   function draw() {
     const p = P, ph = latest('photo'), sum = (l, f) => l.reduce((s, x) => s + Number(f(x) || 0), 0), open = p.accounts.filter(a => a.status !== 'Closed'), good = p.shares.filter(s => s.status === 'Verified');
     const st = p.left_at ? ['Not a member any more', ''] : p.to_check ? ['ID to check', 'wait'] : ({ verified: ['ID checked', 'ok'], rejected: ['Refused', 'bad'], kyc_waiting: ['ID to check', 'wait'], pending: ['Not finished', 'wait'] })[p.status] || [p.status, 'review'];
-    page.innerHTML = `<div class="as-row" style="margin-bottom:12px"><button type="button" class="as-btn alt sm" data-back>Back</button></div>
+    page.innerHTML = `${TOP}
       <section class="dash-card ld-card"><div class="mp-head">${ph && url[ph.path] ? `<img class="mp-photo" src="${esc(url[ph.path])}" alt="Photo of ${esc(p.name)}">` : `<div class="mp-photo" aria-hidden="true">${esc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase())}</div>`}
         <div class="mp-who"><h2>${esc(p.name)}</h2><p>${esc([p.number, p.phone, p.branch].filter(Boolean).join(', '))}</p>${pill(...st)}${p.kind === 'individual' ? '' : pill(p.kind === 'mini_sacco' ? 'Mini-SACCO' : 'Institution', 'review')}${p.app ? pill('Uses the app', 'ok') : ''}${p.loans.some(l => l.late) ? pill('Loan late', 'bad') : ''}</div></div></section>`
       + K.tiles([['Savings', p.balances ? etb(sum(open, a => a.balance)) : 'Hidden', `${open.length} account${open.length === 1 ? '' : 's'}`], ['Shares', num(sum(good, s => s.count)), etb(sum(good, s => s.total))], ['Still owed on loans', etb(sum(p.loans, l => l.owed)), `${p.loans.filter(l => l.status === 'Active').length} running`], ['Collateral', etb(sum(p.collateral.filter(c => c.status === 'Active'), c => c.value)), `${p.collateral.length} recorded`]])
@@ -150,6 +153,7 @@
   };
   page.addEventListener('click', e => {
     if (e.target.closest('[data-back]')) return back();
+    if (e.target.closest('[data-home]')) { page.hidden = true; return window.navTo('dashboard'); }
     const t = e.target.closest('[data-tab]'), b = e.target.closest('[data-do]');
     if (t) { tab = t.dataset.tab; mark = null; draw(); page.querySelector(`[data-tab="${tab}"]`).focus({ preventScroll: true }); }
     if (b) Promise.resolve().then(() => (DO[b.dataset.do] || K.extras.DO[b.dataset.do])(b.dataset.id, P, load, url)).catch(x => say(x.message, true));
