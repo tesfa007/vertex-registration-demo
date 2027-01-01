@@ -92,7 +92,7 @@ create or replace function public.member_file_remove(p_id uuid, p_why text) retu
 declare f public.member_files%rowtype; m public.members%rowtype;
 begin
   select * into f from public.member_files where id = p_id for update; select * into m from public.members where id = f.member_id;
-  if not public.may_see_member(m) or not ((public.member_rights(m)->>'remove_file')::boolean or (f.item_id is not null and (public.member_rights(m)->>'collateral')::boolean)) then raise exception 'Your access does not include removing this file' using errcode = '42501'; end if;
+  if not public.may_see_member(m) or not (public.member_rights(m)->>(case when f.item_id is null then 'remove_file' else 'collateral' end))::boolean then raise exception 'Your access does not include removing this file' using errcode = '42501'; end if;
   if f.removed_at is not null then raise exception 'This file is already removed' using errcode = '22023'; end if;
   if length(btrim(coalesce(p_why, ''))) not between 5 and 300 then raise exception 'Write the reason, 5 to 300 characters' using errcode = '22023'; end if;
   update public.member_files set removed_by = auth.uid(), removed_at = now(), removed_why = btrim(p_why) where id = f.id;
