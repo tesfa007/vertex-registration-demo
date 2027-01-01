@@ -171,7 +171,7 @@ img.org-pic { background: #fff; border-radius: 8px; padding: 4px 8px; max-width:
 .st-count[hidden] { display: none; }
 .st-count b { font-variant-numeric: tabular-nums; color: #fff; }
 .st-dock { width: 100%; padding: 4px 12px 10px; }
-.st-bar { margin-left: auto; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.1); }
+.st-bar { margin: 0 8px 0 auto; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.1); }
 .st-count.low, .st-count.low b { color: #FCA5A5; }
 .as-dialog.st-warn { max-width: 440px; }
 .st-big { font-size: 46px; font-weight: 700; line-height: 1.1; text-align: center; margin: 4px 0 12px; color: var(--pri, #154F4B); font-variant-numeric: tabular-nums; }
