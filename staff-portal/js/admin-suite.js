@@ -496,6 +496,9 @@
     window.vxKit.standingRules?.(el, o);
     window.vxKit.redateRules?.(el, o);
     window.vxKit.depositRules?.(el, o);
+    window.vxKit.overdraftRules?.(el, o);
+    window.vxKit.partnerRules?.(el, o);
+    window.vxKit.forecastRules?.(el, o);
     window.vxKit.sectorRules?.(el, o);
     window.vxKit.groupRules?.(el, o);
     window.vxKit.openingRules?.(el, o);

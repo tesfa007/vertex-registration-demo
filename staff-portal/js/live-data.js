@@ -79,12 +79,14 @@
   const BADGES = {
     standing: w => [w.standing, 'standing orders waiting for you'],
     deposits: w => [w.deposits, 'fixed deposits to approve or to pay'],
+    overdrafts: w => [w.overdrafts, 'overdrafts waiting for you'],
+    partners: w => [w.partners, 'agents, shops and commissions waiting for you'],
     fees: w => [w.fees, 'lists of account fees waiting for you'],
-    transactions: w => [(w.transactions || 0) + (w.notices || 0) + (w.transfers || 0) + (w.tills || 0) + (w.standing || 0) + (w.deposits || 0), `${w.transactions || 0} for a second person, ${w.notices || 0} payments from the app, ${w.transfers || 0} transfer files, ${w.standing || 0} standing orders, ${w.deposits || 0} fixed deposits, ${w.tills || 0} times cash or a till count to confirm`],
+    transactions: w => [(w.transactions || 0) + (w.notices || 0) + (w.transfers || 0) + (w.tills || 0) + (w.standing || 0) + (w.deposits || 0) + (w.partners || 0), `${w.transactions || 0} for a second person, ${w.notices || 0} payments from the app, ${w.transfers || 0} transfer files, ${w.standing || 0} standing orders, ${w.deposits || 0} fixed deposits, ${w.partners || 0} agents, shops and commissions, ${w.tills || 0} times cash or a till count to confirm`],
     tills: w => [w.tills, 'times cash or a till count to confirm'],
     transfers: w => [w.transfers, 'transfer files waiting for another person'],
     notices: w => [w.notices, 'payments from the app to check'],
-    loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collaterals || 0) + (w.collections || 0) + (w.recoveries || 0) + (w.topups || 0) + (w.waivers || 0), `${w.loans_committee || 0} for the committee, ${w.topups || 0} top-ups, ${w.waivers || 0} times interest or penalty to forgive, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${(w.guarantees || 0) + (w.collaterals || 0)} collateral to check or approve, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
+    loans: w => [(w.loans_committee || 0) + (w.loans_manager || 0) + (w.loans_payout || 0) + (w.write_offs || 0) + (w.instant || 0) + (w.guarantees || 0) + (w.collaterals || 0) + (w.collections || 0) + (w.recoveries || 0) + (w.topups || 0) + (w.waivers || 0) + (w.overdrafts || 0), `${w.overdrafts || 0} overdrafts, ${w.loans_committee || 0} for the committee, ${w.topups || 0} top-ups, ${w.waivers || 0} times interest or penalty to forgive, ${w.loans_manager || 0} for the General Manager, ${w.instant || 0} instant credit requests to decide, ${w.loans_payout} to pay out${w.loans_parts ? ` (${w.loans_parts} more partly paid out)` : ''}, ${w.write_offs || 0} write-offs to approve, ${(w.guarantees || 0) + (w.collaterals || 0)} collateral to check or approve, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
     write_offs: w => [(w.write_offs || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
     entries: w => [w.entries, 'ledger entries waiting for you'], banks: w => [w.banks, 'bank checks waiting for you'],
     costs: w => [w.costs, 'costs waiting for you'], postings: w => [w.postings, 'interest or dividend lists waiting for you'], reserves: w => [w.reserves, 'legal reserve waiting for you'], provisions: w => [w.provisions, 'amounts for bad loans waiting for you'], equipment: w => [w.equipment, 'losses of value of equipment waiting for you'],
@@ -155,7 +157,8 @@
     // A General Manager without the finance menu still gets it when a cost waits for them.
     if (w.costs) $id('cbsNavFinance').hidden = false;
     if (w.fees) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=fees]').hidden = false;
-    if (w.deposits) $id('cbsNavPayment').hidden = false;
+    if (w.deposits || w.partners) $id('cbsNavPayment').hidden = false;
+    if (w.overdrafts) $id('cbsNavLoan').hidden = false;
     if (w.entries) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=entries]').hidden = false;
     if (w.banks) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=bank]').hidden = false;
     if (w.provisions) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=badLoans]').hidden = false;
@@ -206,6 +209,8 @@
   const cell = (v, type) => v == null || v === '' ? '' : type === 'money' ? money(v) : type === 'num' ? num(v) : type === 'time' ? esc(timeOf(v)) : type === 'date' ? esc(dayOf(v)) : type === 'month' ? esc(monthOf(v)) : esc(v);
   // The total row starts with the word "Total", whatever the column type is.
   const totalCell = (v, type) => typeof v === 'number' ? cell(v, type) : esc(v ?? '');
+  // The table of a report, also for the reports that staff build themselves.
+  K.resultTable = (r, none) => { const right = t => t === 'money' || t === 'num'; return table(r.columns.map(c => [c[0], right(c[1])]), r.rows.map(x => x.map((v, i) => cell(v, r.columns[i][1]))), none, r.total && r.total.map((v, i) => totalCell(v, r.columns[i][1]))) + (r.cut ? '<p class="as-foot">Only the first 1,000 rows are shown. Choose a shorter period, one branch or more conditions to see the rest.</p>' : ''); };
   // Reports with a picture above the table: the column with the figure, and pie or bars.
   const PICTURE = { savings: [3, 'pie'], loan_status: [1, 'pie'], loan_product: [1, 'pie'], loan_gender: [1, 'pie'], member_gender: [1, 'pie'], member_kind: [1, 'pie'], member_channel: [1, 'pie'], branches: [1, 'bars'], cash_channel: [4, 'bars'] };
   function picture(id, r) {
@@ -513,7 +518,7 @@
     loanRep: ['Late payments', 'Loans whose whole term has ended are listed under Loans past their term. Late loans by age shows how many days every loan is late.']
   };
   // Pages of their own between the report groups. Staff targets are for everybody: who sets no targets sees only their own.
-  const OWN = { targets: box => K.staffTargets(box), risk: box => K.riskOverview(box) };
+  const OWN = { targets: box => K.staffTargets(box), risk: box => K.riskOverview(box), forecast: box => K.forecast(box), mine: box => K.ownReports(box) };
   let repTab = 'daily';
   window.openRepTab = (tab, btn) => {
     // Who has no right to branch reports still has their own daily reports.
@@ -550,12 +555,12 @@
     payPaneOverview: payOverview, payPaneDop: async box => { const tills = document.createElement('div'), report = document.createElement('div'); box.append(tills, report); await K.tills(tills); if (['branch.reports', 'audit.read_only', 'finance.deposit', 'finance.withdrawal'].some(can)) await reportPane('dop', ['cash_officer'], { today: true })(report); },
     payPaneBackdate: box => K.backDate(box),
     payPaneClaims: box => K.claims(box),
-    payPaneMass: box => K.massTransfer(box), payPaneStanding: box => K.standingOrders(box), payPaneDeposits: box => K.fixedDeposits(box),
+    payPaneMass: box => K.massTransfer(box), payPaneStanding: box => K.standingOrders(box), payPaneDeposits: box => K.fixedDeposits(box), payPanePartners: box => K.partners(box),
     loanPaneOverview: loanOverview, ldCommittee: committee, loanPanePerformance: performance,
     loanPaneCollateral: box => window.vxCollateralDesk(box), loanPaneColCat: registerPane('collateral_category', ''), loanPaneColRules: box => window.vxKit.collateralRules(box), loanPaneLoanCat: registerPane('loan_category', ''),
     loanPaneGroups: box => K.loanGroups(box, registerPane('loan_group', 'The name and the size of each group. Open a group above to add its members.', 'loanPaneGroups')), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
     loanPaneConfig: say2('Loan settings', 'Interest is set per product under Loan Portfolio, Products. The levels of a product set the largest loan, the longest term and the savings and shares needed. A Super Admin chooses in Admin, Transactions whether a loan that does not meet them is refused or shown to the committee. The votes needed for each loan are shown under Credit Committee; members are chosen under Admin, Users. The number of votes is fixed. The penalty, the steps for late loans and the extension are set in Admin, Transactions. Late loans are listed under Loan Performance.'),
-    loanPaneRequests: box => window.vxInstantRequests(box), loanPaneSteps: box => window.vxLoanDesk(box), loanPaneChanges: box => window.vxLoanChanges(box), loanPaneCollect: box => window.vxCollectionList(box),
+    loanPaneRequests: box => window.vxInstantRequests(box), loanPaneSteps: box => window.vxLoanDesk(box), loanPaneChanges: box => window.vxLoanChanges(box), loanPaneCollect: box => window.vxCollectionList(box), loanPaneOverdrafts: box => K.overdrafts(box),
     auditPaneOverview: auditOverview, auditPaneList: auditList, repPaneCatalog: reports, repPaneDaily: box => window.vxDailyReports(box)
   };
   K.costKinds = registerPane('cost_type', 'The choices when a cost is recorded. Approved costs keep their name when the list changes.', 'finPaneCosts');
