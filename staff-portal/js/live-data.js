@@ -91,10 +91,11 @@
     loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
     guarantees: w => [w.guarantees, 'collateral from the app to check'],
     instant: w => [w.instant, 'instant credit requests waiting for you'],
-    members: w => [(w.members || 0) + (w.accounts || 0) + (w.shares || 0) + (w.exits || 0), `${w.members || 0} members, ${w.accounts || 0} accounts, ${w.shares || 0} share requests and ${w.exits || 0} leaving members waiting`],
+    members: w => [(w.members || 0) + (w.accounts || 0) + (w.wakeups || 0) + (w.shares || 0) + (w.exits || 0), `${w.members || 0} members, ${w.accounts || 0} accounts, ${w.shares || 0} share requests and ${w.exits || 0} leaving members waiting`],
     exits: w => [w.exits, 'leaving members to check, decide or pay'],
     kyc: w => [w.members, 'members waiting for the ID check'],
-    accounts: w => [w.accounts, 'accounts waiting for approval'],
+    accounts: w => [(w.accounts || 0) + (w.wakeups || 0), `${w.accounts || 0} accounts waiting for approval, ${w.wakeups || 0} dormant accounts to open again`],
+    aml: w => [w.aml, 'payments to look at'],
     shares: w => [w.shares, 'share requests waiting for approval'],
     shares_new: () => [newShares(), 'share purchases waiting for approval'],
     share_changes: w => [(w.shares || 0) - newShares(), 'transfers and refunds waiting for a decision']
@@ -188,8 +189,8 @@
     tx_deposit: ['Deposits', '', 'range'], tx_withdrawal: ['Withdrawals', '', 'range'], tx_transfer: ['Transfers', '', 'range'],
     tx_loan_disbursement: ['Loan payouts', '', 'range'], tx_loan_repayment: ['Loan repayments', '', 'range'], tx_share_purchase: ['Share purchases', '', 'range'], tx_share_refund: ['Shares paid back or sold', '', 'range'], tx_fee: ['Fees', '', 'range'], tx_loan_interest: ['Loan interest', '', 'range'], tx_savings_interest: ['Savings interest', '', 'range'], tx_dividend: ['Dividends', '', 'range'], tx_reversal: ['Reversals', 'Corrections of posted transactions, with the reference of the correction.', 'range'],
     tx_not_posted: ['Waiting and rejected transactions', 'Entered but not posted.', 'range'],
-    large_cash: ['Large cash transactions', 'Cash of ETB 100,000 or more.', 'range'],
-    many_cash: ['Repeated cash deposits', 'Members with three or more cash deposits on one day.', 'range'],
+    large_cash: ['Large cash transactions', 'Cash payments at or above the limit of the rule. Limits are under Auditing, Money Laundering.', 'range', 'aml_report'],
+    many_cash: ['Repeated cash deposits', 'Members with many cash deposits on one day. The number is set under Auditing, Money Laundering.', 'range', 'aml_report'],
     tx_member: ['Activity per member', '', 'range'], tx_day: ['Activity per day', '', 'range'],
     member_gender: ['Members by gender', ''], member_kind: ['Persons and institutions', 'Persons, workers of member institutions, institutions and mini-SACCOs.'], unchecked_accounts: ['Accounts without an approved ID check', 'Check the ID of these members, or close the account.'], member_month: ['New members per month', ''], member_channel: ['Members by registration channel', ''],
     members_left: ['Members who left', 'Members who are inactive now, why, and what was paid.', 'range'],
@@ -501,7 +502,7 @@
   };
   const GROUP_NOTE = {
     nbeRep: ['National Bank forms', 'These reports hold the figures that go on the official forms.'],
-    amlRep: ['Money laundering checks', 'These lists show transactions worth a closer look. Case files and reports to the authorities are kept outside the system.'],
+    amlRep: ['Money laundering checks', 'These lists use the limits of the rules. The cases, and what was checked, are under Auditing, Money Laundering.'],
     loanRep: ['Late payments', 'Loans whose whole term has ended are listed under Loans past their term. Late loans by age shows how many days every loan is late.']
   };
   let repTab = 'daily';
