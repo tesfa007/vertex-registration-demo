@@ -63,12 +63,12 @@
   let parts;
   const getParts = () => parts ||= (async () => {
     const face = (name, file, weight) => { const f = new FontFace(name, `url(${art}${file})`, { weight }); document.fonts.add(f); return f.load().catch(() => { }); };
-    const [back, logo, stamp] = await Promise.all([load(art + 'background.svg'), load(art + 'logo.png'), load(art + 'stamp.png'), face('RcSG', 'text-400.woff2', '400'), face('RcSG', 'text-700.woff2', '700'), face('RcET', 'ethiopic-500.woff2', '500')]);
-    return { back, logo, stamp };
+    const [back, logo] = await Promise.all([load(art + 'background.svg'), load(art + 'logo.png'), face('RcSG', 'text-400.woff2', '400'), face('RcSG', 'text-700.woff2', '700'), face('RcET', 'ethiopic-500.woff2', '500')]);
+    return { back, logo };
   })().catch(e => { parts = null; throw e; });
 
   async function draw(r) {
-    const P = await getParts(), o = r.org, ownLogo = pic(o.logo) && await load(o.logo), stamp = pic(o.stamp) ? await load(o.stamp) : P.stamp;
+    const P = await getParts(), o = r.org, ownLogo = pic(o.logo) && await load(o.logo);
     const TL = /^#[0-9a-f]{6}$/i.test(o.color || '') ? o.color : '#154F4B', SG = '"RcSG",Helvetica,sans-serif', AR = '"Helvetica Now Display",Helvetica,Arial,"Noto Sans Ethiopic",sans-serif', ET = '"RcET",serif';
     const rows = [...lines(r), [kind(r)[2], money(r.total) + ' ETB']], n = rows.length, tt = 477 + 40 * Math.max(0, n - 2), end = tt + 48, W = 860, c = document.createElement('canvas'), x = c.getContext('2d');
     const say = ['']; x.font = `400 14px ${AR}`;
@@ -107,7 +107,6 @@
     text(short, sx, end + 142 + ex, 17, 700, '#1f5c36', SG); text(slogan, sx + w1, end + 142 + ex, 17, 500, '#1f5c36', ET);
     text(rights(r), 452, end + 170 + ex, 14, 400, TL, AR, 'center', 630);
     if (r.reversed || r.waiting) { x.save(); x.translate(430, 386 + (end - 386) * .5); x.rotate(-28 * Math.PI / 180); x.textBaseline = 'middle'; text(r.reversed ? 'REVERSED' : 'TO CONFIRM', 0, 0, 120, 700, r.reversed ? 'rgba(200,50,50,.26)' : 'rgba(21,79,75,.1)', AR, 'center', 760); x.restore(); }
-    if (!r.reversed && !r.waiting) { x.globalAlpha = .85; fit(stamp, 325, 490 + Math.max(0, n - 8) * 20, 210, 210); x.globalAlpha = 1; }
     return c;
   }
   const head = r => ({
