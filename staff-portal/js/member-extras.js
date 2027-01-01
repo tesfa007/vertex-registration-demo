@@ -61,7 +61,7 @@
     box.hidden = !l.length; if (!l.length) return; const h = l.filter(x => x.kind === 'hold').length, r = l.length - h;
     box.innerHTML = `<span>Waiting for approval: ${[h && `<b>${h}</b> reserved money`, r && `<b>${r}</b> representative${r === 1 ? '' : 's'}`].filter(Boolean).join(', ')}.</span><button type="button" class="as-btn sm">Show</button>`;
     box.querySelector('button').onclick = () => {
-      const d = dialog('Waiting for approval', grid(['Member', 'What', 'Asked by', ''], l.map((x, i) => `<tr><td><b>${esc(x.member)}</b></td><td>${esc(x.task)}<div class="as-sub">${esc(x.what)}</div></td><td>${esc(x.by || '')}<div class="as-sub">${esc(when(x.at))}</div></td><td><button type="button" class="as-btn${x.can ? '' : ' alt'} sm" data-i="${i}">${x.can ? 'Decide' : 'Open'}</button></td></tr>`), '')); d.classList.add('ms-dialog');
+      const d = dialog('Waiting for approval', grid(['Member', 'What', ''], l.map((x, i) => `<tr><td><b>${esc(x.member)}</b></td><td>${esc(x.task)}<div class="as-sub">${esc(x.what)}<br>${esc(x.by || '')}, ${esc(when(x.at))}</div></td><td><button type="button" class="as-btn${x.can ? '' : ' alt'} sm" data-i="${i}">${x.can ? 'Decide' : 'Open'}</button></td></tr>`), '')); d.classList.add('ms-dialog');
       d.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const x = l[b.dataset.i]; d.close(); window.vxMemberProfile(x.member_id, { tab: x.kind === 'hold' ? 'accounts' : 'reps' }); });
     };
   }
