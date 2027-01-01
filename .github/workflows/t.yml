@@ -5,7 +5,7 @@ jobs:
   t:
     runs-on: ubuntu-latest
     timeout-minutes: 18
-    strategy: { fail-fast: false, matrix: { part: [db, wide, phone] } }
+    strategy: { fail-fast: false, matrix: { part: [db, wide, phone, newwide, newphone] } }
     env: { PART: "${{ matrix.part }}" }
     steps:
       - uses: actions/checkout@v4
