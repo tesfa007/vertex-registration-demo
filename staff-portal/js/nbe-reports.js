@@ -19,7 +19,10 @@
   const table = r => r.rows.length ? `<div class="as-table-wrap"><table class="dash-table"><thead><tr>${r.columns.map(c => `<th${right(c[1])}>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${r.rows.map(x => `<tr>${x.map((v, i) => `<td${right(r.columns[i][1])}>${esc(show(v, r.columns[i][1]))}</td>`).join('')}</tr>`).join('')}</tbody>${r.total ? `<tfoot><tr>${r.total.map((v, i) => `<td${right(r.columns[i][1])}><b>${esc(show(v, r.columns[i][1]))}</b></td>`).join('')}</tr></tfoot>` : ''}</table></div>` : '<p class="as-empty">Nothing recorded for this choice.</p>';
 
   K.nbeFigures = async box => {
-    if (!st.to) { st.to = today(); st.from = st.to.slice(0, 5) + String(Math.floor((Number(st.to.slice(5, 7)) - 1) / 3) * 3 + 1).padStart(2, '0') + '-01'; }
+    if (!st.to) {
+      // From the first day of this quarter. In its first month the quarter before is included, because its forms are due then.
+      st.to = today(); const [y, m] = st.to.split('-').map(Number), q = m - 1 - (m - 1) % 3; st.from = new Date(Date.UTC(y, (m - 1) % 3 ? q : q - 3, 1)).toISOString().slice(0, 10);
+    }
     const branches = K.isSuper() ? await K.loadBranches().catch(() => []) : []; let got = [];
     box.innerHTML = `<section class="dash-card ld-card"><div class="dash-card-header"><div><h3 class="dash-card-title">Figures for the National Bank</h3><p class="dash-card-sub">All figures of one period on one page. Copy them into the official forms.</p></div></div><form class="as-tools">${branches?.length ? `<label class="ld-f">Branch<select class="pay-input" name="branch">${opts(branches.map(b => [b.id, b.name]), st.branch, 'All branches')}</select></label>` : ''}
       <label class="ld-f">From<input class="pay-input" type="date" name="from" value="${st.from}" required></label><label class="ld-f">To<input class="pay-input" type="date" name="to" value="${st.to}" max="${today()}" required></label><button class="as-btn">Show</button><button type="button" class="as-btn alt" data-print disabled>Print</button><button type="button" class="as-btn alt" data-csv disabled>Export CSV</button></form><p class="ld-note" data-miss hidden></p></section><div data-out aria-live="polite"></div>`;
