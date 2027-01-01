@@ -229,7 +229,7 @@ begin
   select * into a from public.accounts where id = x.from_id;
   if a.category = 'Time Deposit' or exists (select 1 from public.accounts where id = x.to_id and category = 'Time Deposit') then raise exception 'A time deposit cannot be used for a standing order' using errcode = '22023'; end if;
   if coalesce(p->>'every', '') not in ('week', 'month') then raise exception 'Choose how often the money is sent' using errcode = '22023'; end if;
-  if coalesce(p->>'day', '') !~ '^[0-9]{1,2}$' or (p->>'day')::integer not between 1 and case p->>'every' when 'week' then 7 else 31 end then raise exception 'Choose the payment day' using errcode = '22023'; end if;
+  if coalesce(p->>'day', '') !~ '^[0-9]{1,2}$' or (p->>'day')::integer not between 1 and (case p->>'every' when 'week' then 7 else 31 end) then raise exception 'Choose the payment day' using errcode = '22023'; end if;
   begin o.first_on := (p->>'first')::date; o.last_on := nullif(p->>'last', '')::date; exception when others then raise exception 'Check the first and the last day' using errcode = '22023'; end;
   if o.first_on is null or o.first_on < t then raise exception 'The first day must be today or later' using errcode = '22023'; end if;
   if o.first_on > t + 366 then raise exception 'The first day can be up to one year from now' using errcode = '22023'; end if;
