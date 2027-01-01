@@ -322,7 +322,7 @@
   }
 
   /* ---------- organization ---------- */
-  const IMAGES = [['logo', 'Logo', 'Shown at the top of the menu'], ['slip_logo', 'Receipt logo', 'Printed on receipts and certificates'], ['stamp', 'Digital stamp', 'Printed on completed receipts and certificates']];
+  const IMAGES = [['logo', 'Logo', 'Shown at the top of the menu'], ['slip_logo', 'Receipt logo', 'Printed on receipts and certificates'], ['stamp', 'Digital stamp', 'Printed on certificates, not on receipts']];
   const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((n, c, i) => n + c * [.2126, .7152, .0722][i], 0);
 
   // Makes the picture small enough to load with every sign-in.
