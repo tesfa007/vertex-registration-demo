@@ -202,6 +202,8 @@
       }
 
       lgo.disabled = true;
+      // A new sign-in starts a new time in screen-timer.js.
+      localStorage.removeItem('vx-last-used');
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error || !data?.user) {
         lgo.disabled = false;
