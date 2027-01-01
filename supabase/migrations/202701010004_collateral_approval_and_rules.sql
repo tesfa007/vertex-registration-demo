@@ -561,14 +561,14 @@ begin
   if nullif(p->>'loan', '') is not null and not exists (select 1 from public.loans where id = (p->>'loan')::uuid and member_id = m.id) then raise exception 'This loan request belongs to another member' using errcode = '22023'; end if;
   -- The full form goes through the one function for collateral. What follows after it is the short form.
   if p ? 'value' then
-    if p_item is not null and public.collateral_in_use(p_item) and p->>'value' ~ '^[0-9]{1,12}(\.[0-9]{1,2})?$' and (p->>'value')::numeric < (select (data->>'estimated')::numeric from public.register_items where id = p_item) then
+    if p_item is not null and not (exists (select 1 from public.collateral_checks k where k.item_id = p_item and k.status = 'Refused') and not exists (select 1 from public.loan_guarantees g join public.loans l on l.id = g.loan_id where g.item_id = p_item and g.status = 'Accepted' and l.status in ('Approved', 'Active', 'Written off'))) and public.collateral_in_use(p_item) and p->>'value' ~ '^[0-9]{1,12}(\.[0-9]{1,2})?$' and (p->>'value')::numeric < (select (data->>'estimated')::numeric from public.register_items where id = p_item) then
       raise exception 'This collateral covers an open loan, so its value cannot be lowered here' using errcode = '22023'; end if;
     v_id := public.save_collateral((p - 'guarantee' - 'branch') || jsonb_build_object('id', p_item, 'member', m.id));
     insert into public.member_collateral(item_id, member_id) values (v_id, m.id) on conflict (item_id) do nothing;
     return v_id;
   end if;
   if not exists (select 1 from public.register_items where kind = 'collateral_category' and status = 'Active' and code <> 'GT01' and name = p->>'category') then raise exception 'Choose the kind of collateral' using errcode = '22023'; end if;
-  if p_item is not null and exists (select 1 from public.loan_guarantees g join public.loans l on l.id = g.loan_id where g.item_id = p_item and g.status = 'Accepted' and l.status in ('Pending', 'Approved', 'Active', 'Written off')) and (p->>'estimated')::numeric < (select (data->>'estimated')::numeric from public.register_items where id = p_item) then
+  if p_item is not null and not (exists (select 1 from public.collateral_checks k where k.item_id = p_item and k.status = 'Refused') and not exists (select 1 from public.loan_guarantees g join public.loans l on l.id = g.loan_id where g.item_id = p_item and g.status = 'Accepted' and l.status in ('Approved', 'Active', 'Written off'))) and exists (select 1 from public.loan_guarantees g join public.loans l on l.id = g.loan_id where g.item_id = p_item and g.status = 'Accepted' and l.status in ('Pending', 'Approved', 'Active', 'Written off')) and (p->>'estimated')::numeric < (select (data->>'estimated')::numeric from public.register_items where id = p_item) then
     raise exception 'This collateral covers an open loan, so its value cannot be lowered here' using errcode = '22023'; end if;
   d := jsonb_build_object('name', p->>'name', 'category', p->>'category', 'owner', p->>'owner', 'estimated', p->>'estimated', 'insurance', p->>'insurance', 'branch_id', m.branch_id);
   if p_item is null then d := d || jsonb_build_object('code', 'COL-' || upper(substr(gen_random_uuid()::text, 1, 8))); end if;
