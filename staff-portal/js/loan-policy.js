@@ -42,7 +42,7 @@
         <div>${g.kind === 'collateral' ? `${esc(g.type || 'No type')}${g.code ? ` (${esc(g.code)})` : ''}, owner ${esc(g.owner || '')}, value ${etb(g.value)}` : `${g.kind === 'own' ? 'Own savings and shares' : 'Member who guarantees'}, ${etb(g.value)}`}</div>
         ${g.status === 'Accepted' ? `<div>Covers <b style="font-size:13px">${etb(g.cover)}</b>${Number(g.cover) < Number(g.value) && g.kind !== 'collateral' ? '. The savings and shares of the member do not reach the whole amount now' : ''}</div>` : ''}
         ${more.length ? `<div class="gu-kv">${more.map(([k, v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</div>` : ''}${g.note ? `<div class="gu-kv">Note: ${esc(g.note)}</div>` : ''}
-        ${g.status === 'Accepted' && g.by ? `<div class="gu-kv">${g.by_member ? 'Accepted in the app' : 'Entered or accepted'} by ${esc(g.by)}, ${esc(K.when(g.at))}</div>` : ''}${g.docs.length ? `<div data-pics="${g.id}"></div>` : ''}
+        ${g.status === 'Accepted' && g.by ? `<div class="gu-kv">${g.by_member ? 'Accepted in the app' : 'Entered or accepted'} by ${esc(g.by)}, ${esc(K.when(g.at))}</div>` : ''}${g.docs.length ? `<div data-pics="${g.id}"></div>` : ''}${g.files?.length ? `<div data-papers="${g.id}"></div>` : ''}
         ${open && (s.can_link || s.can_release && g.status === 'Accepted' && ['Approved', 'Active', 'Written off'].includes(s.status)) ? `<div class="as-row" style="margin-top:8px">${g.status === 'Offered' ? `<button type="button" class="as-btn sm" data-check="${g.id}">Check</button>` : ''}<button type="button" class="as-btn alt sm" data-end="${g.id}">${g.status === 'Offered' ? 'Refuse' : s.can_link ? 'Take away' : 'Release'}</button></div>` : ''}</li>`;
     };
     function draw() {
@@ -57,6 +57,7 @@
         ${s.can_link ? `<div class="as-row" style="margin-top:12px"><button type="button" class="as-btn sm" data-add="collateral">Add collateral</button>${s.percent === null ? '' : '<button type="button" class="as-btn sm" data-add="member">Add a guarantor</button>'}</div>
           ${s.registered.length ? `<div class="as-form" style="margin-top:12px"><label class="full">Or use collateral that is already registered<div class="as-row" style="flex-wrap:nowrap"><select class="pay-input" data-g>${opts(s.registered.map(x => [x.id, `${x.name} (${x.code}), ${x.owner || ''}, ${etb(x.value)}`]), '', 'Choose')}</select><button type="button" class="as-btn alt" data-link>Link</button></div></label></div>` : ''}` : ''}</div>`;
       box.querySelectorAll('[data-pics]').forEach(x => window.vxGuaranteePics(x, s.guarantees.find(g => g.id === x.dataset.pics).docs, false));
+      box.querySelectorAll('[data-papers]').forEach(x => K.paperLinks(x, s.guarantees.find(g => g.id === x.dataset.papers).files).catch(() => {}));
       const again = async () => set(await rpc('loan_policy_state', { p_loan: id }));
       box.onclick = async e => {
         const b = e.target.closest('button'); if (!b) return; const loan = { id: s.id, number: s.number, member: s.member, member_id: s.member_id, amount: s.amount };
