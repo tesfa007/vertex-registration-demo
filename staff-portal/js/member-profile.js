@@ -15,7 +15,7 @@
   const page = document.createElement('section'); page.id = 'memberProfileView'; page.className = 'cbs-dashboard-view'; page.hidden = true; home.appendChild(page);
   // The same green title bar as every other page.
   const arrow = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>';
-  const TOP = `<div class="dash-hero-card" style="padding:22px 26px"><div class="dash-hero-content"><h1 class="dash-title" style="font-size:24px">Member Profile</h1></div><div class="dash-hero-actions"><button type="button" class="btn-dash-back" data-back>${arrow}<span>Back</span></button><button type="button" class="btn-dash-back" data-home>${arrow}<span>Back to Dashboard</span></button></div></div>`;
+  const TOP = `<div class="dash-hero-card" style="padding:22px 26px"><div class="dash-hero-content"><h1 class="dash-title" style="font-size:24px">Member Profile</h1></div><div class="dash-hero-actions"><button type="button" class="btn-dash-back" style="margin-right:8px" data-back>${arrow}<span>Back</span></button><button type="button" class="btn-dash-back" data-home>${arrow}<span>Back to Dashboard</span></button></div></div>`;
   let P = null, url = {}, tab = 'details', mark = null, before = [], turn = 0;
 
   /* ---------- opening and closing the page ---------- */
