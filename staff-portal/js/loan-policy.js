@@ -22,6 +22,9 @@
     }
     if (/^Savings are/.test(t)) return ['Savings', `The member deposits ${etb(gap(t))} more, or asks for a smaller loan.`];
     if (/^Shares are/.test(t)) return ['Shares', `The member buys shares for ${etb(gap(t))} more, or asks for a smaller loan.`];
+    if (/^Collateral .*papers are missing/.test(t)) return ['Papers of the collateral', 'Add them under the collateral below. The General Manager can allow an exception.'];
+    if (/^Collateral .*waits for the approval/.test(t)) return ['Approval of the collateral', 'The manager opens the collateral below and approves it.'];
+    if (/^Collateral .*was refused/.test(t)) return ['Refused collateral', 'Take it away and use another guarantee, or change it and ask again.'];
     if (/^No guarantee/.test(t)) return ['Guarantee', s.can_link ? 'Add collateral or a guarantor below. The member can also do it in the app, under Guarantor.' : 'A loan officer or the branch manager adds it here, or the member in the app.'];
     if (/^The guarantee/.test(t)) return ['Guarantee', `Another guarantee for ${etb(gap(t))}, or a smaller loan.`];
     if (/gender/.test(t)) return ['Member record', 'Complete the gender in the member record.'];
@@ -42,7 +45,7 @@
         <div>${g.kind === 'collateral' ? `${esc(g.type || 'No type')}${g.code ? ` (${esc(g.code)})` : ''}, owner ${esc(g.owner || '')}, value ${etb(g.value)}` : `${g.kind === 'own' ? 'Own savings and shares' : 'Member who guarantees'}, ${etb(g.value)}`}</div>
         ${g.status === 'Accepted' ? `<div>Covers <b style="font-size:13px">${etb(g.cover)}</b>${Number(g.cover) < Number(g.value) && g.kind !== 'collateral' ? '. The savings and shares of the member do not reach the whole amount now' : ''}</div>` : ''}
         ${more.length ? `<div class="gu-kv">${more.map(([k, v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</div>` : ''}${g.note ? `<div class="gu-kv">Note: ${esc(g.note)}</div>` : ''}
-        ${g.status === 'Accepted' && g.by ? `<div class="gu-kv">${g.by_member ? 'Accepted in the app' : 'Entered or accepted'} by ${esc(g.by)}, ${esc(K.when(g.at))}</div>` : ''}${g.docs.length ? `<div data-pics="${g.id}"></div>` : ''}
+        ${g.status === 'Accepted' && g.by ? `<div class="gu-kv">${g.by_member ? 'Accepted in the app' : 'Entered or accepted'} by ${esc(g.by)}, ${esc(K.when(g.at))}</div>` : ''}${g.docs.length ? `<div data-pics="${g.id}"></div>` : ''}${g.check ? `<div class="as-row" style="margin-top:8px">${K.paperPill(g.check, g.files)}${K.checkPill(g.check)}<button type="button" class="as-btn alt sm" data-see="${g.id}">Papers and approval</button></div>` : ''}
         ${open && (s.can_link || s.can_release && g.status === 'Accepted' && ['Approved', 'Active', 'Written off'].includes(s.status)) ? `<div class="as-row" style="margin-top:8px">${g.status === 'Offered' ? `<button type="button" class="as-btn sm" data-check="${g.id}">Check</button>` : ''}<button type="button" class="as-btn alt sm" data-end="${g.id}">${g.status === 'Offered' ? 'Refuse' : s.can_link ? 'Take away' : 'Release'}</button></div>` : ''}</li>`;
     };
     function draw() {
@@ -50,7 +53,7 @@
       box.innerHTML = `<p class="as-sub" style="margin:0">${esc(s.member)}, ${esc(s.product)}, ${etb(s.amount)} for ${s.months} months</p>
         ${s.notes.length ? `<ul class="pol-list">${s.notes.map(t => { const [a, b] = help(t, s); return `<li class="no"><b>${esc(a)}</b>${esc(t)}.${b ? `<br><span style="color:var(--mut)">What helps: ${esc(b)}</span>` : ''}</li>`; }).join('')}</ul>` : '<ul class="pol-list"><li class="ok"><b>All conditions are met</b>The committee can approve this loan under the policy.</li></ul>'}
         ${needs && small ? `<p class="pol-note">With the savings and shares of today, the policy allows up to <b>${etb(s.fits)}</b> for this product and time.</p>` : ''}
-        ${s.notes.length && s.status === 'Pending' ? `<p class="pol-note">This is checked again every time it is opened. ${s.strict ? 'The rules are strict (Admin, Transactions), so the committee can approve only when nothing is missing.' : 'The committee can also approve the loan as an exception. What is missing then stays written on the loan.'}</p>` : ''}
+        ${s.stopped.length ? `<p class="pol-note no">This loan <b>cannot be approved</b> until the collateral is in order. The committee cannot make an exception for this.</p>` : s.notes.length && s.status === 'Pending' ? `<p class="pol-note">This is checked again every time it is opened. ${s.strict ? 'The rules are strict (Admin, Transactions), so the committee can approve only when nothing is missing.' : 'The committee can also approve the loan as an exception. What is missing then stays written on the loan.'}</p>` : ''}
         ${s.limit !== null && Number(s.amount) > Number(s.limit) ? `<p class="pol-note no">Your own loan approval limit is ${etb(s.limit)}, so you cannot vote to approve this loan. A Super Admin can raise it in Admin, Users.</p>` : ''}
         <div class="pol-guar"><h3>Guarantees</h3><p class="as-sub" style="margin:0">They cover ${etb(Math.min(s.cover, s.amount))} of ${etb(s.amount)}</p><div class="gu-bar"><i style="width:${Math.min(100, Math.round(s.cover / s.amount * 100))}%"></i></div>
         ${s.guarantees.length ? `<ul class="gu-list">${s.guarantees.map(one).join('')}</ul>` : '<p class="as-sub" style="margin:0">None yet.</p>'}
@@ -64,6 +67,7 @@
           if (b.dataset.add === 'collateral') window.vxCollateralForm({ kinds: s.kinds, loan, done: again });
           else if (b.dataset.add === 'member') window.vxGuarantorForm(s, again);
           else if ('link' in b.dataset) { const g = box.querySelector('[data-g]').value; if (!g) return say('Choose the collateral first', true); b.disabled = true; set(await rpc('set_loan_guarantee', { p_loan: s.id, p_guarantee: g })); say('Collateral linked'); }
+          else if (b.dataset.see) { const g = s.guarantees.find(x => x.id === b.dataset.see); K.collateralPapers({ id: g.item_id, name: g.name, code: g.code, value: g.value, member: s.member_id, papers: g.papers, files: g.files, check: g.check, can: s.can_link, done: again, again: async () => (await rpc('loan_policy_state', { p_loan: id })).guarantees.find(x => x.id === g.id) }); }
           else if (b.dataset.check) { const g = s.guarantees.find(x => x.id === b.dataset.check); window.vxCollateralForm({ kinds: s.kinds, offer: { id: g.id, member_id: s.member_id, member: s.member, number: s.number, amount: s.amount, data: { name: g.name, category: g.type, owner: g.owner, value: g.value, details: g.details, docs: g.docs } }, done: again }); }
           else if (b.dataset.end) { const g = s.guarantees.find(x => x.id === b.dataset.end), x = await K.sure(g.status === 'Offered' ? 'Refuse this collateral?' : s.status === 'Pending' ? 'Take this guarantee away?' : 'Release this guarantee?', { yes: g.status === 'Offered' ? 'Refuse' : s.status === 'Pending' ? 'Take away' : 'Release', red: true, reason: 'The member reads this.', list: [['Guarantee', g.name], ['Loan', s.number]], run: a => rpc('end_guarantee', { p_id: g.id, p_note: a.note }) }); if (x) await again(); }
         } catch (x) { b.disabled = false; say(x.message, true); }

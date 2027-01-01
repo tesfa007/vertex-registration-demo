@@ -1489,7 +1489,7 @@
 
     const LOAN_PANES = {
       overview: 'loanPaneOverview', create: 'loanPaneCreate', files: 'loanPaneFiles',
-      collateral: 'loanPaneCollateral', colCat: 'loanPaneColCat', loanCat: 'loanPaneLoanCat',
+      collateral: 'loanPaneCollateral', colCat: 'loanPaneColCat', colRules: 'loanPaneColRules', loanCat: 'loanPaneLoanCat',
       groups: 'loanPaneGroups', products: 'loanPaneProducts', config: 'loanPaneConfig',
       committee: 'loanPaneCommittee', requests: 'loanPaneRequests', steps: 'loanPaneSteps',
       performance: 'loanPanePerformance'
