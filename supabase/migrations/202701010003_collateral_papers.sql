@@ -41,7 +41,7 @@ begin
       v := v_day::text;
     elsif k = 'insured_amount' then
       if v !~ '^[0-9]{1,12}(\.[0-9]{1,2})?$' then raise exception 'Enter the insured amount in ETB' using errcode = '22023'; end if;
-    elsif length(v) > case when k = 'note' then 300 else 100 end then raise exception 'This text is too long' using errcode = '22023';
+    elsif length(v) > (case when k = 'note' then 300 else 100 end) then raise exception 'This text is too long' using errcode = '22023';
     end if;
     d := d || jsonb_build_object(k, v);
   end loop;
