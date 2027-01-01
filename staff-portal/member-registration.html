@@ -479,6 +479,7 @@
               Claims</button>
             <button type="button" class="pay-sub-btn" data-pay-tab="mass" onclick="openPayTab('mass', this)">Mass
               Transfer <span class="pay-sub-badge" data-ld-badge="transfers" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="standing" onclick="openPayTab('standing', this)">Standing Orders <span class="pay-sub-badge" data-ld-badge="standing" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-pay-tab="trxns"
               onclick="openPayTab('trxns', this)">Transaction</button>
             <button type="button" class="pay-sub-btn" data-pay-tab="authorize"
@@ -709,6 +710,7 @@
 
           <!-- 8. MASS TRANSFER (ONE-MANY / MANY-ONE / MANY-MANY) -->
           <div id="payPaneMass" class="pay-pane" hidden></div>
+          <div id="payPaneStanding" class="pay-pane" hidden></div>
 
           <!-- 9. TRANSACTION CATEGORY DIRECTORY & LEDGER -->
           <div id="payPaneTrxns" class="pay-pane" hidden>
@@ -1102,6 +1104,7 @@
             <button type="button" class="pay-sub-btn" data-loan-tab="requests" onclick="openLoanTab('requests', this)">Customer Loan Requests <span class="pay-sub-badge" id="loanReqCount" data-ld-badge="instant" hidden>0</span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="steps" onclick="openLoanTab('steps', this)">Manager and Finance <span class="pay-sub-badge" data-ld-badge="loan_steps" hidden>0</span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="changes" onclick="openLoanTab('changes', this)">Top-up and Waiving <span class="pay-sub-badge" data-ld-badge="loan_changes" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="collect" onclick="openLoanTab('collect', this)">Collection List</button>
             <button type="button" class="pay-sub-btn" data-loan-tab="performance" onclick="openLoanTab('performance', this)">Loan Performance</button>
           </div>
           <div class="pay-sub-bar" id="loanSubGroupCollateral" hidden style="margin-top:-6px;margin-bottom:14px">
@@ -1129,6 +1132,7 @@
                 <div class="pay-field"><label>Term (Months) *</label><input class="pay-input" id="loanAppTerm" type="number" min="1" placeholder="12"></div>
                 <div class="pay-field"><label>Linked Collateral</label><select class="pay-input" id="loanAppCol"></select></div>
                 <div class="pay-field" id="loanAppRateBox" hidden><label>Agreed Interest per Year (%) *</label><input class="pay-input" id="loanAppRate" type="number" step="0.01"></div>
+                <div class="pay-field"><label for="loanAppSector">Sector *</label><select class="pay-input" id="loanAppSector"></select></div>
                 <div class="pay-field" style="grid-column:1/-1"><label>Loan Purpose</label><input class="pay-input" id="loanAppPurpose" placeholder="e.g. Working capital expansion / Personal"></div>
               </div>
               <div id="loanAppInfo" class="lv-info" hidden></div>
@@ -1195,6 +1199,7 @@
           <!-- 13. LOAN PERFORMANCE -->
           <div id="loanPanePerformance" class="loan-pane" hidden></div>
           <div id="loanPaneChanges" class="loan-pane" hidden></div>
+          <div id="loanPaneCollect" class="loan-pane" hidden></div>
         </section>
 
         <!-- AUDITING & COMPLIANCE (8-MODULE CORE BANKING AUDIT SUITE) -->
@@ -2099,6 +2104,9 @@
 <script src="js/head-office-audit.js"></script>
 <script src="js/budget.js"></script>
 <script src="js/mass-transfer.js"></script>
+<script src="js/collection-list.js"></script>
+<script src="js/nbe-reports.js"></script>
+<script src="js/standing-orders.js"></script>
 <script src="js/screen-timer.js"></script>
 
 </body>
