@@ -115,6 +115,8 @@
   window.vxShowReceipt = receipt;
 
   // ---- posting ----
+  // What the overdraft must give: 0 when the balance is enough, null when it cannot give it. The database counts reserved money too and has the last word.
+  const overdraft = async (acc, amt, prev) => { if (!(amt > prev)) return 0; const r = await sbc().rpc('overdraft_room', { p_account: acc.id }); return !r.error && Number(r.data) >= amt - prev ? amt - prev : null; };
   const etbText = v => typeof v === 'number' ? 'ETB ' + v.toLocaleString() : v, etbOf = n => 'ETB ' + Number(n).toLocaleString(), askFirst = (title, list, yes, text) => window.vxKit.sure(title, { list, yes, text });
   window.submitPayAction = async function (type, isApproved) {
     if (!live()) return note('Sign in first. Nothing was saved.');
@@ -148,8 +150,8 @@
       const gref = document.getElementById('wdRef')?.value.trim() || null;
       if (!gref && window.vxOrg?.reference_required) return note('Enter the reference number');
       const prev = await freshBalance(st);
-      if (amt > prev) return note(`Insufficient balance (Available: ETB ${prev.toLocaleString()})`);
-      if (!await askFirst('Request this withdrawal?', [['Member', who(o)], ...at(rep), ['From account', accName(acc)], ['Amount', etbOf(amt)], ['Paid with', ch], ['Balance now', etbText(prev)], ['Balance after', after(prev, -amt)], ['Reference', gref], ['Description', text('wdDesc')]], 'Send request', 'Another officer must authorize it before the money is paid.')) return;
+      const od = await overdraft(acc, amt, prev); if (od === null) return note(`Insufficient balance (Available: ETB ${prev.toLocaleString()})`);
+      if (!await askFirst('Request this withdrawal?', [['Member', who(o)], ...at(rep), ['From account', accName(acc)], ['Amount', etbOf(amt)], ['Paid with', ch], ['Balance now', etbText(prev)], ...(od ? [['From the overdraft', `About ${etbOf(od)}`]] : []), ['Balance after', after(prev, od ? -prev : -amt)], ['Reference', gref], ['Description', text('wdDesc')]], 'Send request', 'Another officer must authorize it before the money is paid.')) return;
       const { data, error } = await postBy(rep, { p_type: 'withdrawal', p_key: key('wd'), p_account_id: acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref, p_note: text('wdDesc') });
       if (error) return note('Withdrawal request failed: ' + error.message, true);
       if (rep) window.vxKit.counter.clear('wdAcctPreview');
@@ -171,8 +173,8 @@
     const amt = parseFloat(document.getElementById('trAmt')?.value) || 0;
     if (amt <= 0) return note('Enter a valid transfer amount');
     const prev = await freshBalance(from);
-    if (amt > prev) return note('Insufficient sender balance');
-    if (!await askFirst('Transfer this money?', [['From', who(s)], ...at(rep), ['From account', accName(from.acc)], ['To', who(r)], ['To account', accName(to.acc)], ['Amount', etbOf(amt)], ['Sender balance after', after(prev, -amt)], ['Description', text('trNote')]], 'Transfer now', 'The money moves at once.')) return;
+    const od = await overdraft(from.acc, amt, prev); if (od === null) return note('Insufficient sender balance');
+    if (!await askFirst('Transfer this money?', [['From', who(s)], ...at(rep), ['From account', accName(from.acc)], ['To', who(r)], ['To account', accName(to.acc)], ['Amount', etbOf(amt)], ...(od ? [['From the overdraft', `About ${etbOf(od)}`]] : []), ['Sender balance after', after(prev, od ? -prev : -amt)], ['Description', text('trNote')]], 'Transfer now', 'The money moves at once.')) return;
     const { data, error } = await postBy(rep, { p_type: 'transfer', p_key: key('trf'), p_account_id: from.acc.id, p_to_account_id: to.acc.id, p_amount: amt, p_note: text('trNote') });
     if (error) return note('Transfer failed: ' + error.message, true);
     if (rep) window.vxKit.counter.clear('trSenderPreview');

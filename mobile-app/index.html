@@ -11057,6 +11057,12 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                       </div>
                       <div style="font-size:10.5px;font-weight:700;color:#122214;white-space:nowrap">Rewards</div>
                     </button>
+<button type="button" onclick="openMerchant()"
+                      style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 2px;border-radius:18px;border:1px solid rgba(47,78,51,0.08);background:#fff;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(22,37,23,0.04)">
+                      <div style="width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff;display:flex;align-items:center;justify-content:center">
+                        <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-qr"/></svg>
+                      </div>
+                      <div style="font-size:10.5px;font-weight:700;color:#122214;white-space:nowrap">Merchant</div></button>
 </div>
 <div style="font-size:12px;font-weight:700;color:#819082;margin:14px 2px 7px">Coming soon</div>
 <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch">
@@ -11073,13 +11079,6 @@ setTimeout(function(){if(!el.classList.contains("pay"))el.classList.remove("on")
                         <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-wallet"/></svg>
                       </div>
                       <div style="font-size:10.5px;font-weight:700;color:#122214;white-space:nowrap">Money</div>
-                    <div style="font-size:8.5px;font-weight:600;color:#64748B">Soon</div></button>
-<button type="button" onclick="showToast('Vertex Merchant is coming soon')"
-                      style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 2px;border-radius:18px;border:1px solid rgba(47,78,51,0.08);background:#fff;text-align:center;cursor:pointer;opacity:.6;box-shadow:0 3px 10px rgba(22,37,23,0.04)">
-                      <div style="width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff;display:flex;align-items:center;justify-content:center">
-                        <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-qr"/></svg>
-                      </div>
-                      <div style="font-size:10.5px;font-weight:700;color:#122214;white-space:nowrap">Merchant</div>
                     <div style="font-size:8.5px;font-weight:600;color:#64748B">Soon</div></button>
 <button type="button" onclick="showToast('Raptor Zip is coming soon')"
                       style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 2px;border-radius:18px;border:1px solid rgba(47,78,51,0.08);background:#fff;text-align:center;cursor:pointer;opacity:.6;box-shadow:0 3px 10px rgba(22,37,23,0.04)">
@@ -11301,13 +11300,13 @@ html body #phoneStage#phoneStage#phoneStage[data-theme] #modalCalc #lcSched td:l
                   </div>
 
                   <div class="vx-scan-tools">
-                    <button type="button" class="vx-round" onclick="vxLater('Scan and pay')" title="Flashlight" aria-label="Flashlight">
+                    <button type="button" class="vx-round" title="Flashlight" aria-label="Flashlight">
                       <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-bolt"/></svg>
                     </button>
                     <button type="button" class="vx-scan-go" onclick="simulateQRScan()" aria-label="Scan">
                       <svg class="vi" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#vi-qr"/></svg>
                     </button>
-                    <button type="button" class="vx-round" onclick="vxLater('Scan and pay')" title="Upload" aria-label="Upload QR">
+                    <button type="button" class="vx-round" title="Upload" aria-label="Upload QR">
                       <svg class="vi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#vi-image"/></svg>
                     </button>
                   </div>
@@ -16743,6 +16742,8 @@ html body #phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#phoneStage#pho
 <script src="js/customer-branches.js"></script>
 <script src="js/customer-future.js"></script>
 <script src="js/customer-guarantee.js"></script>
+<script src="../modules/shared/js/qr.js"></script>
+<script src="js/customer-partner.js"></script>
 <script id="people-photos">(function(){var M=window.VX_PH={"Aster": "assets/app/jpg-34273217.jpg", "Hana": "assets/app/jpg-a77e564a.jpg", "Dawit": "assets/app/jpg-e5642ab2.jpg", "Kebede": "assets/app/jpg-6757048e.jpg"};function ap(){document.querySelectorAll("#vxQuick img.vx-av").forEach(function(i){var u=M[(i.alt||"").trim()];if(u&&i.getAttribute("src")!==u)i.src=u})}var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(ap,30)}).observe(document.body,{childList:true,subtree:true});ap()})();</script>
 <script id="fi-photos2">Object.assign(window.VX_PH=window.VX_PH||{},{"Ephrem": "assets/app/jpg-d9ea3eb7.jpg", "Yared": "assets/app/jpg-c63982c6.jpg"});</script>
 <script id="fi-photos">(function(){var map={"Abel K.":"Kebede","Blen M.":"Hana","Kidus T.":"Dawit","Ephrem A.":"Ephrem","Yared D.":"Yared"};function go(){var M=window.VX_PH;if(!M)return;document.querySelectorAll(".vx-fi").forEach(function(r){var b=r.querySelector("b"),a=r.querySelector(".vx-av");if(!b||!a)return;var k=map[b.textContent.trim()];if(k&&M[k]){a.style.backgroundImage="url("+M[k]+")";a.classList.add("ph")}})}
