@@ -1,0 +1,20 @@
+name: t
+on: { push: { branches: [test-more] } }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { part: [db, wide, phone] } }
+    env: { PART: "${{ matrix.part }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with: { version: 2.60.0 }
+      - run: npm i --no-audit --no-fund
+      - run: supabase init </dev/null; supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,postgres-meta,realtime,supavisor
+      - run: node scratch_t/t.mjs
+        continue-on-error: true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "shots-${{ matrix.part }}", path: shots }
