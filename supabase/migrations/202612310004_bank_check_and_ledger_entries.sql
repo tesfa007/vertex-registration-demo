@@ -74,7 +74,7 @@ create unique index if not exists idx_bank_statements_days on public.bank_statem
 create table if not exists public.bank_matches (
   id uuid primary key default gen_random_uuid(),
   statement_id uuid not null references public.bank_statements(id) on delete cascade,
-  how text not null check (how in ('Reference', 'Amount and day', 'By hand')),
+  how text not null check (how in ('Reference', 'Amount and day', 'By hand', 'Cancelled in the ledger')),
   made_by uuid references public.profiles(id) on delete set null default auth.uid(),
   made_at timestamptz not null default now()
 );
@@ -342,28 +342,41 @@ create or replace function public.bank_figures(s public.bank_statements) returns
   select jsonb_build_object('bank', s.closing, 'book', k.now, 'difference', s.closing - k.now, 'start', f.opening - k.was, 'bank_only', l.open, 'bank_n', l.n, 'book_only', k.open, 'book_n', k.n, 'lines', l.lines, 'done', l.done) from f, k, l;
 $$;
 
+-- Everything is found in whole sets, so a statement with thousands of lines is quick too. Answers how many bank lines were matched.
 create or replace function public.match_bank_auto(p_id uuid) returns integer language plpgsql security definer set search_path = public as $$
-declare s public.bank_statements%rowtype; r record; v_id uuid; v_first date; n integer := 0;
+declare s public.bank_statements%rowtype; v_first date; n integer := 0; k integer;
 begin
   select * into s from public.bank_statements where id = p_id;
   select min(from_day) into v_first from public.bank_statements where channel = s.channel and branch_id is not distinct from s.branch_id;
-  create temp table if not exists bl_book (book_key text primary key, amount numeric, day date, code text) on commit drop; create temp table if not exists bl_line (id uuid primary key, amount numeric, day date, code text, ref text, no integer) on commit drop;
-  truncate bl_book; truncate bl_line;
-  insert into bl_book select b.book_key, b.amount, b.day, public.bank_code(b.paper) from public.bank_book b where b.channel = s.channel and (s.branch_id is null or b.branch_id = s.branch_id) and b.day between v_first and s.to_day and not exists (select 1 from public.bank_marks m where m.book_key = b.book_key);
-  insert into bl_line select l.id, l.amount, l.day, public.bank_code(l.text || ' ' || l.reference), public.bank_code(l.reference), row_number() over (order by l.day, q.from_day, l.row_no) from public.bank_lines l join public.bank_statements q on q.id = l.statement_id
+  drop table if exists pg_temp.bl_book; drop table if exists pg_temp.bl_line; drop table if exists pg_temp.bl_pair;
+  create temp table bl_book on commit drop as select b.book_key, split_part(b.book_key, ':', 1)::uuid as tx_id, b.amount, b.day, public.bank_code(b.paper) as code from public.bank_book b
+    where b.channel = s.channel and (s.branch_id is null or b.branch_id = s.branch_id) and b.day between v_first and s.to_day and not exists (select 1 from public.bank_marks m where m.book_key = b.book_key);
+  create temp table bl_line on commit drop as select l.id, l.amount, l.day, public.bank_code(l.text || ' ' || l.reference) as code, public.bank_code(l.reference) as ref from public.bank_lines l join public.bank_statements q on q.id = l.statement_id
     where q.channel = s.channel and q.branch_id is not distinct from s.branch_id and q.from_day <= s.from_day and l.match_id is null;
-  -- First the same reference and amount. Then the same amount within 5 days, but only when there is one possible pair on both sides.
-  for r in select l.id, b.book_key, 'Reference' as how from bl_line l join bl_book b on b.amount = l.amount and length(b.code) >= 4 and (b.code = l.ref or position(b.code in l.code) > 0)
-      where (select count(*) from bl_book x where x.amount = l.amount and length(x.code) >= 4 and (x.code = l.ref or position(x.code in l.code) > 0)) = 1 and (select count(*) from bl_line y where y.amount = b.amount and (b.code = y.ref or position(b.code in y.code) > 0)) = 1 loop
-    insert into public.bank_matches(statement_id, how) values (s.id, r.how) returning id into v_id;
-    update public.bank_lines set match_id = v_id where id = r.id; insert into public.bank_marks(book_key, match_id) values (r.book_key, v_id); delete from bl_line where id = r.id; delete from bl_book where book_key = r.book_key; n := n + 1;
-  end loop;
-  -- A reference on both sides that is not the same means two different payments.
-  for r in with c as (select l.id, b.book_key from bl_line l join bl_book b on b.amount = l.amount and abs(b.day - l.day) <= 5 and (length(b.code) < 4 or length(l.ref) < 4))
-      select c.id, c.book_key from c where (select count(*) from c x where x.id = c.id) = 1 and (select count(*) from c y where y.book_key = c.book_key) = 1 loop
-    insert into public.bank_matches(statement_id, how) values (s.id, 'Amount and day') returning id into v_id;
-    update public.bank_lines set match_id = v_id where id = r.id; insert into public.bank_marks(book_key, match_id) values (r.book_key, v_id); n := n + 1;
-  end loop;
+  create temp table bl_pair (match_id uuid default gen_random_uuid(), line_id uuid, book_key text, other_key text) on commit drop;
+  analyze bl_book; analyze bl_line;
+
+  -- An entry and its own opposite are zero together: a corrected ledger entry, a reversed payment, a cancelled cost, or money between two branches of the same account.
+  insert into bl_pair(book_key, other_key) select a.book_key, b.book_key from bl_book a join bl_book b on b.amount = -a.amount and b.book_key <> a.book_key
+    where (a.tx_id = b.tx_id and a.amount > 0) or exists (select 1 from public.ledger_entries e where e.id = b.tx_id and e.reverses = a.tx_id) or exists (select 1 from public.transactions t where t.id = b.tx_id and t.reverses = a.tx_id);
+  insert into public.bank_matches(id, statement_id, how) select match_id, s.id, 'Cancelled in the ledger' from bl_pair;
+  insert into public.bank_marks(book_key, match_id) select book_key, match_id from bl_pair union all select other_key, match_id from bl_pair;
+  delete from bl_book b using bl_pair p where b.book_key in (p.book_key, p.other_key); truncate bl_pair;
+
+  -- The same reference and amount, when there is one possible pair on both sides.
+  insert into bl_pair(line_id, book_key) select id, book_key from (select l.id, b.book_key, count(*) over (partition by l.id) as x, count(*) over (partition by b.book_key) as y
+    from bl_line l join bl_book b on b.amount = l.amount and length(b.code) >= 4 and (b.code = l.ref or position(b.code in l.code) > 0)) q where x = 1 and y = 1;
+  insert into public.bank_matches(id, statement_id, how) select match_id, s.id, 'Reference' from bl_pair;
+  update public.bank_lines l set match_id = p.match_id from bl_pair p where l.id = p.line_id; get diagnostics k = row_count; n := n + k;
+  insert into public.bank_marks(book_key, match_id) select book_key, match_id from bl_pair;
+  delete from bl_line l using bl_pair p where l.id = p.line_id; delete from bl_book b using bl_pair p where b.book_key = p.book_key; truncate bl_pair;
+
+  -- Then the same amount within 5 days, again only one possible pair. A reference on both sides that is not the same means two different payments.
+  insert into bl_pair(line_id, book_key) select id, book_key from (select l.id, b.book_key, count(*) over (partition by l.id) as x, count(*) over (partition by b.book_key) as y
+    from bl_line l join bl_book b on b.amount = l.amount and abs(b.day - l.day) <= 5 and (length(b.code) < 4 or length(l.ref) < 4)) q where x = 1 and y = 1;
+  insert into public.bank_matches(id, statement_id, how) select match_id, s.id, 'Amount and day' from bl_pair;
+  update public.bank_lines l set match_id = p.match_id from bl_pair p where l.id = p.line_id; get diagnostics k = row_count; n := n + k;
+  insert into public.bank_marks(book_key, match_id) select book_key, match_id from bl_pair;
   return n;
 end $$;
 
