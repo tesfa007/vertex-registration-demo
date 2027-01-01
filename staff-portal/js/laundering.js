@@ -55,14 +55,18 @@
   }
 
   /* ---------- the tab ---------- */
-  const full = () => isSuper() || can('audit.read_only'), mine = () => isSuper() || can('aml.check'), old = window.openAuditTab;
+  let gm = false;
+  const full = () => isSuper() || can('audit.read_only'), mine = () => isSuper() || gm || can('aml.check'), old = window.openAuditTab;
   window.openAuditTab = function (tab, btn) {
     const own = document.querySelector('[data-audit-tab="aml"]'); own.hidden = !mine();
     // Who only works on these cases does not see the ticket checks.
-    if (!full()) { tab = 'aml'; btn = own; document.querySelectorAll('#auditSubBar [data-audit-tab]').forEach(b => { b.hidden = b !== own; }); }
+    if (!full() && mine()) { tab = 'aml'; btn = own; document.querySelectorAll('#auditSubBar [data-audit-tab]').forEach(b => { b.hidden = b !== own; }); }
     if (tab !== 'aml') { pane.hidden = true; return old(tab, btn); }
     document.getElementById('auditPaneOverview').hidden = document.getElementById('auditPaneList').hidden = true; pane.hidden = false;
     document.querySelectorAll('#auditSubBar .pay-sub-btn').forEach(b => b.classList.toggle('active', b === own)); load();
   };
+  // The General Manager decides about cases too, also when the group of the person has no right to audit. The access check hides the menu whenever it runs, so it is watched.
+  const nav = document.getElementById('cbsNavAudit'), keep = () => { if (gm && nav.hidden) nav.hidden = false; }, ask = async () => { gm = false; if (window.vertexAuthProfile) { gm = !!await rpc('is_general_manager').catch(() => false); keep(); } };
+  new MutationObserver(keep).observe(nav, { attributes: true, attributeFilter: ['hidden'] }); document.addEventListener('vx:access', ask); if (window.vxAccess) ask();
   const exp = window.ldAuditExport; window.ldAuditExport = () => pane.hidden ? exp() : data?.rows.length ? K.download('money-laundering-cases', ['Case', 'Day', 'Rule', 'Member', 'Member number', 'Branch', 'What', 'Amount', 'Status', 'Report'], rows().map(c => [c.number, c.day, c.rule, c.member, c.member_number, c.branch, c.facts, c.amount, c.status, c.paper])) : say('There is nothing to export', true);
 })();
