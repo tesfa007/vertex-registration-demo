@@ -30,7 +30,7 @@
       <label class="full">Note (if needed)<textarea class="pay-input" name="detail" rows="2" maxlength="300"></textarea></label></div>`, {
       save: 'Send for approval', onSave: async (_, f) => {
         const r = await rpc('record_cost', { p: Object.fromEntries(f) }); again();
-        K.finished('Cost sent for approval', [`${r.number} waits for the ${r.gm ? 'General Manager' : 'branch manager'}. It is in the reports after the approval.`]);
+        K.finished('Cost sent for approval', [`${r.number} waits for the ${r.gm ? 'General Manager' : 'branch manager'}. It is in the reports after the approval.`, r.over && 'This cost is above the budget of the year.'].filter(Boolean));
       }
     });
     const E = w.querySelector('form').elements;
@@ -43,7 +43,7 @@
     if (c.waits && c.can && !c.blocked) add('yes', c.cancel ? 'Agree and cancel the cost' : 'Approve');
     if (c.waits && (c.own || c.can)) add('no', c.own ? 'Take back' : c.cancel ? 'Keep the cost' : 'Refuse', 1);
     if (c.can_cancel) add('cancel', 'Cancel this cost', 1);
-    const w = dialog(`${c.type}, ${c.number}`, facts([['Amount', `<b>${etb(c.amount)}</b>`], ['Status', status(c)], ['Paid to', esc(c.payee)], ['Day', day(c.day)], ['Paid with', PAID[c.method]], ['Receipt', esc(c.reference)], ['Branch', esc(c.branch)], ['Recorded by', `${esc(c.by || 'Not recorded')}, ${esc(when(c.at))}`],
+    const w = dialog(`${c.type}, ${c.number}`, facts([['Amount', `<b>${etb(c.amount)}</b>`], ['Status', status(c)], ['Paid to', esc(c.payee)], ['Day', day(c.day)], ['Paid with', PAID[c.method]], ['Receipt', esc(c.reference)], ['Branch', esc(c.branch)], c.budget && ['Budget for the year', `${etb(c.budget.plan)}, ${etb(c.budget.left)} left before this cost${Number(c.budget.left) < Number(c.amount) ? ' ' + pill('Above the budget', 'bad') : ''}`], ['Recorded by', `${esc(c.by || 'Not recorded')}, ${esc(when(c.at))}`],
         c.reviewed_at && [c.status === 'Rejected' ? 'Refused by' : 'Approved by', `${esc(c.reviewer || 'Not recorded')}, ${esc(when(c.reviewed_at))}`], c.cancelled_at && ['Cancelled by', `${esc(c.cancelled_by || 'Not recorded')}, ${esc(when(c.cancelled_at))}`]])
       + (c.detail ? `<p>${esc(c.detail)}</p>` : '') + (c.note ? `<p class="as-sub">${esc(c.note)}</p>` : '') + (c.cancel_note ? `<div class="gu-box"><b>${esc(c.cancel_by || 'Somebody')} asked to cancel this cost</b><br>${esc(c.cancel_note)}</div>` : '')
       + (c.waits && c.blocked && c.can ? `<p class="as-sub">You ${c.cancel ? 'asked for this' : 'recorded this cost'}, so another person must approve it.</p>` : c.waits && !c.can ? `<p class="as-sub">The ${c.gm ? 'General Manager' : 'branch manager'} decides.</p>` : '')

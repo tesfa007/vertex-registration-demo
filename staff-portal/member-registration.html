@@ -391,6 +391,7 @@
             <button type="button" class="pay-sub-btn" data-fin-tab="bank" onclick="openFinTab('bank', this)">Bank Check <span class="pay-sub-badge" data-ld-badge="banks" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="entries" onclick="openFinTab('entries', this)">Ledger Entries <span class="pay-sub-badge" data-ld-badge="entries" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="costs" onclick="openFinTab('costs', this)">Running Costs <span class="pay-sub-badge" data-ld-badge="costs" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="budget" onclick="openFinTab('budget', this)">Budget <span class="pay-sub-badge" data-ld-badge="budgets" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="badLoans" onclick="openFinTab('badLoans', this)">Bad Loans <span class="pay-sub-badge" data-ld-badge="provisions" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="income" onclick="openFinTab('income', this)">Income Statement</button>
             <button type="button" class="pay-sub-btn" data-fin-tab="profitLoss" onclick="openFinTab('profitLoss', this)">Profit Loss <span class="pay-sub-badge" data-ld-badge="reserves" hidden></span></button>
@@ -426,6 +427,7 @@
 
           <!-- 7b. RUNNING COSTS -->
           <div id="finPaneCosts" class="fin-pane" hidden></div>
+          <div id="finPaneBudget" class="fin-pane" hidden></div>
           <div id="finPaneBadLoans" class="fin-pane" hidden></div>
 
           <!-- 8. INCOME STATEMENT -->
@@ -1228,6 +1230,7 @@
           <!-- 2. AUDITED / DISCREPANT / UNAUDITED (BRANCH & HO) -->
           <div id="auditPaneList" class="audit-pane" hidden></div>
           <div id="auditPaneAml" class="audit-pane" hidden></div>
+          <div id="auditPaneHo" class="audit-pane" hidden></div>
         </section>
 
         <!-- REGULATORY & CBS REPORTS -->
@@ -2088,7 +2091,10 @@
 <script src="js/back-date.js"></script>
 <script src="js/member-profile.js"></script>
 <script src="js/dormant.js"></script>
+<script src="js/member-extras.js"></script>
 <script src="js/laundering.js"></script>
+<script src="js/head-office-audit.js"></script>
+<script src="js/budget.js"></script>
 <script src="js/mass-transfer.js"></script>
 
 </body>

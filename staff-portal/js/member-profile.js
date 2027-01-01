@@ -13,6 +13,9 @@
     .mp-on td{background:#EBF4F3}#accTableBody tr,#shareTableBody tr{cursor:pointer}.mp-link{all:unset;cursor:pointer;font-weight:700;color:inherit}.mp-link:hover{color:var(--pri);text-decoration:underline}.mp-link:focus-visible{outline:2px solid var(--acc);outline-offset:2px}@media(max-width:560px){#memberProfileView{padding:16px 0 60px}.mp-head h2{font-size:18px}.mp-photo{width:60px;height:60px;font-size:20px}.mp-head{gap:12px}.mp-who{flex-basis:180px}#memberProfileView .dash-stats-grid{grid-template-columns:1fr 1fr;gap:10px}#memberProfileView .dash-stat-card{padding:12px;min-width:0}#memberProfileView .dash-stat-card *{overflow-wrap:anywhere}#memberProfileView .dash-stat-val,#memberProfileView .dash-stat-value,#memberProfileView .dash-stat-num{font-size:17px}#mp-pane{padding:14px}}`;
   document.head.appendChild(css);
   const page = document.createElement('section'); page.id = 'memberProfileView'; page.className = 'cbs-dashboard-view'; page.hidden = true; home.appendChild(page);
+  // The same green title bar as every other page.
+  const arrow = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>';
+  const TOP = `<div class="dash-hero-card" style="padding:22px 26px"><div class="dash-hero-content"><h1 class="dash-title" style="font-size:24px">Member Profile</h1></div><div class="dash-hero-actions"><button type="button" class="btn-dash-back" style="margin-right:8px" data-back>${arrow}<span>Back</span></button><button type="button" class="btn-dash-back" data-home>${arrow}<span>Back to Dashboard</span></button></div></div>`;
   let P = null, url = {}, tab = 'details', mark = null, before = [], turn = 0;
 
   /* ---------- opening and closing the page ---------- */
@@ -23,7 +26,7 @@
     if (!id) return say('This member was not found', true);
     if (page.hidden) before = [...home.children].filter(e => e !== page && !e.hidden && e.offsetParent !== null);
     const modal = document.getElementById('cbsDetailModal'); if (modal) modal.hidden = true;
-    if (P?.id !== id) { P = null; page.innerHTML = '<p class="as-empty">Loading</p>'; }
+    if (P?.id !== id) { P = null; page.innerHTML = TOP + '<p class="as-empty">Loading</p>'; }
     tab = o.tab || 'details'; mark = o.account || null;
     before.forEach(e => { e.hidden = true; }); page.hidden = false; page.scrollIntoView({ block: 'start' });
     await load(id);
@@ -31,10 +34,10 @@
   async function load(id = P?.id) {
     const mine = ++turn;
     try {
-      const d = await rpc('member_profile', { p_member: id }), paths = [...d.docs, ...d.files].map(f => f.path), u = {};
+      const [d, extra] = await Promise.all([rpc('member_profile', { p_member: id }), rpc('member_extras', { p_member: id }).catch(() => null)]); d.extra = extra; const paths = [...new Set([...d.docs, ...d.files, ...(extra?.reps || [])].map(f => f.path))], u = {};
       if (paths.length) ((await sb().storage.from('member-docs').createSignedUrls(paths, 900)).data || []).forEach(x => { if (x?.signedUrl) u[x.path] = x.signedUrl; });
       if (mine !== turn) return; P = d; url = u; draw();
-    } catch (e) { if (mine === turn) { page.innerHTML = `<p class="as-err" role="alert">${esc(e.message)}</p><button type="button" class="as-btn alt" data-back>Back</button>`; } }
+    } catch (e) { if (mine === turn) { page.innerHTML = `${TOP}<p class="as-err" role="alert">${esc(e.message)}</p>`; } }
   }
   // Runs a window of another part, and reads the member again when that window closes.
   async function then(run) { const known = new Set(document.querySelectorAll('dialog')); try { await run(); } catch (e) { return say(e.message, true); } const d = [...document.querySelectorAll('dialog[open]')].find(x => !known.has(x)); if (d) d.addEventListener('close', () => setTimeout(load, 700)); else load(); }
@@ -56,7 +59,7 @@
       return `<div class="as-row" style="margin-bottom:14px">${R.edit ? btn('edit', '', 'Change details', 0) : ''}${btn('check', '', p.status === 'verified' && !p.to_check ? 'ID and documents' : 'Check ID')}${R.app ? btn('app', '', 'Mobile app') : ''}</div>`
         + (p.own ? '<p class="ld-note">This is your own membership, so another officer must change it.</p>' : '')
         + (v ? set('Institution', facts([['TIN', v.tin], ['Kind of work', v.sector], ['Workers or members', v.workers], ['Contact person', v.contact_name], ['Position', v.contact_role], ['Email', v.email], ['Second person who signs', [v.signatory_name, v.signatory_role].filter(Boolean).join(', ')], ['Phone', p.phone]]))
-          : set('Person', facts([['Full name', p.name], ['Sex', p.gender], ['Date of birth', day(p.born)], ['ID type', p.id_type], ['ID number', p.id_number], ['ID issued', m.issue], ['ID expires', m.expiry], ['Marital status', m.mar], ['Education', m.edu], ['Occupation', p.occupation], ['Workplace', m.work], ['Works for', p.employer]])))
+          : set('Person', facts([['Full name', p.name], ['Sex', p.gender], ['Date of birth', day(p.born)], ['ID type', p.id_type], ['ID number', p.id_number], ['ID issued', m.issue], ['ID expires', m.expiry], ['Marital status', m.mar], ['Education', m.edu], ['Mother’s full name', m.mother], ['Occupation', p.occupation], ['Workplace', m.work], ['Works for', p.employer], ['Monthly income', m.income && etb(m.income)], ['Income comes from', m.income_src], ['Disability', m.disability]])))
         + set('Address and contact', facts([['Phone', p.phone], ['Email', v ? null : m.email], ['Region or city', p.city], ['Sub-city', p.subcity], ['Woreda', p.woreda], ['Kebele', m.kebele], ['House number', m.house], ['P.O. box', m.pobox]]))
         + (v ? '' : set('Emergency contact', facts([['Name', m.sos], ['Phone', m.sos_phone], ['City or sub-city', m.sos_city]])) + set('Heirs', grid(['Name', 'Relationship', 'Share', 'Phone'], p.heirs.map(h => `<tr><td><b>${esc(h.name)}</b></td><td>${esc(h.rel || '')}</td><td>${h.share ? esc(h.share) + '%' : ''}</td><td>${esc(h.phone || '')}</td></tr>`), 'No heir recorded.')))
         + set('Membership', facts([['Member number', p.number], ['Branch', p.branch], ['Member since', day(p.joined)], ['Registered by', p.by || 'The member, or not recorded'], ['Mobile app', p.app ? 'Has a sign-in' : 'Not connected'], p.left_at && ['Left on', day(p.left_at)]]));
@@ -64,8 +67,9 @@
     accounts() {
       const R = P.rights;
       return `<div class="as-row" style="margin-bottom:14px">${R.new_account ? btn('newacc', '', 'New account', 0) : ''}</div>` + grid(['Account', 'Balance (ETB)', 'Interest', 'Status', ''], P.accounts.map(a => { const wait = ['Pending', 'New'].includes(a.status), open = a.status === 'Verified'; return `<tr${a.number === mark ? ' class="mp-on"' : ''}><td><b>${esc(a.category)}</b><div class="as-sub">${esc(a.number)}, ${esc(a.type)}, opened ${day(a.opened)}${a.matures ? `, until ${day(a.matures)}` : ''}</div></td><td class="ld-r"><b>${a.balance == null ? 'Hidden' : money(a.balance)}</b>${Number(a.reserved) ? `<div class="as-sub">${money(a.reserved)} reserved</div>` : ''}</td><td>${num(a.rate)}%</td><td>${state(a.status)}</td>
-        <td><div class="as-row">${P.balances ? btn('statement', a.id, 'Statement') : ''}${open && R.deposit ? btn('deposit', a.number, 'Deposit') : ''}${open && R.withdraw ? btn('withdraw', a.number, 'Withdraw') : ''}${open && R.transfer ? btn('transfer', a.number, 'Transfer') : ''}${R.account_status && wait ? btn('ok', a.number, 'Approve', 0) : ''}${R.account_status && open ? btn('suspend', a.number, 'Suspend') : ''}${R.account_status && /Suspen/.test(a.status) ? btn('ok', a.number, 'Activate') : ''}${a.status === 'Dormant' && (R.deposit || R.edit || R.account_status) ? btn('wake', a.id, 'Open again', 0) : ''}${R.account_end && !wait && a.status !== 'Closed' ? btn('end', a.number, 'Close for good') : ''}</div></td></tr>`; }), 'No accounts yet.');
+        <td><div class="as-row">${P.balances ? btn('statement', a.id, 'Statement') : ''}${open && R.deposit ? btn('deposit', a.number, 'Deposit') : ''}${open && R.withdraw ? btn('withdraw', a.number, 'Withdraw') : ''}${open && R.transfer ? btn('transfer', a.number, 'Transfer') : ''}${R.account_status && wait ? btn('ok', a.number, 'Approve', 0) : ''}${R.account_status && open ? btn('suspend', a.number, 'Suspend') : ''}${R.account_status && /Suspen/.test(a.status) ? btn('ok', a.number, 'Activate') : ''}${a.status === 'Dormant' && (R.deposit || R.edit || R.account_status) ? btn('wake', a.id, 'Open again', 0) : ''}${R.account_end && !wait && a.status !== 'Closed' ? btn('end', a.number, 'Close for good') : ''}</div></td></tr>`; }), 'No accounts yet.') + (K.extras?.holds(P) || '');
     },
+    reps: () => K.extras?.reps(P) || '',
     shares: () => grid(['Date', 'Number of shares', 'Price (ETB)', 'Together (ETB)', 'Kind', 'Status'], P.shares.map(s => `<tr><td>${day(s.at)}</td><td class="ld-r"><b>${num(s.count)}</b></td><td class="ld-r">${money(s.price)}</td><td class="ld-r">${money(s.total)}</td><td>${esc(s.category)}</td><td>${pill(s.status === 'Verified' ? 'Approved' : s.status, s.status === 'Verified' ? 'ok' : s.status === 'Pending' ? 'wait' : 'bad')}</td></tr>`), 'No shares yet.'),
     loans: () => `<div class="as-row" style="margin-bottom:14px">${P.rights.loan ? btn('newloan', '', 'New loan application', 0) : ''}</div>` + grid(['Loan', 'Amount (ETB)', 'Still owed (ETB)', 'Status', ''], P.loans.map(l => `<tr><td><b>${esc(l.product)}</b><div class="as-sub">${esc(l.number)}, ${day(l.at)}, ${num(l.months)} months</div></td><td class="ld-r">${money(l.amount)}</td><td class="ld-r"><b>${money(l.owed)}</b></td><td>${pill(l.status, LOAN[l.status])}${l.late ? `<div class="as-sub">${num(l.late)} days late</div>` : ''}</td><td>${btn('loan', l.id, 'Open')}</td></tr>`), 'No loans yet.'),
     collateral() {
@@ -83,12 +87,12 @@
     },
     changes: () => `<div class="as-row" style="margin-bottom:14px">${btn('history', '', 'All transactions')}</div>` + (P.changes ? grid(['When', 'Who', 'What', 'Changed'], P.changes.map(c => `<tr><td>${esc(when(c.at))}</td><td>${esc(c.who)}</td><td>${esc(c.what)}</td><td class="as-sub" style="overflow-wrap:anywhere">${esc(c.fields.map(f => f.replace(/_/g, ' ')).join(', '))}</td></tr>`), 'No changes recorded.') : '<p class="as-sub">Your access does not include the list of changes.</p>')
   };
-  const TABS = [['details', 'Details'], ['accounts', 'Accounts', () => P.accounts.length], ['shares', 'Shares'], ['loans', 'Loans', () => P.loans.length], ['collateral', 'Collateral', () => P.collateral.length], ['files', 'Files', () => P.files.length + Object.keys(DOC).filter(latest).length], ['changes', 'History']];
+  const TABS = [['details', 'Details'], ['accounts', 'Accounts', () => P.accounts.length], ['shares', 'Shares'], ['loans', 'Loans', () => P.loans.length], ['collateral', 'Collateral', () => P.collateral.length], ['reps', 'Representatives', () => (P.extra?.reps || []).filter(r => r.status === 'Active').length], ['files', 'Files', () => P.files.length + Object.keys(DOC).filter(latest).length], ['changes', 'History']];
 
   function draw() {
     const p = P, ph = latest('photo'), sum = (l, f) => l.reduce((s, x) => s + Number(f(x) || 0), 0), open = p.accounts.filter(a => a.status !== 'Closed'), good = p.shares.filter(s => s.status === 'Verified');
     const st = p.left_at ? ['Not a member any more', ''] : p.to_check ? ['ID to check', 'wait'] : ({ verified: ['ID checked', 'ok'], rejected: ['Refused', 'bad'], kyc_waiting: ['ID to check', 'wait'], pending: ['Not finished', 'wait'] })[p.status] || [p.status, 'review'];
-    page.innerHTML = `<div class="as-row" style="margin-bottom:12px"><button type="button" class="as-btn alt sm" data-back>Back</button></div>
+    page.innerHTML = `${TOP}
       <section class="dash-card ld-card"><div class="mp-head">${ph && url[ph.path] ? `<img class="mp-photo" src="${esc(url[ph.path])}" alt="Photo of ${esc(p.name)}">` : `<div class="mp-photo" aria-hidden="true">${esc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase())}</div>`}
         <div class="mp-who"><h2>${esc(p.name)}</h2><p>${esc([p.number, p.phone, p.branch].filter(Boolean).join(', '))}</p>${pill(...st)}${p.kind === 'individual' ? '' : pill(p.kind === 'mini_sacco' ? 'Mini-SACCO' : 'Institution', 'review')}${p.app ? pill('Uses the app', 'ok') : ''}${p.loans.some(l => l.late) ? pill('Loan late', 'bad') : ''}</div></div></section>`
       + K.tiles([['Savings', p.balances ? etb(sum(open, a => a.balance)) : 'Hidden', `${open.length} account${open.length === 1 ? '' : 's'}`], ['Shares', num(sum(good, s => s.count)), etb(sum(good, s => s.total))], ['Still owed on loans', etb(sum(p.loans, l => l.owed)), `${p.loans.filter(l => l.status === 'Active').length} running`], ['Collateral', etb(sum(p.collateral.filter(c => c.status === 'Active'), c => c.value)), `${p.collateral.length} recorded`]])
@@ -149,9 +153,10 @@
   };
   page.addEventListener('click', e => {
     if (e.target.closest('[data-back]')) return back();
+    if (e.target.closest('[data-home]')) { page.hidden = true; return window.navTo('dashboard'); }
     const t = e.target.closest('[data-tab]'), b = e.target.closest('[data-do]');
     if (t) { tab = t.dataset.tab; mark = null; draw(); page.querySelector(`[data-tab="${tab}"]`).focus({ preventScroll: true }); }
-    if (b) Promise.resolve(DO[b.dataset.do](b.dataset.id)).catch(x => say(x.message, true));
+    if (b) Promise.resolve().then(() => (DO[b.dataset.do] || K.extras.DO[b.dataset.do])(b.dataset.id, P, load, url)).catch(x => say(x.message, true));
   });
   page.addEventListener('keydown', e => { const i = TABS.findIndex(t => t[0] === tab), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key]; if (e.target.closest('[data-tab]') && n != null) { e.preventDefault(); page.querySelector(`[data-tab="${TABS[(n + TABS.length) % TABS.length][0]}"]`).click(); } });
 
