@@ -113,7 +113,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
-            <span>Auditing</span>
+            <span>Auditing</span><span class="cbs-nav-badge" data-ld-badge="aml" hidden></span>
           </button>
           <button type="button" class="cbs-nav-item" id="cbsNavReports" onclick="navTo('reportsView')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
@@ -1215,6 +1215,7 @@
             <button type="button" class="pay-sub-btn" data-audit-tab="audited" onclick="openAuditTab('audited', this)">Audited</button>
             <button type="button" class="pay-sub-btn" data-audit-tab="discrepant" onclick="openAuditTab('discrepant', this)">Discrepant <span class="pay-sub-badge" id="auditDiscCount" hidden>0</span></button>
             <button type="button" class="pay-sub-btn" data-audit-tab="unaudited" onclick="openAuditTab('unaudited', this)">Unaudited</button>
+            <button type="button" class="pay-sub-btn" data-audit-tab="aml" onclick="openAuditTab('aml', this)">Money Laundering <span class="pay-sub-badge" data-ld-badge="aml" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-audit-tab="hoOverview" onclick="openAuditTab('hoOverview', this)">HO Overview</button>
             <button type="button" class="pay-sub-btn" data-audit-tab="hoAudited" onclick="openAuditTab('hoAudited', this)">HO Audited</button>
             <button type="button" class="pay-sub-btn" data-audit-tab="hoDiscrepant" onclick="openAuditTab('hoDiscrepant', this)">HO Discrepant</button>
@@ -1226,6 +1227,7 @@
 
           <!-- 2. AUDITED / DISCREPANT / UNAUDITED (BRANCH & HO) -->
           <div id="auditPaneList" class="audit-pane" hidden></div>
+          <div id="auditPaneAml" class="audit-pane" hidden></div>
         </section>
 
         <!-- REGULATORY & CBS REPORTS -->
@@ -2085,6 +2087,8 @@
 <script src="js/app-payments.js"></script>
 <script src="js/back-date.js"></script>
 <script src="js/member-profile.js"></script>
+<script src="js/dormant.js"></script>
+<script src="js/laundering.js"></script>
 <script src="js/mass-transfer.js"></script>
 
 </body>

@@ -496,6 +496,7 @@
     window.vxKit.equipmentRules?.(el, o);
     window.vxKit.tillRules?.(el, o);
     window.vxKit.loanChangeRules?.(el, o);
+    window.vxKit.dormantRules?.(el, o);
     window.vxKit.provisionRules?.(el, o);
     window.vxKit.exitRules?.(el, o);
     const saving = document.createElement('div'); el.appendChild(saving);
@@ -1182,7 +1183,7 @@
     if (!reports) Object.values(FIN_PANES).forEach(id => { document.getElementById(id).hidden = id !== FIN_PANES.costs; });
     show('cbsNavPayment', any('finance.deposit', 'finance.withdrawal', 'finance.transfer', 'finance.fee', 'branch.approve'));
     show('cbsNavLoan', any('loans.process_branch', 'loans.extend', 'finance.disburse_loan') || !!me().committee_members?.is_active);
-    show('cbsNavAudit', any('audit.read_only'));
+    show('cbsNavAudit', any('audit.read_only', 'aml.check'));
     show('cbsNavReports', true);
   }
 
