@@ -1183,7 +1183,7 @@
     document.querySelectorAll('#finSubBar [data-fin-tab]').forEach(b => { b.hidden = !reports && !['costs', 'budget'].includes(b.dataset.finTab) && !(b.dataset.finTab === 'badLoans' && can('finance.provision')) && !(b.dataset.finTab === 'assets' && can('finance.costs')); if (!reports) b.classList.toggle('active', b.dataset.finTab === 'costs'); });
     if (!reports) Object.values(FIN_PANES).forEach(id => { document.getElementById(id).hidden = id !== FIN_PANES.costs; });
     show('cbsNavPayment', any('finance.deposit', 'finance.withdrawal', 'finance.transfer', 'finance.fee', 'branch.approve'));
-    show('cbsNavLoan', any('loans.process_branch', 'loans.extend', 'finance.disburse_loan') || !!me().committee_members?.is_active);
+    show('cbsNavLoan', any('loans.process_branch', 'loans.extend', 'finance.disburse_loan', 'collateral.approve', 'collateral.rules') || !!me().committee_members?.is_active);
     show('cbsNavAudit', any('audit.read_only', 'aml.check'));
     show('cbsNavReports', true);
   }
