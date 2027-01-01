@@ -39,7 +39,7 @@
   K.chooseFiles = kind => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = { pdf: 'application/pdf', picture: 'image/*' }[kind] || 'image/*,application/pdf'; i.multiple = true; i.onchange = () => res([...i.files].slice(0, 10)); i.oncancel = () => res([]); i.click(); });
 
   // How many of the needed papers are there, and where the approval stands. c: what collateral_state gives.
-  K.paperPill = c => { const n = c.needed.length - c.missing.length; return pill(`${n} of ${c.needed.length} papers`, c.missing.length ? 'wait' : 'ok'); };
+  K.paperPill = (c, files) => { const n = c.needed.filter(p => files.some(f => f.paper === p)).length, x = c.needed.length - c.missing.length - n; return pill(`${n} of ${c.needed.length} papers${x > 0 ? `, ${x} by exception` : ''}`, c.missing.length ? 'wait' : 'ok'); };
   K.checkPill = c => c.status === 'Approved' ? pill('Approved', 'ok') : c.status === 'Refused' ? pill('Refused', 'bad') : pill(c.ready ? 'To approve' : 'Papers missing', 'wait');
   K.ended = d => { const u = d?.extras?.insured_until || Object.entries(d?.details || {}).find(([k, v]) => /insurance valid until/i.test(k) && /^\d{4}-\d\d-\d\d$/.test(v))?.[1], t = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Addis_Ababa' }); return [u && u < t && 'Insurance ended', d?.extras?.valid_until && d.extras.valid_until < t && 'Ended'].filter(Boolean); };
   // The papers and the approval of one collateral. o: { id, name, code, member, papers, files, check, can, done, again }, again gives { files, check }
@@ -52,7 +52,7 @@
         c.status === 'Approved' ? `Approved${by}.${c.note ? ` ${esc(c.note)}` : ''}` : c.status === 'Refused' ? `Refused${by}. ${esc(c.note || '')} Change the collateral to ask again.` : !c.ready ? `${c.missing.length} needed paper${c.missing.length === 1 ? ' is' : 's are'} missing, so a loan with this collateral cannot be approved.` : `Waits for the approval of the ${esc(c.who)}.`,
         c.status === 'Waiting' && c.mine ? 'You entered it, or it is yours, so another person decides.' : '',
         c.waived.length ? `Exception by ${esc(c.waived_by || '')}: ${c.waived.map(esc).join('; ')}. ${esc(c.waive_note || '')}` : ''].filter(Boolean);
-      d.querySelector('[data-state]').innerHTML = `<div class="gu-box" style="margin-bottom:12px"><div class="as-row" style="margin-bottom:6px">${K.paperPill(c)}${K.checkPill(c)}</div>${lines.map(l => `<div>${l}</div>`).join('')}
+      d.querySelector('[data-state]').innerHTML = `<div class="gu-box" style="margin-bottom:12px"><div class="as-row" style="margin-bottom:6px">${K.paperPill(c, files)}${K.checkPill(c)}</div>${lines.map(l => `<div>${l}</div>`).join('')}
         ${c.can_review || c.can_waive && (c.missing.length || c.waived.length) ? `<div class="as-row" style="margin-top:10px">${c.can_review && c.ready ? '<button type="button" class="as-btn sm" data-yes>Approve collateral</button>' : ''}${c.can_review ? '<button type="button" class="as-btn alt sm" data-no>Refuse</button>' : ''}${c.can_waive && (c.missing.length || c.waived.length) ? '<button type="button" class="as-btn alt sm" data-except>Exception for missing papers</button>' : ''}</div>` : ''}</div>`;
     };
     d.querySelector('[data-state]').onclick = async e => {
