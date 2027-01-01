@@ -27,6 +27,8 @@
   const account = v => { v = v.replace(/\s/g, ''); const n = /^\d+(\.\d+)?E\+?\d+$/i.test(v) ? Number(v) : NaN; return Number.isSafeInteger(n) ? String(n) : v.replace(/^(\d+)\.0+$/, '$1'); };
   const amount = v => { v = v.replace(/^ETB|[\s,]/gi, ''); const n = Number(v); return v && Number.isFinite(n) && Math.abs(n * 100 - Math.round(n * 100)) < 1e-6 ? n.toFixed(2) : v; };
 
+  K.fileTools = { csv, account, amount };
+
   async function readFile(f) {
     if (f.size > 2 * 1024 * 1024) throw new Error('The file is larger than 2 MB');
     if (/\.xls$/i.test(f.name)) throw new Error('This is an old Excel file. Save it as .xlsx and choose it again');
