@@ -10,11 +10,13 @@ alter table public.org_settings add column if not exists risk_limits jsonb not n
 alter table public.accounts add column if not exists joint_rule text;
 alter table public.accounts drop constraint if exists accounts_joint_rule_check;
 alter table public.accounts add constraint accounts_joint_rule_check check (joint_rule in ('any', 'all'));
+-- Both tables below have a key of their own. A key of two links would read as a second way from one table to the other, and the sign-in could not choose.
 create table if not exists public.account_holders (
+  id uuid primary key default gen_random_uuid(),
   account_id uuid not null references public.accounts(id) on delete cascade,
   member_id uuid not null references public.members(id) on delete restrict,
   since timestamptz not null default now(),
-  primary key (account_id, member_id)
+  unique (account_id, member_id)
 );
 create index if not exists idx_account_holders_member on public.account_holders(member_id);
 create table if not exists public.joint_requests (
@@ -65,6 +67,7 @@ alter table public.loans add column if not exists group_id uuid references publi
 create index if not exists idx_loans_group on public.loans(group_id) where group_id is not null;
 
 create table if not exists public.staff_targets (
+  id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
   branch_id uuid not null references public.branches(id) on delete restrict,
   month date not null check (extract(day from month) = 1),
@@ -72,7 +75,7 @@ create table if not exists public.staff_targets (
   target numeric(14,2) not null check (target >= 0),
   set_by uuid references public.profiles(id) on delete set null,
   set_at timestamptz not null default now(),
-  primary key (user_id, branch_id, month, kind)
+  unique (user_id, branch_id, month, kind)
 );
 create index if not exists idx_staff_targets_branch on public.staff_targets(branch_id, month);
 
