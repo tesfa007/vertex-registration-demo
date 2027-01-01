@@ -77,7 +77,8 @@
 
   /* ---------- menu badges ---------- */
   const BADGES = {
-    transactions: w => [(w.transactions || 0) + (w.notices || 0) + (w.transfers || 0) + (w.tills || 0), `${w.transactions || 0} for a second person, ${w.notices || 0} payments from the app, ${w.transfers || 0} transfer files, ${w.tills || 0} times cash or a till count to confirm`],
+    standing: w => [w.standing, 'standing orders waiting for you'],
+    transactions: w => [(w.transactions || 0) + (w.notices || 0) + (w.transfers || 0) + (w.tills || 0) + (w.standing || 0), `${w.transactions || 0} for a second person, ${w.notices || 0} payments from the app, ${w.transfers || 0} transfer files, ${w.standing || 0} standing orders, ${w.tills || 0} times cash or a till count to confirm`],
     tills: w => [w.tills, 'times cash or a till count to confirm'],
     transfers: w => [w.transfers, 'transfer files waiting for another person'],
     notices: w => [w.notices, 'payments from the app to check'],
@@ -502,7 +503,7 @@
     custRep: ['member_kind', 'member_gender', 'member_month', 'member_channel', 'members_left', 'unchecked_accounts'], acctRep: ['savings', 'top_savers'], shareRep: ['shareholders', 'tx_share_purchase', 'tx_share_refund'], onboardRep: ['member_month', 'member_channel']
   };
   const GROUP_NOTE = {
-    nbeRep: ['National Bank forms', 'These reports hold the figures that go on the official forms.'],
+    nbeRep: ['More reports', 'These general reports help to check the figures above.'],
     amlRep: ['Money laundering checks', 'These lists use the limits of the rules. The cases, and what was checked, are under Auditing, Money Laundering.'],
     loanRep: ['Late payments', 'Loans whose whole term has ended are listed under Loans past their term. Late loans by age shows how many days every loan is late.']
   };
@@ -516,7 +517,11 @@
     $id('repPaneCatalog').replaceChildren();
     paint();
   };
-  const reports = box => reportPane('rep-' + repTab, GROUPS[repTab], { before: GROUP_NOTE[repTab] ? note(...GROUP_NOTE[repTab]) : '' })(box);
+  const reports = async box => {
+    if (repTab === 'nbeRep') { const all = document.createElement('div'), more = document.createElement('div'); box.append(all, more); await K.nbeFigures(all); box = more; }
+    return reportGroup(box);
+  };
+  const reportGroup = box => reportPane('rep-' + repTab, GROUPS[repTab], { before: GROUP_NOTE[repTab] ? note(...GROUP_NOTE[repTab]) : '' })(box);
 
   /* ---------- which pane shows what ---------- */
   const say2 = (t, x) => async box => { box.innerHTML = note(t, x); };
@@ -537,12 +542,12 @@
     payPaneOverview: payOverview, payPaneDop: async box => { const tills = document.createElement('div'), report = document.createElement('div'); box.append(tills, report); await K.tills(tills); if (['branch.reports', 'audit.read_only', 'finance.deposit', 'finance.withdrawal'].some(can)) await reportPane('dop', ['cash_officer'], { today: true })(report); },
     payPaneBackdate: box => K.backDate(box),
     payPaneClaims: box => K.claims(box),
-    payPaneMass: box => K.massTransfer(box),
+    payPaneMass: box => K.massTransfer(box), payPaneStanding: box => K.standingOrders(box),
     loanPaneOverview: loanOverview, ldCommittee: committee, loanPanePerformance: performance,
     loanPaneCollateral: box => window.vxCollateralDesk(box), loanPaneColCat: registerPane('collateral_category', ''), loanPaneColRules: box => window.vxKit.collateralRules(box), loanPaneLoanCat: registerPane('loan_category', ''),
     loanPaneGroups: registerPane('loan_group', 'A list only. Loans are given to single members.'), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
     loanPaneConfig: say2('Loan settings', 'Interest is set per product under Loan Portfolio, Products. The levels of a product set the largest loan, the longest term and the savings and shares needed. A Super Admin chooses in Admin, Transactions whether a loan that does not meet them is refused or shown to the committee. The votes needed for each loan are shown under Credit Committee; members are chosen under Admin, Users. The number of votes is fixed. The penalty, the steps for late loans and the extension are set in Admin, Transactions. Late loans are listed under Loan Performance.'),
-    loanPaneRequests: box => window.vxInstantRequests(box), loanPaneSteps: box => window.vxLoanDesk(box), loanPaneChanges: box => window.vxLoanChanges(box),
+    loanPaneRequests: box => window.vxInstantRequests(box), loanPaneSteps: box => window.vxLoanDesk(box), loanPaneChanges: box => window.vxLoanChanges(box), loanPaneCollect: box => window.vxCollectionList(box),
     auditPaneOverview: auditOverview, auditPaneList: auditList, repPaneCatalog: reports, repPaneDaily: box => window.vxDailyReports(box)
   };
   K.costKinds = registerPane('cost_type', 'The choices when a cost is recorded. Approved costs keep their name when the list changes.', 'finPaneCosts');
@@ -585,6 +590,7 @@
 
   // What the loan policy says about the chosen product and guarantee.
   function loanInfo(p, g) {
+    K.sectorChoice?.(p);
     const box = $id('loanAppInfo'), d = p?.data || {}, lines = t => `<ul>${String(t || '').split('\n').filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
     box.hidden = !p;
     $id('loanAppRateBox').hidden = d.agreed !== 'Yes';
