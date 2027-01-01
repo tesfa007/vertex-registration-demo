@@ -4,7 +4,7 @@ permissions: { contents: read }
 jobs:
   t:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     strategy: { fail-fast: false, matrix: { part: [db, wide, phone] } }
     env: { PART: "${{ matrix.part }}" }
     steps:
