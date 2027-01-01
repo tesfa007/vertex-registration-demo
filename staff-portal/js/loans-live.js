@@ -201,6 +201,9 @@
   window.decideLoanApp = async function (id, approve) {
     const f = LOAN_FILES.find(x => x.id === id);
     if (!live() || !f) return note('Reload the page and try again. Nothing was saved.');
+    // Collateral that is not in order stops the loan. The committee cannot make an exception, so the window with the details opens.
+    const stop = approve && f.notes.filter(n => /^Collateral .*(waits for the approval|was refused)/.test(n) || /^Collateral .*papers are missing/.test(n) && window.vxKit.colRules().papers === 'stop');
+    if (stop && stop.length) { note(`This loan cannot be approved yet. ${stop[0]}`, true); return window.vxLoanPolicy(f._dbId).catch(x => note(x.message, true)); }
     const said = await window.vxKit.sure(approve ? 'Vote to approve this loan?' : 'Vote to refuse this loan?', {
       list: [['Loan', f.id], ['Member', f.customer], ['Amount', 'ETB ' + etb(f.reqAmt)]], text: 'A vote cannot be changed later.',
       html: approve && f.notes.length ? `<p style="margin-top:12px"><b>Loan policy: not met yet</b></p><ul style="margin:4px 0 0;padding-left:18px">${f.notes.map(n => `<li>${window.vxKit.esc(n)}</li>`).join('')}</ul>` : '',
