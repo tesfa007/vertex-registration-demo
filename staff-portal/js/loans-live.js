@@ -181,6 +181,8 @@
     if (!q) return note('Enter the member number, phone or name');
     if (amt <= 0) return note('Enter a valid loan amount');
     if (term < 1) return note('Enter a valid term in months');
+    const sector = document.getElementById('loanAppSector')?.value || '';
+    if (!sector) return note('Choose the sector, what the money is used for');
     // An exact match first; a part of the number only when it fits one member.
     const part = REG_CUSTOMERS.filter(c => String(c.id).toLowerCase().includes(q) || c.accounts?.some(a => a.no === q));
     const cust = REG_CUSTOMERS.find(c => [c.id, c.phone, c.name].some(x => String(x || '').toLowerCase() === q)) || (part.length === 1 ? part[0] : null);
@@ -191,6 +193,8 @@
     const { data: made, error } = await sbc().rpc('create_loan_application', { p_account_id: accs[0].id, p_product_type: prod, p_principal: amt, p_term_months: term, p_interest_rate: rate,
       p_purpose: (document.getElementById('loanAppPurpose')?.value || '').trim() || null, p_collateral: document.getElementById('loanAppCol')?.value || null });
     if (error) return note('Could not submit application: ' + error.message, true);
+    const { error: serr } = await sbc().rpc('set_loan_sector', { p_loan: made.id, p_sector: sector });
+    if (serr) note('The application is saved, but not its sector: ' + serr.message, true);
     note(`Application for ${cust.name} submitted to the Credit Committee at ${made.rate}% per year` + (made.notes.length ? `. Conditions not met: ${made.notes.length}. The committee will see them` : ''));
     ['loanAppMem', 'loanAppRate', 'loanAppAmt', 'loanAppTerm', 'loanAppPurpose'].forEach(id => { const x = document.getElementById(id); if (x) x.value = ''; });
     await loadLoans();

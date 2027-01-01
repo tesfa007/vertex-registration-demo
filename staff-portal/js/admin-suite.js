@@ -493,6 +493,8 @@
     await window.vxGeneralManager?.(el, o);
     lateRules(el, o);
     window.vxKit.autoPayRules?.(el, o);
+    window.vxKit.standingRules?.(el, o);
+    window.vxKit.sectorRules?.(el, o);
     window.vxKit.costRules?.(el, o);
     window.vxKit.budgetRules?.(el, o);
     window.vxKit.equipmentRules?.(el, o);
