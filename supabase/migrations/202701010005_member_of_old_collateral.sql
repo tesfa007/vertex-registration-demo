@@ -28,7 +28,8 @@ begin
     if m.id is null or m.kyc_status <> 'verified' then raise exception 'The ID of this member is not checked yet' using errcode = '22023'; end if;
     if exists (select 1 from public.member_collateral c where c.item_id = r.id and c.member_id <> m.id) or exists (select 1 from public.loan_guarantees g where g.item_id = r.id and g.status = 'Accepted' and g.member_id <> m.id) or exists (select 1 from public.loans x where x.collateral_id = r.id and x.member_id <> m.id) then
       raise exception 'This collateral is already used for another member' using errcode = '22023'; end if;
-    if not coalesce(public.may_enter_guarantee(r.branch_id) and public.may_enter_guarantee(m.branch_id), false) then raise exception 'This member belongs to another branch' using errcode = '42501'; end if;
+    if not coalesce(public.may_enter_guarantee(r.branch_id), false) then raise exception 'Your access does not include collateral of this branch' using errcode = '42501'; end if;
+    if not coalesce(public.may_enter_guarantee(m.branch_id), false) then raise exception 'This member belongs to another branch' using errcode = '42501'; end if;
     v_branch := coalesce(m.branch_id, r.branch_id);
   end if;
   if v_branch is null then raise exception 'Choose the member or the branch' using errcode = '22023'; end if;
