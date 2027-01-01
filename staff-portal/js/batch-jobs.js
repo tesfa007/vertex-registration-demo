@@ -27,6 +27,7 @@
     staff_message: { group: 'Staff', name: 'Send a message to staff', help: 'It arrives under Messages, in your name.', branch: true, start: { pattern: 'weekly', week_day: 1, time: '08:00' } },
     savings_interest: { group: 'Finance', name: 'Prepare the savings interest of last month', help: 'Only prepares the list. No money moves until the list is approved under Finance, Interest and Dividends.', start: { pattern: 'monthly', month_day: 1, time: '06:00' } },
     auto_repay: { group: 'Finance', name: 'Take loan payments from savings', help: 'Only for loans where the member agreed, in the app or on paper at the branch. It takes what is due that day, and tries again the next day when there is not enough money.', only: 'daily', branch: true, start: { pattern: 'daily', time: '07:00' } },
+    standing_orders: { group: 'Finance', name: 'Send standing orders', help: 'Fixed transfers that members asked for and another person approved. Each payment day is sent once. When money is missing it tries again on the next days.', only: 'daily', branch: true, start: { pattern: 'daily', time: '08:00' } },
     backup_reminder: { group: 'System', name: 'Remind Super Admins of the backup', help: 'Only when the last backup is too old.', days: ['Last backup older than (days)', 7], start: { pattern: 'weekly', week_day: 5, time: '15:00' } },
     tidy: { group: 'System', name: 'Remove old codes and read notifications', help: 'Removes codes that no longer work and notifications that were read. Accounts, transactions and the audit log are never touched.', days: ['Keep read notifications for (days)', 180], start: { pattern: 'monthly', month_day: 1, time: '02:00' } }
   };
@@ -49,7 +50,7 @@
       edit ? '<button type="button" class="as-btn sm" data-do="new">New batch job</button>' : '')
       + (edit && left.length ? card('Ready-made jobs', 'Press one, check the time and save', `<div class="bj-start">${left.map(([k, x]) => `<button type="button" data-kind="${k}"><b>${esc(x.name)}</b><small>${esc(x.help)}</small></button>`).join('')}</div>`) : '')
       + card('Results', 'The latest 50 runs', runs.length ? `<div class="as-table-wrap"><table class="dash-table bj-table"><thead><tr><th>When</th><th>Job</th><th>Result</th><th>Started by</th></tr></thead><tbody>${runs.map(r => `<tr><td>${esc(when(r.at))}</td><td><b>${esc(r.name)}</b></td><td>${pill(r.status, RUN[r.status] || '')}<br><small>${esc(r.text)}</small></td><td>${r.by ? esc(r.by) : 'The system'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="as-empty">Nothing has run yet.</p>')
-      + `<p class="bj-sub" style="margin:0 4px 20px">Interest and late payment penalties of loans need no job. The system counts them every day. Only one job moves money: Take loan payments from savings, and only where the member agreed. Member messages go to the app, not by SMS.</p>`;
+      + `<p class="bj-sub" style="margin:0 4px 20px">Interest and late payment penalties of loans need no job. The system counts them every day. Only two jobs move money: Take loan payments from savings, and Send standing orders. Both only where the member agreed. Member messages go to the app, not by SMS.</p>`;
   }
   async function load() { data = await rpc('batch_page'); if (home) draw(); }
 
