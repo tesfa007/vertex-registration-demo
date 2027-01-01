@@ -31,7 +31,7 @@
   async function load(id = P?.id) {
     const mine = ++turn;
     try {
-      const d = await rpc('member_profile', { p_member: id }), paths = [...d.docs, ...d.files].map(f => f.path), u = {};
+      const [d, extra] = await Promise.all([rpc('member_profile', { p_member: id }), rpc('member_extras', { p_member: id }).catch(() => null)]); d.extra = extra; const paths = [...new Set([...d.docs, ...d.files, ...(extra?.reps || [])].map(f => f.path))], u = {};
       if (paths.length) ((await sb().storage.from('member-docs').createSignedUrls(paths, 900)).data || []).forEach(x => { if (x?.signedUrl) u[x.path] = x.signedUrl; });
       if (mine !== turn) return; P = d; url = u; draw();
     } catch (e) { if (mine === turn) { page.innerHTML = `<p class="as-err" role="alert">${esc(e.message)}</p><button type="button" class="as-btn alt" data-back>Back</button>`; } }
@@ -56,7 +56,7 @@
       return `<div class="as-row" style="margin-bottom:14px">${R.edit ? btn('edit', '', 'Change details', 0) : ''}${btn('check', '', p.status === 'verified' && !p.to_check ? 'ID and documents' : 'Check ID')}${R.app ? btn('app', '', 'Mobile app') : ''}</div>`
         + (p.own ? '<p class="ld-note">This is your own membership, so another officer must change it.</p>' : '')
         + (v ? set('Institution', facts([['TIN', v.tin], ['Kind of work', v.sector], ['Workers or members', v.workers], ['Contact person', v.contact_name], ['Position', v.contact_role], ['Email', v.email], ['Second person who signs', [v.signatory_name, v.signatory_role].filter(Boolean).join(', ')], ['Phone', p.phone]]))
-          : set('Person', facts([['Full name', p.name], ['Sex', p.gender], ['Date of birth', day(p.born)], ['ID type', p.id_type], ['ID number', p.id_number], ['ID issued', m.issue], ['ID expires', m.expiry], ['Marital status', m.mar], ['Education', m.edu], ['Occupation', p.occupation], ['Workplace', m.work], ['Works for', p.employer]])))
+          : set('Person', facts([['Full name', p.name], ['Sex', p.gender], ['Date of birth', day(p.born)], ['ID type', p.id_type], ['ID number', p.id_number], ['ID issued', m.issue], ['ID expires', m.expiry], ['Marital status', m.mar], ['Education', m.edu], ['Mother’s full name', m.mother], ['Occupation', p.occupation], ['Workplace', m.work], ['Works for', p.employer], ['Monthly income', m.income && etb(m.income)], ['Income comes from', m.income_src], ['Disability', m.disability]])))
         + set('Address and contact', facts([['Phone', p.phone], ['Email', v ? null : m.email], ['Region or city', p.city], ['Sub-city', p.subcity], ['Woreda', p.woreda], ['Kebele', m.kebele], ['House number', m.house], ['P.O. box', m.pobox]]))
         + (v ? '' : set('Emergency contact', facts([['Name', m.sos], ['Phone', m.sos_phone], ['City or sub-city', m.sos_city]])) + set('Heirs', grid(['Name', 'Relationship', 'Share', 'Phone'], p.heirs.map(h => `<tr><td><b>${esc(h.name)}</b></td><td>${esc(h.rel || '')}</td><td>${h.share ? esc(h.share) + '%' : ''}</td><td>${esc(h.phone || '')}</td></tr>`), 'No heir recorded.')))
         + set('Membership', facts([['Member number', p.number], ['Branch', p.branch], ['Member since', day(p.joined)], ['Registered by', p.by || 'The member, or not recorded'], ['Mobile app', p.app ? 'Has a sign-in' : 'Not connected'], p.left_at && ['Left on', day(p.left_at)]]));
@@ -64,8 +64,9 @@
     accounts() {
       const R = P.rights;
       return `<div class="as-row" style="margin-bottom:14px">${R.new_account ? btn('newacc', '', 'New account', 0) : ''}</div>` + grid(['Account', 'Balance (ETB)', 'Interest', 'Status', ''], P.accounts.map(a => { const wait = ['Pending', 'New'].includes(a.status), open = a.status === 'Verified'; return `<tr${a.number === mark ? ' class="mp-on"' : ''}><td><b>${esc(a.category)}</b><div class="as-sub">${esc(a.number)}, ${esc(a.type)}, opened ${day(a.opened)}${a.matures ? `, until ${day(a.matures)}` : ''}</div></td><td class="ld-r"><b>${a.balance == null ? 'Hidden' : money(a.balance)}</b>${Number(a.reserved) ? `<div class="as-sub">${money(a.reserved)} reserved</div>` : ''}</td><td>${num(a.rate)}%</td><td>${state(a.status)}</td>
-        <td><div class="as-row">${P.balances ? btn('statement', a.id, 'Statement') : ''}${open && R.deposit ? btn('deposit', a.number, 'Deposit') : ''}${open && R.withdraw ? btn('withdraw', a.number, 'Withdraw') : ''}${open && R.transfer ? btn('transfer', a.number, 'Transfer') : ''}${R.account_status && wait ? btn('ok', a.number, 'Approve', 0) : ''}${R.account_status && open ? btn('suspend', a.number, 'Suspend') : ''}${R.account_status && /Suspen/.test(a.status) ? btn('ok', a.number, 'Activate') : ''}${a.status === 'Dormant' && (R.deposit || R.edit || R.account_status) ? btn('wake', a.id, 'Open again', 0) : ''}${R.account_end && !wait && a.status !== 'Closed' ? btn('end', a.number, 'Close for good') : ''}</div></td></tr>`; }), 'No accounts yet.');
+        <td><div class="as-row">${P.balances ? btn('statement', a.id, 'Statement') : ''}${open && R.deposit ? btn('deposit', a.number, 'Deposit') : ''}${open && R.withdraw ? btn('withdraw', a.number, 'Withdraw') : ''}${open && R.transfer ? btn('transfer', a.number, 'Transfer') : ''}${R.account_status && wait ? btn('ok', a.number, 'Approve', 0) : ''}${R.account_status && open ? btn('suspend', a.number, 'Suspend') : ''}${R.account_status && /Suspen/.test(a.status) ? btn('ok', a.number, 'Activate') : ''}${a.status === 'Dormant' && (R.deposit || R.edit || R.account_status) ? btn('wake', a.id, 'Open again', 0) : ''}${R.account_end && !wait && a.status !== 'Closed' ? btn('end', a.number, 'Close for good') : ''}</div></td></tr>`; }), 'No accounts yet.') + (K.extras?.holds(P) || '');
     },
+    reps: () => K.extras?.reps(P) || '',
     shares: () => grid(['Date', 'Number of shares', 'Price (ETB)', 'Together (ETB)', 'Kind', 'Status'], P.shares.map(s => `<tr><td>${day(s.at)}</td><td class="ld-r"><b>${num(s.count)}</b></td><td class="ld-r">${money(s.price)}</td><td class="ld-r">${money(s.total)}</td><td>${esc(s.category)}</td><td>${pill(s.status === 'Verified' ? 'Approved' : s.status, s.status === 'Verified' ? 'ok' : s.status === 'Pending' ? 'wait' : 'bad')}</td></tr>`), 'No shares yet.'),
     loans: () => `<div class="as-row" style="margin-bottom:14px">${P.rights.loan ? btn('newloan', '', 'New loan application', 0) : ''}</div>` + grid(['Loan', 'Amount (ETB)', 'Still owed (ETB)', 'Status', ''], P.loans.map(l => `<tr><td><b>${esc(l.product)}</b><div class="as-sub">${esc(l.number)}, ${day(l.at)}, ${num(l.months)} months</div></td><td class="ld-r">${money(l.amount)}</td><td class="ld-r"><b>${money(l.owed)}</b></td><td>${pill(l.status, LOAN[l.status])}${l.late ? `<div class="as-sub">${num(l.late)} days late</div>` : ''}</td><td>${btn('loan', l.id, 'Open')}</td></tr>`), 'No loans yet.'),
     collateral() {
@@ -83,7 +84,7 @@
     },
     changes: () => `<div class="as-row" style="margin-bottom:14px">${btn('history', '', 'All transactions')}</div>` + (P.changes ? grid(['When', 'Who', 'What', 'Changed'], P.changes.map(c => `<tr><td>${esc(when(c.at))}</td><td>${esc(c.who)}</td><td>${esc(c.what)}</td><td class="as-sub" style="overflow-wrap:anywhere">${esc(c.fields.map(f => f.replace(/_/g, ' ')).join(', '))}</td></tr>`), 'No changes recorded.') : '<p class="as-sub">Your access does not include the list of changes.</p>')
   };
-  const TABS = [['details', 'Details'], ['accounts', 'Accounts', () => P.accounts.length], ['shares', 'Shares'], ['loans', 'Loans', () => P.loans.length], ['collateral', 'Collateral', () => P.collateral.length], ['files', 'Files', () => P.files.length + Object.keys(DOC).filter(latest).length], ['changes', 'History']];
+  const TABS = [['details', 'Details'], ['accounts', 'Accounts', () => P.accounts.length], ['shares', 'Shares'], ['loans', 'Loans', () => P.loans.length], ['collateral', 'Collateral', () => P.collateral.length], ['reps', 'Representatives', () => (P.extra?.reps || []).filter(r => r.status === 'Active').length], ['files', 'Files', () => P.files.length + Object.keys(DOC).filter(latest).length], ['changes', 'History']];
 
   function draw() {
     const p = P, ph = latest('photo'), sum = (l, f) => l.reduce((s, x) => s + Number(f(x) || 0), 0), open = p.accounts.filter(a => a.status !== 'Closed'), good = p.shares.filter(s => s.status === 'Verified');
@@ -151,7 +152,7 @@
     if (e.target.closest('[data-back]')) return back();
     const t = e.target.closest('[data-tab]'), b = e.target.closest('[data-do]');
     if (t) { tab = t.dataset.tab; mark = null; draw(); page.querySelector(`[data-tab="${tab}"]`).focus({ preventScroll: true }); }
-    if (b) Promise.resolve(DO[b.dataset.do](b.dataset.id)).catch(x => say(x.message, true));
+    if (b) Promise.resolve().then(() => (DO[b.dataset.do] || K.extras.DO[b.dataset.do])(b.dataset.id, P, load, url)).catch(x => say(x.message, true));
   });
   page.addEventListener('keydown', e => { const i = TABS.findIndex(t => t[0] === tab), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key]; if (e.target.closest('[data-tab]') && n != null) { e.preventDefault(); page.querySelector(`[data-tab="${TABS[(n + TABS.length) % TABS.length][0]}"]`).click(); } });
 

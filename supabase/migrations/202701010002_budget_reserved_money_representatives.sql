@@ -336,7 +336,8 @@ create or replace function public.budget_state(p_branch uuid, p_head text, p_day
 declare s date := public.report_start('year', p_day); l jsonb; v_plan numeric; v_used numeric;
 begin
   select lines into l from public.year_budgets where branch_id = p_branch and starts_on = s and status = 'Approved';
-  if l is null then return null; end if;
+  -- Equipment is not a cost of the year, so it is not in the budget.
+  if l is null or exists (select 1 from public.register_items where kind = 'cost_type' and name = p_head and data->>'asset' = 'Yes') then return null; end if;
   select coalesce(sum((x->>'amount')::numeric), 0) into v_plan from jsonb_array_elements(l) x where x->>'class' = 'Expense' and x->>'head' = p_head;
   select coalesce(sum(amount), 0) into v_used from public.branch_costs where branch_id = p_branch and type_name = p_head and not is_asset and status in ('Pending', 'Completed') and paid_on >= s and paid_on < s + interval '1 year' and id is distinct from p_except;
   return jsonb_build_object('plan', v_plan, 'used', v_used, 'left', v_plan - v_used);
@@ -357,7 +358,7 @@ begin
     'can_prepare', b is not null and s >= v_now and w.id is null and public.may_prepare_budget(b), 'missing', case when b is null then (select count(*) from public.branches x where x.is_active and not exists (select 1 from public.year_budgets y where y.branch_id = x.id and y.starts_on = s and y.status = 'Approved')) end,
     'approved', case when c.id is not null then jsonb_build_object('number', c.number, 'by', (select full_name from public.profiles where id = c.prepared_by), 'reviewer', (select full_name from public.profiles where id = c.reviewed_by), 'at', c.reviewed_at, 'note', c.note) end,
     'waiting', case when w.id is not null then jsonb_build_object('id', w.id, 'number', w.number, 'lines', w.lines, 'note', w.note, 'by', (select full_name from public.profiles where id = w.prepared_by), 'at', w.prepared_at, 'can', public.may_approve_budget(b) and w.prepared_by is distinct from v_me, 'own', coalesce(w.prepared_by = auth.uid(), false)) end,
-    'heads', (select jsonb_agg(jsonb_build_array(q.class, q.head) order by q.class desc, q.head) from (select 'Income' as class, unnest(array['Loan interest income', 'Fee income']) as head union select 'Expense', name from public.register_items where kind = 'cost_type' and status = 'Active' union select 'Expense', 'Interest paid on savings'
+    'heads', (select jsonb_agg(jsonb_build_array(q.class, q.head) order by q.class desc, q.head) from (select 'Income' as class, unnest(array['Loan interest income', 'Fee income']) as head union select 'Expense', name from public.register_items where kind = 'cost_type' and status = 'Active' and data->>'asset' is distinct from 'Yes' union select 'Expense', 'Interest paid on savings'
         union select distinct l.class, l.head from public.ledger_lines l where l.class in ('Income', 'Expense') and l.day >= s - interval '1 year' and l.day < e and (b is null or l.branch_id = b)) q),
     'rows', (with plan as (select x->>'class' as class, x->>'head' as head, sum((x->>'amount')::numeric) as v from public.year_budgets y, jsonb_array_elements(y.lines) x where y.starts_on = s and y.status = 'Approved' and (b is null or y.branch_id = b) group by 1, 2),
         act as (select class, head, sum(case when (side = 'Credit') = (class = 'Income') then amount else -amount end) filter (where day >= s) as v, sum(case when (side = 'Credit') = (class = 'Income') then amount else -amount end) filter (where day < s) as before from public.ledger_lines where class in ('Income', 'Expense') and day >= s - interval '1 year' and day < e and (b is null or branch_id = b) group by 1, 2)

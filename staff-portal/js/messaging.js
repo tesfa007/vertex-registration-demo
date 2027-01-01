@@ -41,6 +41,7 @@
     waiting_cost: ['cbsNavFinance', () => { window.navTo('financeView'); window.openFinTab('costs'); }],
     exit: ['cbsNavRegistration', () => { window.navTo('regHub'); window.openRegModule('leaving', document.querySelector('[data-reg-mod=leaving]')); }],
     reserve: ['cbsNavFinance', () => { window.navTo('financeView'); window.openFinTab('profitLoss'); }],
+    budget: ['cbsNavFinance', () => { window.navTo('financeView'); window.openFinTab('budget'); }],
     bad: ['cbsNavFinance', () => { window.navTo('financeView'); window.openFinTab('badLoans'); }],
     assets: ['cbsNavFinance', () => { window.navTo('financeView'); window.openFinTab('assets'); }],
     waiting_password: ['cbsNavAdmin', () => { window.navTo('adminView'); K.openAdmin('users'); }],
@@ -86,7 +87,7 @@
     box.innerHTML = '<p class="as-empty">Loading</p>';
     let d;
     try { d = await rpc('my_notifications'); } catch (x) { box.innerHTML = `<p class="as-err">${esc(x.message)}</p>`; return; }
-    const kinds = KINDS.filter(k => k[2]()), goOf = n => /Leaving Members\.$/.test(n.body) ? 'exit' : /Finance, Bad Loans\.$/.test(n.body) ? 'bad' : /Finance, Asset Management\.$/.test(n.body) ? 'assets' : n.kind === 'waiting_cost' && /reserve/i.test(n.title) ? 'reserve' : /Auditing, Money Laundering\.$/.test(n.body) ? 'aml' : n.title.startsWith('Transfer file') ? 'mass' : n.title.startsWith('Payment from the app') ? 'app' : /Open Reports, Daily Reports\.$/.test(n.body) ? 'my_report' : n.kind;
+    const kinds = KINDS.filter(k => k[2]()), goOf = n => /Leaving Members\.$/.test(n.body) ? 'exit' : /Finance, Bad Loans\.$/.test(n.body) ? 'bad' : /Finance, Budget\.$/.test(n.body) ? 'budget' : /Finance, Asset Management\.$/.test(n.body) ? 'assets' : n.kind === 'waiting_cost' && /reserve/i.test(n.title) ? 'reserve' : /Auditing, Money Laundering\.$/.test(n.body) ? 'aml' : n.title.startsWith('Transfer file') ? 'mass' : n.title.startsWith('Payment from the app') ? 'app' : /Open Reports, Daily Reports\.$/.test(n.body) ? 'my_report' : n.kind;
     box.innerHTML = `<div data-list>${d.list.map(n => {
       const go = GO[goOf(n)], open = go && !document.getElementById(go[0])?.hidden;
       return `<div class="as-notice ${n.read_at ? '' : 'new'}"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><div class="ms-line"><span class="as-sub">${esc(when(n.created_at))}</span>${open ? `<button type="button" class="as-btn alt sm" data-go="${goOf(n)}">Open</button>` : ''}</div></div>`;

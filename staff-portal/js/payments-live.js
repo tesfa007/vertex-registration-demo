@@ -14,6 +14,8 @@
   }
   const text = id => (document.getElementById(id)?.value || '').trim() || null;
   const post = args => sbc().rpc('record_transaction', args);
+  // Who stands at the counter: the member, or a person the member allowed. Then the same payment goes through its own check.
+  const postBy = (rep, args) => rep ? sbc().rpc('pay_by_representative', { p_rep: rep.id, p_checked: true, ...args }) : post(args), at = rep => rep ? [['At the counter', `${rep.name} for the member`]] : [];
   const key = p => p + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
   const note = (m, bad) => { try { if (typeof showModuleNotice === 'function') return showModuleNotice(m); } catch (_) {} if (typeof showToast === 'function') showToast(m, !!bad); };
   const num = v => Number(String(v == null ? 0 : v).replace(/,/g, '')) || 0;
@@ -36,6 +38,7 @@
     let box = document.querySelector(`[data-accs="${id}"]`);
     if (!box) { box = document.createElement('fieldset'); box.className = 'vx-accs'; box.dataset.accs = id; field.after(box); box.addEventListener('change', e => choose(id, e.target.value)); }
     box.hidden = !st;
+    const way = { wdAcctPreview: 'withdraw', trSenderPreview: 'transfer' }[id]; if (way) st ? window.vxKit.counter?.draw(id, way, st.obj._dbId, box) : window.vxKit.counter?.hide(id);
     if (!st) return;
     const open = st.list.filter(a => a.status === 'Verified');
     box.innerHTML = `<legend>${PICK[id][1]}</legend>` + st.list.map(a => { const off = a.status !== 'Verified'; return `<label class="vx-acc${off ? ' off' : ''}"><input type="radio" name="acc-${id}" value="${esc(a.id)}" ${off ? 'disabled' : ''} ${st.acc?.id === a.id ? 'checked' : ''}><span><b>${esc(a.category)}</b><small>${esc(a.account_number)}${off ? ', ' + esc(a.status) : ''}</small></span><strong>${esc(amount(a.balance))}</strong></label>`; }).join('')
@@ -138,7 +141,7 @@
     }
     if (type === 'Withdraw') {
       const st = needAccount('wdAcctPreview'); if (!st) return;
-      const o = st.obj, acc = st.acc;
+      const o = st.obj, acc = st.acc, rep = window.vxKit.counter?.who('wdAcctPreview'); if (typeof rep === 'string') return note(rep, true);
       const amt = parseFloat(document.getElementById('wdAmt')?.value) || 0;
       if (amt <= 0) return note('Enter a valid withdrawal amount');
       const ch = document.getElementById('wdCh')?.value || 'Cash';
@@ -146,9 +149,10 @@
       if (!gref && window.vxOrg?.reference_required) return note('Enter the reference number');
       const prev = await freshBalance(st);
       if (amt > prev) return note(`Insufficient balance (Available: ETB ${prev.toLocaleString()})`);
-      if (!await askFirst('Request this withdrawal?', [['Member', who(o)], ['From account', accName(acc)], ['Amount', etbOf(amt)], ['Paid with', ch], ['Balance now', etbText(prev)], ['Balance after', after(prev, -amt)], ['Reference', gref], ['Description', text('wdDesc')]], 'Send request', 'Another officer must authorize it before the money is paid.')) return;
-      const { data, error } = await post({ p_type: 'withdrawal', p_key: key('wd'), p_account_id: acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref, p_note: text('wdDesc') });
+      if (!await askFirst('Request this withdrawal?', [['Member', who(o)], ...at(rep), ['From account', accName(acc)], ['Amount', etbOf(amt)], ['Paid with', ch], ['Balance now', etbText(prev)], ['Balance after', after(prev, -amt)], ['Reference', gref], ['Description', text('wdDesc')]], 'Send request', 'Another officer must authorize it before the money is paid.')) return;
+      const { data, error } = await postBy(rep, { p_type: 'withdrawal', p_key: key('wd'), p_account_id: acc.id, p_amount: amt, p_gateway: gw(ch), p_gateway_ref: gref, p_note: text('wdDesc') });
       if (error) return note('Withdrawal request failed: ' + error.message, true);
+      if (rep) window.vxKit.counter.clear('wdAcctPreview');
       const t = { ref: data.tx_ref, type: 'Withdraw', member: who(o), ch: gw(ch), amt, status: 'Needs Auth', _dbId: data.id, gref, note: data.narration };
       PAY_TRXNS.unshift(t);
       pendingWdTrxn = { ...t, member: `${who(o)}, account ${accName(acc)}`, prevBal: prev, newBal: prev };
@@ -162,15 +166,16 @@
     // Transfer
     const from = needAccount('trSenderPreview', 'account of the sender'); if (!from) return;
     const to = needAccount('trReceiverPreview', 'account of the receiver'); if (!to) return;
-    const s = from.obj, r = to.obj;
+    const s = from.obj, r = to.obj, rep = window.vxKit.counter?.who('trSenderPreview'); if (typeof rep === 'string') return note(rep, true);
     if (from.acc.id === to.acc.id) return note('Sender and receiver accounts must be different');
     const amt = parseFloat(document.getElementById('trAmt')?.value) || 0;
     if (amt <= 0) return note('Enter a valid transfer amount');
     const prev = await freshBalance(from);
     if (amt > prev) return note('Insufficient sender balance');
-    if (!await askFirst('Transfer this money?', [['From', who(s)], ['From account', accName(from.acc)], ['To', who(r)], ['To account', accName(to.acc)], ['Amount', etbOf(amt)], ['Sender balance after', after(prev, -amt)], ['Description', text('trNote')]], 'Transfer now', 'The money moves at once.')) return;
-    const { data, error } = await post({ p_type: 'transfer', p_key: key('trf'), p_account_id: from.acc.id, p_to_account_id: to.acc.id, p_amount: amt, p_note: text('trNote') });
+    if (!await askFirst('Transfer this money?', [['From', who(s)], ...at(rep), ['From account', accName(from.acc)], ['To', who(r)], ['To account', accName(to.acc)], ['Amount', etbOf(amt)], ['Sender balance after', after(prev, -amt)], ['Description', text('trNote')]], 'Transfer now', 'The money moves at once.')) return;
+    const { data, error } = await postBy(rep, { p_type: 'transfer', p_key: key('trf'), p_account_id: from.acc.id, p_to_account_id: to.acc.id, p_amount: amt, p_note: text('trNote') });
     if (error) return note('Transfer failed: ' + error.message, true);
+    if (rep) window.vxKit.counter.clear('trSenderPreview');
     const ref = data.tx_ref;
     const next = await freshBalance(from); await freshBalance(to);
     const member = `${who(s)} → ${who(r)}`;
