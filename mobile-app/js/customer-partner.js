@@ -17,7 +17,7 @@
   let last = null;
   const key = what => { if (last?.what !== what) last = { what, key: [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2, '0')).join('') }; return last.key; };
   const num = v => v.replace(/[^\d.]/g, '').replace(/(\..{0,2}).*/, '$1');
-  const field = (label, attrs, hint) => `<label class="vxq-l">${label}<input class="vxr-field" style="margin:6px 0 0" ${attrs}></label>${hint ? `<small style="display:block;margin-top:4px;opacity:.75">${hint}</small>` : ''}`;
+  const field = (label, attrs, hint) => `<label class="vxq-l">${label}<input class="vxr-field" style="display:block;width:100%;box-sizing:border-box;margin:6px 0 0" ${attrs}></label>${hint ? `<small style="display:block;margin-top:4px;opacity:.75">${hint}</small>` : ''}`;
   const money = 'inputmode="decimal" maxlength="12" autocomplete="off" placeholder="0.00"';
   const row = (l, v) => `<div class="vxi-row"><span>${l}</span><b>${v}</b></div>`;
   const err = (p, t) => { const e = p.querySelector('.vxi-err'); e.textContent = t; if (t) e.scrollIntoView({ block: 'nearest' }); };
@@ -26,11 +26,11 @@
   async function send(p, b, fn) { const t = b.textContent; b.disabled = true; b.textContent = 'Please wait…'; err(p, ''); try { return await fn(); } catch (e) { b.disabled = false; b.textContent = t; err(p, A.words(e)); return null; } }
 
   /* ---------- paying a shop ---------- */
-  async function shop(got) {
-    const s = await rpc('look_shop', { p_code: got.code });
+  async function shop(got, still) {
+    const s = await rpc('look_shop', { p_code: got.code }); if (!still()) return;
     closeScanModal();
     const free = appState.dashboard.savingsBalance;
-    const p = vxPanel('Pay ' + s.name, `${s.place ? `<p class="vxi-p">${esc(s.place)}</p>` : ''}${row('Shop code', esc(s.code))}${row('Your savings', etb(free))}
+    const p = box('Pay ' + s.name, `${s.place ? `<p class="vxi-p">${esc(s.place)}</p>` : ''}${row('Shop code', esc(s.code))}${row('Your savings', etb(free))}
       ${got.amount ? row('Amount', etb(got.amount)) + (got.bill ? row('Bill', esc(got.bill)) : '') : field('Amount (ETB)', 'data-amt ' + money, `Up to ${etb(s.move_max)} for one payment`) + field('Bill number (not required)', 'data-bill maxlength="30" autocomplete="off"')}
       <p class="vxi-err" role="alert"></p><button type="button" class="vxr-pay" data-ok>Pay</button>`);
     const am = p.querySelector('[data-amt]'), bill = p.querySelector('[data-bill]'), go = p.querySelector('[data-ok]');
@@ -40,7 +40,7 @@
       if (!(v > 0)) return err(p, 'Enter the amount.'); if (v > free) return err(p, 'You do not have enough savings for this payment.'); if (v > s.move_max) return err(p, `One payment can be up to ${etb(s.move_max)}.`); err(p, '');
       vxPin(`Pay ${etb(v)} to ${s.name}`, async () => {
         const r = await send(p, go, () => rpc('pay_shop', { p: { key: key(`p|${s.code}|${v}|${b}`), code: s.code, amount: String(v), from: appState.member.accountId, bill: b } })); if (!r) return;
-        last = null; p.remove(); await vxHome.reload(); openTxReceipt(r.tx_ref); A.text('recHead', 'Payment Successful');
+        last = null; p.remove(); await vxHome.reload(); receipt(r.tx_ref, 'Payment Successful', 'Paid at ' + s.name);
       });
     };
   }
@@ -53,7 +53,8 @@
   const stop = () => { turn++; light = false; stream?.getTracks().forEach(t => t.stop()); stream = null; frame.querySelector('video')?.remove(); };
   const take = async text => {
     const got = window.vxQr.parse(text); if (!got) { say('This is not the code of a Vertex shop.'); return false; }
-    stop(); say('One moment…'); try { await shop(got); say(''); } catch (e) { say(A.words(e)); } return true;
+    // The window may be closed while the shop is looked up. Then nothing opens.
+    stop(); const mine = turn, still = () => mine === turn; say('One moment…'); try { await shop(got, still); if (still()) say(''); } catch (e) { if (still()) say(A.words(e)); } return true;
   };
   async function camera() {
     stop(); const mine = turn; say('Hold the camera over the code of the shop.');
@@ -89,7 +90,9 @@
   const STATE = { Done: '', Waiting: 'Waits for the member', Refused: 'The member said no', 'No answer': 'No answer', 'Taken back': 'Taken back' }, WHAT = { in: 'Cash in', out: 'Cash out', pay: 'Payment' };
   const rows = x => x.rows.length ? x.rows.map(r => `<div class="vxi-row"><div><b class="vxq-left">${esc(r.who)}</b><span>${WHAT[r.kind]}${r.bill ? ', bill ' + esc(r.bill) : ''}, ${A.day(r.at, true)}${STATE[r.status] ? `. <span class="${r.status === 'Waiting' ? '' : 'vxq-no'}">${STATE[r.status]}</span>` : ''}</span></div><b>${etb(r.amount)}</b></div>`).join('') : '<p class="vxi-p">Nothing yet.</p>';
   const fail = e => vxHome.tell('Merchant', A.words(e));
-  const box = (title, html) => { const p = vxPanel(title, html); p.dataset.vxq = ''; return p; };
+  // What was wrong is forgotten as soon as something is typed.
+  const box = (title, html) => { const p = vxPanel(title, html); p.addEventListener('input', () => { const e = p.querySelector('.vxi-err'); if (e) e.textContent = ''; }, true); return p; };
+  const receipt = (ref, head, title) => { openTxReceipt(ref); A.text('recHead', head); A.text('recTitle', title); };
 
   async function merchant() {
     if (!ready()) return; let d; try { d = await rpc('my_partners'); } catch (e) { return fail(e); }
@@ -131,7 +134,7 @@
       vxPin(into ? `Take in ${etb(v)} for ${m.name}` : `Ask ${m.name} for ${etb(v)}`, async () => {
         const r = await send(p, go, () => rpc(into ? 'agent_take' : 'agent_ask', { p: { ...body, key: key(`${into}|${x.id}|${m.to}|${v}`) } })); if (!r) return;
         last = null; if (!into) return wait(r, v, m.name, d.minutes);
-        p.remove(); await vxHome.reload(); openTxReceipt(r.tx_ref); A.text('recHead', 'Cash taken in');
+        p.remove(); await vxHome.reload(); receipt(r.tx_ref, 'Cash taken in', 'For ' + m.name);
       });
     };
   }
@@ -181,7 +184,7 @@
     no.onclick = async () => { const r = await send(p, no, () => rpc('answer_cash_out', { p_id: a.id, p_yes: false })); if (r) { p.remove(); showToast('You said no. No money was moved.'); } };
     yes.onclick = () => vxPin(`Take out ${etb(a.amount)} at ${a.agent}`, async () => {
       const r = await send(p, yes, () => rpc('answer_cash_out', { p_id: a.id, p_yes: true })); if (!r) return;
-      p.remove(); await vxHome.reload(); openTxReceipt(r.tx_ref); A.text('recHead', 'Take your cash now');
+      p.remove(); await vxHome.reload(); receipt(r.tx_ref, 'Take your cash now', 'Cash from ' + a.agent);
     });
   }
   window.openMerchant = merchant;
