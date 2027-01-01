@@ -495,6 +495,9 @@
     window.vxKit.autoPayRules?.(el, o);
     window.vxKit.standingRules?.(el, o);
     window.vxKit.sectorRules?.(el, o);
+    window.vxKit.groupRules?.(el, o);
+    window.vxKit.openingRules?.(el, o);
+    window.vxKit.riskRules?.(el, o);
     window.vxKit.costRules?.(el, o);
     window.vxKit.budgetRules?.(el, o);
     window.vxKit.equipmentRules?.(el, o);

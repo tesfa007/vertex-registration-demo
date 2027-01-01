@@ -86,16 +86,17 @@
     write_offs: w => [(w.write_offs || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
     entries: w => [w.entries, 'ledger entries waiting for you'], banks: w => [w.banks, 'bank checks waiting for you'],
     costs: w => [w.costs, 'costs waiting for you'], postings: w => [w.postings, 'interest or dividend lists waiting for you'], reserves: w => [w.reserves, 'legal reserve waiting for you'], provisions: w => [w.provisions, 'amounts for bad loans waiting for you'], equipment: w => [w.equipment, 'losses of value of equipment waiting for you'],
-    finance: w => [(w.costs || 0) + (w.budgets || 0) + (w.postings || 0) + (w.reserves || 0) + (w.provisions || 0) + (w.equipment || 0) + (w.entries || 0) + (w.banks || 0), `${w.costs || 0} costs, ${w.entries || 0} ledger entries, ${w.banks || 0} bank checks, ${w.postings || 0} interest or dividend lists, ${w.reserves || 0} legal reserves, ${w.provisions || 0} amounts for bad loans and ${w.equipment || 0} losses of value of equipment waiting for you`],
+    finance: w => [(w.costs || 0) + (w.budgets || 0) + (w.postings || 0) + (w.reserves || 0) + (w.provisions || 0) + (w.equipment || 0) + (w.entries || 0) + (w.banks || 0) + (w.openings || 0), `${w.costs || 0} costs, ${w.openings || 0} files with opening balances, ${w.entries || 0} ledger entries, ${w.banks || 0} bank checks, ${w.postings || 0} interest or dividend lists, ${w.reserves || 0} legal reserves, ${w.provisions || 0} amounts for bad loans and ${w.equipment || 0} losses of value of equipment waiting for you`],
     reports: w => [(w.reports_mine || 0) + (w.reports_check || 0), `${w.reports_mine || 0} of my daily reports to submit, ${w.reports_check || 0} to approve`],
     loan_changes: w => [(w.topups || 0) + (w.waivers || 0), `${w.topups || 0} top-ups and ${w.waivers || 0} requests to forgive interest or penalty waiting for you`],
     loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
     guarantees: w => [(w.guarantees || 0) + (w.collaterals || 0), `${w.guarantees || 0} collateral from the app to check, ${w.collaterals || 0} to approve`],
     instant: w => [w.instant, 'instant credit requests waiting for you'],
-    members: w => [(w.members || 0) + (w.accounts || 0) + (w.wakeups || 0) + (w.holds || 0) + (w.reps || 0) + (w.shares || 0) + (w.exits || 0), `${w.members || 0} members, ${(w.accounts || 0) + (w.wakeups || 0) + (w.holds || 0) + (w.reps || 0)} accounts, ${w.shares || 0} share requests and ${w.exits || 0} leaving members waiting`],
+    members: w => [(w.members || 0) + (w.accounts || 0) + (w.wakeups || 0) + (w.holds || 0) + (w.reps || 0) + (w.joint || 0) + (w.shares || 0) + (w.exits || 0), `${w.members || 0} members, ${(w.accounts || 0) + (w.wakeups || 0) + (w.holds || 0) + (w.reps || 0) + (w.joint || 0)} accounts, ${w.shares || 0} share requests and ${w.exits || 0} leaving members waiting`],
     exits: w => [w.exits, 'leaving members to check, decide or pay'],
     kyc: w => [w.members, 'members waiting for the ID check'],
-    accounts: w => [(w.accounts || 0) + (w.wakeups || 0) + (w.holds || 0) + (w.reps || 0), `${w.accounts || 0} accounts waiting for approval, ${w.wakeups || 0} dormant accounts to open again, ${w.holds || 0} times reserved money and ${w.reps || 0} representatives`],
+    accounts: w => [(w.accounts || 0) + (w.wakeups || 0) + (w.holds || 0) + (w.reps || 0) + (w.joint || 0), `${w.accounts || 0} accounts waiting for approval, ${w.wakeups || 0} dormant accounts to open again, ${w.holds || 0} times reserved money ${w.reps || 0} representatives and ${w.joint || 0} joint accounts`],
+    openings: w => [w.openings, 'files with opening balances waiting for you'],
     budgets: w => [w.budgets, 'budgets waiting for you'],
     aml: w => [w.aml, 'payments to look at'],
     shares: w => [w.shares, 'share requests waiting for approval'],
@@ -507,17 +508,20 @@
     amlRep: ['Money laundering checks', 'These lists use the limits of the rules. The cases, and what was checked, are under Auditing, Money Laundering.'],
     loanRep: ['Late payments', 'Loans whose whole term has ended are listed under Loans past their term. Late loans by age shows how many days every loan is late.']
   };
+  // Pages of their own between the report groups. Staff targets are for everybody: who sets no targets sees only their own.
+  const OWN = { targets: box => K.staffTargets(box), risk: box => K.riskOverview(box) };
   let repTab = 'daily';
   window.openRepTab = (tab, btn) => {
     // Who has no right to branch reports still has their own daily reports.
     const all = isSuper() || can('branch.reports') || (!window.vxAccess?.group && (me()?.all_roles || [me()?.role]).includes('auditor'));
-    repTab = GROUPS[tab] && all ? tab : 'daily';
-    document.querySelectorAll('#repSubBar .pay-sub-btn').forEach(b => { b.classList.toggle('active', b.dataset.repTab === repTab); b.hidden = !all && b.dataset.repTab !== 'daily'; });
+    repTab = tab === 'targets' || ((GROUPS[tab] || OWN[tab]) && all) ? tab : 'daily';
+    document.querySelectorAll('#repSubBar .pay-sub-btn').forEach(b => { b.classList.toggle('active', b.dataset.repTab === repTab); b.hidden = !all && !['daily', 'targets'].includes(b.dataset.repTab); });
     document.querySelectorAll('.rep-pane').forEach(p => { p.hidden = p.id !== (repTab === 'daily' ? 'repPaneDaily' : 'repPaneCatalog'); });
     $id('repPaneCatalog').replaceChildren();
     paint();
   };
   const reports = async box => {
+    if (OWN[repTab]) return OWN[repTab](box);
     if (repTab === 'nbeRep') { const all = document.createElement('div'), more = document.createElement('div'); box.append(all, more); await K.nbeFigures(all); box = more; }
     return reportGroup(box);
   };
@@ -537,7 +541,7 @@
     finPaneProfitLoss: async box => { const years = document.createElement('div'), report = document.createElement('div'); box.append(years, report); await K.profit(years); await reportPane('pl', ['profit', 'costs', 'income'])(report); },
     finPaneBank: box => K.bankCheck(box), finPaneEntries: box => K.ledgerEntries(box),
     finPaneBalance: reportPane('balance', ['balance_sheet', 'cash_flow', 'liquidity']),
-    finPaneCosts: box => K.costs(box), finPaneBudget: box => K.budget(box), finPaneBadLoans: box => K.badLoans(box),
+    finPaneCosts: box => K.costs(box), finPaneBudget: box => K.budget(box), finPaneOpening: box => K.openingBalances(box), finPaneVouchers: box => K.vouchers(box), finPaneBadLoans: box => K.badLoans(box),
     finPaneClosing: box => K.closing(box),
     payPaneOverview: payOverview, payPaneDop: async box => { const tills = document.createElement('div'), report = document.createElement('div'); box.append(tills, report); await K.tills(tills); if (['branch.reports', 'audit.read_only', 'finance.deposit', 'finance.withdrawal'].some(can)) await reportPane('dop', ['cash_officer'], { today: true })(report); },
     payPaneBackdate: box => K.backDate(box),
@@ -545,7 +549,7 @@
     payPaneMass: box => K.massTransfer(box), payPaneStanding: box => K.standingOrders(box),
     loanPaneOverview: loanOverview, ldCommittee: committee, loanPanePerformance: performance,
     loanPaneCollateral: box => window.vxCollateralDesk(box), loanPaneColCat: registerPane('collateral_category', ''), loanPaneColRules: box => window.vxKit.collateralRules(box), loanPaneLoanCat: registerPane('loan_category', ''),
-    loanPaneGroups: registerPane('loan_group', 'A list only. Loans are given to single members.'), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
+    loanPaneGroups: box => K.loanGroups(box, registerPane('loan_group', 'The name and the size of each group. Open a group above to add its members.', 'loanPaneGroups')), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
     loanPaneConfig: say2('Loan settings', 'Interest is set per product under Loan Portfolio, Products. The levels of a product set the largest loan, the longest term and the savings and shares needed. A Super Admin chooses in Admin, Transactions whether a loan that does not meet them is refused or shown to the committee. The votes needed for each loan are shown under Credit Committee; members are chosen under Admin, Users. The number of votes is fixed. The penalty, the steps for late loans and the extension are set in Admin, Transactions. Late loans are listed under Loan Performance.'),
     loanPaneRequests: box => window.vxInstantRequests(box), loanPaneSteps: box => window.vxLoanDesk(box), loanPaneChanges: box => window.vxLoanChanges(box), loanPaneCollect: box => window.vxCollectionList(box),
     auditPaneOverview: auditOverview, auditPaneList: auditList, repPaneCatalog: reports, repPaneDaily: box => window.vxDailyReports(box)
