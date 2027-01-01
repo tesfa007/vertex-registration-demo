@@ -282,7 +282,7 @@
       <label>Can work from<input class="pay-input" name="allowed_from" type="time" value="${esc(g?.allowed_from?.slice(0, 5))}"><small>Ethiopian time (EAT), 24-hour. Blank means any time.</small></label>
       <label>Can work until<input class="pay-input" name="allowed_to" type="time" value="${esc(g?.allowed_to?.slice(0, 5))}"></label>
       <p class="full as-sub" data-hours style="margin:0" role="status"></p>
-      <label>Sign out after (minutes idle)<input class="pay-input" name="idle_minutes" type="number" min="1" max="480" value="${esc(g?.idle_minutes)}"></label>
+      <label>Sign out after (minutes idle)<input class="pay-input" name="idle_minutes" type="number" min="1" max="480" value="${esc(g?.idle_minutes)}"><small>Counts only when Organization allows a group its own time.</small></label>
       ${box('multiple_devices', g ? g.multiple_devices : true, 'Allow several devices', 'Off: each user works on one approved device only.')}
       ${box('multiple_users', g ? g.multiple_users : true, 'Allow several users', 'Off: only one person can be in this group.')}</div>`, {
       save: g ? 'Save changes' : 'Create and set permissions',
@@ -352,11 +352,12 @@
       `<div class="as-card"><h2>Pictures</h2><div class="as-pics">${IMAGES.map(([k, l, h]) => `<div class="as-pic"><div class="box">${o.images[k] ? `<img src="${esc(o.images[k])}" alt="${l}">` : '<span class="as-sub">Not added</span>'}</div><b>${l}</b><small>${h}</small><div class="as-row"><label class="as-btn alt sm">Choose picture<input type="file" accept="image/png,image/jpeg,image/webp" data-pic="${k}" class="as-hide"></label>${o.images[k] ? `<button type="button" class="as-btn danger sm" data-del="${k}">Remove</button>` : ''}</div></div>`).join('')}</div></div>` +
       card('Details', `<div class="as-form four">${inp('name', 'Organization name <span aria-hidden="true" style="color:var(--err)">*</span>', 'required maxlength="100"')}${inp('short_name', 'Short name', 'maxlength="40"')}${inp('code', 'Code', 'maxlength="20"')}${inp('slogan', 'Slogan', 'maxlength="150"')}${inp('tin', 'TIN number', 'inputmode="numeric" maxlength="10"')}${inp('tin_date', 'TIN registration date', 'type="date"')}${inp('vat', 'VAT number', 'inputmode="numeric" maxlength="15"')}${inp('vat_date', 'VAT registration date', 'type="date"')}</div>`) +
       card('Address and contacts', `<div class="as-form four">${inp('region', 'Region')}${inp('city', 'City')}${inp('subtown', 'Sub-city')}${inp('kebele', 'Kebele')}${inp('pobox', 'PO box')}${inp('phones', 'Phone numbers', 'placeholder="0111223344, 0911223344"', 'Put a comma between numbers')}${inp('email', 'Email', 'type="email"')}${inp('fax', 'Fax')}</div>`) +
-      card('Colours and session', `<div class="as-form four">${color('primary_color', 'Main colour', '#154F4B')}${color('secondary_color', 'Second colour', '#00C864')}${inp('idle_minutes', 'Sign out after (minutes idle)', 'type="number" min="1" max="480" placeholder="Never"', 'A user group can have its own time. 20 or less is recommended.')}${inp('max_branches', 'Most active branches allowed', 'type="number" min="1" placeholder="No limit"')}</div>`, 'Save') .replace('</form>', ' <button type="button" class="as-btn alt" data-colors>Use the original colours</button></form>') +
+      card('Colours and branches', `<div class="as-form four">${color('primary_color', 'Main colour', '#154F4B')}${color('secondary_color', 'Second colour', '#00C864')}${inp('max_branches', 'Most active branches allowed', 'type="number" min="1" placeholder="No limit"')}</div>`, 'Save') .replace('</form>', ' <button type="button" class="as-btn alt" data-colors>Use the original colours</button></form>') +
       `<div class="as-card"><h2>Numbering</h2><p class="as-sub" style="margin-bottom:12px">The next record gets the number after the last one. Numbers can only be raised, never lowered.</p><div class="as-form four">${number('member', 'Last customer number')}${number('account', 'Last account number')}${number('loan', 'Last loan file number')}</div></div>` +
       card('Rules', `<div class="as-rules">${flag('member_branch_prefix', 'Start customer numbers with the branch code', 'New customers only. Example: BOL01-0018100.')}${flag('loan_sequential', 'Number loan files one after the other', 'New loans get LF-0000001, LF-0000002 and so on.')}${flag('reference_required', 'Reference number is required', 'Deposits and withdrawals are refused without one.')}${flag('ho_verifies_members', 'Head Office approves customers', 'Only a Super Admin can verify a customer.')}${flag('ho_verifies_accounts', 'Head Office approves accounts', 'Only a Super Admin can activate a new account.')}</div>`, 'Save rules') +
       card('Share certificate', `<div class="as-form">${inp('cert_title', 'Certificate title', 'placeholder="Share Certificate" maxlength="150"')}${inp('cert_manager', 'General manager')}${inp('cert_chairman', 'Chairperson')}<label class="full">Legal wording<textarea class="pay-input" name="cert_text" rows="3" maxlength="1000">${esc(o.cert_text)}</textarea></label></div>`).replace('</form>', ' <button type="button" class="as-btn alt" data-cert>Print a certificate</button></form>');
 
+    window.vxKit.idleRules?.(el, o);
     el.querySelectorAll('[data-org]').forEach(form => {
       form.onsubmit = async e => {
         e.preventDefault();
@@ -1199,14 +1200,6 @@
     });
   }
 
-  let idleTimer = null;
-  function idle(minutes) {
-    if (!minutes || idleTimer) return;
-    let last = Date.now();
-    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => document.addEventListener(e, () => { last = Date.now(); }, { passive: true, capture: true }));
-    idleTimer = setInterval(() => { if (Date.now() - last > minutes * 60000) { clearInterval(idleTimer); window.signOut(); } }, 5000);
-  }
-
   function onAccess() {
     if (!me()) return;
     const a = access();
@@ -1214,8 +1207,8 @@
     const nameEl = document.getElementById('cbsNavOfficerName');
     if (nameEl) { nameEl.textContent = me().full_name; if (nameEl.nextElementSibling) nameEl.nextElementSibling.textContent = [roleName(me().role), me().branches?.name].filter(Boolean).join(', '); }
     gate(a); applyMenu(a);
-    if (a.mode === 'blocked') return idle(a.idle_minutes);
-    rpc('org_profile').then(applyOrg).catch(() => { }).finally(() => idle(a.idle_minutes || window.vxOrg?.idle_minutes));
+    if (a.mode === 'blocked') return;
+    rpc('org_profile').then(applyOrg).catch(() => { });
     if (a.must_change_password) firstPassword();
   }
   window.vxApplyMenu = () => { if (me() && window.vxAccess) applyMenu(access()); };
