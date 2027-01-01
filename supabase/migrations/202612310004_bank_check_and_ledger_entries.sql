@@ -493,19 +493,26 @@ begin
 end $$;
 
 create or replace function public.bank_statement(p_id uuid) returns jsonb language plpgsql stable security definer set search_path = public as $$
-declare s public.bank_statements%rowtype; v_first date;
+declare s public.bank_statements%rowtype; v_first date; v_book jsonb; v_matches jsonb;
 begin
   perform public.require_staff();
   select * into s from public.bank_statements where id = p_id;
   if s.id is null or not (public.is_super_admin() or public.may_write_books(s.branch_id) or public.may_approve_bank(s.branch_id) or (s.branch_id is not null and public.may_read_books(s.branch_id))) then raise exception 'Your access does not include this bank statement' using errcode = '42501'; end if;
   select min(from_day) into v_first from public.bank_statements where channel = s.channel and branch_id is not distinct from s.branch_id;
+  -- The ledger is read once for both lists, so a statement with thousands of lines opens quickly.
+  with k as materialized (select x.*, m.match_id, br.name as branch_name from public.bank_book x left join public.bank_marks m on m.book_key = x.book_key left join public.branches br on br.id = x.branch_id
+      where x.channel = s.channel and (s.branch_id is null or x.branch_id = s.branch_id) and x.day between v_first and s.to_day),
+    o as (select * from k where match_id is null order by day desc limit 1000),
+    mm as materialized (select m.*, p.full_name from public.bank_matches m left join public.profiles p on p.id = m.made_by where m.statement_id = s.id order by m.made_at desc, m.id limit 500),
+    bl as (select l.match_id, jsonb_agg(jsonb_build_object('day', l.day, 'text', l.text, 'ref', l.reference, 'amount', l.amount) order by l.day, l.row_no) as j from public.bank_lines l join mm on mm.id = l.match_id group by l.match_id),
+    bk as (select k.match_id, jsonb_agg(jsonb_build_object('day', k.day, 'text', k.text, 'ref', k.tx_ref, 'amount', k.amount) order by k.day, k.tx_ref) as j from k join mm on mm.id = k.match_id group by k.match_id)
+  select (select coalesce(jsonb_agg(jsonb_build_object('key', o.book_key, 'day', o.day, 'text', o.text, 'ref', o.tx_ref, 'paper', o.paper, 'amount', o.amount, 'branch', o.branch_name) order by o.day, o.tx_ref), '[]') from o),
+    (select coalesce(jsonb_agg(jsonb_build_object('id', mm.id, 'how', mm.how, 'by', mm.full_name, 'bank', coalesce(bl.j, '[]'), 'book', coalesce(bk.j, '[]')) order by mm.how, mm.made_at), '[]') from mm left join bl on bl.match_id = mm.id left join bk on bk.match_id = mm.id) into v_book, v_matches;
   return jsonb_build_object('id', s.id, 'number', s.number, 'channel', s.channel, 'branch', coalesce((select name from public.branches where id = s.branch_id), 'All branches'), 'branch_id', s.branch_id, 'from', s.from_day, 'to', s.to_day, 'opening', s.opening, 'closing', s.closing, 'status', s.status, 'note', s.note, 'review_note', s.review_note, 'file', s.file_name,
     'by', (select full_name from public.profiles where id = s.created_by), 'at', s.created_at, 'reviewer', (select full_name from public.profiles where id = s.reviewed_by), 'reviewed_at', s.reviewed_at, 'mine', coalesce(s.sent_by = auth.uid(), false),
     'figures', coalesce(s.figures, public.bank_figures(s)), 'work', s.status = 'Open' and public.may_write_books(s.branch_id), 'can', s.status = 'Waiting' and public.may_approve_bank(s.branch_id), 'own', coalesce(public.second_person() in (s.sent_by, s.created_by), false),
     'bank', (select coalesce(jsonb_agg(jsonb_build_object('id', l.id, 'day', l.day, 'text', l.text, 'ref', l.reference, 'amount', l.amount, 'old', l.statement_id <> s.id) order by l.day, l.row_no), '[]') from public.bank_lines l join public.bank_statements q on q.id = l.statement_id where q.channel = s.channel and q.branch_id is not distinct from s.branch_id and q.from_day <= s.from_day and l.match_id is null),
-    'book', (select coalesce(jsonb_agg(jsonb_build_object('key', k.book_key, 'day', k.day, 'text', k.text, 'ref', k.tx_ref, 'paper', k.paper, 'amount', k.amount, 'branch', (select name from public.branches where id = k.branch_id)) order by k.day, k.tx_ref), '[]') from (select * from public.bank_book x where x.channel = s.channel and (s.branch_id is null or x.branch_id = s.branch_id) and x.day between v_first and s.to_day and not exists (select 1 from public.bank_marks m where m.book_key = x.book_key) order by x.day desc limit 1000) k),
-    'matches', (select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'how', m.how, 'by', (select full_name from public.profiles where id = m.made_by), 'bank', (select coalesce(jsonb_agg(jsonb_build_object('day', l.day, 'text', l.text, 'ref', l.reference, 'amount', l.amount)), '[]') from public.bank_lines l where l.match_id = m.id),
-        'book', (select coalesce(jsonb_agg(jsonb_build_object('day', k.day, 'text', k.text, 'ref', k.tx_ref, 'amount', k.amount)), '[]') from public.bank_marks x join public.bank_book k on k.book_key = x.book_key where x.match_id = m.id)) order by m.how, m.made_at), '[]') from (select * from public.bank_matches where statement_id = s.id order by made_at desc limit 500) m));
+    'book', v_book, 'matches', v_matches);
 end $$;
 
 /* ---------- the reports of money, with a line for ledger entries ---------- */
