@@ -487,6 +487,7 @@
               Transfer <span class="pay-sub-badge" data-ld-badge="transfers" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-pay-tab="standing" onclick="openPayTab('standing', this)">Standing Orders <span class="pay-sub-badge" data-ld-badge="standing" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-pay-tab="deposits" onclick="openPayTab('deposits', this)">Fixed Deposits <span class="pay-sub-badge" data-ld-badge="deposits" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="partners" onclick="openPayTab('partners', this)">Agents and Shops <span class="pay-sub-badge" data-ld-badge="partners" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-pay-tab="trxns"
               onclick="openPayTab('trxns', this)">Transaction</button>
             <button type="button" class="pay-sub-btn" data-pay-tab="authorize"
@@ -719,6 +720,7 @@
           <div id="payPaneMass" class="pay-pane" hidden></div>
           <div id="payPaneStanding" class="pay-pane" hidden></div>
           <div id="payPaneDeposits" class="pay-pane" hidden></div>
+          <div id="payPanePartners" class="pay-pane" hidden></div>
 
           <!-- 9. TRANSACTION CATEGORY DIRECTORY & LEDGER -->
           <div id="payPaneTrxns" class="pay-pane" hidden>
@@ -1113,6 +1115,7 @@
             <button type="button" class="pay-sub-btn" data-loan-tab="steps" onclick="openLoanTab('steps', this)">Manager and Finance <span class="pay-sub-badge" data-ld-badge="loan_steps" hidden>0</span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="changes" onclick="openLoanTab('changes', this)">Top-up and Waiving <span class="pay-sub-badge" data-ld-badge="loan_changes" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="collect" onclick="openLoanTab('collect', this)">Collection List</button>
+            <button type="button" class="pay-sub-btn" data-loan-tab="overdrafts" onclick="openLoanTab('overdrafts', this)">Overdrafts <span class="pay-sub-badge" data-ld-badge="overdrafts" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-loan-tab="performance" onclick="openLoanTab('performance', this)">Loan Performance</button>
           </div>
           <div class="pay-sub-bar" id="loanSubGroupCollateral" hidden style="margin-top:-6px;margin-bottom:14px">
@@ -1208,6 +1211,7 @@
           <div id="loanPanePerformance" class="loan-pane" hidden></div>
           <div id="loanPaneChanges" class="loan-pane" hidden></div>
           <div id="loanPaneCollect" class="loan-pane" hidden></div>
+          <div id="loanPaneOverdrafts" class="loan-pane" hidden></div>
         </section>
 
         <!-- AUDITING & COMPLIANCE (8-MODULE CORE BANKING AUDIT SUITE) -->
@@ -1269,6 +1273,8 @@
             <button type="button" class="pay-sub-btn active" data-rep-tab="daily" onclick="openRepTab('daily', this)">Daily Reports <span class="pay-sub-badge" data-ld-badge="reports" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-rep-tab="targets" onclick="openRepTab('targets', this)">Staff Targets</button>
             <button type="button" class="pay-sub-btn" data-rep-tab="risk" onclick="openRepTab('risk', this)">Risk Overview</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="forecast" onclick="openRepTab('forecast', this)">Repayment Forecast</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="mine" onclick="openRepTab('mine', this)">My Reports</button>
             <button type="button" class="pay-sub-btn" data-rep-tab="finRep" onclick="openRepTab('finRep', this)">Financial Statements &amp; GL</button>
             <button type="button" class="pay-sub-btn" data-rep-tab="loanRep" onclick="openRepTab('loanRep', this)">Credit &amp; Portfolio Analytics</button>
             <button type="button" class="pay-sub-btn" data-rep-tab="hoRep" onclick="openRepTab('hoRep', this)">Head Office Reports</button>
@@ -2125,6 +2131,11 @@
 <script src="js/vouchers.js"></script>
 <script src="js/fixed-deposits.js"></script>
 <script src="js/account-fees.js"></script>
+<script src="../modules/shared/js/qr.js"></script>
+<script src="js/overdrafts.js"></script>
+<script src="js/partners.js"></script>
+<script src="js/forecast.js"></script>
+<script src="js/own-reports.js"></script>
 <script src="js/screen-timer.js"></script>
 
 </body>

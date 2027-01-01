@@ -1,12 +1,10 @@
-// Windows of the design whose service opens later: scan, Win & Earn, fingerprint.
+// Windows of the design whose service opens later: Win & Earn, fingerprint.
 // They open and react as designed. The last button never moves money: it says that the service is not open yet.
 // When a service is built, replace its "later" line here. Load after customer-home.js.
 (function(){
   'use strict';
   var $=function(id){return document.getElementById(id)}, A=window.vxApp;
-  function later(what){vxHome.later(what)}
 
-  window.simulateQRScan=function(){closeScanModal();later('Scan and pay')};
   window.redeemPromoCoupon=function(){
     var m=$('couponRedeemMsg'), v=$('redeemCouponInput').value.trim(); m.style.display='block'; m.style.color=v.length<4?'#DC2626':'';
     m.textContent=v.length<4?'Please enter a valid coupon code.':'Codes can be used when Win & Earn opens.';
