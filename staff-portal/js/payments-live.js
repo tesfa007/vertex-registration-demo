@@ -15,7 +15,7 @@
   const text = id => (document.getElementById(id)?.value || '').trim() || null;
   const post = args => sbc().rpc('record_transaction', args);
   // Who stands at the counter: the member, or a person the member allowed. Then the same payment goes through its own check.
-  const postBy = (rep, args) => rep ? sbc().rpc('pay_by_representative', { p_rep: rep.id, p_checked: true, ...args }) : post(args), at = rep => rep ? [['At the counter', `${rep.name} for the member`]] : [];
+  const postBy = (rep, args) => rep?.joint ? sbc().rpc('pay_joint', { p_signers: rep.joint, p_checked: true, ...args }) : rep ? sbc().rpc('pay_by_representative', { p_rep: rep.id, p_checked: true, ...args }) : post(args), at = rep => rep ? [rep.joint ? ['Signed by', rep.name] : ['At the counter', `${rep.name} for the member`]] : [];
   const key = p => p + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
   const note = (m, bad) => { try { if (typeof showModuleNotice === 'function') return showModuleNotice(m); } catch (_) {} if (typeof showToast === 'function') showToast(m, !!bad); };
   const num = v => Number(String(v == null ? 0 : v).replace(/,/g, '')) || 0;
@@ -38,7 +38,7 @@
     let box = document.querySelector(`[data-accs="${id}"]`);
     if (!box) { box = document.createElement('fieldset'); box.className = 'vx-accs'; box.dataset.accs = id; field.after(box); box.addEventListener('change', e => choose(id, e.target.value)); }
     box.hidden = !st;
-    const way = { wdAcctPreview: 'withdraw', trSenderPreview: 'transfer' }[id]; if (way) st ? window.vxKit.counter?.draw(id, way, st.obj._dbId, box) : window.vxKit.counter?.hide(id);
+    const way = { wdAcctPreview: 'withdraw', trSenderPreview: 'transfer' }[id]; if (way) st ? window.vxKit.counter?.draw(id, way, st.obj._dbId, box, st.acc?.id) : window.vxKit.counter?.hide(id);
     if (!st) return;
     const open = st.list.filter(a => a.status === 'Verified');
     box.innerHTML = `<legend>${PICK[id][1]}</legend>` + st.list.map(a => { const off = a.status !== 'Verified'; return `<label class="vx-acc${off ? ' off' : ''}"><input type="radio" name="acc-${id}" value="${esc(a.id)}" ${off ? 'disabled' : ''} ${st.acc?.id === a.id ? 'checked' : ''}><span><b>${esc(a.category)}</b><small>${esc(a.account_number)}${off ? ', ' + esc(a.status) : ''}</small></span><strong>${esc(amount(a.balance))}</strong></label>`; }).join('')

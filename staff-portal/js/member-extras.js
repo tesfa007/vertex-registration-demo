@@ -58,11 +58,11 @@
   const box = document.createElement('div'); box.className = 'ld-waiting'; box.id = 'accExtras'; box.setAttribute('role', 'status'); box.hidden = true; line.after(box);
   async function note() {
     let l; try { l = await rpc('member_requests_waiting'); } catch (_) { box.hidden = true; return; }
-    box.hidden = !l.length; if (!l.length) return; const h = l.filter(x => x.kind === 'hold').length, r = l.length - h;
-    box.innerHTML = `<span>Waiting for approval: ${[h && `<b>${h}</b> reserved money`, r && `<b>${r}</b> representative${r === 1 ? '' : 's'}`].filter(Boolean).join(', ')}.</span><button type="button" class="as-btn sm">Show</button>`;
+    box.hidden = !l.length; if (!l.length) return; const h = l.filter(x => x.kind === 'hold').length, j = l.filter(x => x.kind === 'joint').length, r = l.length - h - j;
+    box.innerHTML = `<span>Waiting for approval: ${[h && `<b>${h}</b> reserved money`, r && `<b>${r}</b> representative${r === 1 ? '' : 's'}`, j && `<b>${j}</b> joint account${j === 1 ? '' : 's'}`].filter(Boolean).join(', ')}.</span><button type="button" class="as-btn sm">Show</button>`;
     box.querySelector('button').onclick = () => {
       const d = dialog('Waiting for approval', grid(['Member', 'What', ''], l.map((x, i) => `<tr><td><b>${esc(x.member)}</b></td><td>${esc(x.task)}<div class="as-sub">${esc(x.what)}<br>${esc(x.by || '')}, ${esc(when(x.at))}</div></td><td><button type="button" class="as-btn${x.can ? '' : ' alt'} sm" data-i="${i}">${x.can ? 'Decide' : 'Open'}</button></td></tr>`), '')); d.classList.add('ms-dialog');
-      d.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const x = l[b.dataset.i]; d.close(); window.vxMemberProfile(x.member_id, { tab: x.kind === 'hold' ? 'accounts' : 'reps' }); });
+      d.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const x = l[b.dataset.i]; d.close(); window.vxMemberProfile(x.member_id, { tab: x.kind === 'rep' ? 'reps' : 'accounts' }); });
     };
   }
   const open = window.openAccountsModule; if (open) window.openAccountsModule = function () { const r = open.apply(this, arguments); note(); return r; };

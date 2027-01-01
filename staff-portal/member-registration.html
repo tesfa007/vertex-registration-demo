@@ -391,10 +391,12 @@
             <button type="button" class="pay-sub-btn" data-fin-tab="bank" onclick="openFinTab('bank', this)">Bank Check <span class="pay-sub-badge" data-ld-badge="banks" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="entries" onclick="openFinTab('entries', this)">Ledger Entries <span class="pay-sub-badge" data-ld-badge="entries" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="costs" onclick="openFinTab('costs', this)">Running Costs <span class="pay-sub-badge" data-ld-badge="costs" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="vouchers" onclick="openFinTab('vouchers', this)">Vouchers</button>
             <button type="button" class="pay-sub-btn" data-fin-tab="budget" onclick="openFinTab('budget', this)">Budget <span class="pay-sub-badge" data-ld-badge="budgets" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="badLoans" onclick="openFinTab('badLoans', this)">Bad Loans <span class="pay-sub-badge" data-ld-badge="provisions" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="income" onclick="openFinTab('income', this)">Income Statement</button>
             <button type="button" class="pay-sub-btn" data-fin-tab="profitLoss" onclick="openFinTab('profitLoss', this)">Profit Loss <span class="pay-sub-badge" data-ld-badge="reserves" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="opening" onclick="openFinTab('opening', this)">Opening Balances <span class="pay-sub-badge" data-ld-badge="openings" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="closing" onclick="openFinTab('closing', this)">Closing</button>
           </div>
 
@@ -428,6 +430,8 @@
           <!-- 7b. RUNNING COSTS -->
           <div id="finPaneCosts" class="fin-pane" hidden></div>
           <div id="finPaneBudget" class="fin-pane" hidden></div>
+          <div id="finPaneVouchers" class="fin-pane" hidden></div>
+          <div id="finPaneOpening" class="fin-pane" hidden></div>
           <div id="finPaneBadLoans" class="fin-pane" hidden></div>
 
           <!-- 8. INCOME STATEMENT -->
@@ -1259,6 +1263,8 @@
 
           <div class="pay-sub-bar" id="repSubBar" style="margin-bottom:14px">
             <button type="button" class="pay-sub-btn active" data-rep-tab="daily" onclick="openRepTab('daily', this)">Daily Reports <span class="pay-sub-badge" data-ld-badge="reports" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="targets" onclick="openRepTab('targets', this)">Staff Targets</button>
+            <button type="button" class="pay-sub-btn" data-rep-tab="risk" onclick="openRepTab('risk', this)">Risk Overview</button>
             <button type="button" class="pay-sub-btn" data-rep-tab="finRep" onclick="openRepTab('finRep', this)">Financial Statements &amp; GL</button>
             <button type="button" class="pay-sub-btn" data-rep-tab="loanRep" onclick="openRepTab('loanRep', this)">Credit &amp; Portfolio Analytics</button>
             <button type="button" class="pay-sub-btn" data-rep-tab="hoRep" onclick="openRepTab('hoRep', this)">Head Office Reports</button>
@@ -2107,6 +2113,12 @@
 <script src="js/collection-list.js"></script>
 <script src="js/nbe-reports.js"></script>
 <script src="js/standing-orders.js"></script>
+<script src="js/staff-targets.js"></script>
+<script src="js/risk-overview.js"></script>
+<script src="js/group-loans.js"></script>
+<script src="js/joint-accounts.js"></script>
+<script src="js/opening-balances.js"></script>
+<script src="js/vouchers.js"></script>
 <script src="js/screen-timer.js"></script>
 
 </body>
