@@ -43,6 +43,7 @@
     if (c.waits && c.can && !c.blocked) add('yes', c.cancel ? 'Agree and cancel the cost' : 'Approve');
     if (c.waits && (c.own || c.can)) add('no', c.own ? 'Take back' : c.cancel ? 'Keep the cost' : 'Refuse', 1);
     if (c.can_cancel) add('cancel', 'Cancel this cost', 1);
+    if (c.status === 'Completed' && K.printVoucher) add('paper', 'Print voucher', 1);
     const w = dialog(`${c.type}, ${c.number}`, facts([['Amount', `<b>${etb(c.amount)}</b>`], ['Status', status(c)], ['Paid to', esc(c.payee)], ['Day', day(c.day)], ['Paid with', PAID[c.method]], ['Receipt', esc(c.reference)], ['Branch', esc(c.branch)], c.budget && ['Budget for the year', `${etb(c.budget.plan)}, ${etb(c.budget.left)} left before this cost${Number(c.budget.left) < Number(c.amount) ? ' ' + pill('Above the budget', 'bad') : ''}`], ['Recorded by', `${esc(c.by || 'Not recorded')}, ${esc(when(c.at))}`],
         c.reviewed_at && [c.status === 'Rejected' ? 'Refused by' : 'Approved by', `${esc(c.reviewer || 'Not recorded')}, ${esc(when(c.reviewed_at))}`], c.cancelled_at && ['Cancelled by', `${esc(c.cancelled_by || 'Not recorded')}, ${esc(when(c.cancelled_at))}`]])
       + (c.detail ? `<p>${esc(c.detail)}</p>` : '') + (c.note ? `<p class="as-sub">${esc(c.note)}</p>` : '') + (c.cancel_note ? `<div class="gu-box"><b>${esc(c.cancel_by || 'Somebody')} asked to cancel this cost</b><br>${esc(c.cancel_note)}</div>` : '')
@@ -51,6 +52,7 @@
     w.addEventListener('click', async e => {
       const b = e.target.closest('[data-do]'); if (!b) return; const k = b.dataset.do;
       if (k === 'yes') { b.disabled = true; try { const r = await rpc('review_cost', { p_id: c.id, p_yes: true }); w.close(); say(r.status === 'Cancelled' ? 'Cost cancelled' : 'Cost approved'); again(); } catch (x) { b.disabled = false; say(x.message, true); } return; }
+      if (k === 'paper') { b.disabled = true; try { say(`${(await K.printVoucher('cost', c.id)).number} is ready to print`); } catch (x) { say(x.message, true); } b.disabled = false; return; }
       w.close();
       if (k === 'cancel') return dialog('Cancel ' + c.number, `<p class="as-sub">The cost stays in the list. After another person agrees, the opposite entry is posted.</p>${reason('Why is it wrong?')}`, { save: 'Ask to cancel', onSave: async (_, f) => { await rpc('ask_cost_cancel', { p_id: c.id, p_note: f.get('note') }); say('Another person must agree now'); again(); } });
       dialog(c.own ? 'Take back' : c.cancel ? 'Keep the cost' : 'Refuse the cost', `<p>${esc(c.type)}, <b>${etb(c.amount)}</b> to ${esc(c.payee)}.</p>${reason('Reason')}`, { save: c.own ? 'Take back' : c.cancel ? 'Keep it' : 'Refuse', onSave: async (_, f) => { await rpc('review_cost', { p_id: c.id, p_yes: false, p_note: f.get('note') }); say('Saved'); again(); } });

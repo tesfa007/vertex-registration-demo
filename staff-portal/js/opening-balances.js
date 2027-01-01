@@ -1,0 +1,57 @@
+// Finance > Opening Balances: savings, shares and loans from the time before this system, from one Excel or CSV file. Another person approves them.
+// The database checks every row, before sending and again before booking (check_opening, send_opening, review_opening). Load after mass-transfer.js.
+(function () {
+  'use strict';
+  const K = window.vxKit; if (!K || !K.fileTools || !document.getElementById('finPaneOpening')) return;
+  const { esc, rpc, say, dialog, pill, opts, when } = K, { csv, account, amount } = K.fileTools, MAX = 1000; FIN_PANES.opening = 'finPaneOpening';
+  const money = v => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), n = (x, w) => `${Number(x).toLocaleString('en-US')} ${w}${Number(x) === 1 ? '' : 's'}`, isNum = v => v !== '' && v != null && Number.isFinite(Number(v));
+  const HEAD = [['Kind', 'kind'], ['Account number', 'account'], ['Amount', 'amount'], ['Number of shares', 'shares'], ['Loan product', 'product'], ['First loan amount', 'first'], ['Interest per year', 'rate'], ['Months', 'months'], ['Paid out on', 'day']];
+  const ST = { Pending: ['Waits for approval', 'wait'], Completed: ['Booked', 'ok'], Rejected: ['Refused', 'bad'] }, state = { branch: '' };
+  const again = () => { window.vxRefreshBadges?.(); window.renderAllFinanceModules(); };
+  // Excel keeps a day as a number. People write 31/12/2025 or 2025-12-31.
+  const day = v => { v = v.trim(); if (/^\d{5}(\.\d+)?$/.test(v)) return new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(v)) * 864e5).toISOString().slice(0, 10); const m = v.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : v.replace(/T.*$/, ''); };
+  const plain = v => v.replace(/[\s,%]/g, '').replace(/^(\d+)\.0+$/, '$1'), CLEAN = { account, amount, first: amount, shares: plain, months: plain, rate: v => { v = plain(v); return isNum(v) ? String(Math.round(Number(v) * 100) / 100) : v; }, day };
+  async function read(f) {
+    if (f.size > 2 * 1024 * 1024) throw new Error('The file is larger than 2 MB');
+    if (/\.xls$/i.test(f.name)) throw new Error('This is an old Excel file. Save it as .xlsx and choose it again');
+    const list = /\.(csv|txt)$/i.test(f.name) ? csv(await f.text()) : await window.vxXlsx.read(f), heads = (list.shift()?.cells || []).map(c => String(c).toLowerCase().replace(/\s+/g, ' ').trim()), at = HEAD.map(h => heads.indexOf(h[0].toLowerCase()));
+    if (at[0] < 0 || at[1] < 0 || at[2] < 0) throw new Error('The first row must have the headings of the template: Kind, Account number, Amount and the others');
+    const rows = list.map(r => Object.fromEntries(HEAD.map(([, k], i) => { const v = String(at[i] < 0 ? '' : r.cells[at[i]] ?? '').trim(); return [k, v && CLEAN[k] ? CLEAN[k](v) : v]; }))).filter(r => Object.values(r).some(Boolean));
+    if (!rows.length) throw new Error('The file has no rows under the headings'); if (rows.length > MAX) throw new Error(`One file can have up to 1,000 rows. This one has ${rows.length}. Split it into more files`);
+    return rows;
+  }
+  const table = (rows, check) => `<div class="as-table-wrap"><table class="dash-table"><thead><tr><th>Row</th><th>Member</th><th>Kind</th><th class="ld-r">Amount (ETB)</th><th>Details</th>${check ? '<th>Check</th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.line)}</td><td><b>${esc(r.member || '')}</b><div class="as-sub">${esc(r.account || '')}</div></td><td>${esc(r.kind || '')}</td><td class="ld-r">${isNum(r.amount) ? money(r.amount) : esc(r.amount || '')}</td><td class="as-sub">${esc(/^share/i.test(r.kind) ? `${r.shares || ''} shares` : /^loan/i.test(r.kind) ? [r.product, r.first && `first ETB ${isNum(r.first) ? money(r.first) : r.first}`, r.rate && r.rate + '%', r.months && r.months + ' months', r.day && 'paid out ' + r.day].filter(Boolean).join(', ') : '')}</td>${check ? `<td>${r.problem ? `<span class="as-err" style="padding:0;background:none;border:0">${esc(r.problem)}</span>` : pill('Ready', 'ok')}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+  const sums = r => [Number(r.savings) && `savings ETB ${money(r.savings)}`, Number(r.shares) && `shares ETB ${money(r.shares)}`, Number(r.loans) && `loans ETB ${money(r.loans)}`].filter(Boolean).join(', ');
+
+  async function show(r) {
+    let l; try { l = await rpc('opening_rows', { p_id: r.id }); } catch (x) { return say(x.message, true); } const wait = r.status === 'Pending', yes = r.can && !l.bad;
+    dialog(`${r.number}, ${r.name}`, `<p>${n(r.lines, 'row')}: ${esc(sums(r))}.${wait && l.bad ? ` <b>${n(l.bad, 'row')} changed since and cannot be booked now.</b>` : ''}</p>${table(l.rows, wait)}${yes ? '<p class="as-sub" style="margin-top:12px">All rows are booked together, or none of them. Members get no message about a deposit.</p>' : ''}`, yes ? { save: `Approve ${n(r.lines, 'row')}`, onSave: async () => { await rpc('review_opening', { p_id: r.id, p_yes: true }); say(`${r.number} booked`); window.vertexSyncFinancialData?.(); again(); } } : {}).classList.add('ms-dialog');
+  }
+  const refuse = r => dialog(r.can ? 'Refuse this file' : 'Take the file back', `<p>${esc(r.number)}, ${n(r.lines, 'row')}. Nothing is booked.</p><div class="as-form"><label class="full">Reason<textarea class="pay-input" name="note" rows="2" minlength="5" maxlength="300" required></textarea></label></div>`, { save: r.can ? 'Refuse' : 'Take back', onSave: async (_, f) => { await rpc('review_opening', { p_id: r.id, p_yes: false, p_note: f.get('note') }); say('Saved'); again(); } });
+
+  K.openingBalances = async box => {
+    const branches = K.isSuper() ? await K.loadBranches().catch(() => []) : [], D = await rpc('opening_list', { p_branch: null }), off = Number(D.open);
+    box.innerHTML = K.tiles([['Files waiting', String(D.rows.filter(r => r.status === 'Pending').length), 'For another person'], ['Booked', String(D.rows.filter(r => r.status === 'Completed').length), 'Files'], ['Still to explain', `${off < 0 ? '-' : ''}ETB ${money(Math.abs(off))}`, off ? 'Cash, bank and other values of that day' : 'Everything is explained']])
+      + (D.write && D.on ? K.card('Balances from before this system', 'Savings, shares and loans that members already had.', `<ol class="as-sub" style="margin:0 0 14px;padding-left:18px"><li>Register the members and their accounts first.</li><li>Fill in the template, one row for each balance. Kind is Savings, Shares or Loan. The amount of a loan is what is still owed today.</li><li>Choose the file. You see every row before anything is sent.</li><li>Another person approves it. Then enter the cash and bank money of that day under Ledger Entries, with the account Opening balances on the other side.</li></ol>
+        ${branches?.length ? `<div class="as-tools"><label class="ld-f">Branch<select class="pay-input" name="branch">${opts(branches.map(b => [b.id, b.name]), state.branch, 'Choose')}</select></label></div>` : ''}<div class="as-row"><button type="button" class="as-btn alt" data-tpl>Download template</button><input type="file" accept=".xlsx,.csv" class="pay-input" style="width:auto;max-width:100%" aria-label="Excel or CSV file"></div><p class="as-err" role="alert" style="margin-top:12px" hidden></p><div data-prev hidden style="margin-top:14px"></div>`) : !D.on ? '<p class="ld-note">Opening balances are switched off in Admin, Transactions.</p>' : '')
+      + '<section class="dash-card ld-card"><h3 class="dash-card-title">Files</h3><div data-list style="margin-top:12px"></div></section>';
+    K.table(box.querySelector('[data-list]'), D.rows, [['Number', r => r.number, r => `<span class="cbs-code-chip">${esc(r.number)}</span>`], ['File', r => r.name, r => `<b>${esc(r.name)}</b><br><small>${esc(r.branch)}, ${n(r.lines, 'row')}</small>`], ['Savings (ETB)', r => r.savings, r => money(r.savings)], ['Shares (ETB)', r => r.shares, r => money(r.shares)], ['Loans (ETB)', r => r.loans, r => money(r.loans)], ['Sent', r => r.at, r => `${esc(when(r.at))}<br><small>${esc(r.by || '')}</small>`],
+      ['Status', r => ST[r.status][0], r => `${pill(...ST[r.status])}${r.reviewer ? `<br><small>${esc(r.reviewer)}</small>` : ''}${r.note ? `<br><small>${esc(r.note)}</small>` : ''}`]], { name: 'opening-files', filters: [['statuses', r => ST[r.status][0]]], empty: 'No file yet.', actions: r => [['show', r.can ? 'Check' : 'Show rows'], ...(r.can || r.mine ? [['no', r.can ? 'Refuse' : 'Take back', 'alt']] : [])], onAction: (a, r) => a === 'show' ? show(r) : refuse(r) });
+    const file = box.querySelector('[type=file]'); if (!file) return; const err = box.querySelector('.as-err'), prev = box.querySelector('[data-prev]'), fail = m => { err.textContent = m; err.hidden = !m; };
+    box.querySelector('[data-tpl]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(window.vxXlsx.write([HEAD.map(h => h[0])], 'Opening balances')); a.download = 'opening-balances-template.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+    const look = async () => {
+      fail(''); prev.hidden = true; const f = file.files[0]; if (!f) return; const branch = branches?.length ? state.branch : D.branch; if (!branch) return fail('Choose the branch first');
+      let rows, r; try { rows = await read(f); r = await rpc('check_opening', { p_branch: branch, p_rows: rows }); } catch (x) { return fail(x.message); }
+      const bad = r.rows.filter(x => x.problem), view = [...bad, ...r.rows.filter(x => !x.problem)].slice(0, 200); prev.hidden = false;
+      prev.innerHTML = `<p><b>${n(rows.length, 'row')}</b>${bad.length ? `, ${n(bad.length, 'problem')}. Correct the file and choose it again.` : `: ${esc(sums(r))}.`}</p>${table(view, true)}${r.rows.length > view.length ? `<p class="as-foot">${view.length} of ${r.rows.length} rows are shown. All of them are checked.</p>` : ''}${bad.length ? '' : '<div class="as-row" style="margin-top:12px"><button type="button" class="as-btn" data-send>Send for approval</button></div>'}`;
+      prev.querySelector('[data-send]')?.addEventListener('click', async e => { e.target.disabled = true; try { const s = await rpc('send_opening', { p_branch: branch, p_name: f.name.slice(0, 120), p_rows: rows }); say(`${s.number} waits for approval`); again(); } catch (x) { e.target.disabled = false; fail(x.message); } });
+    };
+    file.onchange = look; const pick = box.querySelector('[name=branch]'); if (pick) pick.onchange = () => { state.branch = pick.value; look(); };
+  };
+  K.openingRules = (el, o) => {
+    if (o.opening_on == null) return; const box = document.createElement('form'); box.style.marginTop = '14px';
+    box.innerHTML = `<p class="as-err" role="alert" hidden></p><section class="as-card"><h2>Opening balances</h2><div class="as-form"><label>Take in balances from before this system<select class="pay-input" name="on">${opts([['true', 'Yes'], ['false', 'No']], String(o.opening_on))}</select><small>Switch it off when all branches have finished</small></label></div><div class="as-row" style="margin-top:14px"><button class="as-btn">Save</button></div></section>`;
+    el.appendChild(box); const err = box.querySelector('.as-err'), b = box.querySelector('.as-btn');
+    box.onsubmit = async e => { e.preventDefault(); b.disabled = true; err.hidden = true; try { await rpc('save_opening_on', { p_on: box.elements.on.value === 'true' }); K.applyOrg(await rpc('org_profile')); say('Saved'); } catch (x) { err.textContent = x.message; err.hidden = false; } b.disabled = false; };
+  };
+})();
