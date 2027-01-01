@@ -30,7 +30,6 @@
   let sessionStart = null;
   function startStaffSession(isNewLogin) {
     if (!sessionStart) sessionStart = (async () => {
-      window.vxNewSignIn = isNewLogin; // used by screen-timer.js
       const args = { p_label: deviceLabel(), p_new_login: isNewLogin };
       const where = isNewLogin ? await Promise.race([place, new Promise(r => setTimeout(r, 800, null))]) : null;
       let { data, error } = await window.vertexSupabase.rpc('start_staff_session', where ? { ...args, p_place: where } : args);
@@ -203,6 +202,8 @@
       }
 
       lgo.disabled = true;
+      // A new sign-in starts a new time in screen-timer.js.
+      localStorage.removeItem('vx-last-used');
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error || !data?.user) {
         lgo.disabled = false;

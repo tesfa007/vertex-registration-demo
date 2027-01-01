@@ -81,7 +81,7 @@
     await ask(); place();
     // The browser was closed and opened again much later: the old sign-in does not count any more.
     const before = shared();
-    if (rule.minutes && !window.vxNewSignIn && before && Date.now() - before > limit()) { last = before; return close(); }
+    if (rule.minutes && before && Date.now() - before > limit()) { last = before; return close(); }
     use(); clearInterval(tick); tick = setInterval(check, 1000); check();
   }
   document.addEventListener('vx:access', start);
