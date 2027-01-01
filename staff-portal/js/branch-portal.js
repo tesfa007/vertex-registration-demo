@@ -37,6 +37,10 @@
       + fld('mar', 'Marital status', { s: 3, opts: mar })
       + fld('prof', 'Profession / occupation', { s: 6 })
       + fld('work', 'Workplace / position', { s: 6 })
+      + fld('mother', 'Mother’s full name', { s: 6 })
+      + fld('income', 'Monthly income (ETB)', { s: 6, t: 'number' })
+      + fld('income_src', 'Income comes from', { s: 6, opts: ['Salary', 'Own business', 'Farming', 'Daily work', 'Pension', 'Rent', 'Family', 'Money from abroad', 'Other'] })
+      + fld('disability', 'Disability (if the member wants to say)', { s: 6, opts: ['None', 'Seeing', 'Hearing', 'Moving', 'Speaking', 'Other'] })
       + fld('fam_m', 'Children (M)', { s: 4, t: 'number', sm: 1 })
       + fld('fam_f', 'Children (F)', { s: 4, t: 'number', sm: 1 })
       + fld('fam_t', 'Family total', { s: 4, ro: 1, sm: 1 });

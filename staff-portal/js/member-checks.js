@@ -26,7 +26,7 @@
     const a = m.application || {}, both = (...v) => v.filter(Boolean).join(', '), given = v => v === 'Not given' ? '' : v;
     const heirs = a.heirs?.length ? a.heirs : given(m.nominee_name) ? [{ name: m.nominee_name, rel: m.nominee_relationship, phone: given(m.nominee_phone) }] : [];
     const parts = [
-      ['Personal', list([['Education', a.edu], ['Marital status', a.mar], ['Workplace', a.work], ['Children', both(a.fam_m && a.fam_m + ' male', a.fam_f && a.fam_f + ' female')], ['ID issued', a.issue], ['ID expires', a.expiry]])],
+      ['Personal', list([['Education', a.edu], ['Marital status', a.mar], ['Mother', a.mother], ['Workplace', a.work], ['Monthly income', money(a.income)], ['Income comes from', a.income_src], ['Disability', a.disability], ['Children', both(a.fam_m && a.fam_m + ' male', a.fam_f && a.fam_f + ' female')], ['ID issued', a.issue], ['ID expires', a.expiry]])],
       ['Address and contact', list([['Kebele', a.kebele], ['House number', a.house], ['Email', a.email], ['P.O. box', a.pobox]])],
       ['Emergency contact', list([['Name', [a.efn, a.efa, a.egf].filter(Boolean).join(' ')], ['Phone', a.ephone], ['Email', a.eemail], ['Address', both(a.ecity, a.eworeda && 'Woreda ' + a.eworeda)]])],
       ['Heirs', list(heirs.map(h => [esc(h.rel || 'Heir'), both(h.name, h.share && h.share + '%', h.phone, h.region, h.woreda && 'Woreda ' + h.woreda)]))],

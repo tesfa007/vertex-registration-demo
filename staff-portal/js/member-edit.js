@@ -5,6 +5,7 @@
   if (!K) return;
   const { esc, say, rpc, rows, dialog, opts } = K;
   const TYPES = ['Fayda NID', 'Kebele ID', 'Passport', 'Driver’s licence', 'Other'];
+  const INCOME = ['Salary', 'Own business', 'Farming', 'Daily work', 'Pension', 'Rent', 'Family', 'Money from abroad', 'Other'], DISABILITY = ['None', 'Seeing', 'Hearing', 'Moving', 'Speaking', 'Other'];
   const HEIR = [['name', 'Full name'], ['rel', 'Relationship'], ['share', 'Share %'], ['phone', 'Phone'], ['region', 'Region or sub-city'], ['woreda', 'Woreda']];
   const given = v => v === 'Not given' ? '' : v || '';
 
@@ -24,7 +25,7 @@
         ${inp('full_name', 'Full name', m.full_name, 'required')}${inp('phone', 'Phone', m.phone, 'required type="tel"')}
         ${sel('gender', 'Sex', ['Female', 'Male'], m.gender)}${inp('date_of_birth', 'Date of birth', String(m.date_of_birth || '').slice(0, 10), 'type="date"')}
         ${sel('id_type', 'ID type', TYPES, m.id_type)}${inp('id_number', 'ID number', no)}
-        ${set('Work and family', inp('occupation', 'Occupation', m.occupation) + inp('work', 'Workplace', a.work) + sel('edu', 'Education', ['No formal education', 'Primary', 'Secondary', 'Diploma', 'Degree', 'Masters or above'], a.edu) + sel('mar', 'Marital status', ['Single', 'Married', 'Divorced', 'Widowed'], a.mar))}
+        ${set('Work and family', inp('mother', 'Mother’s full name', a.mother) + inp('occupation', 'Occupation', m.occupation) + inp('work', 'Workplace', a.work) + sel('edu', 'Education', ['No formal education', 'Primary', 'Secondary', 'Diploma', 'Degree', 'Masters or above'], a.edu) + sel('mar', 'Marital status', ['Single', 'Married', 'Divorced', 'Widowed'], a.mar) + inp('income', 'Monthly income (ETB)', a.income, 'type="number" min="0" step="0.01"') + sel('income_src', 'Income comes from', INCOME, a.income_src) + sel('disability', 'Disability (only if the member wants to say)', DISABILITY, a.disability))}
         ${set('Address and contact', inp('city', 'Region or city', given(m.city)) + inp('subcity', 'Sub-city', given(m.subcity)) + inp('woreda', 'Woreda', m.woreda) + inp('kebele', 'Kebele', a.kebele) + inp('house', 'House number', a.house) + inp('email', 'Email', a.email, 'type="email"') + inp('pobox', 'P.O. box', a.pobox))}
         ${set('Emergency contact', inp('efn', 'First name', a.efn) + inp('efa', 'Father’s name', a.efa) + inp('ephone', 'Phone', a.ephone, 'type="tel"') + inp('ecity', 'City or sub-city', a.ecity))}
         <fieldset class="full"><legend>Heirs</legend><div data-heirs>${heirs.map(heir).join('')}</div><button type="button" class="as-btn alt" data-add>Add an heir</button></fieldset>
