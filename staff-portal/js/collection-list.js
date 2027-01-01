@@ -1,5 +1,5 @@
 // Loan > Collection List: which loan payments are late, due today, in the next 7 days and this month, per officer, with phone numbers.
-// The database counts every amount (collection_list) and gives loans to an officer (set_loan_officer). Load after live-data.js, loans-live.js and member-profile.js.
+// The database counts every amount (payments_to_collect) and gives loans to an officer (set_loan_officer). Load after live-data.js, loans-live.js and member-profile.js.
 (function () {
   'use strict';
   const K = window.vxKit; if (!K || !K.tiles || !document.getElementById('loanPaneCollect')) return;
@@ -44,7 +44,7 @@
     const ids = chosen(), rows = D.rows.filter(r => ids.includes(r.id)), b = new Set(rows.map(r => r.branch_id)); if (b.size > 1) return say('Choose loans of one branch', true);
     const staff = D.staff.filter(p => b.has(p.branch_id)); if (!staff.length) return say('This branch has no active staff', true);
     dialog('Give loans to an officer', `<p>${ids.length === 1 ? `Loan <b>${esc(rows[0].number)}</b> of <b>${esc(rows[0].member)}</b>.` : `<b>${ids.length}</b> loans, ETB ${money(sum(rows, r => r.owed))} still owed.`}</p><div class="as-form" style="margin-top:12px"><label class="full">Officer<select class="pay-input" name="officer" required>${opts(staff.map(p => [p.id, p.name]), '', 'Choose')}</select><small>This person looks after the payments and gets a message.</small></label></div>`, {
-      save: 'Give loans', onSave: async (_, f) => { const n = await rpc('set_loan_officer', { p_loans: ids, p_officer: f.get('officer') }); say(`${n} loan${n === 1 ? '' : 's'} given`); D = await rpc('collection_list', { p_branch: st.branch || null }); draw(); }
+      save: 'Give loans', onSave: async (_, f) => { const n = await rpc('set_loan_officer', { p_loans: ids, p_officer: f.get('officer') }); say(`${n} loan${n === 1 ? '' : 's'} given`); D = await rpc('payments_to_collect', { p_branch: st.branch || null }); draw(); }
     });
   }
   const HEAD = ['Member', 'Member number', 'Phone', 'Loan', 'Product', 'Branch', 'Payment day', 'Days late', 'To collect (ETB)', 'Still owed (ETB)', 'Officer'];
@@ -61,7 +61,7 @@
   const print = () => { const l = list(); K.printSheet('Collection list', `${title()}. ${day(D.today)}.`, ['No.', 'Member', 'Phone', 'Loan', 'Payment day', 'Late', 'To collect (ETB)', 'Paid (ETB)', 'Signature'], l.map((r, i) => [i + 1, r.member, r.phone || '', r.number, st.when === 'late' ? '' : day(r.next), r.late ? r.late + ' days' : '', money(r.pay), '', '']), ['', 'Total', '', '', '', '', money(sum(l, r => r.pay)), '', '']); };
 
   window.vxCollectionList = async box => {
-    const branches = K.isSuper() ? await K.loadBranches().catch(() => []) : []; D = await rpc('collection_list', { p_branch: st.branch || null });
+    const branches = K.isSuper() ? await K.loadBranches().catch(() => []) : []; D = await rpc('payments_to_collect', { p_branch: st.branch || null });
     if (st.officer && !['me', 'none'].includes(st.officer) && !D.rows.some(r => r.officer_id === st.officer)) st.officer = '';
     page = document.createElement('div'); box.appendChild(page);
     page.innerHTML = `<div class="cl-picks" role="group" aria-label="Which payments" data-tiles></div><section class="dash-card ld-card"><div class="dash-card-header"><div><h3 class="dash-card-title">Payments to collect</h3><p class="dash-card-sub">The amounts hold what is due with interest and penalty. A payment in the future is an estimate until its day.</p></div></div>
