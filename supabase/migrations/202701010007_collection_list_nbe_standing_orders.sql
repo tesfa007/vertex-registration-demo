@@ -30,7 +30,7 @@ create or replace function public.may_set_sector(p_branch uuid) returns boolean 
 $$;
 
 -- Every open loan with what is due now and what comes next. The screen sorts it into late, today, this week and this month.
-create or replace function public.collection_list(p_branch uuid default null) returns jsonb language plpgsql stable security definer set search_path = public as $$
+create or replace function public.payments_to_collect(p_branch uuid default null) returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare v_in uuid[]; l public.loans%rowtype; x record; t date := public.business_today(); v_late jsonb; v_due numeric; v_from integer; v_next date; v_amount numeric; v_rows jsonb := '[]';
 begin
   perform public.require_staff();
@@ -717,11 +717,11 @@ do $$ declare j public.batch_jobs%rowtype; begin
 end $$;
 
 do $$ declare f text; begin
-  foreach f in array array['usual_sector(text)', 'fill_loan_sector()', 'may_collect(uuid)', 'may_give_loans(uuid)', 'may_set_sector(uuid)', 'collection_list(uuid)', 'set_loan_officer(uuid[], uuid)', 'set_loan_sector(uuid, text)', 'loan_sector_list(uuid)', 'save_loan_sectors(text[])', 'nbe_report(text, uuid, date, date)',
+  foreach f in array array['usual_sector(text)', 'fill_loan_sector()', 'may_collect(uuid)', 'may_give_loans(uuid)', 'may_set_sector(uuid)', 'payments_to_collect(uuid)', 'set_loan_officer(uuid[], uuid)', 'set_loan_sector(uuid, text)', 'loan_sector_list(uuid)', 'save_loan_sectors(text[])', 'nbe_report(text, uuid, date, date)',
     'standing_next(text, integer, date)', 'standing_when(public.standing_orders)', 'may_ask_standing(uuid)', 'standing_check(text, text, text, uuid)', 'look_standing(text, text, text)', 'ask_standing(jsonb)', 'review_standing(uuid, boolean, text)', 'change_standing(uuid, text, text)', 'end_standing_of_account()', 'standing_list(uuid, uuid)', 'standing_history(uuid)', 'save_standing_rules(jsonb)', 'standing_run(uuid)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated'; execute 'grant execute on function public.' || f || ' to service_role';
   end loop;
-  foreach f in array array['collection_list(uuid)', 'set_loan_officer(uuid[], uuid)', 'set_loan_sector(uuid, text)', 'loan_sector_list(uuid)', 'save_loan_sectors(text[])', 'nbe_report(text, uuid, date, date)', 'look_standing(text, text, text)', 'ask_standing(jsonb)', 'review_standing(uuid, boolean, text)', 'change_standing(uuid, text, text)', 'standing_list(uuid, uuid)', 'standing_history(uuid)', 'save_standing_rules(jsonb)'] loop
+  foreach f in array array['payments_to_collect(uuid)', 'set_loan_officer(uuid[], uuid)', 'set_loan_sector(uuid, text)', 'loan_sector_list(uuid)', 'save_loan_sectors(text[])', 'nbe_report(text, uuid, date, date)', 'look_standing(text, text, text)', 'ask_standing(jsonb)', 'review_standing(uuid, boolean, text)', 'change_standing(uuid, text, text)', 'standing_list(uuid, uuid)', 'standing_history(uuid)', 'save_standing_rules(jsonb)'] loop
     execute 'grant execute on function public.' || f || ' to authenticated';
   end loop;
 end $$;
