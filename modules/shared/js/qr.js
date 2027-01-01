@@ -1,8 +1,8 @@
-// QR codes for payments at shops: making them (qrcode-generator, MIT) and reading them (jsQR, Apache 2.0). Both files are in modules/shared/vendor and are loaded only when they are needed.
+// QR codes for payments at shops: making them (qrcode-generator, MIT) and reading them (jsQR, Apache 2.0). Both files are in modules/shared/libs and are loaded only when they are needed.
 // What stands in a code: VXP:S123456, and when the shop wrote an amount and a bill number VXP:S123456:250.00:Bill 7
 (function () {
   'use strict';
-  const home = document.currentScript.src.replace(/js\/qr\.js.*$/, 'vendor/'), got = {};
+  const home = document.currentScript.src.replace(/js\/qr\.js.*$/, 'libs/'), got = {};
   const load = (file, name) => got[file] || (got[file] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = home + file; s.onload = () => ok(window[name]); s.onerror = () => { delete got[file]; s.remove(); no(new Error('No connection. Check your internet and try again.')); }; document.head.appendChild(s); }));
   window.vxQr = {
     shop: (code, amount, bill) => 'VXP:' + code + (amount ? ':' + Number(amount).toFixed(2) + (bill ? ':' + String(bill).replace(/[^A-Za-z0-9 ./-]/g, '').slice(0, 30) : '') : ''),
