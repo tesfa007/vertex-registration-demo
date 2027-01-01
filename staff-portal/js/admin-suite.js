@@ -494,6 +494,8 @@
     lateRules(el, o);
     window.vxKit.autoPayRules?.(el, o);
     window.vxKit.standingRules?.(el, o);
+    window.vxKit.redateRules?.(el, o);
+    window.vxKit.depositRules?.(el, o);
     window.vxKit.sectorRules?.(el, o);
     window.vxKit.groupRules?.(el, o);
     window.vxKit.openingRules?.(el, o);
@@ -1185,10 +1187,11 @@
     show('cbsNavSettingsConfig', false);
     // Who approves or records costs needs Finance too. Without the right to branch reports only Running Costs opens there, and Bad Loans for who prepares or decides it.
     const reports = any('branch.reports', 'audit.read_only');
-    show('cbsNavFinance', reports || any('branch.approve', 'finance.costs', 'finance.provision'));
-    document.querySelectorAll('#finSubBar [data-fin-tab]').forEach(b => { b.hidden = !reports && !['costs', 'budget'].includes(b.dataset.finTab) && !(b.dataset.finTab === 'badLoans' && can('finance.provision')) && !(b.dataset.finTab === 'assets' && can('finance.costs')); if (!reports) b.classList.toggle('active', b.dataset.finTab === 'costs'); });
-    if (!reports) Object.values(FIN_PANES).forEach(id => { document.getElementById(id).hidden = id !== FIN_PANES.costs; });
-    show('cbsNavPayment', any('finance.deposit', 'finance.withdrawal', 'finance.transfer', 'finance.fee', 'branch.approve'));
+    const costs = any('branch.approve', 'finance.costs', 'finance.provision'), fees = any('branch.approve', 'finance.post_interest'), first = costs ? 'costs' : 'fees';
+    show('cbsNavFinance', reports || costs || fees);
+    document.querySelectorAll('#finSubBar [data-fin-tab]').forEach(b => { b.hidden = !reports && !(costs && ['costs', 'budget'].includes(b.dataset.finTab)) && !(b.dataset.finTab === 'fees' && fees) && !(b.dataset.finTab === 'badLoans' && can('finance.provision')) && !(b.dataset.finTab === 'assets' && can('finance.costs')); if (!reports) b.classList.toggle('active', b.dataset.finTab === first); });
+    if (!reports) Object.values(FIN_PANES).forEach(id => { document.getElementById(id).hidden = id !== FIN_PANES[first]; });
+    show('cbsNavPayment', any('finance.deposit', 'finance.withdrawal', 'finance.transfer', 'finance.fee', 'finance.disburse_loan', 'branch.approve'));
     show('cbsNavLoan', any('loans.process_branch', 'loans.extend', 'finance.disburse_loan', 'collateral.approve', 'collateral.rules') || !!me().committee_members?.is_active);
     show('cbsNavAudit', any('audit.read_only', 'aml.check'));
     show('cbsNavReports', true);
