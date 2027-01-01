@@ -392,6 +392,7 @@
             <button type="button" class="pay-sub-btn" data-fin-tab="entries" onclick="openFinTab('entries', this)">Ledger Entries <span class="pay-sub-badge" data-ld-badge="entries" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="costs" onclick="openFinTab('costs', this)">Running Costs <span class="pay-sub-badge" data-ld-badge="costs" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="vouchers" onclick="openFinTab('vouchers', this)">Vouchers</button>
+            <button type="button" class="pay-sub-btn" data-fin-tab="fees" onclick="openFinTab('fees', this)">Account Fees <span class="pay-sub-badge" data-ld-badge="fees" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="budget" onclick="openFinTab('budget', this)">Budget <span class="pay-sub-badge" data-ld-badge="budgets" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="badLoans" onclick="openFinTab('badLoans', this)">Bad Loans <span class="pay-sub-badge" data-ld-badge="provisions" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-fin-tab="income" onclick="openFinTab('income', this)">Income Statement</button>
@@ -431,6 +432,7 @@
           <div id="finPaneCosts" class="fin-pane" hidden></div>
           <div id="finPaneBudget" class="fin-pane" hidden></div>
           <div id="finPaneVouchers" class="fin-pane" hidden></div>
+          <div id="finPaneFees" class="fin-pane" hidden></div>
           <div id="finPaneOpening" class="fin-pane" hidden></div>
           <div id="finPaneBadLoans" class="fin-pane" hidden></div>
 
@@ -484,6 +486,7 @@
             <button type="button" class="pay-sub-btn" data-pay-tab="mass" onclick="openPayTab('mass', this)">Mass
               Transfer <span class="pay-sub-badge" data-ld-badge="transfers" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-pay-tab="standing" onclick="openPayTab('standing', this)">Standing Orders <span class="pay-sub-badge" data-ld-badge="standing" hidden></span></button>
+            <button type="button" class="pay-sub-btn" data-pay-tab="deposits" onclick="openPayTab('deposits', this)">Fixed Deposits <span class="pay-sub-badge" data-ld-badge="deposits" hidden></span></button>
             <button type="button" class="pay-sub-btn" data-pay-tab="trxns"
               onclick="openPayTab('trxns', this)">Transaction</button>
             <button type="button" class="pay-sub-btn" data-pay-tab="authorize"
@@ -715,6 +718,7 @@
           <!-- 8. MASS TRANSFER (ONE-MANY / MANY-ONE / MANY-MANY) -->
           <div id="payPaneMass" class="pay-pane" hidden></div>
           <div id="payPaneStanding" class="pay-pane" hidden></div>
+          <div id="payPaneDeposits" class="pay-pane" hidden></div>
 
           <!-- 9. TRANSACTION CATEGORY DIRECTORY & LEDGER -->
           <div id="payPaneTrxns" class="pay-pane" hidden>
@@ -2119,6 +2123,8 @@
 <script src="js/joint-accounts.js"></script>
 <script src="js/opening-balances.js"></script>
 <script src="js/vouchers.js"></script>
+<script src="js/fixed-deposits.js"></script>
+<script src="js/account-fees.js"></script>
 <script src="js/screen-timer.js"></script>
 
 </body>

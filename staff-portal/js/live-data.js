@@ -78,7 +78,9 @@
   /* ---------- menu badges ---------- */
   const BADGES = {
     standing: w => [w.standing, 'standing orders waiting for you'],
-    transactions: w => [(w.transactions || 0) + (w.notices || 0) + (w.transfers || 0) + (w.tills || 0) + (w.standing || 0), `${w.transactions || 0} for a second person, ${w.notices || 0} payments from the app, ${w.transfers || 0} transfer files, ${w.standing || 0} standing orders, ${w.tills || 0} times cash or a till count to confirm`],
+    deposits: w => [w.deposits, 'fixed deposits to approve or to pay'],
+    fees: w => [w.fees, 'lists of account fees waiting for you'],
+    transactions: w => [(w.transactions || 0) + (w.notices || 0) + (w.transfers || 0) + (w.tills || 0) + (w.standing || 0) + (w.deposits || 0), `${w.transactions || 0} for a second person, ${w.notices || 0} payments from the app, ${w.transfers || 0} transfer files, ${w.standing || 0} standing orders, ${w.deposits || 0} fixed deposits, ${w.tills || 0} times cash or a till count to confirm`],
     tills: w => [w.tills, 'times cash or a till count to confirm'],
     transfers: w => [w.transfers, 'transfer files waiting for another person'],
     notices: w => [w.notices, 'payments from the app to check'],
@@ -86,9 +88,9 @@
     write_offs: w => [(w.write_offs || 0) + (w.collections || 0) + (w.recoveries || 0), `${w.write_offs || 0} write-offs, ${w.collections || 0} times savings or shares to use for a late loan, ${w.recoveries || 0} times collateral to decide or record`],
     entries: w => [w.entries, 'ledger entries waiting for you'], banks: w => [w.banks, 'bank checks waiting for you'],
     costs: w => [w.costs, 'costs waiting for you'], postings: w => [w.postings, 'interest or dividend lists waiting for you'], reserves: w => [w.reserves, 'legal reserve waiting for you'], provisions: w => [w.provisions, 'amounts for bad loans waiting for you'], equipment: w => [w.equipment, 'losses of value of equipment waiting for you'],
-    finance: w => [(w.costs || 0) + (w.budgets || 0) + (w.postings || 0) + (w.reserves || 0) + (w.provisions || 0) + (w.equipment || 0) + (w.entries || 0) + (w.banks || 0) + (w.openings || 0), `${w.costs || 0} costs, ${w.openings || 0} files with opening balances, ${w.entries || 0} ledger entries, ${w.banks || 0} bank checks, ${w.postings || 0} interest or dividend lists, ${w.reserves || 0} legal reserves, ${w.provisions || 0} amounts for bad loans and ${w.equipment || 0} losses of value of equipment waiting for you`],
+    finance: w => [(w.costs || 0) + (w.budgets || 0) + (w.postings || 0) + (w.reserves || 0) + (w.provisions || 0) + (w.equipment || 0) + (w.entries || 0) + (w.banks || 0) + (w.openings || 0) + (w.fees || 0), `${w.costs || 0} costs, ${w.fees || 0} lists of account fees, ${w.openings || 0} files with opening balances, ${w.entries || 0} ledger entries, ${w.banks || 0} bank checks, ${w.postings || 0} interest or dividend lists, ${w.reserves || 0} legal reserves, ${w.provisions || 0} amounts for bad loans and ${w.equipment || 0} losses of value of equipment waiting for you`],
     reports: w => [(w.reports_mine || 0) + (w.reports_check || 0), `${w.reports_mine || 0} of my daily reports to submit, ${w.reports_check || 0} to approve`],
-    loan_changes: w => [(w.topups || 0) + (w.waivers || 0), `${w.topups || 0} top-ups and ${w.waivers || 0} requests to forgive interest or penalty waiting for you`],
+    loan_changes: w => [(w.topups || 0) + (w.waivers || 0) + (w.redates || 0), `${w.topups || 0} top-ups, ${w.redates || 0} new payment dates and ${w.waivers || 0} requests to forgive interest or penalty waiting for you`],
     loan_steps: w => [(w.loans_manager || 0) + (w.loans_payout || 0), `${w.loans_manager || 0} for the General Manager, ${w.loans_payout || 0} ready to pay out`],
     guarantees: w => [(w.guarantees || 0) + (w.collaterals || 0), `${w.guarantees || 0} collateral from the app to check, ${w.collaterals || 0} to approve`],
     instant: w => [w.instant, 'instant credit requests waiting for you'],
@@ -152,6 +154,8 @@
     accountTabs(w);
     // A General Manager without the finance menu still gets it when a cost waits for them.
     if (w.costs) $id('cbsNavFinance').hidden = false;
+    if (w.fees) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=fees]').hidden = false;
+    if (w.deposits) $id('cbsNavPayment').hidden = false;
     if (w.entries) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=entries]').hidden = false;
     if (w.banks) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=bank]').hidden = false;
     if (w.provisions) $id('cbsNavFinance').hidden = document.querySelector('[data-fin-tab=badLoans]').hidden = false;
@@ -541,12 +545,12 @@
     finPaneProfitLoss: async box => { const years = document.createElement('div'), report = document.createElement('div'); box.append(years, report); await K.profit(years); await reportPane('pl', ['profit', 'costs', 'income'])(report); },
     finPaneBank: box => K.bankCheck(box), finPaneEntries: box => K.ledgerEntries(box),
     finPaneBalance: reportPane('balance', ['balance_sheet', 'cash_flow', 'liquidity']),
-    finPaneCosts: box => K.costs(box), finPaneBudget: box => K.budget(box), finPaneOpening: box => K.openingBalances(box), finPaneVouchers: box => K.vouchers(box), finPaneBadLoans: box => K.badLoans(box),
+    finPaneCosts: box => K.costs(box), finPaneBudget: box => K.budget(box), finPaneOpening: box => K.openingBalances(box), finPaneVouchers: box => K.vouchers(box), finPaneFees: box => K.accountFees(box), finPaneBadLoans: box => K.badLoans(box),
     finPaneClosing: box => K.closing(box),
     payPaneOverview: payOverview, payPaneDop: async box => { const tills = document.createElement('div'), report = document.createElement('div'); box.append(tills, report); await K.tills(tills); if (['branch.reports', 'audit.read_only', 'finance.deposit', 'finance.withdrawal'].some(can)) await reportPane('dop', ['cash_officer'], { today: true })(report); },
     payPaneBackdate: box => K.backDate(box),
     payPaneClaims: box => K.claims(box),
-    payPaneMass: box => K.massTransfer(box), payPaneStanding: box => K.standingOrders(box),
+    payPaneMass: box => K.massTransfer(box), payPaneStanding: box => K.standingOrders(box), payPaneDeposits: box => K.fixedDeposits(box),
     loanPaneOverview: loanOverview, ldCommittee: committee, loanPanePerformance: performance,
     loanPaneCollateral: box => window.vxCollateralDesk(box), loanPaneColCat: registerPane('collateral_category', ''), loanPaneColRules: box => window.vxKit.collateralRules(box), loanPaneLoanCat: registerPane('loan_category', ''),
     loanPaneGroups: box => K.loanGroups(box, registerPane('loan_group', 'The name and the size of each group. Open a group above to add its members.', 'loanPaneGroups')), loanPaneProducts: registerPane('loan_product', 'The loan form offers the active products'),
