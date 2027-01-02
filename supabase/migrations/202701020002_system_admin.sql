@@ -5,7 +5,8 @@
 create table if not exists public.system_admins (
   user_id uuid primary key references public.profiles(id) on delete cascade,
   added_by uuid references public.profiles(id) on delete set null,
-  added_at timestamptz not null default now()
+  added_at timestamptz not null default now(),
+  works_from time not null default '08:00', works_to time not null default '17:00', last_day date
 );
 alter table public.system_admins enable row level security;
 revoke all on public.system_admins from public, anon, authenticated;
@@ -13,6 +14,18 @@ grant select on public.system_admins to authenticated;
 grant all on public.system_admins to service_role;
 drop policy if exists system_admins_select on public.system_admins;
 create policy system_admins_select on public.system_admins for select to authenticated using (user_id = auth.uid() or (select public.is_super_admin()));
+
+-- Working hours and last day of a System Admin, in Ethiopian time. Empty while the person may work. staff_access_state() asks this at every step.
+create or replace function public.system_admin_closed(p_uid uuid) returns text language plpgsql stable security definer set search_path = public as $$
+declare a public.system_admins%rowtype; v_now time := (now() at time zone 'Africa/Addis_Ababa')::time;
+begin
+  select * into a from public.system_admins where user_id = p_uid;
+  if not found then return null; end if;
+  if a.last_day < public.business_today() then return 'Your access as System Admin ended on ' || to_char(a.last_day, 'DD Mon YYYY'); end if;
+  if case when a.works_from <= a.works_to then v_now >= a.works_from and v_now < a.works_to else v_now >= a.works_from or v_now < a.works_to end then return null; end if;
+  return format('A System Admin can work only from %s to %s', to_char(a.works_from, 'HH24:MI'), to_char(a.works_to, 'HH24:MI'));
+end $$;
+revoke all on function public.system_admin_closed(uuid) from public, anon, authenticated;
 
 create or replace function public.is_system_admin() returns boolean language plpgsql stable security definer set search_path = public as $$
 begin
@@ -154,32 +167,77 @@ begin
   end loop;
 end $do$;
 
+-- The sign-in cannot be shared: it opens only in the working hours and only on the one device that the Super Admin approved.
+do $do$
+declare d text := pg_get_functiondef('public.staff_access_state(uuid)'::regprocedure);
+begin
+  if d ~ 'system_admin_closed' then return; end if;
+  d := replace(d, '  v_email := public.staff_email_state(p_uid);', '  v_email := public.system_admin_closed(p_uid);
+  if v_email is not null then mode := ''blocked''; reason := v_email; return next; return; end if;
+  v_email := public.staff_email_state(p_uid);');
+  d := replace(d, 'v_need := coalesce(v_need, false) or (', 'v_need := coalesce(v_need, false) or exists (select 1 from public.system_admins where user_id = p_uid) or (');
+  if d !~ 'system_admin_closed' or d !~ 'from public.system_admins' then raise exception 'System Admin: staff_access_state was not adjusted'; end if;
+  execute d;
+end $do$;
+do $do$
+declare d text := pg_get_functiondef('public.admin_set_device_status(uuid,text)'::regprocedure);
+begin
+  if d ~ 'system_admins' then return; end if;
+  d := replace(d, 'if p_status = ''Approved'' and exists (', 'if p_status = ''Approved'' and (exists (select 1 from public.system_admins where user_id = d.user_id) or exists (');
+  d := replace(d, 'and not g.multiple_devices) then', 'and not g.multiple_devices)) then');
+  if d !~ 'system_admins' or d !~ 'multiple_devices\)\) then' then raise exception 'System Admin: admin_set_device_status was not adjusted'; end if;
+  execute d;
+end $do$;
+create or replace function public.tell_system_admin_device() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'Pending' and exists (select 1 from public.system_admins where user_id = new.user_id) then
+    perform public.notify_users(public.super_admins(), 'result', 'System Admin on a new device', (select full_name from public.profiles where id = new.user_id) || ' tried to sign in on ' || coalesce(new.label, 'a device') || ', code ' || coalesce(new.device_hint, 'none') || '. Ask the person first, then approve or block it in Admin, Device access.', new.id);
+  end if;
+  return new;
+end $$;
+revoke all on function public.tell_system_admin_device() from public, anon, authenticated;
+drop trigger if exists trg_system_admin_device on public.staff_devices;
+create trigger trg_system_admin_device after insert on public.staff_devices for each row execute function public.tell_system_admin_device();
+
 -- The staff portal asks here what this person may do.
 do $do$
 declare d text := pg_get_functiondef('public.start_staff_session(text,boolean,text)'::regprocedure);
 begin
   if d ~ 'system_admin' then return; end if;
-  d := replace(d, 'return jsonb_build_object(''mode'', s.mode,', 'return jsonb_build_object(''mode'', s.mode, ''system_admin'', exists (select 1 from public.system_admins where user_id = p.id),');
-  if d !~ 'system_admin' then raise exception 'System Admin: start_staff_session was not adjusted'; end if;
+  d := replace(d, 'v_auto := p.role = ''super_admin'' or (not', 'v_auto := p.role = ''super_admin'' or (not exists (select 1 from public.system_admins where user_id = p.id) and not');
+  d := replace(d, 'return jsonb_build_object(''mode'', s.mode,', 'return jsonb_build_object(''mode'', s.mode, ''system_admin'', exists (select 1 from public.system_admins where user_id = p.id),
+    ''seconds_left'', (select extract(epoch from case when works_to > n.t then works_to - n.t else works_to - n.t + interval ''24 hours'' end)::integer from public.system_admins, (select (now() at time zone ''Africa/Addis_Ababa'')::time as t) n where user_id = p.id),');
+  if d !~ 'seconds_left' or d !~ 'not exists \(select 1 from public.system_admins' then raise exception 'System Admin: start_staff_session was not adjusted'; end if;
   execute d;
 end $do$;
 
-create or replace function public.save_system_admin(p_user uuid, p_on boolean) returns void language plpgsql security definer set search_path = public as $$
-declare v_name text; v_branch uuid;
+create or replace function public.save_system_admin(p_user uuid, p_on boolean, p_from time default null, p_to time default null, p_last_day date default null) returns void language plpgsql security definer set search_path = public as $$
+declare v_name text; v_branch uuid; o public.system_admins%rowtype; v_had boolean;
 begin
   if not public.is_super_admin() then raise exception 'Only a Super Admin can choose a System Admin' using errcode = '42501'; end if;
   if p_on is null then raise exception 'Choose yes or no' using errcode = '22023'; end if;
   select full_name, branch_id into v_name, v_branch from public.profiles where id = p_user and role not in ('customer', 'super_admin') and (account_status = 'active' or not p_on);
   if not found then raise exception 'Choose an active staff member who is not a Super Admin' using errcode = '22023'; end if;
-  if p_on = exists (select 1 from public.system_admins where user_id = p_user) then return; end if;
+  select * into o from public.system_admins where user_id = p_user for update; v_had := found;
   if p_on then
-    insert into public.system_admins(user_id, added_by) values (p_user, auth.uid());
-    perform public.notify_users(array[p_user], 'result', 'You are a System Admin', 'You can work in all branches and modules. The rule of the second person always counts for you.', null);
-  else delete from public.system_admins where user_id = p_user; end if;
+    if p_from is null or p_to is null or p_from = p_to then raise exception 'Enter the working hours of the System Admin, from and to' using errcode = '22023'; end if;
+    if p_last_day < public.business_today() then raise exception 'The last day is already over' using errcode = '22023'; end if;
+    if v_had and (o.works_from, o.works_to) = (p_from, p_to) and o.last_day is not distinct from p_last_day then return; end if;
+    insert into public.system_admins(user_id, added_by, works_from, works_to, last_day) values (p_user, auth.uid(), p_from, p_to, p_last_day)
+      on conflict (user_id) do update set works_from = excluded.works_from, works_to = excluded.works_to, last_day = excluded.last_day;
+    if not v_had then
+      -- The device used last stays. Every other one needs a new approval.
+      update public.staff_devices set status = 'Pending', updated_by = auth.uid() where user_id = p_user and status = 'Approved'
+        and id <> (select id from public.staff_devices where user_id = p_user and status = 'Approved' order by last_seen desc nulls last, id limit 1);
+      perform public.notify_users(array[p_user], 'result', 'You are a System Admin', format('You can work in all branches and modules, from %s to %s, on one approved device. The rule of the second person always counts for you.', to_char(p_from, 'HH24:MI'), to_char(p_to, 'HH24:MI')), null);
+    end if;
+  elsif v_had then delete from public.system_admins where user_id = p_user;
+  else return; end if;
   insert into public.audit_logs(actor_id, actor_name, actor_role, action, entity, record_id, reference, branch_id, changes)
-    select p.id, p.full_name, p.role, case when p_on then 'System Admin added' else 'System Admin removed' end, 'Staff', p_user::text, v_name, v_branch, jsonb_build_object('system_admin', jsonb_build_array(not p_on, p_on))
+    select p.id, p.full_name, p.role, case when not p_on then 'System Admin removed' when v_had then 'System Admin changed' else 'System Admin added' end, 'Staff', p_user::text, v_name, v_branch,
+      jsonb_build_object('system_admin', jsonb_build_array(v_had, p_on)) || case when p_on then jsonb_build_object('working_hours', jsonb_build_array(case when v_had then to_char(o.works_from, 'HH24:MI') || ' to ' || to_char(o.works_to, 'HH24:MI') end, to_char(p_from, 'HH24:MI') || ' to ' || to_char(p_to, 'HH24:MI')), 'last_day', jsonb_build_array(o.last_day, p_last_day)) else '{}' end
     from public.profiles p where p.id = auth.uid();
 end $$;
-revoke all on function public.save_system_admin(uuid, boolean) from public, anon;
-grant execute on function public.save_system_admin(uuid, boolean) to authenticated;
+revoke all on function public.save_system_admin(uuid, boolean, time, time, date) from public, anon;
+grant execute on function public.save_system_admin(uuid, boolean, time, time, date) to authenticated;
 notify pgrst, 'reload schema';

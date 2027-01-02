@@ -137,12 +137,12 @@
       rows(sb().from('staff_devices').select('user_id, last_seen')),
       rows(sb().from('org_settings').select('staff_email_check')),
       rpc('org_profile'),
-      rows(sb().from('system_admins').select('user_id'))
+      rows(sb().from('system_admins').select('user_id, works_from, works_to, last_day'))
     ]);
     const by = (list, id) => list.find(x => x.user_id === id) || {};
     const users = profiles.map(p => {
       const s = by(settings, p.id), seen = devices.filter(d => d.user_id === p.id).map(d => d.last_seen).sort().pop();
-      return { ...p, system: system.some(x => x.user_id === p.id), gm: branches.filter(b => org.general_managers?.[b.id] === p.id).map(b => b.id), gmOther: org.general_manager === p.id, roles: [...new Set([p.role, ...extra.filter(x => x.user_id === p.id).map(x => x.role)])], login: s.login || '', group_id: s.group_id, member_id: s.member_id,
+      return { ...p, system: system.find(x => x.user_id === p.id), gm: branches.filter(b => org.general_managers?.[b.id] === p.id).map(b => b.id), gmOther: org.general_manager === p.id, roles: [...new Set([p.role, ...extra.filter(x => x.user_id === p.id).map(x => x.role)])], login: s.login || '', group_id: s.group_id, member_id: s.member_id,
         group: groups.find(g => g.id === s.group_id)?.name || '', branch: branches.find(b => b.id === p.branch_id)?.name || 'Head office',
         unconfirmed: !!policy[0]?.staff_email_check && p.role !== 'super_admin' && (s.login || '').includes('@') && !s.email_confirmed_at,
         limits: by(limits, p.id), committee: !!by(committee, p.id).is_active, seen };
@@ -154,7 +154,7 @@
     el.querySelector('[data-new]').onclick = () => userDialog(null, ctx);
     table(el.querySelector('[data-t]'), users, [
       ['Name', u => u.full_name, u => `<b>${esc(u.full_name)}</b><div class="as-sub">${esc([u.staff_code, u.phone].filter(Boolean).join(', '))}</div>`],
-      ['Username', u => u.login || '—'], ['Branch', u => u.branch], ['Role', u => [...(u.system ? ['System Admin'] : []), ...(gmText(u) ? [`General Manager (${gmText(u)})`] : []), ...u.roles.map(roleName)].join(', ')], ['Group', u => u.group || '—'],
+      ['Username', u => u.login || '—'], ['Branch', u => u.branch], ['Role', u => [...(u.system ? [`System Admin (${u.system.works_from.slice(0, 5)} to ${u.system.works_to.slice(0, 5)}${u.system.last_day ? ', until ' + u.system.last_day : ''})`] : []), ...(gmText(u) ? [`General Manager (${gmText(u)})`] : []), ...u.roles.map(roleName)].join(', ')], ['Group', u => u.group || '—'],
       ['Last active', u => u.seen || '', u => esc(when(u.seen))],
       ['Status', u => nice(u.account_status), u => pill(nice(u.account_status), u.account_status === 'active' ? 'ok' : 'bad') + (u.unconfirmed ? '<div class="as-sub">Email not confirmed yet</div>' : '')]
     ], {
@@ -186,7 +186,11 @@
       <label>User group<select class="pay-input" name="group_id">${opts(ctx.groups.map(g => [g.id, g.name]), u?.group_id, 'No group: use role permissions')}</select></label>
       <fieldset class="full"><legend>Roles</legend><div class="as-checks">${ROLES.map(([v, l]) => `<label class="as-check"><input type="checkbox" name="roles" value="${v}" ${u?.roles.includes(v) ? 'checked' : ''}> ${l}</label>`).join('')}<label class="as-check"><input type="checkbox" name="gm"> General Manager of the branch</label><label class="as-check"><input type="checkbox" name="system" ${u?.system ? 'checked' : ''}> System Admin</label></div>
       <p class="as-sub" style="margin:6px 0 0">General Manager is an extra task on top of the other roles: this person approves the loans of the branch chosen above, after the credit committee. Each branch has one. <span data-gm-now></span></p>
-      <p class="as-sub" style="margin:6px 0 0">System Admin is also an extra task: this person works in all modules and branches, but cannot open settings, staff or rights. Nobody can switch off the second person for them, and the approval limits below count.</p></fieldset>
+      <p class="as-sub" style="margin:6px 0 0">System Admin is also an extra task: this person works in all modules and branches, but cannot open settings, staff or rights. Nobody can switch off the second person for them, and the approval limits below count.</p>
+      <div data-system-hours hidden><div class="as-form" style="margin-top:10px"><label>System Admin works from<input class="pay-input" name="sys_from" type="time" value="${esc((u?.system?.works_from || '08:00').slice(0, 5))}"><small>Ethiopian time (EAT), 24-hour. Outside these hours the sign-in is closed.</small></label>
+      <label>To<input class="pay-input" name="sys_to" type="time" value="${esc((u?.system?.works_to || '17:00').slice(0, 5))}"></label>
+      <label>Last day (optional)<input class="pay-input" name="sys_last" type="date" value="${esc(u?.system?.last_day || '')}"><small>After this day the access ends by itself.</small></label>
+      <p class="as-sub full" style="margin:0">The sign-in cannot be shared: it opens on one device only, and you approve that device in Device access.</p></div></div></fieldset>
       <label>Transaction approval limit (ETB)<input class="pay-input" name="tx" type="number" min="0" step="0.01" value="${Number(u?.limits.tx_approval_limit) || ''}"><small>Blank uses the group limit, or 50,000.</small></label>
       <label>Loan approval limit (ETB)<input class="pay-input" name="loan" type="number" min="0" step="0.01" value="${Number(u?.limits.loan_approval_limit) || ''}"></label>
       <label class="as-check full"><input type="checkbox" name="committee" ${u?.committee ? 'checked' : ''}> Loan approval committee member</label></div>`, {
@@ -195,6 +199,7 @@
         // The tick belongs to the branch that is chosen in this form.
         const branchGm = () => { const g = ctx.gmOf(form.branch_id.value), other = u?.gmOther ? ' This person also approves for all branches without their own (Admin, Transactions).' : ''; form.gm.checked = !!u && g?.id === u.id; form.querySelector('[data-gm-now]').textContent = (g && g.id !== u?.id ? `Now: ${g.full_name}.` : '') + other; };
         form.branch_id.onchange = branchGm; branchGm();
+        const hours = () => { form.querySelector('[data-system-hours]').hidden = !form.system.checked; }; form.system.onchange = hours; hours();
         const box = form.querySelector('[data-link]'), out = form.querySelector('[data-member]');
         const show = m => {
           member = m;
@@ -215,8 +220,9 @@
         if (linked && !member) throw new Error('Find the member first, or untick the link');
         if (u && gm && u.account_status !== 'active') throw new Error('Unlock this person before making them the General Manager');
         if (u && system && !u.system && u.account_status !== 'active') throw new Error('Unlock this person before making them a System Admin');
-        if (system && !u?.system && !await window.vxKit.sure('Make this person a System Admin?', { yes: 'Yes, make System Admin', list: [['Name', u ? u.full_name : f.get('full_name')]], text: 'They will see all members, accounts and reports of every branch, and can enter and approve work there.' })) throw new Error('Nothing was saved. Untick System Admin, or confirm the change');
-        const saveSystem = async id => { if (system !== !!u?.system) await rpc('save_system_admin', { p_user: id, p_on: system }); };
+        if (system && (!f.get('sys_from') || !f.get('sys_to') || f.get('sys_from') === f.get('sys_to'))) throw new Error('Enter the working hours of the System Admin, from and to');
+        if (system && !u?.system && !await window.vxKit.sure('Make this person a System Admin?', { yes: 'Yes, make System Admin', list: [['Name', u ? u.full_name : f.get('full_name')], ['Working hours', `${f.get('sys_from')} to ${f.get('sys_to')}`], ...(f.get('sys_last') ? [['Last day', f.get('sys_last')]] : [])], text: 'They will see all members, accounts and reports of every branch, and can enter and approve work there.' })) throw new Error('Nothing was saved. Untick System Admin, or confirm the change');
+        const saveSystem = async id => { if (system || u?.system) await rpc('save_system_admin', { p_user: id, p_on: system, p_from: f.get('sys_from') || null, p_to: f.get('sys_to') || null, p_last_day: f.get('sys_last') || null }); };
         const place = f.get('branch_id'), had = ctx.gmOf(place);
         if (gm && had && had.id !== u?.id && !await window.vxKit.sure('Change the General Manager?', { yes: 'Yes, change', list: [['Branch', ctx.branches.find(b => b.id === place)?.name], ['Now', had.full_name], ['New', u ? u.full_name : f.get('full_name')]], text: 'A branch has one General Manager. Its loans then go to the new person.' })) throw new Error('Nothing was saved. Untick General Manager, or confirm the change');
         const saveGm = async id => { if (gm !== (!!had && had.id === u?.id)) { await rpc('save_branch_general_manager', { p_branch: place, p_user: gm ? id : null }); applyOrg(await rpc('org_profile')); } };
@@ -1170,7 +1176,7 @@
   const timeNow = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit' });
   function hoursText(reason) {
     const h = /only from (\d\d:\d\d) to (\d\d:\d\d)/.exec(reason);
-    return h ? `<p>The working hours of your user group are <b>${clock(h[1])} to ${clock(h[2])}</b>, Ethiopian time (EAT). It is now ${clock(timeNow())}.</p><p class="as-sub">Come back at ${clock(h[1])}, or ask a Super Admin to change the hours in Admin, User groups.</p>` : `<p>${esc(reason)}.</p>`;
+    return h ? `<p>Your working hours are <b>${clock(h[1])} to ${clock(h[2])}</b>, Ethiopian time (EAT). It is now ${clock(timeNow())}.</p><p class="as-sub">Come back at ${clock(h[1])}, or ask a Super Admin to change your hours.</p>` : `<p>${esc(reason)}.</p>`;
   }
 
   function gate(a) {
@@ -1229,6 +1235,12 @@
     if (a.mode === 'blocked') return;
     rpc('org_profile').then(applyOrg).catch(() => { });
     if (a.must_change_password) firstPassword();
+    // The database closes a System Admin at the end of the working hours. The screen follows.
+    clearTimeout(onAccess.end); clearTimeout(onAccess.soon);
+    if (isSystem() && a.seconds_left) {
+      if (a.seconds_left > 300) onAccess.soon = setTimeout(() => say('Your working hours end in 5 minutes. Finish what you are doing'), (a.seconds_left - 300) * 1000);
+      onAccess.end = setTimeout(() => location.reload(), a.seconds_left * 1000 + 1500);
+    }
   }
   window.vxApplyMenu = () => { if (me() && window.vxAccess) applyMenu(access()); };
   document.addEventListener('vx:access', onAccess);
