@@ -4,7 +4,7 @@
   'use strict';
   const K = window.vxKit;
   if (!K) return;
-  const { esc, rpc, say, isSuper, applyOrg } = K;
+  const { esc, rpc, say, isTop, applyOrg } = K;
   const RULES = [
     ['Members', 'Whoever registered a member or changed the details cannot approve that member.'],
     ['Accounts and shares', 'Whoever opened an account or entered shares cannot approve them.'],
@@ -41,13 +41,13 @@
     K.finished(on ? 'All rights are open' : 'The rules apply now', on ? 'A Super Admin needs no second person.' : 'A Super Admin needs a second person for their own work.');
   }
   const card = cls => { const n = document.createElement('section'); n.className = cls + ' vx-rights'; draw(n); return n; };
-  const known = () => isSuper() && window.vxOrg && 'super_admin_alone' in window.vxOrg;
+  const known = () => isTop() && window.vxOrg && 'super_admin_alone' in window.vxOrg;
   window.vxSuperRights = el => { if (known()) { const n = card('as-card'); n.style.marginTop = '14px'; el.appendChild(n); } };
   // The dashboard asks for the backup note each time it is painted. This card goes above it.
   const note = window.vxBackupNote;
   window.vxBackupNote = async box => {
     await note?.(box);
-    if (isSuper() && !window.vxOrg) { try { applyOrg(await rpc('org_profile')); } catch (_) { return; } }
+    if (isTop() && !window.vxOrg) { try { applyOrg(await rpc('org_profile')); } catch (_) { return; } }
     if (known() && box.isConnected && !box.querySelector('.vx-rights')) box.prepend(card('dash-card ld-card'));
   };
 })();

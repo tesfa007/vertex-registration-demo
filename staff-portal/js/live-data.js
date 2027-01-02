@@ -4,7 +4,7 @@
   'use strict';
   const K = window.vxKit;
   if (!K || !document.getElementById('ldDash')) return;
-  const { esc, rpc, rows, dialog, opts, pill, nice, can, isSuper, me, say, download } = K;
+  const { esc, rpc, rows, dialog, opts, pill, nice, can, isSuper, isTop, me, say, download } = K;
   const $id = id => document.getElementById(id);
   const num = n => Number(n || 0).toLocaleString('en-US');
   const money = n => n == null || isNaN(n) ? 'Hidden' : Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -387,7 +387,7 @@
   const register = kind => rows(K_sb().from('register_items').select('id, kind, branch_id, code, name, data, status').eq('kind', kind).order('code'));
   function registerPane(kind, sub, paneId) {
     return async box => {
-      const [title, one, all, own] = LISTS[kind], fields = all.filter(f => !f.form), list = (await register(kind)).sort((a, b) => (a.status !== 'Active') - (b.status !== 'Active')), edit = isSuper() || (own && kind !== 'asset' && can('loans.process_branch'));
+      const [title, one, all, own] = LISTS[kind], fields = all.filter(f => !f.form), list = (await register(kind)).sort((a, b) => (a.status !== 'Active') - (b.status !== 'Active')), edit = isTop() || (own && kind !== 'asset' && can('loans.process_branch'));
       const show = (f, v) => v == null || v === '' ? (f.levels ? 'Not set' : '') : f.levels ? v.map(l => `<span style="white-space:nowrap">ETB ${num(l[3])}, ${l[4] ? l[4] + ' months' : 'term set by the board'}</span>`).join('<br>') : f.long ? esc(v).replace(/\n/g, '<br>') : f.money ? money(v) : f.num ? num(v) : esc(v);
       box.innerHTML = card(title, sub, table([['Code'], ['Name'], ...fields.map(f => [f.head || f.label, f.num]), ...(own && isSuper() ? [['Branch']] : []), ['Status'], ...(edit ? [['']] : [])], list.map(r => [`<span class="cbs-code-chip">${esc(r.code)}</span>`, `<b>${esc(r.name)}</b>`, ...fields.map(f => f.show ? f.show(r.data) : show(f, r.data[f.name])), ...(own && isSuper() ? [esc(branches.find(b => b.id === r.branch_id)?.name || '')] : []), pill(r.status, r.status === 'Active' ? 'ok' : ''),
         ...(edit ? [`<div class="as-row"><button type="button" class="as-btn alt sm" data-edit="${r.id}">Edit</button><button type="button" class="as-btn alt sm" data-flip="${r.id}">${r.status === 'Active' ? 'Switch off' : 'Switch on'}</button></div>`] : [])]), 'Nothing added yet.'), edit ? `<button type="button" class="as-btn" data-edit="">New ${one}</button>` : '');
@@ -403,7 +403,7 @@
         const from = {};
         try { for (const f of all) if (f.from) from[f.name] = (await register(f.from)).filter(x => x.status === 'Active' || x.name === r.data[f.name]).map(x => [x.name, x.name]); } catch (x) { return say(x.message, true); }
         const input = f => { const v = r.data[f.name] ?? ''; if (f.levels) return levelInputs(v || []); if (f.long) return `<label class="full">${esc(f.label)}<textarea class="pay-input" name="${f.name}" rows="${f.name === 'used_for' ? 2 : 6}" maxlength="1500">${esc(v)}</textarea></label>`; return `<label>${esc(f.label)}${f.of || f.from ? `<select class="pay-input" name="${f.name}">${opts(f.of ? f.of.map(x => [x, x]) : from[f.name], v, f.none || 'None')}</select>` : `<input class="pay-input" name="${f.name}" value="${esc(v)}" ${f.date ? 'type="date"' : f.num ? 'type="number" min="0" step="any"' : 'maxlength="100"'} ${f.need ? 'required' : ''}>`}${f.hint ? `<small>${f.hint}</small>` : ''}</label>`; };
-        dialog((r.id ? 'Edit ' : 'New ') + one, `<div class="as-form"><label>Code<input class="pay-input" name="code" required maxlength="30" value="${esc(r.code || '')}"></label><label>Name<input class="pay-input" name="name" required maxlength="100" value="${esc(r.name || '')}"></label>${all.map(input).join('')}${own && isSuper() ? `<label>Branch<select class="pay-input" name="branch_id" required>${opts(branches.map(x => [x.id, x.name]), r.branch_id, 'Choose')}</select></label>` : ''}</div>`, {
+        dialog((r.id ? 'Edit ' : 'New ') + one, `<div class="as-form"><label>Code<input class="pay-input" name="code" required maxlength="30" value="${esc(r.code || '')}"></label><label>Name<input class="pay-input" name="name" required maxlength="100" value="${esc(r.name || '')}"></label>${all.map(input).join('')}${own && isTop() ? `<label>Branch<select class="pay-input" name="branch_id" required>${opts(branches.map(x => [x.id, x.name]), r.branch_id, 'Choose')}</select></label>` : ''}</div>`, {
           save: 'Save', onSave: async (_, d) => {
             const data = Object.fromEntries([...d].filter(([k]) => !k.startsWith('lv:')));
             if (kind === 'loan_product') data.levels = readLevels(d);
