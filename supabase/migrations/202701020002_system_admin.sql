@@ -22,7 +22,7 @@ begin
   select * into a from public.system_admins where user_id = p_uid;
   if not found then return null; end if;
   if a.last_day < public.business_today() then return 'Your access as System Admin ended on ' || to_char(a.last_day, 'DD Mon YYYY'); end if;
-  if case when a.works_from <= a.works_to then v_now >= a.works_from and v_now < a.works_to else v_now >= a.works_from or v_now < a.works_to end then return null; end if;
+  if (case when a.works_from <= a.works_to then v_now >= a.works_from and v_now < a.works_to else v_now >= a.works_from or v_now < a.works_to end) then return null; end if;
   return format('A System Admin can work only from %s to %s', to_char(a.works_from, 'HH24:MI'), to_char(a.works_to, 'HH24:MI'));
 end $$;
 revoke all on function public.system_admin_closed(uuid) from public, anon, authenticated;
