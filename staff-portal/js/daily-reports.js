@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const K = window.vxKit; if (!K || !K.card) return;
-  const { esc, rpc, say, dialog, pill, card, tiles, opts, act, download, isSuper } = K;
+  const { esc, rpc, say, dialog, pill, card, tiles, opts, act, download, isTop } = K;
   const money = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), num = n => Number(n || 0).toLocaleString('en-US');
   const fmt = (v, o) => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
   const day = v => fmt(v, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), short = v => fmt(v, { day: 'numeric', month: 'short', year: 'numeric' }), month = v => fmt(v, { month: 'long', year: 'numeric' });
@@ -124,7 +124,7 @@
         + (d.leads && s.on && !d.has_unit_today ? `<div class="dr-line"><span>The report of today is made at <b>${esc(s.time)}</b>, together with the reports of the staff.</span><button type="button" class="as-btn alt sm" data-makeunit>Make it now</button></div>` : '')) : '')
       + (d.waiting.length + d.units_waiting.length ? card('Waiting for your approval', 'Compare the figures and the note, then approve the report or send it back.', table([['Report of'], ['Day'], ['Submitted'], ['']], [...d.units_waiting.map(u => [`<b>${esc(unitName(u))}</b><br><small>${esc(u.sender || '')}, ${esc(inIt(u))}</small>`, esc(day(u.day)), esc(moment(u.submitted_at)), `<button type="button" class="as-btn sm" data-openunit="${u.id}">Check</button>`]), ...d.waiting.map(r => [`<b>${esc(r.name)}</b><br><small>${esc(dept(r.department, r.unit))}, ${esc(r.branch)}</small>`, esc(day(r.day)), esc(moment(r.submitted_at)), `<button type="button" class="as-btn sm" data-open="${r.id}">Check</button>`])])) : '')
       + '<div data-book><p class="as-empty">Loading</p></div>'
-      + (isSuper() ? card('Settings', 'A Super Admin decides when the reports are made.', `<form class="as-form" data-set><label class="as-check full"><input type="checkbox" name="on" ${s.on ? 'checked' : ''}> <span>Make a daily report for each person</span></label><label>Time of the day<input class="pay-input" type="time" name="time" required value="${esc(s.time)}"><small>Ethiopian time. Work done later that day is added after midnight.</small></label>
+      + (isTop() ? card('Settings', 'A Super Admin decides when the reports are made.', `<form class="as-form" data-set><label class="as-check full"><input type="checkbox" name="on" ${s.on ? 'checked' : ''}> <span>Make a daily report for each person</span></label><label>Time of the day<input class="pay-input" type="time" name="time" required value="${esc(s.time)}"><small>Ethiopian time. Work done later that day is added after midnight.</small></label>
         <label class="as-check full"><input type="checkbox" name="empty" ${s.empty ? 'checked' : ''}> <span>Also for staff who recorded nothing that day, when their branch is open</span></label><div class="full"><button class="as-btn">Save</button></div><p class="as-sub full" style="margin:0">Quarters and years follow the financial year, which is set in Finance, Closing. Departments, their leaders and staff are set up in Admin, Departments.</p></form>`) : '');
     const el = box.querySelector('[data-book]');
     let turn = 0;
