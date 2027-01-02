@@ -9,7 +9,9 @@
   const sb = () => window.vertexSupabase;
   const me = () => window.vertexAuthProfile;
   const access = () => window.vxAccess || { mode: 'normal', permissions: [], decisions: [] };
-  const isSuper = () => me()?.role === 'super_admin';
+  // isTop: only the Super Admin (settings, staff, rights). isSuper: also a System Admin, who works in all branches.
+  const isTop = () => me()?.role === 'super_admin', isSystem = () => !isTop() && !!access().system_admin && access().mode === 'normal';
+  const isSuper = () => isTop() || isSystem();
   const can = p => isSuper() || access().permissions.includes(p);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const say = (m, bad) => { if (typeof window.showToast === 'function') window.showToast(m, !!bad); };
@@ -124,7 +126,7 @@
   const roleName = r => (ROLES.find(x => x[0] === r) || [0, nice(r)])[1];
 
   async function usersTab(el) {
-    const [profiles, extra, settings, groups, limits, committee, branches, devices, policy, org] = await Promise.all([
+    const [profiles, extra, settings, groups, limits, committee, branches, devices, policy, org, system] = await Promise.all([
       rows(sb().from('profiles').select('id, role, branch_id, staff_code, full_name, phone, account_status, created_at').neq('role', 'customer').order('created_at', { ascending: false })),
       rows(sb().from('employee_roles').select('user_id, role')),
       rows(sb().from('staff_settings').select('user_id, login, group_id, member_id, must_change_password, email_confirmed_at')),
@@ -134,12 +136,13 @@
       loadBranches(),
       rows(sb().from('staff_devices').select('user_id, last_seen')),
       rows(sb().from('org_settings').select('staff_email_check')),
-      rpc('org_profile')
+      rpc('org_profile'),
+      rows(sb().from('system_admins').select('user_id, works_from, works_to, last_day'))
     ]);
     const by = (list, id) => list.find(x => x.user_id === id) || {};
     const users = profiles.map(p => {
       const s = by(settings, p.id), seen = devices.filter(d => d.user_id === p.id).map(d => d.last_seen).sort().pop();
-      return { ...p, gm: branches.filter(b => org.general_managers?.[b.id] === p.id).map(b => b.id), gmOther: org.general_manager === p.id, roles: [...new Set([p.role, ...extra.filter(x => x.user_id === p.id).map(x => x.role)])], login: s.login || '', group_id: s.group_id, member_id: s.member_id,
+      return { ...p, system: system.find(x => x.user_id === p.id), gm: branches.filter(b => org.general_managers?.[b.id] === p.id).map(b => b.id), gmOther: org.general_manager === p.id, roles: [...new Set([p.role, ...extra.filter(x => x.user_id === p.id).map(x => x.role)])], login: s.login || '', group_id: s.group_id, member_id: s.member_id,
         group: groups.find(g => g.id === s.group_id)?.name || '', branch: branches.find(b => b.id === p.branch_id)?.name || 'Head office',
         unconfirmed: !!policy[0]?.staff_email_check && p.role !== 'super_admin' && (s.login || '').includes('@') && !s.email_confirmed_at,
         limits: by(limits, p.id), committee: !!by(committee, p.id).is_active, seen };
@@ -151,11 +154,11 @@
     el.querySelector('[data-new]').onclick = () => userDialog(null, ctx);
     table(el.querySelector('[data-t]'), users, [
       ['Name', u => u.full_name, u => `<b>${esc(u.full_name)}</b><div class="as-sub">${esc([u.staff_code, u.phone].filter(Boolean).join(', '))}</div>`],
-      ['Username', u => u.login || '—'], ['Branch', u => u.branch], ['Role', u => [...(gmText(u) ? [`General Manager (${gmText(u)})`] : []), ...u.roles.map(roleName)].join(', ')], ['Group', u => u.group || '—'],
+      ['Username', u => u.login || '—'], ['Branch', u => u.branch], ['Role', u => [...(u.system ? [`System Admin (${u.system.works_from.slice(0, 5)} to ${u.system.works_to.slice(0, 5)}${u.system.last_day ? ', until ' + u.system.last_day : ''})`] : []), ...(gmText(u) ? [`General Manager (${gmText(u)})`] : []), ...u.roles.map(roleName)].join(', ')], ['Group', u => u.group || '—'],
       ['Last active', u => u.seen || '', u => esc(when(u.seen))],
       ['Status', u => nice(u.account_status), u => pill(nice(u.account_status), u.account_status === 'active' ? 'ok' : 'bad') + (u.unconfirmed ? '<div class="as-sub">Email not confirmed yet</div>' : '')]
     ], {
-      name: 'users', filters: [['branches', u => u.branch], ['roles', u => gmText(u) ? 'General Manager' : roleName(u.role)], ['statuses', u => nice(u.account_status)]], empty: 'No users yet.',
+      name: 'users', filters: [['branches', u => u.branch], ['roles', u => u.system ? 'System Admin' : gmText(u) ? 'General Manager' : roleName(u.role)], ['statuses', u => nice(u.account_status)]], empty: 'No users yet.',
       actions: u => u.role === 'super_admin' ? [['log', 'Activity']] : [['edit', 'Edit'], ['pw', 'Password'], ['log', 'Activity'], ['lock', u.account_status === 'active' ? 'Lock' : 'Unlock', u.account_status === 'active' ? 'danger' : 'alt']],
       onAction: async (a, u) => {
         if (a === 'edit') return userDialog(u, ctx);
@@ -181,8 +184,13 @@
       <label>Confirm password<input class="pay-input" name="password2" type="password" minlength="10" required autocomplete="new-password"></label>`}
       <label>Branch<select class="pay-input" name="branch_id" required>${opts(ctx.branches.map(b => [b.id, `${b.name} (${b.code})`]), u?.branch_id, 'Select branch')}</select></label>
       <label>User group<select class="pay-input" name="group_id">${opts(ctx.groups.map(g => [g.id, g.name]), u?.group_id, 'No group: use role permissions')}</select></label>
-      <fieldset class="full"><legend>Roles</legend><div class="as-checks">${ROLES.map(([v, l]) => `<label class="as-check"><input type="checkbox" name="roles" value="${v}" ${u?.roles.includes(v) ? 'checked' : ''}> ${l}</label>`).join('')}<label class="as-check"><input type="checkbox" name="gm"> General Manager of the branch</label></div>
-      <p class="as-sub" style="margin:6px 0 0">General Manager is an extra task on top of the other roles: this person approves the loans of the branch chosen above, after the credit committee. Each branch has one. <span data-gm-now></span></p></fieldset>
+      <fieldset class="full"><legend>Roles</legend><div class="as-checks">${ROLES.map(([v, l]) => `<label class="as-check"><input type="checkbox" name="roles" value="${v}" ${u?.roles.includes(v) ? 'checked' : ''}> ${l}</label>`).join('')}<label class="as-check"><input type="checkbox" name="gm"> General Manager of the branch</label><label class="as-check"><input type="checkbox" name="system" ${u?.system ? 'checked' : ''}> System Admin</label></div>
+      <p class="as-sub" style="margin:6px 0 0">General Manager is an extra task on top of the other roles: this person approves the loans of the branch chosen above, after the credit committee. Each branch has one. <span data-gm-now></span></p>
+      <p class="as-sub" style="margin:6px 0 0">System Admin is also an extra task: this person works in all modules and branches, but cannot open settings, staff or rights. Nobody can switch off the second person for them, and the approval limits below count.</p>
+      <div data-system-hours hidden><div class="as-form" style="margin-top:10px"><label>System Admin works from<input class="pay-input" name="sys_from" type="time" value="${esc((u?.system?.works_from || '08:00').slice(0, 5))}"><small>Ethiopian time (EAT), 24-hour. Outside these hours the sign-in is closed.</small></label>
+      <label>To<input class="pay-input" name="sys_to" type="time" value="${esc((u?.system?.works_to || '17:00').slice(0, 5))}"></label>
+      <label>Last day (optional)<input class="pay-input" name="sys_last" type="date" value="${esc(u?.system?.last_day || '')}"><small>After this day the access ends by itself.</small></label>
+      <p class="as-sub full" style="margin:0">The sign-in cannot be shared: it opens on one device only, and you approve that device in Device access.</p></div></div></fieldset>
       <label>Transaction approval limit (ETB)<input class="pay-input" name="tx" type="number" min="0" step="0.01" value="${Number(u?.limits.tx_approval_limit) || ''}"><small>Blank uses the group limit, or 50,000.</small></label>
       <label>Loan approval limit (ETB)<input class="pay-input" name="loan" type="number" min="0" step="0.01" value="${Number(u?.limits.loan_approval_limit) || ''}"></label>
       <label class="as-check full"><input type="checkbox" name="committee" ${u?.committee ? 'checked' : ''}> Loan approval committee member</label></div>`, {
@@ -191,6 +199,7 @@
         // The tick belongs to the branch that is chosen in this form.
         const branchGm = () => { const g = ctx.gmOf(form.branch_id.value), other = u?.gmOther ? ' This person also approves for all branches without their own (Admin, Transactions).' : ''; form.gm.checked = !!u && g?.id === u.id; form.querySelector('[data-gm-now]').textContent = (g && g.id !== u?.id ? `Now: ${g.full_name}.` : '') + other; };
         form.branch_id.onchange = branchGm; branchGm();
+        const hours = () => { form.querySelector('[data-system-hours]').hidden = !form.system.checked; }; form.system.onchange = hours; hours();
         const box = form.querySelector('[data-link]'), out = form.querySelector('[data-member]');
         const show = m => {
           member = m;
@@ -204,12 +213,16 @@
         form.querySelector('[data-find]').onclick = () => act(async () => { const q = form.memberq.value.trim(); if (q) show(await find('member_number', q.toUpperCase()) || await find('phone', q)); });
       },
       onSave: async (form, f) => {
-        const roles = f.getAll('roles'), linked = form.linked.checked, gm = form.gm.checked;
+        const roles = f.getAll('roles'), linked = form.linked.checked, gm = form.gm.checked, system = form.system.checked;
         // The task alone is enough: the person then has the smallest staff role with it.
-        if (gm && !roles.length) roles.push('staff_officer');
+        if ((gm || system) && !roles.length) roles.push('staff_officer');
         if (!roles.length) throw new Error('Choose at least one role');
         if (linked && !member) throw new Error('Find the member first, or untick the link');
         if (u && gm && u.account_status !== 'active') throw new Error('Unlock this person before making them the General Manager');
+        if (u && system && !u.system && u.account_status !== 'active') throw new Error('Unlock this person before making them a System Admin');
+        if (system && (!f.get('sys_from') || !f.get('sys_to') || f.get('sys_from') === f.get('sys_to'))) throw new Error('Enter the working hours of the System Admin, from and to');
+        if (system && !u?.system && !await window.vxKit.sure('Make this person a System Admin?', { yes: 'Yes, make System Admin', list: [['Name', u ? u.full_name : f.get('full_name')], ['Working hours', `${f.get('sys_from')} to ${f.get('sys_to')}`], ...(f.get('sys_last') ? [['Last day', f.get('sys_last')]] : [])], text: 'They will see all members, accounts and reports of every branch, and can enter and approve work there.' })) throw new Error('Nothing was saved. Untick System Admin, or confirm the change');
+        const saveSystem = async id => { if (system || u?.system) await rpc('save_system_admin', { p_user: id, p_on: system, p_from: f.get('sys_from') || null, p_to: f.get('sys_to') || null, p_last_day: f.get('sys_last') || null }); };
         const place = f.get('branch_id'), had = ctx.gmOf(place);
         if (gm && had && had.id !== u?.id && !await window.vxKit.sure('Change the General Manager?', { yes: 'Yes, change', list: [['Branch', ctx.branches.find(b => b.id === place)?.name], ['Now', had.full_name], ['New', u ? u.full_name : f.get('full_name')]], text: 'A branch has one General Manager. Its loans then go to the new person.' })) throw new Error('Nothing was saved. Untick General Manager, or confirm the change');
         const saveGm = async id => { if (gm !== (!!had && had.id === u?.id)) { await rpc('save_branch_general_manager', { p_branch: place, p_user: gm ? id : null }); applyOrg(await rpc('org_profile')); } };
@@ -218,14 +231,14 @@
         if (u) {
           await staffFn('update_staff', { user_id: u.id, ...common });
           await settings(u.id, null, null);
-          await saveGm(u.id);
+          await saveGm(u.id); await saveSystem(u.id);
           say('User updated');
         } else {
           if (f.get('password') !== f.get('password2')) throw new Error('The two passwords are different');
           const username = f.get('username').trim().toLowerCase(), email = f.get('email').trim().toLowerCase();
           const res = await staffFn('create_staff', { ...common, method: 'password', password: f.get('password'), email: email || username + '@staff.vertex.local', full_name: f.get('full_name').trim(), phone: f.get('phone').trim(), staff_code: username });
-          try { await settings(res.user_id, email || username, true); await saveGm(res.user_id); say(`User created. They sign in with ${email || username}`); }
-          catch (x) { alert(`The user was created, but the group, link, first-password rule or General Manager was not saved: ${x.message}\nOpen Edit on the user to try again.`); }
+          try { await settings(res.user_id, email || username, true); await saveGm(res.user_id); await saveSystem(res.user_id); say(`User created. They sign in with ${email || username}`); }
+          catch (x) { alert(`The user was created, but the group, link, first-password rule, General Manager or System Admin was not saved: ${x.message}\nOpen Edit on the user to try again.`); }
         }
         open('users');
       }
@@ -899,7 +912,7 @@
     let month = today().slice(0, 7), workDate = today(), branch = me().branch_id || branches[0]?.id;
     const editable = can('calendar.manage'), verifier = can('calendar.verify');
     el.innerHTML = head('Business calendar', 'Plan holidays and closures, and control who can work on those days.', editable ? '<button type="button" class="as-btn" data-new>Add calendar rule</button>' : '') +
-      `<div class="as-card"><div class="as-head" style="margin:0"><h2>Branch opening</h2><div class="as-tools" style="margin:0">${isSuper() ? `<select class="pay-input" data-branch aria-label="Branch">${opts(branches.map(b => [b.id, b.name]), branch)}</select>` : ''}<input type="date" class="pay-input" data-date aria-label="Working date" value="${workDate}"></div></div><div data-decide></div></div>
+      `<div class="as-card"><div class="as-head" style="margin:0"><h2>Branch opening</h2><div class="as-tools" style="margin:0">${isTop() ? `<select class="pay-input" data-branch aria-label="Branch">${opts(branches.map(b => [b.id, b.name]), branch)}</select>` : ''}<input type="date" class="pay-input" data-date aria-label="Working date" value="${workDate}"></div></div><div data-decide></div></div>
       <div class="as-cal"><div class="as-card"><div class="as-head"><div class="as-row"><button type="button" class="as-btn alt sm" data-m="-1" aria-label="Previous month">‹</button><h2 data-title style="margin:0;min-width:140px;text-align:center"></h2><button type="button" class="as-btn alt sm" data-m="1" aria-label="Next month">›</button><button type="button" class="as-btn alt sm" data-m="0">Today</button></div>
       <div class="as-row">${pill('Active', 'ok')}${pill('Waiting', 'wait')}${pill('Restricts access', 'bad')}</div></div><div class="as-month" data-month></div></div><div class="as-card" data-edit></div></div>`;
     const $ = s => el.querySelector(s);
@@ -926,8 +939,8 @@
     const edit = (r, date) => {
       const box = $('[data-edit]');
       if (!r && !date) { box.innerHTML = `<h2>Calendar rules</h2>${rules.map(x => `<div class="as-decide"><button type="button" class="as-ev ${evClass(x)}" style="width:auto" data-r="${x.id}">${esc(x.name)}</button><span class="as-sub">${x.pattern === 'once' ? x.start_date : x.pattern === 'weekly' ? 'Every week' : 'Every year'}</span></div>`).join('') || `<p class="as-sub">No rules yet.${editable ? ' Click a day to add one.' : ''}</p>`}`; return; }
-      const v = r || { pattern: 'once', start_date: date, end_date: date, event_type: 'Public holiday', operating_state: 'closed', access_mode: 'normal', allowed_permissions: [], branch_ids: isSuper() ? null : [branch] };
-      const lock = editable && (isSuper() || !r || (r.branch_ids?.length === 1 && r.branch_ids[0] === branch)) ? '' : 'disabled';
+      const v = r || { pattern: 'once', start_date: date, end_date: date, event_type: 'Public holiday', operating_state: 'closed', access_mode: 'normal', allowed_permissions: [], branch_ids: isTop() ? null : [branch] };
+      const lock = editable && (isTop() || !r || (r.branch_ids?.length === 1 && r.branch_ids[0] === branch)) ? '' : 'disabled';
       box.innerHTML = `<form><div class="as-head"><div><h2 style="margin:0">${esc(r ? r.name : 'New rule')}</h2><p class="as-sub">${r ? `${pill(r.status, r.status === 'Active' ? 'ok' : r.status === 'Pending' ? 'wait' : '')}` : 'It has no effect until it is verified.'}</p></div><button type="button" class="as-btn alt sm" data-close>Close</button></div>
         <p class="as-err" role="alert" hidden></p><fieldset ${lock} style="border:0;padding:0;margin:0"><div class="as-form">
         <label class="full">Rule name<input class="pay-input" name="name" required maxlength="80" value="${esc(v.name)}" placeholder="Meskel holiday"></label>
@@ -936,7 +949,7 @@
         <label class="full" data-until>Stop repeating after<input class="pay-input" type="date" name="repeat_until" value="${v.repeat_until || ''}"><small>Blank means it never stops.</small></label>
         <label class="full">Event type<select class="pay-input" name="event_type">${opts(['Public holiday', 'Weekly closure', 'Maintenance', 'Staff event', 'Other'].map(x => [x, x]), v.event_type)}</select></label>
         <label class="full">Note for staff<textarea class="pay-input" name="note" rows="2">${esc(v.note)}</textarea></label>
-        <fieldset class="full"><legend>Branches</legend>${isSuper() ? `<label class="as-check"><input type="checkbox" name="all" ${v.branch_ids ? '' : 'checked'}> All branches</label><div data-bl>${branches.map(b => `<label class="as-check"><input type="checkbox" name="branch" value="${b.id}" ${v.branch_ids?.includes(b.id) ? 'checked' : ''}> ${esc(b.name)}</label>`).join('')}</div>` : `<span class="as-sub">${v.branch_ids ? 'Your branch' : 'All branches'}</span>`}</fieldset>
+        <fieldset class="full"><legend>Branches</legend>${isTop() ? `<label class="as-check"><input type="checkbox" name="all" ${v.branch_ids ? '' : 'checked'}> All branches</label><div data-bl>${branches.map(b => `<label class="as-check"><input type="checkbox" name="branch" value="${b.id}" ${v.branch_ids?.includes(b.id) ? 'checked' : ''}> ${esc(b.name)}</label>`).join('')}</div>` : `<span class="as-sub">${v.branch_ids ? 'Your branch' : 'All branches'}</span>`}</fieldset>
         <label class="full">On these days<select class="pay-input" name="operating_state">${opts([['closed', 'Branches are closed'], ['manager_decision', 'Closed unless the branch manager opens'], ['open', 'Branches stay open']], v.operating_state)}</select></label>
         <fieldset class="full" data-access><legend>System access while closed</legend>${ACCESS.map(([k, l, s]) => `<label class="as-check"><input type="radio" name="access_mode" value="${k}" ${v.access_mode === k ? 'checked' : ''}> <span>${l}<small>${s}</small></span></label>`).join('')}
         <div data-custom style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px">${catalog.map(c => `<label class="as-check"><input type="checkbox" name="allowed" value="${esc(c.permission)}" ${v.allowed_permissions.includes(c.permission) ? 'checked' : ''}> ${esc(c.label)}</label>`).join('')}</div></fieldset></div></fieldset>
@@ -955,7 +968,7 @@
       form.onsubmit = e => {
         e.preventDefault(); const f = new FormData(form);
         run(async () => {
-          const id = await rpc('save_calendar_rule', { p_id: r?.id || null, p_data: { name: f.get('name'), pattern: f.get('pattern'), start_date: f.get('start_date'), end_date: f.get('end_date'), repeat_until: f.get('pattern') === 'once' ? '' : f.get('repeat_until'), event_type: f.get('event_type'), note: f.get('note'), branch_ids: isSuper() ? (form.all.checked ? null : f.getAll('branch')) : [branch], operating_state: f.get('operating_state'), access_mode: f.get('operating_state') === 'open' ? 'normal' : f.get('access_mode'), allowed_permissions: f.getAll('allowed') } });
+          const id = await rpc('save_calendar_rule', { p_id: r?.id || null, p_data: { name: f.get('name'), pattern: f.get('pattern'), start_date: f.get('start_date'), end_date: f.get('end_date'), repeat_until: f.get('pattern') === 'once' ? '' : f.get('repeat_until'), event_type: f.get('event_type'), note: f.get('note'), branch_ids: isTop() ? (form.all.checked ? null : f.getAll('branch')) : [branch], operating_state: f.get('operating_state'), access_mode: f.get('operating_state') === 'open' ? 'normal' : f.get('access_mode'), allowed_permissions: f.getAll('allowed') } });
           say('Rule saved. It waits for verification.'); selected = id;
         });
       };
@@ -1090,12 +1103,12 @@
 
   /* ---------- shell ---------- */
   const TABS = [
-    ['org', 'Organization', () => isSuper(), orgTab], ['users', 'Users', () => isSuper(), usersTab], ['groups', 'User groups', () => isSuper(), groupsTab],
-    ['departments', 'Departments', () => isSuper(), el => window.vxDepartments(el)],
-    ['branches', 'Branches', () => isSuper(), branchesTab], ['tx', 'Transactions', () => isSuper(), txTab],
+    ['org', 'Organization', () => isTop(), orgTab], ['users', 'Users', () => isTop(), usersTab], ['groups', 'User groups', () => isTop(), groupsTab],
+    ['departments', 'Departments', () => isTop(), el => window.vxDepartments(el)],
+    ['branches', 'Branches', () => isTop(), branchesTab], ['tx', 'Transactions', () => isTop(), txTab],
     ['calendar', 'Calendar', () => can('calendar.manage') || can('calendar.verify') || can('calendar.decide'), calendarTab],
-    ['messages', 'Messages', () => can('messages.send'), el => window.vxMessagesPage(el)], ['audit', 'Audit log', () => true, auditTabView], ['devices', 'Device access', () => isSuper(), devicesTab],
-    ['backup', 'Backup', () => isSuper(), el => window.vxBackupPage(el)]
+    ['messages', 'Messages', () => can('messages.send'), el => window.vxMessagesPage(el)], ['audit', 'Audit log', () => true, auditTabView], ['devices', 'Device access', () => isTop(), devicesTab],
+    ['backup', 'Backup', () => isTop(), el => window.vxBackupPage(el)]
   ];
   let current = null, turn = 0;
   async function open(id) {
@@ -1116,7 +1129,7 @@
     if (me()) open(); else root.innerHTML = '<div class="as-card as-empty">Sign in to use the Admin section.</div>';
   };
 
-  window.vxKit = { applyOrg, esc, say, rpc, rows, dialog, download, opts, pill, nice, when, etb, isSuper, can, me, head, tabs, table, act, unwrap, loadBranches, loadGroups, roleName, openAdmin: id => open(id) };
+  window.vxKit = { applyOrg, esc, say, rpc, rows, dialog, download, opts, pill, nice, when, etb, isSuper, isTop, isSystem, can, me, head, tabs, table, act, unwrap, loadBranches, loadGroups, roleName, openAdmin: id => open(id) };
 
   /* ---------- access gate ---------- */
   const MAIL_ERRORS = {
@@ -1163,7 +1176,7 @@
   const timeNow = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit' });
   function hoursText(reason) {
     const h = /only from (\d\d:\d\d) to (\d\d:\d\d)/.exec(reason);
-    return h ? `<p>The working hours of your user group are <b>${clock(h[1])} to ${clock(h[2])}</b>, Ethiopian time (EAT). It is now ${clock(timeNow())}.</p><p class="as-sub">Come back at ${clock(h[1])}, or ask a Super Admin to change the hours in Admin, User groups.</p>` : `<p>${esc(reason)}.</p>`;
+    return h ? `<p>Your working hours are <b>${clock(h[1])} to ${clock(h[2])}</b>, Ethiopian time (EAT). It is now ${clock(timeNow())}.</p><p class="as-sub">Come back at ${clock(h[1])}, or ask a Super Admin to change your hours.</p>` : `<p>${esc(reason)}.</p>`;
   }
 
   function gate(a) {
@@ -1185,6 +1198,7 @@
   function applyMenu(a) {
     const show = (id, on) => { const x = document.getElementById(id); if (x) x.hidden = !on; };
     show('cbsNavAdmin', true);
+    if (isSystem()) { ['cbsNavPayment', 'cbsNavFinance', 'cbsNavLoan', 'cbsNavAudit', 'cbsNavReports'].forEach(x => show(x, true)); return show('cbsNavSettingsConfig', false); }
     if (isSuper() || (!a.group && a.mode === 'normal')) return;
     const any = (...p) => p.some(can);
     show('cbsNavSettingsConfig', false);
@@ -1216,11 +1230,17 @@
     const a = access();
     // The sidebar shipped with a sample officer's name; show who is really signed in.
     const nameEl = document.getElementById('cbsNavOfficerName');
-    if (nameEl) { nameEl.textContent = me().full_name; if (nameEl.nextElementSibling) nameEl.nextElementSibling.textContent = [roleName(me().role), me().branches?.name].filter(Boolean).join(', '); }
+    if (nameEl) { nameEl.textContent = me().full_name; if (nameEl.nextElementSibling) nameEl.nextElementSibling.textContent = [isSystem() ? 'System Admin' : roleName(me().role), me().branches?.name].filter(Boolean).join(', '); }
     gate(a); applyMenu(a);
     if (a.mode === 'blocked') return;
     rpc('org_profile').then(applyOrg).catch(() => { });
     if (a.must_change_password) firstPassword();
+    // The database closes a System Admin at the end of the working hours. The screen follows.
+    clearTimeout(onAccess.end); clearTimeout(onAccess.soon);
+    if (isSystem() && a.seconds_left) {
+      if (a.seconds_left > 300) onAccess.soon = setTimeout(() => say('Your working hours end in 5 minutes. Finish what you are doing'), (a.seconds_left - 300) * 1000);
+      onAccess.end = setTimeout(() => location.reload(), a.seconds_left * 1000 + 1500);
+    }
   }
   window.vxApplyMenu = () => { if (me() && window.vxAccess) applyMenu(access()); };
   document.addEventListener('vx:access', onAccess);

@@ -4,7 +4,7 @@
   'use strict';
   const K = window.vxKit;
   if (!K) return;
-  const { esc, say, rpc, rows, dialog, download, opts, pill, isSuper, can, me, head, tabs, table, act, loadBranches, loadGroups, roleName } = K;
+  const { esc, say, rpc, rows, dialog, download, opts, pill, isSuper, isTop, can, me, head, tabs, table, act, loadBranches, loadGroups, roleName } = K;
   const sb = () => window.vertexSupabase;
   const TZ = { timeZone: 'Africa/Addis_Ababa' };
   const when = d => d ? new Date(d).toLocaleString('en-GB', { ...TZ, dateStyle: 'medium', timeStyle: 'short' }) : '';
@@ -31,7 +31,7 @@
     ['waiting_tx', 'Transactions waiting for approval', () => can('branch.approve')], ['waiting_member', 'Members to verify, and members who leave', () => can('kyc.verify_branch')],
     ['waiting_account', 'Accounts and shares waiting for approval', () => can('branch.approve')], ['waiting_loan', 'Loans waiting for a decision or payout', () => can('finance.disburse_loan') || !!me().committee_members?.is_active],
     ['waiting_cost', 'Costs, bad loans and equipment waiting for approval', () => can('branch.approve')], ['my_report', 'My daily report to submit', () => true], ['waiting_report', 'Daily reports waiting for my approval', () => true],
-    ['waiting_password', 'Staff who forgot their password', () => isSuper()], ['result', 'Answers to my own requests, and summaries', () => true]
+    ['waiting_password', 'Staff who forgot their password', () => isTop()], ['result', 'Answers to my own requests, and summaries', () => true]
   ];
   const GO = {
     waiting_tx: ['cbsNavPayment', () => { window.navTo('paymentView'); window.openPayTab('authorize'); }], waiting_loan: ['cbsNavLoan', () => window.vxLoanPanel ? window.vxLoanPanel() : window.navTo('loanView')],
@@ -294,12 +294,12 @@
     async templates(b) {
       const [list, names] = await Promise.all([rows(sb().from('message_templates').select('*').order('name')), rpc('staff_names').catch(() => ({}))]);
       const ev = t => events.find(e => e.event === t.event);
-      b.innerHTML = `<div class="as-card">${isSuper() ? '<button type="button" class="as-btn" data-new style="margin-bottom:12px">New template</button>' : ''}<div data-t></div></div>`;
-      if (isSuper()) b.querySelector('[data-new]').onclick = () => templateForm();
+      b.innerHTML = `<div class="as-card">${isTop() ? '<button type="button" class="as-btn" data-new style="margin-bottom:12px">New template</button>' : ''}<div data-t></div></div>`;
+      if (isTop()) b.querySelector('[data-new]').onclick = () => templateForm();
       table(b.querySelector('[data-t]'), list, [['Name', t => t.name, t => `<b>${esc(t.name)}</b>${t.description ? `<div class="as-sub">${esc(t.description)}</div>` : ''}`], ['Category', t => ev(t)?.category || 'Written by staff'], ['Type', t => ev(t)?.kind || ''], ['Step', t => ev(t)?.step || ''],
         ['Default', t => t.is_default ? 'Yes' : 'No'], ['Status', t => t.status, t => pill(t.status, t.status === 'Active' ? 'ok' : '')], ['Created by', t => names[t.created_by] || 'System'], ['Created', t => t.created_at, t => esc(when(t.created_at))]], {
         name: 'sms-templates', filters: [['categories', t => ev(t)?.category || 'Written by staff'], ['statuses', t => t.status]], empty: 'No templates yet.',
-        actions: () => [['view', 'View'], ...(isSuper() ? [['edit', 'Edit']] : [])], onAction: (a, t) => a === 'edit' ? templateForm(t) : templateView(t, ev(t), names)
+        actions: () => [['view', 'View'], ...(isTop() ? [['edit', 'Edit']] : [])], onAction: (a, t) => a === 'edit' ? templateForm(t) : templateView(t, ev(t), names)
       });
     },
 
@@ -307,22 +307,22 @@
       const list = await rows(sb().from('message_templates').select('*').eq('is_default', true)), prov = await provider();
       b.innerHTML = warn(prov) + `<div class="as-card"><h2>Automatic messages</h2><p class="as-sub">When one is on, each customer gets the default template as soon as the event happens. Messages that wait more than 24 hours are not sent any more.</p>${events.map(e => {
         const t = list.find(x => x.event === e.event);
-        return `<div class="as-decide"><div style="flex:1;min-width:220px"><b>${esc(e.label)}</b> ${pill(e.enabled ? 'On' : 'Off', e.enabled ? 'ok' : '')}<div class="as-sub">${esc(t ? t.body : 'No default template')}</div></div>${isSuper() ? `<button type="button" class="as-btn sm ${e.enabled ? 'danger' : 'alt'}" data-e="${esc(e.event)}">${e.enabled ? 'Switch off' : 'Switch on'}</button>` : ''}</div>`;
+        return `<div class="as-decide"><div style="flex:1;min-width:220px"><b>${esc(e.label)}</b> ${pill(e.enabled ? 'On' : 'Off', e.enabled ? 'ok' : '')}<div class="as-sub">${esc(t ? t.body : 'No default template')}</div></div>${isTop() ? `<button type="button" class="as-btn sm ${e.enabled ? 'danger' : 'alt'}" data-e="${esc(e.event)}">${e.enabled ? 'Switch off' : 'Switch on'}</button>` : ''}</div>`;
       }).join('')}</div>`;
       b.onclick = async x => { const c = x.target.closest('[data-e]'); if (!c) return; const e = events.find(y => y.event === c.dataset.e); c.disabled = true; if (await act(() => rpc('set_sms_event', { p_event: e.event, p_enabled: !e.enabled }), `${e.label}: ${e.enabled ? 'off' : 'on'}`)) again(); else c.disabled = false; };
     },
 
     async providers(b) {
       const list = await provider(), o = list.now;
-      b.innerHTML = warn(list) + `<div class="as-card">${isSuper() ? '<button type="button" class="as-btn" data-new style="margin-bottom:12px">Add provider</button>' : ''}<div data-t></div>
+      b.innerHTML = warn(list) + `<div class="as-card">${isTop() ? '<button type="button" class="as-btn" data-new style="margin-bottom:12px">Add provider</button>' : ''}<div data-t></div>
         <p class="as-sub" style="margin-top:12px">Last message a provider accepted: ${esc(when(o.last_accepted) || 'none yet')}. The key or password of the provider is never entered here. It belongs in the Supabase secrets of the send-sms function.</p></div>`;
       const edit = p => dialog(p ? 'Edit provider' : 'Add provider', `<div class="as-form"><label>Name<input class="pay-input" name="name" required maxlength="60" value="${esc(p?.name)}" placeholder="Afro Message"></label><label>Code<input class="pay-input" name="code" required pattern="[a-z0-9_\\-]{2,30}" value="${esc(p?.code)}" placeholder="afromessage"><small>The send-sms function uses this code.</small></label>
         <label class="full">Sender name (optional)<input class="pay-input" name="sender_name" maxlength="20" value="${esc(p?.sender_name)}"><small>As registered with the provider.</small></label><label class="full">Notes (optional)<textarea class="pay-input" name="notes" rows="2" maxlength="300">${esc(p?.notes)}</textarea><small>Do not write a password here.</small></label>
         <label class="as-check full"><input type="checkbox" name="is_active" ${p?.is_active ? 'checked' : ''}> <span>Use this provider<small>Only one provider is used at a time. Waiting messages go out once the send-sms function is connected.</small></span></label></div>`, {
         save: 'Save provider', onSave: async (f, d) => { await rpc('save_sms_provider', { p_id: p?.id || null, p_data: { ...Object.fromEntries(d), is_active: f.is_active.checked } }); say('Provider saved'); again(); }
       });
-      if (isSuper()) b.querySelector('[data-new]').onclick = () => edit();
-      table(b.querySelector('[data-t]'), list, [['Name', p => p.name, p => `<b>${esc(p.name)}</b>${p.notes ? `<div class="as-sub">${esc(p.notes)}</div>` : ''}`], ['Code', p => p.code], ['Sender name', p => p.sender_name || ''], ['Status', p => p.is_active ? 'In use' : 'Off', p => pill(p.is_active ? 'In use' : 'Off', p.is_active ? 'ok' : '')]], { name: 'providers', empty: 'No provider yet.', actions: isSuper() ? () => [['edit', 'Edit']] : null, onAction: (_, p) => edit(p) });
+      if (isTop()) b.querySelector('[data-new]').onclick = () => edit();
+      table(b.querySelector('[data-t]'), list, [['Name', p => p.name, p => `<b>${esc(p.name)}</b>${p.notes ? `<div class="as-sub">${esc(p.notes)}</div>` : ''}`], ['Code', p => p.code], ['Sender name', p => p.sender_name || ''], ['Status', p => p.is_active ? 'In use' : 'Off', p => pill(p.is_active ? 'In use' : 'Off', p.is_active ? 'ok' : '')]], { name: 'providers', empty: 'No provider yet.', actions: isTop() ? () => [['edit', 'Edit']] : null, onAction: (_, p) => edit(p) });
     },
 
     async notices(b) {
@@ -348,7 +348,7 @@
     b.innerHTML = warn(prov) + (q ? `<div class="as-card"><div class="as-kv">${[['Waiting', o.queue.waiting], ['Being sent', o.queue.processing], ['Failed', o.queue.failed]].map(([l, n]) => `<div><span>${l}</span><b class="big">${num(n)}</b></div>`).join('')}</div></div>` : '') + `<div class="as-card">
       <form class="as-tools"><label class="ld-f">Phone<input class="pay-input" name="phone" inputmode="tel" placeholder="0911223344"></label><label class="ld-f">Message<select class="pay-input" name="event">${evOpts('', 'All messages')}<option value="custom">Written by staff</option></select></label>
       ${q ? `<label class="ld-f">Status<select class="pay-input" name="status">${opts([['Queued', 'Waiting'], ['Processing', 'Being sent'], ['Cancelled', 'Cancelled']], 'Queued', 'All statuses')}</select></label><label class="ld-f">Priority<select class="pay-input" name="priority">${opts(['High', 'Normal', 'Low'].map(x => [x, x]), '', 'All priorities')}</select></label>` : ''}
-      <label class="ld-f">From<input class="pay-input" type="date" name="from"></label><label class="ld-f">To<input class="pay-input" type="date" name="to"></label><button class="as-btn">Show</button><button type="button" class="as-btn alt" data-reset>Clear</button><button type="button" class="as-btn alt" data-csv>Export CSV</button>${q && isSuper() ? '<button type="button" class="as-btn danger" data-stop>Cancel all waiting</button>' : ''}</form>
+      <label class="ld-f">From<input class="pay-input" type="date" name="from"></label><label class="ld-f">To<input class="pay-input" type="date" name="to"></label><button class="as-btn">Show</button><button type="button" class="as-btn alt" data-reset>Clear</button><button type="button" class="as-btn alt" data-csv>Export CSV</button>${q && isTop() ? '<button type="button" class="as-btn danger" data-stop>Cancel all waiting</button>' : ''}</form>
       <div class="as-table-wrap"><table class="dash-table"><thead><tr><th>Customer</th><th>Message</th><th>${timeName}</th>${q ? '<th>Priority</th><th>Tries</th>' : ''}${kind === 'failed' ? '<th>Reason</th>' : ''}${q ? '' : '<th>Provider</th>'}<th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
       <div class="as-foot"><span data-count></span><span class="as-row"><button type="button" class="as-btn alt sm" data-p="-1">Previous</button><span data-page></span><button type="button" class="as-btn alt sm" data-p="1">Next</button></span></div></div>`;
     const f = b.querySelector('form'), tb = b.querySelector('tbody'); let page = 0, data = { rows: [], total: 0 }, turn = 0;
