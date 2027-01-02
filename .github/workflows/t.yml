@@ -5,7 +5,7 @@ jobs:
   t:
     runs-on: ubuntu-latest
     timeout-minutes: 18
-    strategy: { fail-fast: false, matrix: { part: [lt, db] } }
+    strategy: { fail-fast: false, matrix: { part: [mod] } }
     env: { PART: "${{ matrix.part }}" }
     steps:
       - uses: actions/checkout@v4

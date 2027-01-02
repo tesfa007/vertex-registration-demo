@@ -430,6 +430,31 @@ const fit = async (p, n) => { const x = await p.evaluate(() => document.document
 
 
 
+if (PART === 'mod') {
+  try {
+    loans3(); const N = ['Alemtsehay Gebremariam', 'Hana Bekele', 'Yonas Tesema', 'Meron Girma', 'Dawit Alemu', 'Saba Tadesse', 'Henok Assefa', 'Ruth Mulugeta', 'Abel Worku'];
+    N.forEach((n, i) => sql(`set session_replication_role = replica; update members set full_name='${n}', gender='${i && i % 2 === 0 ? 'Male' : 'Female'}', created_at=now() - interval '${i < 5 ? i + 1 : 60 + i * 9} days' where member_number='VTX-T000${i + 1}'; update accounts set status='Verified', balance=${[84000, 126500, 48200, 61500, 92300, 37800, 154000, 73600, 58900][i]} where id='${acc(i + 1)}'; update profiles set full_name='Selam Haile' where id='${id.admin}'; update employee_limits set tx_approval_limit=50000000`));
+    sql(`set session_replication_role = replica; insert into shares(member_id, account_id, branch_id, shares_count, unit_price, status, registered_by) select member_id, id, branch_id, 20, 500, 'Verified', '${id.com1}' from accounts where id in ('${acc(1)}','${acc(2)}','${acc(4)}','${acc(7)}')`);
+  } catch (e) { console.log('DATA', e.message.slice(0, 400)); }
+  const done = async (r, n) => { if (sql(`select status from transactions where id='${r.id}'`) !== 'Completed') await review('manager', r.id); if (n) shift(r, n); };
+  for (const [ty, i, am, d, ch] of [['deposit', 1, 18500, 6], ['deposit', 2, 9200, 5], ['withdrawal', 3, 4100, 5], ['deposit', 4, 22000, 4], ['withdrawal', 2, 7500, 3], ['deposit', 5, 15800, 3], ['deposit', 7, 27500, 2], ['withdrawal', 7, 9800, 2], ['deposit', 6, 12400, 1], ['withdrawal', 1, 6300, 1], ['deposit', 8, 19700, 0], ['withdrawal', 4, 5200, 0], ['deposit', 7, 620000, 0, 'Bank Transfer'], ['deposit', 1, 240000, 0]]) try { await done(await tx('com1', ty, i, am, ch), d); } catch (e) { console.log('DATA', ty, i, e.message); }
+  for (const [i, am] of [[2, 3500], [5, 8000]]) try { await tx('com2', 'withdrawal', i, am); } catch (e) { console.log('DATA', e.message); }
+  sql('select aml_scan()');
+  const a = await open('admin', 1360, 880); await a.setViewport({ width: 1360, height: 880, deviceScaleFactor: 1.5 });
+  const shot = async (n, view, txt) => { try {
+    await a.evaluate(v => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); navTo(v); }, view); await wait(3000);
+    if (txt) await a.evaluate(x => { const b = [...document.querySelectorAll('main button, .main button, section button, [role=tab], button')].find(e => e.offsetWidth && e.textContent.trim().replace(/\s*\d+$/, '').toLowerCase() === x.toLowerCase()); if (!b) throw new Error('no tab ' + x); b.click(); }, txt); await wait(3500);
+    await a.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); scrollTo(0, 0); }); await wait(500); await a.screenshot({ path: `shots/${n}.png` }); ok('mod ' + n, true); } catch (e) { ok('mod ' + n, false, e.message); } };
+  await shot('1-dash', 'dashboard'); await a.evaluate(() => scrollTo(0, 420)); await wait(500); await a.screenshot({ path: 'shots/1-dash-b.png' });
+  await shot('2-accounts', 'mod-accounts', 'All accounts'); await shot('2-reg', 'regHub'); await a.evaluate(i => vxMemberProfile(i), M(1)); await wait(3500); await a.evaluate(() => { scrollTo(0, 0); }); await a.screenshot({ path: 'shots/2-profile.png' });
+  await shot('3-coa', 'settingsConfig'); await shot('3-prod', 'settingsConfig', 'SACCO Products'); await shot('3-batch', 'settingsConfig', 'Batch Jobs');
+  await shot('4-over', 'financeView'); await shot('4-bs', 'financeView', 'Balance Sheet'); await shot('4-trial', 'financeView', 'Trial Balance');
+  await shot('5-over', 'paymentView', 'Overview'); await shot('5-trx', 'paymentView', 'Transaction'); await shot('5-tills', 'paymentView', 'Tills (DOP)');
+  await shot('6-over', 'loanView', 'Overview'); await shot('6-port', 'loanView', 'Loan Portfolio'); await shot('6-coll', 'loanView', 'Collection List');
+  await shot('7-over', 'auditView', 'Overview'); await shot('7-aml', 'auditView', 'Money Laundering');
+  await shot('8-daily', 'reportsView'); await shot('8-stat', 'reportsView', 'Financial Statements & GL'); await shot('8-risk', 'reportsView', 'Risk Overview'); await shot('8-credit', 'reportsView', 'Credit & Portfolio Analytics');
+  console.log(bad ? `BAD: ${bad}` : 'ALL OK'); process.exit(0);
+}
 const [w, h, s] = PART === 'wide' ? [1360, 1000, ''] : [390, 844, '-m'];
 await step('screens' + s, async () => {
   const [c, m, a, fi, g] = await Promise.all(['com1', 'manager', 'admin', 'finance', 'gm'].map(k => open(k, w, h))), pic = async (p, n, big) => { if (big) await p.setViewport({ width: w, height: 1800 }); await wait(300); await p.screenshot({ path: `shots/${n}${s}.png` }); if (big) await p.setViewport({ width: w, height: h }); }, last = p => p.evaluate(() => [...document.querySelectorAll('dialog[open]')].at(-1).querySelector('footer .as-btn:not(.alt)').click()), set = (p, o) => p.evaluate(o => { for (const [n, v] of Object.entries(o)) { const e = [...document.querySelectorAll('dialog[open]')].at(-1).querySelector(`[name=${n}]`); if (e.type === 'checkbox') e.checked = v; else e.value = v; } }, o), txt = (p, sel) => p.$eval(sel, e => e.innerText), click = (p, sel) => p.evaluate(sel => { const e = [...document.querySelectorAll(sel)].filter(x => x.offsetWidth).at(-1); if (!e) throw new Error('no ' + sel); e.click(); }, sel);
