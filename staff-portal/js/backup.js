@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const K = window.vxKit; if (!K) return;
-  const { esc, rpc, say, when, isSuper } = K, num = n => Number(n || 0).toLocaleString('en-US');
+  const { esc, rpc, say, when, isTop } = K, num = n => Number(n || 0).toLocaleString('en-US');
   const age = d => d === null ? 'No backup has been downloaded yet.' : d === 0 ? 'The last backup is from today.' : `The last backup is ${num(d)} day${d === 1 ? '' : 's'} old.`;
 
   window.vxBackupPage = async el => {
@@ -27,7 +27,7 @@
 
   // On the dashboard, only for a Super Admin and only when the last backup is a week old.
   window.vxBackupNote = async box => {
-    if (!isSuper()) return;
+    if (!isTop()) return;
     const s = await rpc('backup_state').catch(() => null); if (!s || s.days !== null && s.days < 7 || box.querySelector('[data-backup]')) return;
     const n = document.createElement('section'); n.className = 'dash-card ld-card'; n.dataset.backup = '';
     n.innerHTML = `<div class="dash-card-header" style="margin:0"><div><h3 class="dash-card-title">Time for a backup</h3><p class="dash-card-sub">${esc(age(s.days))} The database makes none by itself.</p></div><button type="button" class="as-btn">Open Backup</button></div>`;

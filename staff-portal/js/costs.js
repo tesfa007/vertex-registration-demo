@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const K = window.vxKit; if (!K || !document.getElementById('finPaneCosts')) return;
-  const { esc, rpc, say, when, dialog, pill, opts, isSuper, can } = K;
+  const { esc, rpc, say, when, dialog, pill, opts, isTop, can } = K;
   const money = v => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), etb = v => (Number(v) < 0 ? '-' : '') + 'ETB ' + money(Math.abs(v));
   const day = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
   const facts = list => `<div class="as-kv">${list.filter(Boolean).map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join('')}</div>`;
@@ -71,7 +71,7 @@
     box.onchange = e => { if (e.target.name in state) { state[e.target.name] = e.target.value; window.renderAllFinanceModules(); } };
     box.onsubmit = e => e.preventDefault();
     box.onclick = e => { const b = e.target.closest('[data-cost]'); if (b) return open(d.rows.find(c => c.id === b.dataset.cost)); if (e.target.closest('[data-new]')) record(d); };
-    if (isSuper()) { const kinds = document.createElement('div'); box.append(kinds); await K.costKinds?.(kinds); }
+    if (isTop()) { const kinds = document.createElement('div'); box.append(kinds); await K.costKinds?.(kinds); }
   };
 
   /* ---------- profit per year, legal reserve ---------- */

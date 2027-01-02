@@ -3,7 +3,7 @@
   'use strict';
   const K = window.vxKit, field = document.getElementById('lpw');
   if (!K || !field) return;
-  const { esc, say, rpc, dialog, when, isSuper, me } = K, sb = () => window.vertexSupabase;
+  const { esc, say, rpc, dialog, when, isTop, me } = K, sb = () => window.vertexSupabase;
 
   /* ---------- the sign-in page ---------- */
   const device = () => {
@@ -30,7 +30,7 @@
     if (open) K.openAdmin('users');
   };
   K.passwordRequests = async (box, users, setPassword) => {
-    if (!isSuper()) return;
+    if (!isTop()) return;
     let list;
     try { list = await rpc('staff_password_requests'); } catch (x) { box.innerHTML = `<p class="as-err">${esc(x.message)}</p>`; return; }
     list = list.map(r => ({ ...r, u: users.find(u => u.id === r.user_id) })).filter(r => r.u);

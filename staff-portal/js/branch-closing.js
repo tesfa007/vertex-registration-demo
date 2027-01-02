@@ -3,7 +3,7 @@
   'use strict';
   const K = window.vxKit;
   if (!K || !K.card) return;
-  const { esc, say, rpc, rows, dialog, download, opts, isSuper, can, pill, card } = K;
+  const { esc, say, rpc, rows, dialog, download, opts, isSuper, isTop, can, pill, card } = K;
   const money = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmt = (v, o) => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
   const dayOf = v => fmt(v, { day: '2-digit', month: 'short', year: 'numeric' }), monthOf = v => fmt(v, { month: 'long', year: 'numeric' });
@@ -57,7 +57,7 @@
       `<p class="ld-note">Closing a day stops cash entries in that branch for the rest of the day. A month or year keeps a copy of all balances. Income, costs and profit are shown.</p>
       ${may ? `<form class="as-tools" data-prepare style="margin-top:12px"><label class="ld-f">Close<select class="pay-input" name="kind">${opts([['day', 'Day'], ['month', 'Month'], ['year', 'Year']], 'day')}</select></label>${isSuper() ? '<label class="ld-f">Branch<select class="pay-input" name="branch"></select></label>' : ''}
         <label class="ld-f">Period<select class="pay-input" name="start"></select></label><label class="ld-f" data-cash>Cash counted (ETB)<input class="pay-input" name="cash" type="number" min="0" step="0.01" style="width:100%;box-sizing:border-box"></label><label class="ld-f grow">Note<input class="pay-input" name="note" maxlength="300"></label><button class="as-btn">Prepare closing</button></form><p class="as-err" role="alert" data-err hidden></p>` : ''}
-      ${isSuper() ? `<form class="as-tools" data-year><label class="ld-f">The financial year starts in<select class="pay-input" name="month">${opts(MONTHS, d.year_month)}</select></label><button class="as-btn alt">Save month</button></form>` : ''}`)
+      ${isTop() ? `<form class="as-tools" data-year><label class="ld-f">The financial year starts in<select class="pay-input" name="month">${opts(MONTHS, d.year_month)}</select></label><button class="as-btn alt">Save month</button></form>` : ''}`)
       + card('Closings', '', grid(['Period', 'Branch', 'Cash counted (ETB)', 'Prepared by', 'Status', ''], d.rows.map(c => { const diff = c.kind === 'day' ? Number(c.counted) - Number(c.expected) : 0; return `<tr><td><b>${esc(period(c.kind, c.starts))}</b><br><small>${{ day: 'Day', month: 'Month', year: 'Year' }[c.kind]}</small></td><td>${esc(c.branch)}</td>
         <td class="ld-r">${c.kind === 'day' ? money(c.counted) + (diff ? `<br><small>${money(Math.abs(diff))} ${diff < 0 ? 'missing' : 'too much'}</small>` : '') : ''}</td><td>${esc(c.by || '')}<br><small>${when(c.at)}</small></td><td>${pill(...(c.status === 'Completed' ? ['Closed', 'ok'] : STATUS[c.status]))}${c.reviewer ? `<br><small>${esc(c.reviewer)}</small>` : ''}</td><td>${btn('view', c.id, 'Open', 1)}</td></tr>`; }), 'Nothing is closed yet.'));
     const form = box.querySelector('[data-prepare]');

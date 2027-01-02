@@ -2,7 +2,7 @@
 // The Super Admin sets the time for all staff in Admin, Organization.
 (() => {
   const K = window.vxKit; if (!K || !document.getElementById('lstaff')) return;
-  const { esc, rpc, say, isSuper } = K, KEY = 'vx-last-used', OUT = 'vx-idle-out', me = () => window.vertexAuthProfile;
+  const { esc, rpc, say, isTop } = K, KEY = 'vx-last-used', OUT = 'vx-idle-out', me = () => window.vertexAuthProfile;
   let rule = null, last = Date.now(), used = false, tick = null, warn = null, closing = false, asked = 0;
   const get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { } };
   // The last use is shared by all open tabs of the same person: work in one tab keeps the others open.
@@ -18,7 +18,7 @@
       if (!box) continue;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'st-count ' + cls; b.hidden = true;
       b.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span>${cls === 'st-dock' ? 'Screen closes in ' : ''}<b></b></span>`;
-      b.onclick = () => { if (!isSuper()) return say('The screen closes by itself when nobody uses it. Every click or key starts the time again'); window.navTo?.('adminView'); document.getElementById('cbsGlobalNav')?.classList.remove('open'); K.openAdmin('org'); };
+      b.onclick = () => { if (!isTop()) return say('The screen closes by itself when nobody uses it. Every click or key starts the time again'); window.navTo?.('adminView'); document.getElementById('cbsGlobalNav')?.classList.remove('open'); K.openAdmin('org'); };
       if (cls === 'st-dock') box.prepend(b); else box.insertBefore(b, box.lastElementChild); pills.push(b);
     }
   }

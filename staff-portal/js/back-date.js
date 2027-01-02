@@ -3,7 +3,7 @@
   'use strict';
   const K = window.vxKit;
   if (!K || !K.card) return;
-  const { esc, say, rpc, rows, pill, card, isSuper, can } = K, sb = () => window.vertexSupabase;
+  const { esc, say, rpc, rows, pill, card, isSuper, isTop, can } = K, sb = () => window.vertexSupabase;
   const money = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const day = v => new Date(v + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
   const before = (v, n) => new Date(Date.parse(v + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
@@ -30,7 +30,7 @@
 
   K.backDate = async box => {
     const d = await rpc('back_date_list'), open = d.days > 0 && d.first < d.today, last = before(d.today, 1), types = Object.keys(TYPE).filter(t => isSuper() || can('finance.' + t)), chan = window.vxOrg?.channels, key = crypto.randomUUID();
-    const why = !d.days ? `Entries with an earlier date are switched off. ${isSuper() ? 'You can switch them on in Admin, Transactions.' : 'A Super Admin can switch them on in Admin, Transactions.'}`
+    const why = !d.days ? `Entries with an earlier date are switched off. ${isTop() ? 'You can switch them on in Admin, Transactions.' : 'A Super Admin can switch them on in Admin, Transactions.'}`
       : !open ? 'No earlier day is open now. A closed period and a month with paid savings interest stay as they are.' : `Open days: ${day(d.first)} to ${day(last)}. The entry counts for the day you choose, in all reports and for the interest. Another person approves it under Authorize Trxns.`;
     box.innerHTML = card('Post with an earlier date', 'For a deposit or withdrawal that was forgotten on its day.', `<p class="ld-note">${esc(why)}</p>
       ${open && d.can && types.length ? `<form data-form style="margin-top:14px"><p class="as-err" role="alert" hidden></p><div class="as-form">
